@@ -34,15 +34,12 @@
     }
 
     if (self.paymentConsent && self.paymentConsent.Id) {
-        // API version 2024-02-22+: a payment using an existing consent references the
-        // consent via the top-level `payment_consent_id` (+ `triggered_by`), and the
-        // `cvc` now lives in `payment_method.card` instead of the removed
-        // `payment_consent_reference` object.
+        // API version 2024-02-22+: a payment using an existing verified consent references
+        // the consent via the top-level `payment_consent_id`, and the `cvc` (when present)
+        // now lives in `payment_method.card` instead of the removed `payment_consent_reference`
+        // object. `triggered_by` must NOT be sent here — the backend only accepts it together
+        // with a `payment_method.id` (the consent-creation path), and rejects it otherwise.
         parameters[@"payment_consent_id"] = self.paymentConsent.Id;
-        parameters[@"triggered_by"] = self.paymentConsent.nextTriggeredBy.length > 0 ? self.paymentConsent.nextTriggeredBy : FormatNextTriggerByType(AirwallexNextTriggerByCustomerType);
-        if (self.paymentConsent.merchantTriggerReason.length > 0) {
-            parameters[@"merchant_trigger_reason"] = self.paymentConsent.merchantTriggerReason;
-        }
         if (self.paymentMethod) {
             parameters[@"payment_method"] = self.paymentMethod.encodeToJSON;
         }
