@@ -99,6 +99,16 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, readonly) NSString *version;
 
 /**
+ Granular AVS result (API version 2024-09-27+ replaces card.avs_check).
+ */
+@property (nonatomic, readonly, nullable) NSString *avsResult;
+
+/**
+ Granular CVC result (API version 2024-09-27+ replaces card.cvc_check).
+ */
+@property (nonatomic, readonly, nullable) NSString *cvcResult;
+
+/**
  Check whether 3ds version is v2.x.
  */
 - (BOOL)isThreeDSVersion2;

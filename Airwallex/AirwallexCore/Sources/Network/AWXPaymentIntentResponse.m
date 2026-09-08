@@ -118,6 +118,8 @@
 @property (nonatomic, copy, readwrite) NSString *action;
 @property (nonatomic, copy, readwrite) NSString *score;
 @property (nonatomic, copy, readwrite) NSString *version;
+@property (nonatomic, copy, readwrite, nullable) NSString *avsResult;
+@property (nonatomic, copy, readwrite, nullable) NSString *cvcResult;
 
 @end
 
@@ -141,6 +143,9 @@
     if (dsData) {
         authenticationData.version = dsData[@"version"];
     }
+    // API version 2024-09-27+ exposes granular AVS/CVC results here (replacing card.avs_check / card.cvc_check).
+    authenticationData.avsResult = json[@"avs_result"];
+    authenticationData.cvcResult = json[@"cvc_result"];
     return authenticationData;
 }
 

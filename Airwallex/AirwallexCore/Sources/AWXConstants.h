@@ -15,7 +15,7 @@
 NS_ASSUME_NONNULL_BEGIN
 
 #define AIRWALLEX_VERSION (@"6.7.0")
-#define AIRWALLEX_API_VERSION (@"2021-11-25")
+#define AIRWALLEX_API_VERSION (@"2026-08-21")
 
 typedef NSString *AWXCardBrand NS_TYPED_ENUM;
 extern AWXCardBrand const AWXCardBrandVisa;
