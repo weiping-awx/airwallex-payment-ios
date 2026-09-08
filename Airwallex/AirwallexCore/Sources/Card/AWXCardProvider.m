@@ -101,10 +101,8 @@
     if ([self.session respondsToSelector:@selector(autoCapture)]) {
         AWXCardOptions *cardOptions = [AWXCardOptions new];
         cardOptions.autoCapture = [[self.session valueForKey:@"autoCapture"] boolValue];
-        // assume payment consent can only be card payment type, so set 3ds return url anyway
-        AWXThreeDs *threeDs = [AWXThreeDs new];
-        threeDs.returnURL = AWXThreeDSReturnURL;
-        cardOptions.threeDs = threeDs;
+        // API version 2024-06-14+ (effortless 3DS): three_ds is no longer sent in the
+        // confirm request; the return URL is provided at the top level (request.returnURL).
 
         AWXPaymentMethodOptions *options = [AWXPaymentMethodOptions new];
         options.cardOptions = cardOptions;

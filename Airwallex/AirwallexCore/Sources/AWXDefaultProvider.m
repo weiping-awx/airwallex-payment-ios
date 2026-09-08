@@ -280,11 +280,8 @@
     if ([@[AWXCardKey, AWXApplePayKey] containsObject:paymentMethod.type]) {
         AWXCardOptions *cardOptions = [AWXCardOptions new];
         cardOptions.autoCapture = autoCapture;
-        if ([paymentMethod.type isEqualToString:AWXCardKey]) {
-            AWXThreeDs *threeDs = [AWXThreeDs new];
-            threeDs.returnURL = AWXThreeDSReturnURL;
-            cardOptions.threeDs = threeDs;
-        }
+        // API version 2024-06-14+ (effortless 3DS): three_ds is no longer sent in the
+        // confirm request; the return URL is provided at the top level (request.returnURL).
 
         AWXPaymentMethodOptions *options = [AWXPaymentMethodOptions new];
         options.cardOptions = cardOptions;

@@ -11,11 +11,19 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-typedef void (^AWXWebHandler)(NSString *_Nullable payload, NSError *_Nullable error);
+/// Called when the hosted 3DS page finishes. `returnURL` is the full return URL the
+/// proxy page redirects to (carrying query params such as `payment_intent_id`,
+/// `error_code`, `error_message`); `error` is set when the web view failed or the
+/// shopper cancelled.
+typedef void (^AWXWebHandler)(NSString *_Nullable returnURL, NSError *_Nullable error);
 
 @interface AWX3DSViewController : AWXViewController<AWXPageViewTrackable>
 
-- (instancetype)initWithHTMLString:(NSString *)HTMLString stage:(NSString *)stage webHandler:(AWXWebHandler)webHandler;
+/// Loads the effortless-3DS hosted proxy page (`next_action.url`) and reports back when
+/// navigation reaches `returnURLPrefix`.
+- (instancetype)initWithURL:(NSURL *)url
+             returnURLPrefix:(NSString *)returnURLPrefix
+                  webHandler:(AWXWebHandler)webHandler;
 
 - (instancetype)init NS_UNAVAILABLE;
 + (instancetype)new NS_UNAVAILABLE;

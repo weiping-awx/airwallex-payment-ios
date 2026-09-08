@@ -15,9 +15,10 @@
 @interface AWX3DSViewController ()<WKNavigationDelegate, WKUIDelegate>
 
 @property (nonatomic, strong) WKWebView *webView;
-@property (nonatomic, strong) NSString *HTMLString;
-@property (nonatomic, strong) NSString *stage;
+@property (nonatomic, strong) NSURL *url;
+@property (nonatomic, strong) NSString *returnURLPrefix;
 @property (nonatomic, strong, nullable) AWXWebHandler webHandler;
+@property (nonatomic, assign) BOOL didFinish;
 
 @end
 
@@ -27,18 +28,12 @@
     return @"webview_redirect";
 }
 
-- (NSDictionary<NSString *, id> *)additionalInfo {
-    NSMutableDictionary *info = [NSMutableDictionary new];
-    if (_stage.length > 0) {
-        [info setObject:_stage forKey:@"stage"];
-    }
-    return info;
-}
-
-- (instancetype)initWithHTMLString:(NSString *)HTMLString stage:(NSString *)stage webHandler:(AWXWebHandler)webHandler {
+- (instancetype)initWithURL:(NSURL *)url
+             returnURLPrefix:(NSString *)returnURLPrefix
+                  webHandler:(AWXWebHandler)webHandler {
     if (self = [super initWithNibName:nil bundle:nil]) {
-        _HTMLString = HTMLString;
-        _stage = stage;
+        _url = url;
+        _returnURLPrefix = returnURLPrefix;
         _webHandler = webHandler;
         if (@available(iOS 13.0, *)) {
             self.modalInPresentation = YES;
@@ -67,81 +62,62 @@
 
     self.navigationItem.leftBarButtonItem = [[UIBarButtonItem alloc] initWithImage:[[UIImage imageNamed:@"close" inBundle:[NSBundle resourceBundle]] imageWithRenderingMode:UIImageRenderingModeAlwaysTemplate] style:UIBarButtonItemStylePlain target:self action:@selector(cancel:)];
 
-    [self.webView loadHTMLString:self.HTMLString baseURL:nil];
+    [self.webView loadRequest:[NSURLRequest requestWithURL:self.url]];
 }
 
 - (void)cancel:(id)sender {
-    [self dismissViewControllerAnimated:YES
-                             completion:^{
-                                 if (self.webHandler) {
-                                     self.webHandler(nil, [NSError errorWithDomain:AWXSDKErrorDomain code:AWXSDKErrorCodeUserCancelled userInfo:@{NSLocalizedDescriptionKey: @"3DS has been cancelled by user."}]);
-                                 }
-                             }];
+    [self finishWithReturnURL:nil
+                        error:[NSError errorWithDomain:AWXSDKErrorDomain code:AWXSDKErrorCodeUserCancelled userInfo:@{NSLocalizedDescriptionKey: @"3DS has been cancelled by user."}]
+                      dismiss:YES];
+}
+
+/// Delivers the result exactly once and dismisses the presented web view when needed.
+- (void)finishWithReturnURL:(nullable NSString *)returnURL error:(nullable NSError *)error dismiss:(BOOL)dismiss {
+    if (self.didFinish) {
+        return;
+    }
+    self.didFinish = YES;
+    AWXWebHandler handler = self.webHandler;
+    if (!handler) {
+        return;
+    }
+    if (dismiss) {
+        [self dismissViewControllerAnimated:YES
+                                 completion:^{
+                                     handler(returnURL, error);
+                                 }];
+    } else {
+        handler(returnURL, error);
+    }
 }
 
 #pragma mark - WKNavigationDelegate
 
 - (void)webView:(WKWebView *)webView decidePolicyForNavigationAction:(WKNavigationAction *)navigationAction decisionHandler:(void (^)(WKNavigationActionPolicy))decisionHandler {
     NSURL *url = navigationAction.request.URL;
-    if (url && [url.absoluteString hasPrefix:AWXThreeDSReturnURL] && self.webHandler) {
-        NSString *response = [[NSString alloc] initWithData:navigationAction.request.HTTPBody encoding:NSUTF8StringEncoding];
-        if ([self.stage isEqualToString:AWXThreeDSWatingDeviceDataCollection]) {
-            self.webHandler(response, nil);
-        } else {
-            [self dismissViewControllerAnimated:YES
-                                     completion:^{
-                                         self.webHandler(response, nil);
-                                     }];
-        }
+    // The effortless-3DS proxy page redirects to the merchant return URL once
+    // authentication is finished. We intercept that navigation and hand the full
+    // URL (with its query parameters) back to the service, which reads the result.
+    if (url && [url.absoluteString hasPrefix:self.returnURLPrefix]) {
+        [self finishWithReturnURL:url.absoluteString error:nil dismiss:YES];
         decisionHandler(WKNavigationActionPolicyCancel);
         return;
     }
     decisionHandler(WKNavigationActionPolicyAllow);
 }
 
-- (void)webView:(WKWebView *)webView decidePolicyForNavigationResponse:(WKNavigationResponse *)navigationResponse decisionHandler:(void (^)(WKNavigationResponsePolicy))decisionHandler {
-    NSHTTPURLResponse *response = (NSHTTPURLResponse *)navigationResponse.response;
-    if (response.statusCode == 400) {
-        if ([self.stage isEqualToString:AWXThreeDSWatingDeviceDataCollection]) {
-            self.webHandler(nil, [NSError errorWithDomain:AWXSDKErrorDomain code:AWXSDKErrorCodeInternalError userInfo:@{NSLocalizedDescriptionKey: @"Unknown issue."}]);
-        } else {
-            [self dismissViewControllerAnimated:YES
-                                     completion:^{
-                                         self.webHandler(nil, [NSError errorWithDomain:AWXSDKErrorDomain code:AWXSDKErrorCodeInternalError userInfo:@{NSLocalizedDescriptionKey: @"Unknown issue."}]);
-                                     }];
-        }
-    }
-    decisionHandler(WKNavigationResponsePolicyAllow);
-}
-
 - (void)webView:(WKWebView *)webView didFailProvisionalNavigation:(null_unspecified WKNavigation *)navigation withError:(NSError *)error {
     [[AWXAnalyticsLogger shared] logError:error withEventName:@"webview_redirect"];
-
+    // 102 (frame load interrupted) is expected from the cancelled return-URL navigation.
     if (error.code == 102) {
         return;
     }
-
-    if ([self.stage isEqualToString:AWXThreeDSWatingDeviceDataCollection]) {
-        self.webHandler(nil, error);
-    } else {
-        [self dismissViewControllerAnimated:YES
-                                 completion:^{
-                                     self.webHandler(nil, error);
-                                 }];
-    }
+    [self finishWithReturnURL:nil error:error dismiss:YES];
 }
 
 - (void)webView:(WKWebView *)webView didFailNavigation:(WKNavigation *)navigation withError:(NSError *)error {
     [[AWXAnalyticsLogger shared] logError:error withEventName:@"webview_redirect"];
-
-    if ([self.stage isEqualToString:AWXThreeDSWatingDeviceDataCollection]) {
-        self.webHandler(nil, error);
-    } else {
-        [self dismissViewControllerAnimated:YES
-                                 completion:^{
-                                     self.webHandler(nil, error);
-                                 }];
-    }
+    [self finishWithReturnURL:nil error:error dismiss:YES];
 }
 
 @end

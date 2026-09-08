@@ -9,7 +9,7 @@
 #import <Foundation/Foundation.h>
 #import <UIKit/UIKit.h>
 
-@class AWX3DSService, AWXConfirmPaymentIntentResponse, AWXConfirmPaymentNextAction, AWXPaymentMethod, AWXDevice, AWXRedirectResponse;
+@class AWX3DSService, AWXConfirmPaymentIntentResponse, AWXConfirmPaymentNextAction, AWXPaymentMethod, AWXDevice;
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -72,17 +72,13 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, weak) id<AWX3DSServiceDelegate> delegate;
 
 /**
- Present the 3ds flow.
+ Present the effortless 3DS flow: opens the hosted proxy page carried by
+ `nextAction.url`, waits for it to redirect back to the return URL, then
+ retrieves the finalised PaymentIntent. The backend performs confirm_continue
+ internally (API 2024-06-14+), so the SDK no longer drives device-data
+ collection / challenge steps itself.
  */
 - (void)present3DSFlowWithNextAction:(AWXConfirmPaymentNextAction *)nextAction;
-
-/**
- Handle the web response from the 3DS webview.
-
- @param payload The response payload if available.
- @param error The error if the webview failed or was cancelled.
- */
-- (void)handleWebResponsePayload:(nullable NSString *)payload error:(nullable NSError *)error;
 
 + (instancetype)allocWithZone:(struct _NSZone *)zone NS_UNAVAILABLE;
 

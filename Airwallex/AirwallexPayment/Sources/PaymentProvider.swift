@@ -84,10 +84,9 @@ extension PaymentProvider {
         }
         let cardOptions = AWXCardOptions()
         cardOptions.autoCapture = unifiedSession.autoCapture
-        if paymentMethod.type == AWXCardKey {
-            cardOptions.threeDs = AWXThreeDs()
-            cardOptions.threeDs?.returnURL = AWXThreeDSReturnURL
-        }
+        // API version 2024-06-14+ (effortless 3DS): the three_ds node is no longer sent in
+        // the confirm request. The return URL is provided at the top level (request.returnURL)
+        // and the backend drives the 3DS redirect/challenge itself.
         
         let options = AWXPaymentMethodOptions()
         options.cardOptions = cardOptions

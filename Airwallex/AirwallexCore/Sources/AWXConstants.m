@@ -121,7 +121,11 @@ Class ClassToHandleNextActionForType(AWXConfirmPaymentNextAction *nextAction) {
     Class providerClass = nil;
     if ([nextAction.type isEqualToString:@"call_sdk"]) {
         providerClass = NSClassFromString(@"AWXWeChatPayActionProvider");
-    } else if ([nextAction.type isEqualToString:@"redirect_form"]) {
+    } else if ([nextAction.type isEqualToString:@"redirect_iframe"] || [nextAction.type isEqualToString:@"redirect_form"]) {
+        // Card 3DS. `redirect_iframe` is the effortless flow (API 2024-06-14+):
+        // a single hosted proxy page (url contains `domain_secure`) that drives
+        // device-data-collection + challenge and finalises confirm_continue
+        // server-side. `redirect_form` is kept for the legacy staged flow.
         providerClass = NSClassFromString(@"AWX3DSActionProvider");
     } else if ([nextAction.type isEqualToString:@"redirect"]) {
         providerClass = NSClassFromString(@"AWXRedirectActionProvider");

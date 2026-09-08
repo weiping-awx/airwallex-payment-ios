@@ -13,7 +13,8 @@
 #import <XCTest/XCTest.h>
 
 @interface AWX3DSService (Testing)
-- (void)confirmWithAcsResponse:(NSString *)acsResponse;
+- (void)handleReturnURL:(nullable NSString *)returnURL error:(nullable NSError *)error;
+- (void)retrieveIntent;
 @end
 
 @interface AWX3DSServiceTests : XCTestCase
@@ -28,6 +29,7 @@
 - (void)setUp {
     [super setUp];
     self.service = [AWX3DSService new];
+    self.service.intentId = @"int_123";
     self.mockDelegate = OCMStrictProtocolMock(@protocol(AWX3DSServiceDelegate));
     self.service.delegate = self.mockDelegate;
 }
@@ -38,64 +40,86 @@
     [super tearDown];
 }
 
-#pragma mark - handleWebResponsePayload:error:
+#pragma mark - present3DSFlowWithNextAction:
 
-- (void)testHandleWebResponse_withPayload_confirmsAcsResponse {
-    // When payload is non-nil, confirmWithAcsResponse: should be called.
-    // Since confirmWithAcsResponse: makes a network request, we use a partial mock
-    // to verify it's called without actually sending the request.
-    id partialMock = OCMPartialMock(self.service);
-    OCMExpect([partialMock confirmWithAcsResponse:@"test_payload"]);
+- (void)testPresent_withURL_presentsViewController {
+    AWXConfirmPaymentNextAction *nextAction = [AWXConfirmPaymentNextAction decodeFromJSON:@{
+        @"type": @"redirect_iframe",
+        @"method": @"GET",
+        @"url": @"https://pci-api.airwallex.com/api/v1/pa/gateway/nl/domain_secure/redirect/start?key=abc"
+    }];
 
-    [self.service handleWebResponsePayload:@"test_payload" error:nil];
+    OCMExpect([self.mockDelegate threeDSService:self.service shouldPresentViewController:[OCMArg isKindOfClass:UINavigationController.class]]);
 
-    OCMVerifyAll(partialMock);
-    [partialMock stopMocking];
+    [self.service present3DSFlowWithNextAction:nextAction];
+
+    OCMVerifyAll(self.mockDelegate);
 }
 
-- (void)testHandleWebResponse_withCancelError_callsDidCancel {
+- (void)testPresent_withMissingURL_finishesWithError {
+    AWXConfirmPaymentNextAction *nextAction = [AWXConfirmPaymentNextAction decodeFromJSON:@{
+        @"type": @"redirect_iframe"
+    }];
+
+    OCMExpect([self.mockDelegate threeDSService:self.service
+                          didFinishWithResponse:nil
+                                          error:[OCMArg checkWithBlock:^BOOL(NSError *error) {
+                                              return error != nil && [error.domain isEqualToString:AWXSDKErrorDomain];
+                                          }]]);
+
+    [self.service present3DSFlowWithNextAction:nextAction];
+
+    OCMVerifyAll(self.mockDelegate);
+}
+
+#pragma mark - handleReturnURL:error:
+
+- (void)testHandleReturnURL_withCancelError_callsDidCancel {
     NSError *cancelError = [NSError errorWithDomain:AWXSDKErrorDomain
                                                code:AWXSDKErrorCodeUserCancelled
                                            userInfo:@{NSLocalizedDescriptionKey: @"3DS has been cancelled by user."}];
 
     OCMExpect([self.mockDelegate threeDSServiceDidCancel:self.service]);
 
-    [self.service handleWebResponsePayload:nil error:cancelError];
+    [self.service handleReturnURL:nil error:cancelError];
 
     OCMVerifyAll(self.mockDelegate);
 }
 
-- (void)testHandleWebResponse_withOtherError_callsDidFinishWithError {
+- (void)testHandleReturnURL_withOtherError_callsDidFinishWithError {
     NSError *otherError = [NSError errorWithDomain:AWXSDKErrorDomain
                                               code:-1
                                           userInfo:@{NSLocalizedDescriptionKey: @"Unknown issue."}];
 
     OCMExpect([self.mockDelegate threeDSService:self.service didFinishWithResponse:nil error:otherError]);
 
-    [self.service handleWebResponsePayload:nil error:otherError];
+    [self.service handleReturnURL:nil error:otherError];
 
     OCMVerifyAll(self.mockDelegate);
 }
 
-- (void)testHandleWebResponse_withNilPayloadAndNilError_callsDidFinishWithNilError {
-    OCMExpect([self.mockDelegate threeDSService:self.service didFinishWithResponse:nil error:nil]);
+- (void)testHandleReturnURL_withErrorCodeInQuery_callsDidFinishWithError {
+    NSString *returnURL = @"https://www.airwallex.com/?error_code=three_ds_failed&error_message=Authentication%20failed";
 
-    [self.service handleWebResponsePayload:nil error:nil];
+    OCMExpect([self.mockDelegate threeDSService:self.service
+                          didFinishWithResponse:nil
+                                          error:[OCMArg checkWithBlock:^BOOL(NSError *error) {
+                                              return error != nil && [error.localizedDescription isEqualToString:@"Authentication failed"];
+                                          }]]);
+
+    [self.service handleReturnURL:returnURL error:nil];
 
     OCMVerifyAll(self.mockDelegate);
 }
 
-- (void)testHandleWebResponse_withNonAirwallexDomainCancelCode_callsDidFinishWithError {
-    // Cancel error code but wrong domain — should NOT be treated as cancel
-    NSError *wrongDomainError = [NSError errorWithDomain:@"com.other.domain"
-                                                    code:AWXSDKErrorCodeUserCancelled
-                                                userInfo:@{NSLocalizedDescriptionKey: @"Not our cancel"}];
+- (void)testHandleReturnURL_withSuccessURL_retrievesIntent {
+    id partialMock = OCMPartialMock(self.service);
+    OCMExpect([partialMock retrieveIntent]);
 
-    OCMExpect([self.mockDelegate threeDSService:self.service didFinishWithResponse:nil error:wrongDomainError]);
+    [self.service handleReturnURL:@"https://www.airwallex.com/?payment_intent_id=int_123" error:nil];
 
-    [self.service handleWebResponsePayload:nil error:wrongDomainError];
-
-    OCMVerifyAll(self.mockDelegate);
+    OCMVerifyAll(partialMock);
+    [partialMock stopMocking];
 }
 
 @end
