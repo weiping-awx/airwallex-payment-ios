@@ -35,20 +35,10 @@
     if (merchantTriggerReasonString) {
         parameters[@"merchant_trigger_reason"] = merchantTriggerReasonString;
     }
-    NSMutableDictionary *paymentParams = @{}.mutableCopy;
-    if (self.paymentMethod.Id) {
-        paymentParams[@"id"] = self.paymentMethod.Id;
-    }
-    if (self.paymentMethod.type) {
-        paymentParams[@"type"] = self.paymentMethod.type;
-        paymentParams[self.paymentMethod.type] = self.paymentMethod.additionalParams;
-    }
-    if (paymentParams.allKeys) {
-        [parameters addEntriesFromDictionary:@{
-            @"payment_method": paymentParams
-        }];
-    }
-
+    // API version 2022-11-11+: the PaymentConsent create request no longer accepts a
+    // `payment_method` payload. The payment method is supplied later in the verify
+    // (AWXVerifyPaymentConsentRequest) or confirm (AWXConfirmPaymentIntentRequest) step,
+    // to which the caller passes the same payment method object.
     return parameters;
 }
 

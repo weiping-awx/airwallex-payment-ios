@@ -30,8 +30,9 @@
     request.paymentMethod = method;
     request.merchantTriggerReason = AirwallexMerchantTriggerReasonScheduled;
     XCTAssertEqualObjects(request.parameters[@"merchant_trigger_reason"], @"scheduled");
-    NSDictionary *methodDict = @{@"applepay": dict, @"type": @"applepay"};
-    XCTAssertEqualObjects(request.parameters[@"payment_method"], methodDict);
+    // API version 2022-11-11+: create no longer sends a payment_method payload; it is
+    // supplied later in the verify / confirm step.
+    XCTAssertNil(request.parameters[@"payment_method"]);
 }
 
 - (void)testGetPaymentConsentsRequest {
