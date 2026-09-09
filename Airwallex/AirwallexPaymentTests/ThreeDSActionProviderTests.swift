@@ -75,7 +75,6 @@ class ThreeDSActionProviderTests: XCTestCase {
     }
 
     func testClassToHandleNextActionResolvesProvider() {
-        _ = ThreeDSActionProvider.self
         let nextAction = AWXConfirmPaymentNextAction.decode(fromJSON: [
             "type": "redirect_iframe",
             "url": "https://example.com"
