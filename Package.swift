@@ -79,7 +79,6 @@ let package = Package(
             publicHeadersPath: "include",
             cSettings: [
                 .headerSearchPath("Sources/ApplePay/Internal"),
-                .headerSearchPath("Sources/Card/Internal"),
                 .headerSearchPath("Sources/Logging/Internal"),
                 .headerSearchPath("Sources/Model/Internal"),
                 .headerSearchPath("Sources/Network/Internal"),

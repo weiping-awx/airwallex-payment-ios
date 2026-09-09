@@ -128,7 +128,6 @@
 		D81983492D6F120B008008A3 /* AirwallexPayment.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D81983412D6F120B008008A3 /* AirwallexPayment.framework */; };
 		D81983D62D6F12BD008008A3 /* AirwallexCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 085BD3C823CC62B4002E8F27 /* AirwallexCore.framework */; platformFilter = ios; };
 		D81983E82D6F1438008008A3 /* AirwallexRisk.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1803AC8D2C59DB4300BC9FBF /* AirwallexRisk.xcframework */; };
-		D81C742F2F7E1974000EDC74 /* AWX3DSServiceTests.m in Sources */ = {isa = PBXBuildFile; fileRef = D81C742E2F7E1974000EDC74 /* AWX3DSServiceTests.m */; };
 		D82346F4301996AF005EE91D /* NSLayoutConstraint+Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8D36EEB2E5C5CB0005618D4 /* NSLayoutConstraint+Extensions.swift */; };
 		D8269FB22DB7701300E179EB /* AWXApplePayProviderTest.m in Sources */ = {isa = PBXBuildFile; fileRef = 3C5A37D527EAFD9F00CFC2EF /* AWXApplePayProviderTest.m */; };
 		D8269FB32DB7701300E179EB /* PKContactRequestTest.m in Sources */ = {isa = PBXBuildFile; fileRef = 3CE9BA292806D923005B70C3 /* PKContactRequestTest.m */; };
@@ -168,9 +167,6 @@
 		D850424E2DA79E650074BA7F /* PKContact+Request.h in Headers */ = {isa = PBXBuildFile; fileRef = 3CE9BA252806D2A5005B70C3 /* PKContact+Request.h */; settings = {ATTRIBUTES = (Public, ); }; };
 		D85042502DA79E650074BA7F /* AWXPlaceDetails+PKContact.h in Headers */ = {isa = PBXBuildFile; fileRef = 3CE9BA2B2806DE74005B70C3 /* AWXPlaceDetails+PKContact.h */; settings = {ATTRIBUTES = (Public, ); }; };
 		D85042522DA79E650074BA7F /* AWXApplePayProvider.h in Headers */ = {isa = PBXBuildFile; fileRef = 3C99E7A227EAF2840074156C /* AWXApplePayProvider.h */; settings = {ATTRIBUTES = (Public, ); }; };
-		D85042542DA79E650074BA7F /* AWX3DSService.h in Headers */ = {isa = PBXBuildFile; fileRef = 57A3AD6C27589BEF00EFF0A1 /* AWX3DSService.h */; };
-		D85042562DA79E650074BA7F /* AWX3DSViewController.h in Headers */ = {isa = PBXBuildFile; fileRef = 57D4A44D2785AF4500487E1C /* AWX3DSViewController.h */; };
-		D850425E2DA79E650074BA7F /* AWX3DSActionProvider.h in Headers */ = {isa = PBXBuildFile; fileRef = 57A3AD682758731400EFF0A1 /* AWX3DSActionProvider.h */; };
 		D85042622DA79E650074BA7F /* AWXCardProvider.h in Headers */ = {isa = PBXBuildFile; fileRef = 5775CF7226E5E28400C6AFE3 /* AWXCardProvider.h */; settings = {ATTRIBUTES = (Public, ); }; };
 		D85042702DA79E650074BA7F /* AWXRedirectActionProvider.h in Headers */ = {isa = PBXBuildFile; fileRef = 5775CF9226E5E28D00C6AFE3 /* AWXRedirectActionProvider.h */; settings = {ATTRIBUTES = (Public, ); }; };
 		D850427C2DA7A46D0074BA7F /* PKPaymentMethod+Request.h in Sources */ = {isa = PBXBuildFile; fileRef = 3C5A37E127ED443E00CFC2EF /* PKPaymentMethod+Request.h */; };
@@ -187,12 +183,6 @@
 		D85042872DA7A46D0074BA7F /* AWXPlaceDetails+PKContact.m in Sources */ = {isa = PBXBuildFile; fileRef = 3CE9BA2C2806DE74005B70C3 /* AWXPlaceDetails+PKContact.m */; };
 		D85042882DA7A46D0074BA7F /* AWXApplePayProvider.h in Sources */ = {isa = PBXBuildFile; fileRef = 3C99E7A227EAF2840074156C /* AWXApplePayProvider.h */; };
 		D85042892DA7A46D0074BA7F /* AWXApplePayProvider.m in Sources */ = {isa = PBXBuildFile; fileRef = 3C99E7A327EAF2840074156C /* AWXApplePayProvider.m */; };
-		D850428A2DA7A46D0074BA7F /* AWX3DSService.h in Sources */ = {isa = PBXBuildFile; fileRef = 57A3AD6C27589BEF00EFF0A1 /* AWX3DSService.h */; };
-		D850428B2DA7A46D0074BA7F /* AWX3DSService.m in Sources */ = {isa = PBXBuildFile; fileRef = 57A3AD6D27589BEF00EFF0A1 /* AWX3DSService.m */; };
-		D850428C2DA7A46D0074BA7F /* AWX3DSViewController.h in Sources */ = {isa = PBXBuildFile; fileRef = 57D4A44D2785AF4500487E1C /* AWX3DSViewController.h */; };
-		D850428D2DA7A46D0074BA7F /* AWX3DSViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 57D4A44E2785AF4500487E1C /* AWX3DSViewController.m */; };
-		D85042942DA7A46D0074BA7F /* AWX3DSActionProvider.h in Sources */ = {isa = PBXBuildFile; fileRef = 57A3AD682758731400EFF0A1 /* AWX3DSActionProvider.h */; };
-		D85042952DA7A46D0074BA7F /* AWX3DSActionProvider.m in Sources */ = {isa = PBXBuildFile; fileRef = 57A3AD692758731400EFF0A1 /* AWX3DSActionProvider.m */; };
 		D85042982DA7A46D0074BA7F /* AWXCardProvider.h in Sources */ = {isa = PBXBuildFile; fileRef = 5775CF7226E5E28400C6AFE3 /* AWXCardProvider.h */; };
 		D85042992DA7A46D0074BA7F /* AWXCardProvider.m in Sources */ = {isa = PBXBuildFile; fileRef = 5775CF7626E5E28400C6AFE3 /* AWXCardProvider.m */; };
 		D85042A62DA7A46D0074BA7F /* AWXRedirectActionProvider.h in Sources */ = {isa = PBXBuildFile; fileRef = 5775CF9226E5E28D00C6AFE3 /* AWXRedirectActionProvider.h */; };
@@ -367,6 +357,8 @@
 		D8D3726D2E617332005618D4 /* ProviderFactory.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8D3726C2E617332005618D4 /* ProviderFactory.swift */; };
 		D8F0E6A72F29DD45007C9D48 /* PaymentSheetUIContext.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8F0E6A62F29DD45007C9D48 /* PaymentSheetUIContext.swift */; };
 		D8F0E6A92F29DD5F007C9D48 /* AWXPaymentElement+Configuration.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8F0E6A82F29DD5F007C9D48 /* AWXPaymentElement+Configuration.swift */; };
+		D8F974A12F80000100000002 /* ThreeDSActionProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8F974A12F80000100000001 /* ThreeDSActionProvider.swift */; };
+		D8F974A12F80000100000004 /* ThreeDSViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8F974A12F80000100000003 /* ThreeDSViewController.swift */; };
 		D8FA4FC62EFA48D70010E912 /* Palette.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8D36EEC2E5C5CB0005618D4 /* Palette.swift */; };
 		D8FA52882EFA64240010E912 /* UIColor+Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8D36EED2E5C5CB0005618D4 /* UIColor+Extensions.swift */; };
 		D8FAFB812D8ACC4100147805 /* AWXProviderDelegateSpy.m in Sources */ = {isa = PBXBuildFile; fileRef = 3C5A37FB27F29DD200CFC2EF /* AWXProviderDelegateSpy.m */; };
@@ -576,12 +568,6 @@
 		5775CF7626E5E28400C6AFE3 /* AWXCardProvider.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = AWXCardProvider.m; sourceTree = "<group>"; };
 		5775CF9226E5E28D00C6AFE3 /* AWXRedirectActionProvider.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = AWXRedirectActionProvider.h; sourceTree = "<group>"; };
 		5775CF9326E5E28D00C6AFE3 /* AWXRedirectActionProvider.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = AWXRedirectActionProvider.m; sourceTree = "<group>"; };
-		57A3AD682758731400EFF0A1 /* AWX3DSActionProvider.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = AWX3DSActionProvider.h; sourceTree = "<group>"; };
-		57A3AD692758731400EFF0A1 /* AWX3DSActionProvider.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = AWX3DSActionProvider.m; sourceTree = "<group>"; };
-		57A3AD6C27589BEF00EFF0A1 /* AWX3DSService.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = AWX3DSService.h; sourceTree = "<group>"; };
-		57A3AD6D27589BEF00EFF0A1 /* AWX3DSService.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = AWX3DSService.m; sourceTree = "<group>"; };
-		57D4A44D2785AF4500487E1C /* AWX3DSViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = AWX3DSViewController.h; sourceTree = "<group>"; };
-		57D4A44E2785AF4500487E1C /* AWX3DSViewController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = AWX3DSViewController.m; sourceTree = "<group>"; };
 		59165AF1A6F340C8FB57038F /* CountryListViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CountryListViewController.swift; sourceTree = "<group>"; };
 		6105592A66FC320475F0CFE8 /* Pods-AirwallexCoreTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-AirwallexCoreTests.release.xcconfig"; path = "Target Support Files/Pods-AirwallexCoreTests/Pods-AirwallexCoreTests.release.xcconfig"; sourceTree = "<group>"; };
 		9D286613A4A84F77B8CEED36 /* AWXCountry.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AWXCountry.swift; sourceTree = "<group>"; };
@@ -599,7 +585,6 @@
 		D81983412D6F120B008008A3 /* AirwallexPayment.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = AirwallexPayment.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		D81983482D6F120B008008A3 /* AirwallexPaymentTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AirwallexPaymentTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		D81983EA2D6F1C70008008A3 /* UIKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UIKit.framework; path = System/Library/Frameworks/UIKit.framework; sourceTree = SDKROOT; };
-		D81C742E2F7E1974000EDC74 /* AWX3DSServiceTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = AWX3DSServiceTests.m; sourceTree = "<group>"; };
 		D829FE092F0D11380056EE6E /* PaymentUIContext.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaymentUIContext.swift; sourceTree = "<group>"; };
 		D829FE102F0D11450056EE6E /* AWXPaymentElement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AWXPaymentElement.swift; sourceTree = "<group>"; };
 		D829FE122F0D11450056EE6E /* EmbeddedPaymentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmbeddedPaymentView.swift; sourceTree = "<group>"; };
@@ -769,6 +754,8 @@
 		D8EC87D72D9E335D00D082EC /* MockURLProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockURLProtocol.swift; sourceTree = "<group>"; };
 		D8F0E6A62F29DD45007C9D48 /* PaymentSheetUIContext.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaymentSheetUIContext.swift; sourceTree = "<group>"; };
 		D8F0E6A82F29DD5F007C9D48 /* AWXPaymentElement+Configuration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AWXPaymentElement+Configuration.swift"; sourceTree = "<group>"; };
+		D8F974A12F80000100000001 /* ThreeDSActionProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThreeDSActionProvider.swift; sourceTree = "<group>"; };
+		D8F974A12F80000100000003 /* ThreeDSViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThreeDSViewController.swift; sourceTree = "<group>"; };
 		EE2CC5A246D6BB2D92970009 /* Pods-AirwallexCoreTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-AirwallexCoreTests.debug.xcconfig"; path = "Target Support Files/Pods-AirwallexCoreTests/Pods-AirwallexCoreTests.debug.xcconfig"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -1029,19 +1016,6 @@
 			path = SupplementaryViewControllers;
 			sourceTree = "<group>";
 		};
-		3C579F6E27F4158C00840A3B /* Internal */ = {
-			isa = PBXGroup;
-			children = (
-				57A3AD6C27589BEF00EFF0A1 /* AWX3DSService.h */,
-				57A3AD6D27589BEF00EFF0A1 /* AWX3DSService.m */,
-				57D4A44D2785AF4500487E1C /* AWX3DSViewController.h */,
-				57D4A44E2785AF4500487E1C /* AWX3DSViewController.m */,
-				57A3AD682758731400EFF0A1 /* AWX3DSActionProvider.h */,
-				57A3AD692758731400EFF0A1 /* AWX3DSActionProvider.m */,
-			);
-			path = Internal;
-			sourceTree = "<group>";
-		};
 		3C5A37F927F29DB000CFC2EF /* Shared */ = {
 			isa = PBXGroup;
 			children = (
@@ -1129,7 +1103,6 @@
 		5775CE8626E5DDDE00C6AFE3 /* Card */ = {
 			isa = PBXGroup;
 			children = (
-				3C579F6E27F4158C00840A3B /* Internal */,
 				5775CF7226E5E28400C6AFE3 /* AWXCardProvider.h */,
 				5775CF7626E5E28400C6AFE3 /* AWXCardProvider.m */,
 			);
@@ -1140,7 +1113,6 @@
 			isa = PBXGroup;
 			children = (
 				1829B8C3291B3B7000D0D2CA /* AWXCardProviderTests.m */,
-				D81C742E2F7E1974000EDC74 /* AWX3DSServiceTests.m */,
 			);
 			path = CardTests;
 			sourceTree = "<group>";
@@ -1413,6 +1385,7 @@
 				D8D36EEC2E5C5CB0005618D4 /* Palette.swift */,
 				D8D36E692E5C5CAC005618D4 /* UIViewController+Extensions.swift */,
 				D8C7C0012F4A000000000001 /* CardCVCViewController.swift */,
+				D8F974A12F80000100000003 /* ThreeDSViewController.swift */,
 			);
 			path = UI;
 			sourceTree = "<group>";
@@ -1425,6 +1398,7 @@
 				D8D36E6A2E5C5CAC005618D4 /* UI */,
 				D8D36E6B2E5C5CAC005618D4 /* ApplePayProvider.swift */,
 				D8D36E6C2E5C5CAC005618D4 /* CardProvider.swift */,
+				D8F974A12F80000100000001 /* ThreeDSActionProvider.swift */,
 				D8D36E5E2E5C5CAC005618D4 /* PaymentProvider.swift */,
 				D8344E042F5979BF0087BF54 /* PaymentUIContextProviding.swift */,
 				D8D36E6D2E5C5CAC005618D4 /* ErrorMessage.swift */,
@@ -1715,9 +1689,6 @@
 				184169DE29C4381500B02D96 /* NSData+Base64.h in Headers */,
 				184169DA29C4347800B02D96 /* UIColor+AWXTheme.h in Headers */,
 				18E0571929C9A7F20099388A /* AWXAPIErrorResponse+Update.h in Headers */,
-				D85042542DA79E650074BA7F /* AWX3DSService.h in Headers */,
-				D850425E2DA79E650074BA7F /* AWX3DSActionProvider.h in Headers */,
-				D85042562DA79E650074BA7F /* AWX3DSViewController.h in Headers */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -2121,12 +2092,6 @@
 				D85042872DA7A46D0074BA7F /* AWXPlaceDetails+PKContact.m in Sources */,
 				D85042882DA7A46D0074BA7F /* AWXApplePayProvider.h in Sources */,
 				D85042892DA7A46D0074BA7F /* AWXApplePayProvider.m in Sources */,
-				D850428A2DA7A46D0074BA7F /* AWX3DSService.h in Sources */,
-				D850428B2DA7A46D0074BA7F /* AWX3DSService.m in Sources */,
-				D850428C2DA7A46D0074BA7F /* AWX3DSViewController.h in Sources */,
-				D850428D2DA7A46D0074BA7F /* AWX3DSViewController.m in Sources */,
-				D85042942DA7A46D0074BA7F /* AWX3DSActionProvider.h in Sources */,
-				D85042952DA7A46D0074BA7F /* AWX3DSActionProvider.m in Sources */,
 				D85042982DA7A46D0074BA7F /* AWXCardProvider.h in Sources */,
 				D85042992DA7A46D0074BA7F /* AWXCardProvider.m in Sources */,
 				D85042A62DA7A46D0074BA7F /* AWXRedirectActionProvider.h in Sources */,
@@ -2238,7 +2203,6 @@
 				1862772129DFCC0E0002892A /* AWXUtilsTest.m in Sources */,
 				18D18C7A294222EC00E70DCD /* AWXDeviceTest.m in Sources */,
 				0829FD0E2431D3C200557DB2 /* AWXPaymentMethodTest.m in Sources */,
-				D81C742F2F7E1974000EDC74 /* AWX3DSServiceTests.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -2390,6 +2354,8 @@
 				D8FA4FC62EFA48D70010E912 /* Palette.swift in Sources */,
 				D8D36F362E5C5CB0005618D4 /* Font+Extensions.swift in Sources */,
 				D8C7C0012F4A000000000002 /* CardCVCViewController.swift in Sources */,
+				D8F974A12F80000100000002 /* ThreeDSActionProvider.swift in Sources */,
+				D8F974A12F80000100000004 /* ThreeDSViewController.swift in Sources */,
 				D8D36E732E5C5CAC005618D4 /* Array+Extensions.swift in Sources */,
 				D8D36E742E5C5CAC005618D4 /* AWXBrandType+Extensions.swift in Sources */,
 				D8D36E752E5C5CAC005618D4 /* AWXCard+Extensions.swift in Sources */,

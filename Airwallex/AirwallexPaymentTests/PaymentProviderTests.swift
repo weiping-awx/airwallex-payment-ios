@@ -108,8 +108,6 @@ class PaymentProviderTests: XCTestCase {
         XCTAssertNotNil(options)
         XCTAssertNotNil(options?.cardOptions)
         XCTAssertEqual(options?.cardOptions?.autoCapture, mockSession.autoCapture)
-        XCTAssertNotNil(options?.cardOptions?.threeDs)
-        XCTAssertEqual(options?.cardOptions?.threeDs?.returnURL, AWXThreeDSReturnURL)
     }
     
     func testCreatePaymentMethodOptionsForApplePay() {
@@ -179,7 +177,7 @@ class PaymentProviderTests: XCTestCase {
         XCTAssertNil(request.consentOptions)
     }
     
-    func testCreateConfirmIntentRequestWithConsent() async throws{
+    func testCreateConfirmIntentRequestWithConsent() async throws {
         // Create a provider
         let provider = PaymentProvider(
             delegate: mockDelegate,

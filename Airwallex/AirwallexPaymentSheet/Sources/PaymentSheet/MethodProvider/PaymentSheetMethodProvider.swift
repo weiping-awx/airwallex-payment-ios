@@ -106,7 +106,6 @@ private extension PaymentSheetMethodProvider {
         request.lang = language.rawValue
         request.pageNum = 0
         request.pageSize = 1000
-        request.flow = AWXPaymentMethodFlow.app.rawValue
         let response = try await apiClient.send(request) as! AWXGetPaymentMethodTypesResponse
         return response.items
     }

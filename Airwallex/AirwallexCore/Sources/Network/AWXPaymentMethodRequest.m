@@ -56,6 +56,12 @@
 
 @end
 
+@interface AWXGetPaymentMethodTypesRequest ()
+
+@property (nonatomic, copy, readwrite) NSString *flow;
+
+@end
+
 @implementation AWXGetPaymentMethodTypesRequest
 
 - (instancetype)init {
@@ -65,7 +71,7 @@
         self.pageNum = 0;
         self.pageSize = 10;
         self.resources = YES;
-        self.flow = AWXPaymentMethodFlowApp;
+        self.flow = @"inapp"; // TODO: temporarily hardcoded to this value, update to AWXPaymentMethodFlowApp when this API get fixed and support this value
     }
     return self;
 }

@@ -537,8 +537,8 @@
         "miniprog",
         "jsapi",
         "webqr",
-        "mweb",
-        "inapp"
+        "mobile_web",
+        "mobile_app"
       ],
       "transaction_currencies": [
         "CNY",
@@ -565,8 +565,8 @@
         "miniprog",
         "jsapi",
         "webqr",
-        "mweb",
-        "inapp"
+        "mobile_web",
+        "mobile_app"
       ],
       "transaction_currencies": [
         "CNY",

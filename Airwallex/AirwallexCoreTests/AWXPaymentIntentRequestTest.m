@@ -94,15 +94,10 @@
 
     // Get parameters
     NSDictionary *parameters = request.parameters;
+    XCTAssertEqualObjects(parameters[@"payment_consent_id"], @"cst_987654");
 
-    // Verify payment_consent_reference is included instead of payment_method
-    XCTAssertNil(parameters[@"payment_method"]);
-    XCTAssertNotNil(parameters[@"payment_consent_reference"]);
-
-    // Check payment_consent_reference structure
-    NSDictionary *consentRef = parameters[@"payment_consent_reference"];
-    XCTAssertEqualObjects(consentRef[@"id"], @"cst_987654");
-    XCTAssertEqualObjects(consentRef[@"cvc"], @"123");
+    XCTAssertNotNil(parameters[@"payment_method"]);
+    XCTAssertEqualObjects(parameters[@"payment_method"][@"card"][@"cvc"], @"123");
 }
 
 - (void)testConfirmRequestWithConsentOptions {

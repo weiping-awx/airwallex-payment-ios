@@ -96,8 +96,8 @@
     AWXProviderDelegateSpy *delegate = [AWXProviderDelegateSpy new];
     AWXRedirectActionProvider *provider = [[AWXRedirectActionProvider alloc] initWithDelegate:delegate session:[AWXOneOffSession new]];
 
-    [provider confirmPaymentIntentWithPaymentMethodName:@"paypal" additionalInfo:@{@"name": @"John"} flow:AWXPaymentMethodFlowWeb];
-    NSDictionary *dict = @{@"name": @"John", @"flow": @"mweb", @"os_type": @"ios"};
+    [provider confirmPaymentIntentWithPaymentMethodName:@"paypal" additionalInfo:@{@"name": @"John"} flow:AWXPaymentMethodFlowApp];
+    NSDictionary *dict = @{@"name": @"John", @"flow": @"mobile_app", @"os_type": @"ios"};
     OCMVerify(times(1), [client send:[OCMArg checkWithBlock:^BOOL(id obj) {
                                     AWXConfirmPaymentIntentRequest *request = obj;
                                     XCTAssertEqualObjects(request.paymentMethod.type, @"paypal");

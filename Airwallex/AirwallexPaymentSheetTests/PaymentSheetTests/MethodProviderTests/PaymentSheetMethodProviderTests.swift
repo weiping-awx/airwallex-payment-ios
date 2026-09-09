@@ -35,7 +35,7 @@ import XCTest
         clientConfiguration.sessionConfiguration = sessionConfiguration
         mockAPIClient = AWXAPIClient(configuration: clientConfiguration)
         
-        let mockURL = URL(string: "https://api-demo.airwallex.com/api/v1/pa/config/payment_method_types/card?flow=inapp&transaction_mode=oneoff")!
+        let mockURL = URL(string: "https://api-demo.airwallex.com/api/v1/pa/config/payment_method_types/card?flow=mobile_app&transaction_mode=oneoff")!
         mockSuccessResponse = HTTPURLResponse(
             url: mockURL,
             statusCode: 200,

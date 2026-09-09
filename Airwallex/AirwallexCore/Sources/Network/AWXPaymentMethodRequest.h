@@ -101,7 +101,7 @@ NS_ASSUME_NONNULL_BEGIN
 /**
  Filter payment methods for a specific flow. Defaults to inapp.
  */
-@property (nonatomic, copy, nullable) NSString *flow;
+@property (nonatomic, readonly) NSString *flow;
 
 @end
 

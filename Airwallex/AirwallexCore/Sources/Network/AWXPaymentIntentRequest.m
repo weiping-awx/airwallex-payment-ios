@@ -40,12 +40,8 @@
         // object. `triggered_by` must NOT be sent here — the backend only accepts it together
         // with a `payment_method.id` (the consent-creation path), and rejects it otherwise.
         parameters[@"payment_consent_id"] = self.paymentConsent.Id;
-        if (self.paymentMethod) {
-            parameters[@"payment_method"] = self.paymentMethod.encodeToJSON;
-        }
-    } else {
-        parameters[@"payment_method"] = self.paymentMethod.encodeToJSON;
     }
+    parameters[@"payment_method"] = self.paymentMethod.encodeToJSON;
 
     if (self.options) {
         parameters[@"payment_method_options"] = self.options.encodeToJSON;

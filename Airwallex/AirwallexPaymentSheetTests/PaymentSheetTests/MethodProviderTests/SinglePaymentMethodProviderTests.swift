@@ -34,7 +34,7 @@ import XCTest
         mockAPIClient = AWXAPIClient(configuration: clientConfiguration)
         mockSession = AWXOneOffSession()
         
-        let mockURL = URL(string: "https://api-demo.airwallex.com/api/v1/pa/config/payment_method_types/card?flow=inapp&transaction_mode=oneoff")!
+        let mockURL = URL(string: "https://api-demo.airwallex.com/api/v1/pa/config/payment_method_types/card?flow=mobile_app&transaction_mode=oneoff")!
         mockSuccessResponse = HTTPURLResponse(
             url: mockURL,
             statusCode: 200,
@@ -173,7 +173,7 @@ import XCTest
 
     func testFetchOnlineBankingPaymentMethod() async {
         let onlineBankingData = Bundle.dataOfFile("method_type_online_banking")!
-        let mockURL = URL(string: "https://api-demo.airwallex.com/api/v1/pa/config/payment_method_types/online_banking?flow=inapp&transaction_mode=oneoff")!
+        let mockURL = URL(string: "https://api-demo.airwallex.com/api/v1/pa/config/payment_method_types/online_banking?flow=mobile_app&transaction_mode=oneoff")!
         let onlineBankingSuccessResponse = HTTPURLResponse(
             url: mockURL,
             statusCode: 200,
