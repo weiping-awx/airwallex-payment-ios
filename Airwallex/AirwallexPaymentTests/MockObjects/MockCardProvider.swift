@@ -22,7 +22,7 @@ class MockCardProvider: AWXDefaultProvider, CardProviderProtocol {
     var lastConsentIdUsed: String?
     
     init(delegate: AWXProviderDelegate,
-         session: AWXSession,
+         session: Session,
          methodType: AWXPaymentMethodType? = nil,
          shouldSucceed: Bool = true) {
         self.shouldSucceed = shouldSucceed

@@ -15,9 +15,13 @@
 NS_ASSUME_NONNULL_BEGIN
 
 /**
- `AWXSession` is the base session.
+ `AWXSession` describes a payment session.
+
+ The SDK provides a concrete implementation (`AirwallexPayment.Session`). Merchants should
+ construct `Session` and pass it into the public payment APIs rather than conforming to
+ this protocol themselves.
  */
-@interface AWXSession : NSObject
+@protocol AWXSession<NSObject>
 
 /**
  The country code.
@@ -75,151 +79,55 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic) BOOL hidePaymentConsents;
 
 /**
+ The payment intent to handle, if one has already been created.
+ */
+@property (nonatomic, readonly, nullable) AWXPaymentIntent *paymentIntent;
+
+/**
+ Only applicable when payment_method.type is card. If true the payment will be captured immediately after authorization succeeds.
+ Default: YES
+ */
+@property (nonatomic, readonly) BOOL autoCapture;
+
+/**
  Return transaction mode.
  */
-- (NSString *)transactionMode;
+@property (nonatomic, readonly) NSString *transactionMode;
 
-@end
+/**
+ Return customer id
+ */
+@property (nonatomic, readonly, nullable) NSString *customerId;
 
-@interface AWXSession (Utils)
+/**
+ Return currency
+ */
+@property (nonatomic, readonly) NSString *currency;
+
+/**
+ The total amount
+ */
+@property (nonatomic, readonly) NSDecimalNumber *amount;
+
+/**
+ Return payment intent id
+ */
+@property (nonatomic, readonly, nullable) NSString *paymentIntentId;
+
+/**
+ Next trigger by. Used for recurring payments.
+ */
+@property (nonatomic, readonly) AirwallexNextTriggerByType nextTriggerByType;
+
+/**
+ Merchant trigger reason. Used for recurring payments.
+ */
+@property (nonatomic, readonly) AirwallexMerchantTriggerReason merchantTriggerReason;
 
 /**
  Update payment intent id.
  */
 - (void)updateInitialPaymentIntentId:(NSString *)initialPaymentIntentId;
-
-/**
- Return all of customer payment consents
- */
-- (NSArray *)customerPaymentConsents __deprecated;
-
-/**
- Return all of customer payment methods
- */
-- (NSArray *)customerPaymentMethods __deprecated;
-
-/**
- Return customer id
- */
-- (nullable NSString *)customerId;
-
-/**
- Return currency
- */
-- (NSString *)currency;
-
-/**
- The total amount
- */
-- (NSDecimalNumber *)amount;
-
-/**
- Return payment intent id
- */
-- (nullable NSString *)paymentIntentId;
-
-/**
- Return whether it requres CVC.
- */
-- (BOOL)requiresCVC __deprecated_msg("requiresCVC will be determined by consent returned by server (numberType), passing requiresCVC as a parameter is no longer needed");
-
-- (nullable NSString *)validateData;
-
-@end
-
-/**
- `AWXOneOffSession` is the session used for one-off payment.
- */
-__deprecated_msg("Will be removed in next major version release, use AirwallexPayment.Session instead")
-    @interface AWXOneOffSession : AWXSession
-
-/**
- The payment intent to handle.
- */
-@property (nonatomic, strong, nullable) AWXPaymentIntent *paymentIntent;
-
-/**
- Only applicable when payment_method.type is card. If true the payment will be captured immediately after authorization succeeds.
- Default: YES
- */
-@property (nonatomic) BOOL autoCapture;
-
-/// Indicates whether card saving is enabled by default. Defaults to YES.
-@property (nonatomic, assign) BOOL autoSaveCardForFuturePayments;
-
-@end
-
-/**
- `AWXRecurringSession` is the session used for recurring.
- */
-__deprecated_msg("Will be removed in next major version release, use AirwallexPayment.Session instead")
-    @interface AWXRecurringSession : AWXSession
-
-/**
- Payment amount. This is the order amount you would like to charge your customer.
- */
-@property (nonatomic, copy) NSDecimalNumber *amount;
-
-/**
- Currency.
- */
-@property (nonatomic, copy) NSString *currency;
-
-/**
- The customer who is paying for this payment intent.
- */
-@property (nonatomic, copy, nullable) NSString *customerId;
-
-/**
- Next trigger by.
- */
-@property (nonatomic) AirwallexNextTriggerByType nextTriggerByType;
-
-/**
- Only applicable when next_triggered_by is customer and the payment_method.type is card. If true, the customer must provide cvc for the subsequent payment with this PaymentConsent.
- Default: NO
- */
-@property (nonatomic) BOOL requiresCVC __deprecated_msg("requiresCVC will be determined by consent returned by server (numberType), passing requiresCVC as a parameter is no longer needed");
-
-/**
- Merchant trigger reason
- */
-@property (nonatomic) AirwallexMerchantTriggerReason merchantTriggerReason;
-
-@end
-
-/**
- `AWXRecurringWithIntentSession` is the session used for recurring with intent.
- */
-__deprecated_msg("Will be removed in next major version release, use AirwallexPayment.Session instead")
-    @interface AWXRecurringWithIntentSession : AWXSession
-
-/**
- The payment intent to handle.
- */
-@property (nonatomic, strong, nullable) AWXPaymentIntent *paymentIntent;
-
-/**
- Next trigger by.
- */
-@property (nonatomic) AirwallexNextTriggerByType nextTriggerByType;
-
-/**
- Only applicable when next_triggered_by is customer and the payment_method.type is card. If true, the customer must provide cvc for the subsequent payment with this PaymentConsent.
- Default: NO
- */
-@property (nonatomic) BOOL requiresCVC __deprecated_msg("requiresCVC will be determined by consent returned by server (numberType), passing requiresCVC as a parameter is no longer needed");
-
-/**
- Only applicable when payment_method.type is card. If true the payment will be captured immediately after authorization succeeds.
- Default: YES
- */
-@property (nonatomic) BOOL autoCapture;
-
-/**
- Merchant trigger reason
- */
-@property (nonatomic) AirwallexMerchantTriggerReason merchantTriggerReason;
 
 @end
 

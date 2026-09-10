@@ -94,7 +94,7 @@ class ThreeDSActionProvider: AWXDefaultActionProvider {
     /// Fetches the finalised PaymentIntent so the provider can report the terminal status.
     func retrieveIntent() {
         let request = RetrieveConfirmIntentRequest()
-        request.intentId = session.paymentIntentId() ?? ""
+        request.intentId = session.paymentIntentId ?? ""
         apiClient.send(request) { [weak self] response, error in
             guard let self else { return }
             if let error {

@@ -29,7 +29,6 @@
     parameters[@"request_id"] = self.requestId;
     parameters[@"customer_id"] = self.customerId;
     parameters[@"currency"] = self.currency;
-    parameters[@"requires_cvc"] = [NSNumber numberWithBool:self.requiresCVC];
     parameters[@"next_triggered_by"] = FormatNextTriggerByType(self.nextTriggerByType);
     NSString *merchantTriggerReasonString = FormatMerchantTriggerReason(self.merchantTriggerReason);
     if (merchantTriggerReasonString) {

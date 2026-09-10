@@ -11,7 +11,7 @@
 
 @interface AWXNextActionHandler ()
 
-@property (nonatomic, strong, readonly) AWXSession *session;
+@property (nonatomic, strong, readonly) id<AWXSession> session;
 
 @property (nonatomic, weak, readonly) id<AWXProviderDelegate> delegate;
 
@@ -21,7 +21,7 @@
 
 @implementation AWXNextActionHandler
 
-- (instancetype)initWithDelegate:(id<AWXProviderDelegate>)delegate session:(AWXSession *)session {
+- (instancetype)initWithDelegate:(id<AWXProviderDelegate>)delegate session:(id<AWXSession>)session {
     self = [super init];
     if (self) {
         _delegate = delegate;

@@ -108,7 +108,7 @@
 - (void)testBindSession {
     AWXAnalyticsLogger *logger = [AWXAnalyticsLogger new];
 
-    id mockSession = OCMClassMock([AWXSession class]);
+    id mockSession = OCMProtocolMock(@protocol(AWXSession));
     OCMStub([mockSession paymentIntentId]).andReturn(@"test_intent_id");
 
     NSDictionary *additionalInfo = @{
@@ -136,7 +136,7 @@
 - (void)testBindSessionWithNilPaymentIntentId {
     AWXAnalyticsLogger *logger = [AWXAnalyticsLogger new];
 
-    id mockSession = OCMClassMock([AWXSession class]);
+    id mockSession = OCMProtocolMock(@protocol(AWXSession));
     OCMStub([mockSession paymentIntentId]).andReturn(nil);
 
     NSDictionary *additionalInfo = @{@"launchType": @"component"};
@@ -174,7 +174,7 @@
 - (void)testLogPageViewWithBoundSession {
     AWXAnalyticsLogger *logger = [AWXAnalyticsLogger new];
 
-    id mockSession = OCMClassMock([AWXSession class]);
+    id mockSession = OCMProtocolMock(@protocol(AWXSession));
     OCMStub([mockSession paymentIntentId]).andReturn(@"intent_123");
 
     NSDictionary *sessionInfo = @{@"expressCheckout": @YES};
@@ -194,7 +194,7 @@
 - (void)testLogPaymentMethodViewWithBoundSession {
     AWXAnalyticsLogger *logger = [AWXAnalyticsLogger new];
 
-    id mockSession = OCMClassMock([AWXSession class]);
+    id mockSession = OCMProtocolMock(@protocol(AWXSession));
     OCMStub([mockSession paymentIntentId]).andReturn(@"intent_456");
 
     NSDictionary *sessionInfo = @{@"layout": @"accordion"};
@@ -213,7 +213,7 @@
 - (void)testLogErrorWithBoundSession {
     AWXAnalyticsLogger *logger = [AWXAnalyticsLogger new];
 
-    id mockSession = OCMClassMock([AWXSession class]);
+    id mockSession = OCMProtocolMock(@protocol(AWXSession));
     OCMStub([mockSession paymentIntentId]).andReturn(@"intent_789");
 
     NSDictionary *sessionInfo = @{@"transactionMode": @"recurring"};
@@ -261,7 +261,7 @@
 - (void)testBindSessionResetsAdditionalInfo {
     AWXAnalyticsLogger *logger = [AWXAnalyticsLogger new];
 
-    id mockSession = OCMClassMock([AWXSession class]);
+    id mockSession = OCMProtocolMock(@protocol(AWXSession));
     OCMStub([mockSession paymentIntentId]).andReturn(@"intent_123");
 
     // First bind with some additional info

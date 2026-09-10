@@ -55,7 +55,7 @@ protocol PaymentSessionHandlerFactory {
     ///   - paymentUIContext: The UI context for the payment flow.
     /// - Returns: A new payment session handler instance.
     func createHandler(
-        session: AWXSession,
+        session: Session,
         methodType: AWXPaymentMethodType?,
         paymentUIContext: any PaymentUIContextProviding
     ) -> PaymentSessionHandlerProtocol
@@ -67,7 +67,7 @@ protocol PaymentSessionHandlerFactory {
 @MainActor
 final class DefaultPaymentSessionHandlerFactory: PaymentSessionHandlerFactory {
     func createHandler(
-        session: AWXSession,
+        session: Session,
         methodType: AWXPaymentMethodType?,
         paymentUIContext: any PaymentUIContextProviding
     ) -> PaymentSessionHandlerProtocol {

@@ -19,7 +19,6 @@
     intent.status = json[@"status"];
     intent.nextTriggeredBy = json[@"next_triggered_by"];
     intent.merchantTriggerReason = json[@"merchant_trigger_reason"];
-    intent.requiresCVC = [json[@"requires_cvc"] boolValue];
     NSDictionary *paymentMethod = json[@"payment_method"];
     if (paymentMethod) {
         intent.paymentMethod = [AWXPaymentMethod decodeFromJSON:paymentMethod];

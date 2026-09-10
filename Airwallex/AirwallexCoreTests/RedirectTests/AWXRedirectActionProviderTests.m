@@ -12,6 +12,7 @@
 #import "AWXProviderDelegateSpy.h"
 #import "AWXRedirectActionProvider.h"
 #import "AWXSession.h"
+#import "AWXTestUtils.h"
 #import <OCMock/OCMock.h>
 #import <XCTest/XCTest.h>
 
@@ -38,7 +39,7 @@
     OCMStub([_app openURL:[OCMArg any] options:[OCMArg any] completionHandler:([OCMArg invokeBlockWithArgs:@YES, nil])]);
 
     AWXProviderDelegateSpy *delegate = [AWXProviderDelegateSpy new];
-    AWXRedirectActionProvider *provider = [[AWXRedirectActionProvider alloc] initWithDelegate:delegate session:[AWXOneOffSession new]];
+    AWXRedirectActionProvider *provider = [[AWXRedirectActionProvider alloc] initWithDelegate:delegate session:[AWXFakeSession oneOffSession]];
     AWXConfirmPaymentNextAction *nextAction = [AWXConfirmPaymentNextAction decodeFromJSON:[self testDictionary]];
 
     [provider handleNextAction:nextAction];
@@ -49,7 +50,7 @@
     OCMStub([_app openURL:[OCMArg any] options:[OCMArg any] completionHandler:([OCMArg invokeBlockWithArgs:@NO, nil])]);
 
     AWXProviderDelegateSpy *delegate = [AWXProviderDelegateSpy new];
-    AWXRedirectActionProvider *provider = [[AWXRedirectActionProvider alloc] initWithDelegate:delegate session:[AWXOneOffSession new]];
+    AWXRedirectActionProvider *provider = [[AWXRedirectActionProvider alloc] initWithDelegate:delegate session:[AWXFakeSession oneOffSession]];
     AWXConfirmPaymentNextAction *nextAction = [AWXConfirmPaymentNextAction decodeFromJSON:[self testDictionary]];
 
     [provider handleNextAction:nextAction];
@@ -72,7 +73,7 @@
         completionHandler:([OCMArg invokeBlockWithArgs:@YES, nil])]);
 
     AWXProviderDelegateSpy *delegate = [AWXProviderDelegateSpy new];
-    AWXRedirectActionProvider *provider = [[AWXRedirectActionProvider alloc] initWithDelegate:delegate session:[AWXOneOffSession new]];
+    AWXRedirectActionProvider *provider = [[AWXRedirectActionProvider alloc] initWithDelegate:delegate session:[AWXFakeSession oneOffSession]];
     AWXConfirmPaymentNextAction *nextAction = [AWXConfirmPaymentNextAction decodeFromJSON:@{@"url": @"http://abc.net", @"fallback_url": @"http://example.com"}];
 
     [provider handleNextAction:nextAction];
@@ -83,7 +84,7 @@
     OCMStub([_app openURL:[OCMArg any] options:[OCMArg any] completionHandler:([OCMArg invokeBlockWithArgs:@NO, nil])]);
 
     AWXProviderDelegateSpy *delegate = [AWXProviderDelegateSpy new];
-    AWXRedirectActionProvider *provider = [[AWXRedirectActionProvider alloc] initWithDelegate:delegate session:[AWXOneOffSession new]];
+    AWXRedirectActionProvider *provider = [[AWXRedirectActionProvider alloc] initWithDelegate:delegate session:[AWXFakeSession oneOffSession]];
     AWXConfirmPaymentNextAction *nextAction = [AWXConfirmPaymentNextAction decodeFromJSON:@{@"url": @"http://abc.net", @"fallback_url": @"http://example.com"}];
 
     [provider handleNextAction:nextAction];
@@ -94,7 +95,7 @@
     AWXAPIClient *client = [self mockAPIClient];
 
     AWXProviderDelegateSpy *delegate = [AWXProviderDelegateSpy new];
-    AWXRedirectActionProvider *provider = [[AWXRedirectActionProvider alloc] initWithDelegate:delegate session:[AWXOneOffSession new]];
+    AWXRedirectActionProvider *provider = [[AWXRedirectActionProvider alloc] initWithDelegate:delegate session:[AWXFakeSession oneOffSession]];
 
     [provider confirmPaymentIntentWithPaymentMethodName:@"paypal" additionalInfo:@{@"name": @"John"} flow:AWXPaymentMethodFlowApp];
     NSDictionary *dict = @{@"name": @"John", @"flow": @"mobile_app", @"os_type": @"ios"};
@@ -109,7 +110,7 @@
 
 - (void)testConfirmPaymentIntentWithPaymentMethodNameVariations {
     AWXProviderDelegateSpy *delegate = [AWXProviderDelegateSpy new];
-    AWXRedirectActionProvider *provider = [[AWXRedirectActionProvider alloc] initWithDelegate:delegate session:[AWXOneOffSession new]];
+    AWXRedirectActionProvider *provider = [[AWXRedirectActionProvider alloc] initWithDelegate:delegate session:[AWXFakeSession oneOffSession]];
     NSString *expectedPaymentMethodName = @"TestMethodName";
     id paymentClassMock = OCMPartialMock(provider);
     OCMStub([paymentClassMock confirmPaymentIntentWithPaymentMethod:[OCMArg any] paymentConsent:[OCMArg any] flow:[OCMArg any]]);

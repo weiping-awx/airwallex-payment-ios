@@ -26,16 +26,14 @@ class MockMethodProvider: PaymentMethodProvider {
         return client
     }()
     
-    var session: AWXSession = {
-        let session = AWXOneOffSession()
-        session.countryCode = "AU"
-        session.paymentIntent = AWXPaymentIntent()
-        session.paymentIntent?.clientSecret = "client_secret"
-        session.paymentIntent?.id = "intent_id"
-        session.paymentIntent?.customerId = "customer_id"
-        session.paymentIntent?.amount = NSDecimalNumber(value: 1)
-        session.paymentIntent?.currency = "AUD"
-        return session
+    var session: Session = {
+        let intent = AWXPaymentIntent()
+        intent.clientSecret = "client_secret"
+        intent.id = "intent_id"
+        intent.customerId = "customer_id"
+        intent.amount = NSDecimalNumber(value: 1)
+        intent.currency = "AUD"
+        return Session(paymentIntent: intent, countryCode: "AU")
     }()
 
     var language: AWXPaymentLanguage = .english

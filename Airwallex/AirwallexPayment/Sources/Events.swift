@@ -33,7 +33,6 @@ package enum AnalyticEvent {
         case layout // tab, accordion, none
         case transactionMode // oneoff, recurring
         case showsApplePayAsPrimaryButton // boolean value
-        case legacyConsentFlow // true
     }
     
     package enum PageView: String {
@@ -151,17 +150,13 @@ package extension AnalyticsLogger {
     }
 
     static func buildSessionLevelInfo(
-        session: AWXSession,
+        session: Session,
         extraInfo: [AnalyticEvent.Fields: Any]?
     ) -> [String: Any] {
         var dictionary: [AnalyticEvent.Fields: Any] = [
             .expressCheckout: session.isExpressCheckout,
-            .transactionMode: session.transactionMode()
+            .transactionMode: session.transactionMode
         ]
-        if session.transactionMode() == AWXPaymentTransactionModeRecurring,
-           session is AWXRecurringSession || session.amount() == 0 {
-            dictionary[.legacyConsentFlow] = true
-        }
         if let extraInfo {
             dictionary.merge(extraInfo, uniquingKeysWith: { _, new in new })
         }
@@ -171,7 +166,7 @@ package extension AnalyticsLogger {
     }
 
     static func bindSession(
-        session: AWXSession,
+        session: Session,
         extraInfo: [AnalyticEvent.Fields: Any]? = nil
     ) {
         let processedInfo = buildSessionLevelInfo(session: session, extraInfo: extraInfo)

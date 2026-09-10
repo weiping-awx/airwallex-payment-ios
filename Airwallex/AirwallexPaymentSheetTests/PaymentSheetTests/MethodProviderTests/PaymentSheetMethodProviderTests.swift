@@ -21,7 +21,7 @@ import XCTest
     var mockAPIClient: AWXAPIClient!
     var mockMethodTypesData: Data!
     var mockConsentsData: Data!
-    var mockOneOffSession: AWXOneOffSession!
+    var mockOneOffSession: Session!
     var mockPaymentIntent: AWXPaymentIntent!
     var updates: [PaymentMethodProviderUpdateType]!
     var cancellable: AnyCancellable?
@@ -52,7 +52,13 @@ import XCTest
         mockMethodTypesData = Bundle.dataOfFile("method_types")!
         mockConsentsData = Bundle.dataOfFile("payment_consents")!
         
-        mockOneOffSession = AWXOneOffSession()
+        mockPaymentIntent = AWXPaymentIntent()
+        mockPaymentIntent.id = "intent_id"
+        mockPaymentIntent.customerId = nil
+        mockPaymentIntent.clientSecret = "client_secret"
+        mockPaymentIntent.amount = NSDecimalNumber(value: 1)
+        mockPaymentIntent.currency = "AUD"
+        mockOneOffSession = Session(paymentIntent: mockPaymentIntent, countryCode: "AU")
         provider = PaymentSheetMethodProvider(
             session: mockOneOffSession,
             apiClient: mockAPIClient
@@ -61,11 +67,6 @@ import XCTest
         cancellable = provider.updatePublisher.sink { [weak self] update in
             self?.updates.append(update)
         }
-        
-        mockPaymentIntent = AWXPaymentIntent()
-        mockPaymentIntent.id = "intent_id"
-        mockPaymentIntent.customerId = "customer_id"
-        mockPaymentIntent.clientSecret = "client_secret"
     }
     
     override func tearDown() {
@@ -89,8 +90,8 @@ import XCTest
         XCTAssertEqual(provider.selectedMethod?.name, provider.methods.first { $0.name != AWXApplePayKey }?.name)
         XCTAssertEqual(provider.consents.count, 0)// no paymentIntent
         XCTAssertEqual(provider.session, mockOneOffSession)
-        XCTAssertEqual(provider.selectedMethod?.transactionMode, mockOneOffSession.transactionMode())
-        XCTAssertEqual(provider.selectedMethod?.transactionMode, provider.session.transactionMode())
+        XCTAssertEqual(provider.selectedMethod?.transactionMode, mockOneOffSession.transactionMode)
+        XCTAssertEqual(provider.selectedMethod?.transactionMode, provider.session.transactionMode)
         XCTAssertFalse(provider.isApplePayAvailable)
         XCTAssertNil(provider.applePayMethodType)
 
@@ -109,12 +110,12 @@ import XCTest
     }
     
     func testFetchPaymentConsents() async throws {
+        mockPaymentIntent.customerId = "customer_id"
         let mockConsentsData = Bundle.dataOfFile("payment_consents_mix")!
         MockURLProtocol.mockResponseMap = [
             AWXGetPaymentMethodTypesRequest().path(): (mockMethodTypesData, mockSuccessResponse, nil),
             AWXGetPaymentConsentsRequest().path(): (mockConsentsData, mockSuccessResponse, nil)
         ]
-        mockOneOffSession.paymentIntent = mockPaymentIntent
         do {
             try await provider.getPaymentMethodTypes()
         } catch {
@@ -161,8 +162,8 @@ import XCTest
     }
     
     func testMethodFilterOnSession() async {
+        mockPaymentIntent.customerId = "customer_id"
         mockOneOffSession.paymentMethods = ["alipaycn", "alipayhk", "card"]
-        mockOneOffSession.paymentIntent = mockPaymentIntent
         MockURLProtocol.mockResponseMap = [
             AWXGetPaymentMethodTypesRequest().path(): (mockMethodTypesData, mockSuccessResponse, nil),
             AWXGetPaymentConsentsRequest().path(): (mockConsentsData, mockSuccessResponse, nil)
@@ -213,8 +214,8 @@ import XCTest
         XCTAssertEqual(provider.selectedMethod?.name, provider.methods.first { $0.name != AWXApplePayKey }?.name)
         XCTAssertEqual(provider.consents.count, 0)
         XCTAssertEqual(provider.session, mockOneOffSession)
-        XCTAssertEqual(provider.selectedMethod?.transactionMode, mockOneOffSession.transactionMode())
-        XCTAssertEqual(provider.selectedMethod?.transactionMode, provider.session.transactionMode())
+        XCTAssertEqual(provider.selectedMethod?.transactionMode, mockOneOffSession.transactionMode)
+        XCTAssertEqual(provider.selectedMethod?.transactionMode, provider.session.transactionMode)
         XCTAssertTrue(provider.isApplePayAvailable)
         XCTAssertNotNil(provider.applePayMethodType)
 
@@ -226,12 +227,12 @@ import XCTest
     }
     
     func testFetchPaymentMethodWithApplePayOptionsAndCustomerId() async {
+        mockPaymentIntent.customerId = "customer_id"
         MockURLProtocol.mockResponseMap = [
             AWXGetPaymentMethodTypesRequest().path(): (mockMethodTypesData, mockSuccessResponse, nil),
             AWXGetPaymentConsentsRequest().path(): (mockConsentsData, mockSuccessResponse, nil)
         ]
         mockOneOffSession.applePayOptions = AWXApplePayOptions(merchantIdentifier: "123")
-        mockOneOffSession.paymentIntent = mockPaymentIntent
         do {
             try await provider.getPaymentMethodTypes()
         } catch {
@@ -242,8 +243,8 @@ import XCTest
         XCTAssertEqual(provider.selectedMethod?.name, provider.methods.first { $0.name != AWXApplePayKey }?.name)
         XCTAssertEqual(provider.consents.count, 2)
         XCTAssertEqual(provider.session, mockOneOffSession)
-        XCTAssertEqual(provider.selectedMethod?.transactionMode, mockOneOffSession.transactionMode())
-        XCTAssertEqual(provider.selectedMethod?.transactionMode, provider.session.transactionMode())
+        XCTAssertEqual(provider.selectedMethod?.transactionMode, mockOneOffSession.transactionMode)
+        XCTAssertEqual(provider.selectedMethod?.transactionMode, provider.session.transactionMode)
         XCTAssertTrue(provider.isApplePayAvailable)
         XCTAssertNotNil(provider.applePayMethodType)
 
@@ -256,7 +257,6 @@ import XCTest
     
     func testFetchPaymentConsentsWithEmptyCustomerId() async {
         mockPaymentIntent.customerId = ""
-        mockOneOffSession.paymentIntent = mockPaymentIntent
         MockURLProtocol.mockResponseMap = [
             AWXGetPaymentMethodTypesRequest().path(): (mockMethodTypesData, mockSuccessResponse, nil),
             AWXGetPaymentConsentsRequest().path(): (mockConsentsData, mockSuccessResponse, nil)

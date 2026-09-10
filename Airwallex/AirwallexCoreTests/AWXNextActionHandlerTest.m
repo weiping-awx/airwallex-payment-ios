@@ -10,6 +10,7 @@
 #import "AWXDefaultActionProvider.h"
 #import "AWXProviderDelegateSpy.h"
 #import "AWXSession.h"
+#import "AWXTestUtils.h"
 #import <OCMock/OCMock.h>
 #import <XCTest/XCTest.h>
 
@@ -26,7 +27,7 @@
     OCMStub([mockProvider alloc]).andReturn(mockProvider);
 
     AWXProviderDelegateSpy *spy = [AWXProviderDelegateSpy new];
-    AWXOneOffSession *session = [AWXOneOffSession new];
+    AWXFakeSession *session = [AWXFakeSession oneOffSession];
     NSDictionary *dict = [NSDictionary dictionaryWithObjectsAndKeys:@"next", @"type", nil];
     AWXConfirmPaymentNextAction *nextAction = [AWXConfirmPaymentNextAction decodeFromJSON:dict];
 
@@ -39,7 +40,7 @@
     AWXProviderDelegateSpy *delegate = [AWXProviderDelegateSpy new];
     id mockViewController = OCMClassMock([UIViewController class]);
     delegate.hostVC = mockViewController;
-    AWXOneOffSession *session = [AWXOneOffSession new];
+    AWXFakeSession *session = [AWXFakeSession oneOffSession];
     NSDictionary *dict = [NSDictionary dictionaryWithObjectsAndKeys:@"call_sdk", @"type", nil];
     AWXConfirmPaymentNextAction *nextAction = [AWXConfirmPaymentNextAction decodeFromJSON:dict];
 

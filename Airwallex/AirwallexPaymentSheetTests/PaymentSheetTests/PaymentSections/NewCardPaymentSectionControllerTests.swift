@@ -104,9 +104,7 @@ class NewCardPaymentSectionControllerTests: BasePaymentSectionControllerTests {
     }
     
     func testSaveCardToggle_OneOff() {
-        let session = AWXOneOffSession()
-        session.paymentIntent = AWXPaymentIntent()
-        session.paymentIntent?.customerId = "customer_id"
+        let session = TestSessionFactory.session()
         session.requiredBillingContactFields = []
         mockMethodProvider.session = session
         
@@ -124,8 +122,7 @@ class NewCardPaymentSectionControllerTests: BasePaymentSectionControllerTests {
     }
     
     func testSaveCardToggle_OneOff_noCustomerId() {
-        let session = AWXOneOffSession()
-        session.paymentIntent = AWXPaymentIntent()
+        let session = TestSessionFactory.session(paymentIntent: TestSessionFactory.paymentIntent(customerId: nil))
         session.requiredBillingContactFields = []
         mockMethodProvider.session = session
     
@@ -137,11 +134,8 @@ class NewCardPaymentSectionControllerTests: BasePaymentSectionControllerTests {
     }
     
     func testSaveCardToggle_OneOff_disableAutoSave() {
-        let session = AWXOneOffSession()
-        session.paymentIntent = AWXPaymentIntent()
-        session.paymentIntent?.customerId = "customer_id"
+        let session = TestSessionFactory.session(autoSaveCardForFuturePayments: false)
         session.requiredBillingContactFields = []
-        session.autoSaveCardForFuturePayments = false
         mockMethodProvider.session = session
         mockManager.performUpdates()
         mockViewController.view.layoutIfNeeded()
@@ -157,8 +151,7 @@ class NewCardPaymentSectionControllerTests: BasePaymentSectionControllerTests {
     }
     
     func testSaveCardToggle_RecurringSession() {
-        let session = AWXRecurringSession()
-        session.setCustomerId("customer_id")
+        let session = TestSessionFactory.recurringSession()
         mockMethodProvider.session = session
         mockManager.performUpdates()
         mockViewController.view.layoutIfNeeded()
@@ -168,11 +161,9 @@ class NewCardPaymentSectionControllerTests: BasePaymentSectionControllerTests {
     }
     
     func testSaveCardToggle_RecurringWithIntentSession() {
-        let session = AWXRecurringWithIntentSession()
-        session.paymentIntent = AWXPaymentIntent()
-        session.paymentIntent?.id = "intent_id"
-        session.paymentIntent?.clientSecret = "client_secret"
-        session.paymentIntent?.customerId = "customer_id"
+        let session = TestSessionFactory.session(
+            paymentConsentOptions: PaymentConsentOptions(nextTriggeredBy: .customerType)
+        )
         mockMethodProvider.session = session
         mockManager.performUpdates()
         mockViewController.view.layoutIfNeeded()
@@ -182,9 +173,7 @@ class NewCardPaymentSectionControllerTests: BasePaymentSectionControllerTests {
     }
     
     func testSaveCardToggle_toggleUnionPay() {
-        let session = AWXOneOffSession()
-        session.paymentIntent = AWXPaymentIntent()
-        session.paymentIntent?.customerId = "customer_id"
+        let session = TestSessionFactory.session()
         session.requiredBillingContactFields = []
         mockMethodProvider.session = session
         mockManager.performUpdates()
@@ -366,11 +355,8 @@ class NewCardPaymentSectionControllerTests: BasePaymentSectionControllerTests {
     func testCheckout_ValidCard_PassesCorrectSaveCardFlag() {
         let mockFactory = mockSectionProvider.configureMockHandlerFactory()
 
-        let session = AWXOneOffSession()
-        session.paymentIntent = AWXPaymentIntent()
-        session.paymentIntent?.customerId = "customer_id"
+        let session = TestSessionFactory.session(autoSaveCardForFuturePayments: true)
         session.requiredBillingContactFields = []
-        session.autoSaveCardForFuturePayments = true
         mockMethodProvider.session = session
 
         mockManager.performUpdates()

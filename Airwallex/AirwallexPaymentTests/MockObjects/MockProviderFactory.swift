@@ -21,7 +21,7 @@ class MockProviderFactory: ProviderFactoryProtocol {
     var redirectProviderCalled = false
     
     func applePayProvider(delegate: any AWXProviderDelegate,
-                          session: AWXSession,
+                          session: Session,
                           type: AWXPaymentMethodType?) -> ApplePayProviderProtocol {
         applePayProviderCalled = true
         
@@ -38,7 +38,7 @@ class MockProviderFactory: ProviderFactoryProtocol {
     }
     
     func cardProvider(delegate: any AWXProviderDelegate,
-                      session: AWXSession,
+                      session: Session,
                       type: AWXPaymentMethodType?) -> CardProviderProtocol {
         cardProviderCalled = true
         
@@ -55,8 +55,8 @@ class MockProviderFactory: ProviderFactoryProtocol {
     }
     
     func redirectProvider(delegate: any AWXProviderDelegate,
-                          session: AWXSession,
-                          type: AWXPaymentMethodType?) -> RedirectProviderProtocol {
+                          session: Session,
+                          type: AWXPaymentMethodType?) async throws -> RedirectProviderProtocol {
         redirectProviderCalled = true
         
         if let mockProvider = mockRedirectProvider {

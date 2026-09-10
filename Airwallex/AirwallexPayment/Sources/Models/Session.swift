@@ -11,16 +11,15 @@ import AirwallexCore
 #endif
 import Foundation
 
-/// `Session` is a specialized subclass of `AWXSession`
+/// Unified payment session for one-off and recurring payments.
 ///
-/// This class provides a unified interface for working with the simplified consent flow,
-/// abstracting away the complexity of different payment scenarios (one-off and recurring payments).
-/// It handles both standard payment intents and recurring payment configurations through a
-/// consistent API, making it easier to implement payment processing in your application.
+/// This class provides a single interface for working with the simplified consent flow,
+/// abstracting away the complexity of different payment scenarios. It handles both
+/// standard payment intents and recurring payment configurations through a consistent API.
 ///
 /// - SeeAlso: `AWXSession`, `PaymentConsentOptions`
-@objc public final class Session: AWXSession {
-    
+@objc public final class Session: NSObject, AWXSession {
+
     /// The payment intent to handle.
     @objc public private(set) var paymentIntent: AWXPaymentIntent?
 
@@ -30,7 +29,7 @@ import Foundation
 
     /// Required for recurring payment
     @objc public let paymentConsentOptions: PaymentConsentOptions?
-    
+
     /// Only applicable when payment_method.type is card. If true the payment will be captured immediately after authorization succeeds.
     /// Default: YES
     @objc public let autoCapture: Bool
@@ -38,6 +37,58 @@ import Foundation
     /// Indicates whether card saving is enabled by default.
     /// Defaults to YES.
     @objc public let autoSaveCardForFuturePayments: Bool
+
+    /// The country code.
+    @objc public var countryCode: String
+
+    /// Preferred BCP-47 language identifier for SDK UI.
+    @objc public var lang: String?
+
+    /// The billing address.
+    @objc public var billing: AWXPlaceDetails?
+
+    /// Specifies the required billing contact fields. Defaults to `.name`.
+    @objc public var requiredBillingContactFields: RequiredBillingContactFields
+
+    /// Apple Pay options.
+    @objc public var applePayOptions: AWXApplePayOptions?
+
+    /// An array of payment method type names to limit the payment methods displayed on the list screen. Only available ones from your Airwallex account will be applied, any other ones will be ignored. Also the order of payment method list will follow the order of this array. API reference: https://www.airwallex.com/docs/api#/Payment_Acceptance/Config/_api_v1_pa_config_payment_method_types/get JSON Object field: items.name
+    @objc public var paymentMethods: [String]?
+
+    /// Return URL for redirecting users back to your app after external payment processing.
+    ///
+    /// This URL is required when payments are processed outside of your app and users need to be redirected back.
+    ///
+    /// URL Format Guidelines:
+    /// - Use universal links (recommended): https://example.com/
+    ///    - Required for wechatpay
+    /// - Custom URL schemes (fallback): yourapp://payment/return
+    /// - Must be registered in your app's URL schemes or Associated Domains
+    ///
+    /// Note:
+    /// - Universal links are strongly recommended over custom URL schemes for better user experience
+    /// - Can be nil if you only support in-app payment methods (Apple Pay, cards)
+    ///
+    /// - SeeAlso: https://developer.apple.com/documentation/xcode/defining-a-custom-url-scheme-for-your-app
+    /// - SeeAlso: https://developer.apple.com/documentation/xcode/supporting-universal-links-in-your-app
+    @objc public var returnURL: String?
+
+    /// Whether show stored card.
+    @objc public var hidePaymentConsents: Bool
+
+    /// Next trigger by. Used for recurring payments.
+    @objc public var nextTriggerByType: AirwallexNextTriggerByType {
+        paymentConsentOptions?.nextTriggeredBy ?? .customerType
+    }
+
+    /// Merchant trigger reason. Used for recurring payments.
+    @objc public var merchantTriggerReason: AirwallexMerchantTriggerReason {
+        paymentConsentOptions?.merchantTriggerReason ?? .undefined
+    }
+
+    /// Updated payment intent id.
+    private var initialPaymentIntentId: String?
 
     /// Creates a new unified Session for payment processing.
     ///
@@ -91,28 +142,27 @@ import Foundation
                       paymentMethods: [String]? = nil,
                       paymentConsentOptions: PaymentConsentOptions? = nil,
                       requiredBillingContactFields: RequiredBillingContactFields = .name,
-                      returnURL: String? = nil
-    ) {
+                      returnURL: String? = nil) {
         self.paymentIntent = paymentIntent
         self.paymentIntentProvider = nil
         self.paymentConsentOptions = paymentConsentOptions
         self.autoCapture = autoCapture
         self.autoSaveCardForFuturePayments = autoSaveCardForFuturePayments
-        super.init()
-        self.lang = lang
         self.countryCode = countryCode
-        self.hidePaymentConsents = hidePaymentConsents
-        self.returnURL = returnURL
+        self.lang = lang
         self.billing = billing
         self.requiredBillingContactFields = requiredBillingContactFields
         self.applePayOptions = applePayOptions
         self.paymentMethods = paymentMethods
+        self.returnURL = returnURL
+        self.hidePaymentConsents = hidePaymentConsents
+        super.init()
     }
 
     /// Creates a new unified Session with delayed payment intent creation.
     ///
     /// This initializer allows you to defer the creation of the payment intent until just before
-    /// payment confirmation or when it is required. 
+    /// payment confirmation or when it is required.
     ///
     /// - Parameters:
     ///   - paymentIntentProvider: An object conforming to `PaymentIntentProvider` protocol that will create
@@ -140,40 +190,35 @@ import Foundation
                       paymentMethods: [String]? = nil,
                       paymentConsentOptions: PaymentConsentOptions? = nil,
                       requiredBillingContactFields: RequiredBillingContactFields = .name,
-                      returnURL: String? = nil
-    ) {
+                      returnURL: String? = nil) {
         self.paymentIntent = nil
         self.paymentIntentProvider = paymentIntentProvider
         self.paymentConsentOptions = paymentConsentOptions
         self.autoCapture = autoCapture
         self.autoSaveCardForFuturePayments = autoSaveCardForFuturePayments
-        super.init()
-        self.lang = lang
         self.countryCode = countryCode
-        self.hidePaymentConsents = hidePaymentConsents
-        self.returnURL = returnURL
+        self.lang = lang
         self.billing = billing
         self.requiredBillingContactFields = requiredBillingContactFields
         self.applePayOptions = applePayOptions
         self.paymentMethods = paymentMethods
+        self.returnURL = returnURL
+        self.hidePaymentConsents = hidePaymentConsents
+        super.init()
     }
 
-    /// Returns the customer ID associated with the current payment intent.
-    /// - Returns: The customer ID as a String, or nil if not available.
-    @objc public override func customerId() -> String? {
+    /// The customer ID associated with the current payment intent, or `nil` if not available.
+    @objc public var customerId: String? {
         paymentIntent?.customerId ?? paymentIntentProvider?.customerId
     }
-    
-    /// Returns the currency code for the current payment.
-    /// - Returns: The three-letter currency code as a String.
-    @objc public override func currency() -> String {
-        let currency = paymentIntent?.currency ?? paymentIntentProvider?.currency ?? paymentConsentOptions?.termsOfUse?.paymentCurrency ?? ""
-        return currency
+
+    /// The three-letter currency code for the current payment.
+    @objc public var currency: String {
+        paymentIntent?.currency ?? paymentIntentProvider?.currency ?? paymentConsentOptions?.termsOfUse?.paymentCurrency ?? ""
     }
-    
-    /// Returns the payment amount.
-    /// - Returns: The payment amount as an NSDecimalNumber.
-    @objc public override func amount() -> NSDecimalNumber {
+
+    /// The payment amount.
+    @objc public var amount: NSDecimalNumber {
         if let intentAmount = paymentIntent?.amount {
             return intentAmount
         }
@@ -182,17 +227,20 @@ import Foundation
         }
         return .zero
     }
-    
-    /// Returns the payment intent ID.
-    /// - Returns: The payment intent ID as a String, or nil if not available.
-    @objc public override func paymentIntentId() -> String? {
-        paymentIntent?.id
+
+    /// The payment intent ID, or `nil` if not available.
+    @objc public var paymentIntentId: String? {
+        paymentIntent?.id ?? initialPaymentIntentId
     }
-    
-    /// Determines the transaction mode based on the presence of recurring options.
-    /// - Returns: "recurring" for recurring payments, "oneoff" for one-time payments.
-    @objc public override func transactionMode() -> String {
-        return paymentConsentOptions == nil ? AWXPaymentTransactionModeOneOff : AWXPaymentTransactionModeRecurring
+
+    /// The transaction mode, based on the presence of recurring options.
+    /// `"recurring"` for recurring payments, `"oneoff"` for one-time payments.
+    @objc public var transactionMode: String {
+        paymentConsentOptions == nil ? AWXPaymentTransactionModeOneOff : AWXPaymentTransactionModeRecurring
+    }
+
+    @objc public func updateInitialPaymentIntentId(_ initialPaymentIntentId: String) {
+        self.initialPaymentIntentId = initialPaymentIntentId
     }
 
     /// Ensures that a payment intent exists, creating it from the provider if necessary.
@@ -233,155 +281,19 @@ import Foundation
             )
             throw error
         }
-        
+
         assert(intent.customerId == provider.customerId)
         assert(intent.currency == provider.currency)
         assert(intent.amount == provider.amount)
-        
+
         if let currency = paymentConsentOptions?.termsOfUse?.paymentCurrency {
             assert(currency == intent.currency)
         }
-        
+
         // Cache the created intent
         paymentIntent = intent
         AWXAPIClientConfiguration.shared().clientSecret = intent.clientSecret
 
         return intent
-    }
-}
-
-// MARK: - Extensions
-
-extension Session {
-    
-    /// Check the type of session and creates a new Session instance from an existing Legacy AWXSession if necessary.
-    ///
-    /// This initializer provides conversion capabilities from legacy session types
-    /// to the unified Session class. It extracts all relevant properties from the source
-    /// session and constructs a new Session instance with equivalent configuration.
-    ///
-    /// - Parameter session: The source AWXSession to convert from
-    /// - Returns: A new Session instance, or nil if conversion is not possible
-    static func convertFromLegacySession(_ session: AWXSession) -> Session? {
-        // Fast path for same type conversion
-        if let existingSession = session as? Session {
-           return existingSession
-        }
-        
-        // Extract parameters from other session types
-        var intent: AWXPaymentIntent?
-        var consentOptions: PaymentConsentOptions?
-        var autoCapture = false
-        var autoSaveCard = true
-        
-        switch session {
-        case let oneOffSession as AWXOneOffSession:
-            intent = oneOffSession.paymentIntent
-            consentOptions = nil
-            autoCapture = oneOffSession.autoCapture
-            autoSaveCard = oneOffSession.autoSaveCardForFuturePayments
-            
-        case let recurringSession as AWXRecurringWithIntentSession:
-            intent = recurringSession.paymentIntent
-            autoCapture = recurringSession.autoCapture
-            consentOptions = PaymentConsentOptions(
-                nextTriggeredBy: recurringSession.nextTriggerByType,
-                merchantTriggerReason: recurringSession.merchantTriggerReason
-            )
-            
-        default:
-            // Unsupported session type
-            return nil
-        }
-        
-        // Validate required parameters
-        guard let intent, !intent.currency.isEmpty else {
-            // Cannot create a Session without a valid payment intent
-            return nil
-        }
-        
-        // Create new instance with extracted parameters
-        let convertedSession = Session(
-            paymentIntent: intent,
-            countryCode: session.countryCode,
-            applePayOptions: session.applePayOptions,
-            autoCapture: autoCapture,
-            autoSaveCardForFuturePayments: autoSaveCard,
-            billing: session.billing,
-            hidePaymentConsents: session.hidePaymentConsents,
-            lang: session.lang,
-            paymentMethods: session.paymentMethods,
-            paymentConsentOptions: consentOptions,
-            requiredBillingContactFields: session.requiredBillingContactFields,
-            returnURL: session.returnURL
-        )
-        return convertedSession
-    }
-    
-    /// Converts the current `Session` instance to a legacy `AWXSession` object.
-    ///
-    /// - Note: This conversion is primarily required for Local Payment Methods (LPM),
-    ///   as they are not yet supported by the simplified consent flow.
-    ///
-    /// - Returns: A legacy `AWXSession` object representing the current session state.
-    /// - Throws: An error if the payment intent cannot be ensured
-    func convertToLegacySession() async throws -> AWXSession {
-        // Ensure payment intent exists before conversion
-        let paymentIntent = try await ensurePaymentIntent()
-        if let paymentConsentOptions {
-            if paymentIntent.amount == 0 {
-                // We currently don't support recurring with intent for LPM
-                // if we only have paymentIntentProvider instead of an existing payment intent
-                // There is no need to create an intent through `paymentIntentProvider`
-                let session = AWXRecurringSession()
-                configureCommonProperties(for: session)
-                
-                // Set specific properties for recurring sessions
-                session.setAmount(paymentIntent.amount)
-                session.setCurrency(paymentIntent.currency)
-                session.setCustomerId(paymentIntent.customerId)
-                session.merchantTriggerReason = paymentConsentOptions.merchantTriggerReason
-                session.nextTriggerByType = paymentConsentOptions.nextTriggeredBy
-                
-                return session
-            } else {
-                // Non-zero amount recurring session with intent
-                let session = AWXRecurringWithIntentSession()
-                configureCommonProperties(for: session)
-                
-                // Set specific properties for recurring with intent
-                session.autoCapture = autoCapture
-                session.paymentIntent = paymentIntent
-                session.merchantTriggerReason = paymentConsentOptions.merchantTriggerReason ?? .undefined
-                session.nextTriggerByType = paymentConsentOptions.nextTriggeredBy
-                
-                return session
-            }
-        } else {
-            // One-off payment session
-            let session = AWXOneOffSession()
-            configureCommonProperties(for: session)
-            
-            // Set specific properties for one-off payments
-            session.autoCapture = autoCapture
-            session.autoSaveCardForFuturePayments = autoSaveCardForFuturePayments
-            session.paymentIntent = paymentIntent
-            
-            return session
-        }
-    }
-    
-    /// Helper method to configure common properties for all session types.
-    ///
-    /// - Parameter session: The AWXSession object to configure
-    private func configureCommonProperties(for session: AWXSession) {
-        session.applePayOptions = applePayOptions
-        session.billing = billing
-        session.countryCode = countryCode
-        session.hidePaymentConsents = hidePaymentConsents
-        session.lang = lang
-        session.paymentMethods = paymentMethods
-        session.requiredBillingContactFields = requiredBillingContactFields
-        session.returnURL = returnURL
     }
 }

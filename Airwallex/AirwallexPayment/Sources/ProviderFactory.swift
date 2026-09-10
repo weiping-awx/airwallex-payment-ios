@@ -12,68 +12,46 @@ import AirwallexCore
 import Foundation
 
 protocol ProviderFactoryProtocol {
-    
+
     func applePayProvider(delegate: any AWXProviderDelegate,
-                          session: AWXSession,
+                          session: Session,
                           type: AWXPaymentMethodType?) -> ApplePayProviderProtocol
-    
+
     func cardProvider(delegate: any AWXProviderDelegate,
-                      session: AWXSession,
+                      session: Session,
                       type: AWXPaymentMethodType?) -> CardProviderProtocol
-    
+
     func redirectProvider(delegate: any AWXProviderDelegate,
-                          session: AWXSession,
+                          session: Session,
                           type: AWXPaymentMethodType?) async throws -> RedirectProviderProtocol
 }
 
 final class ProviderFactory: ProviderFactoryProtocol {
-    
+
     func applePayProvider(delegate: any AWXProviderDelegate,
-                          session: AWXSession,
+                          session: Session,
                           type: AWXPaymentMethodType?) -> ApplePayProviderProtocol {
-        if let unifiedSession = Session.convertFromLegacySession(session) {
-            // Simplified payment flow
-            return ApplePayProvider(
-                delegate: delegate,
-                session: unifiedSession,
-                methodType: type
-            )
-        } else {
-            return AWXApplePayProvider(
-                delegate: delegate,
-                session: session,
-                paymentMethodType: type
-            )
-        }
+        ApplePayProvider(
+            delegate: delegate,
+            session: session,
+            methodType: type
+        )
     }
-    
+
     func cardProvider(delegate: any AWXProviderDelegate,
-                      session: AWXSession,
+                      session: Session,
                       type: AWXPaymentMethodType?) -> CardProviderProtocol {
-        if let session = Session.convertFromLegacySession(session) {
-            return CardProvider(
-                delegate: delegate,
-                session: session,
-                methodType: type
-            )
-        } else {
-            return AWXCardProvider(
-                delegate: delegate,
-                session: session,
-                paymentMethodType: type
-            )
-        }
+        CardProvider(
+            delegate: delegate,
+            session: session,
+            methodType: type
+        )
     }
-    
+
     func redirectProvider(delegate: any AWXProviderDelegate,
-                          session: AWXSession,
+                          session: Session,
                           type: AWXPaymentMethodType?) async throws -> RedirectProviderProtocol {
-        let session = if let unifiedSession = session as? Session {
-            // simplified consnet flow not yet supported by LPM
-            try await unifiedSession.convertToLegacySession()
-        } else {
-            session
-        }
+        try await session.ensurePaymentIntent()
         return AWXRedirectActionProvider(
             delegate: delegate,
             session: session,
@@ -88,42 +66,20 @@ protocol ApplePayProviderProtocol: AWXDefaultProvider {
 
 extension ApplePayProvider: ApplePayProviderProtocol {}
 
-extension AWXApplePayProvider: ApplePayProviderProtocol {}
-
 protocol CardProviderProtocol: AWXDefaultProvider {
-    
+
     func confirmIntentWithCard(_ card: AWXCard, billing: AWXPlaceDetails?, saveCard: Bool) async
-    
+
     func confirmIntentWithConsent(_ consent: AWXPaymentConsent) async
-    
+
     func confirmIntentWithConsent(_ consentId: String, requiresCVC: Bool) async
 }
 
 extension CardProvider: CardProviderProtocol {}
 
-extension AWXCardProvider: CardProviderProtocol {
-    func confirmIntentWithCard(_ card: AWXCard, billing: AWXPlaceDetails?, saveCard: Bool) async {
-        await MainActor.run {
-            confirmPaymentIntent(with: card, billing: billing, saveCard: saveCard)
-        }
-    }
-    
-    func confirmIntentWithConsent(_ consent: AWXPaymentConsent) async {
-        await MainActor.run {
-            confirmPaymentIntent(with: consent)
-        }
-    }
-    
-    func confirmIntentWithConsent(_ consentId: String, requiresCVC: Bool) async {
-        await MainActor.run {
-            confirmPaymentIntent(withPaymentConsentId: consentId)
-        }
-    }
-}
-
 protocol RedirectProviderProtocol: AWXDefaultProvider {
     func confirmPaymentIntent(with: String, additionalInfo: [String: String]?)
-    
+
     func validate(name: String) throws
 }
 

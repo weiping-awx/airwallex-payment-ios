@@ -26,7 +26,7 @@ enum PaymentMethodProviderUpdateType {
     var apiClient: AWXAPIClient { get }
     
     /// The current payment session containing transaction details.
-    var session: AWXSession { get }
+    var session: Session { get }
 
     /// The language resolved when this provider was created.
     var language: AWXPaymentLanguage { get }

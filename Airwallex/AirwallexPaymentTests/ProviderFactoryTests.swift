@@ -17,9 +17,6 @@ class ProviderFactoryTests: XCTestCase {
     
     private var mockPaymentIntent: AWXPaymentIntent!
     private var mockSession: Session!
-    private var mockOneOffSession: AWXOneOffSession!
-    private var mockRecurringWithIntentSession: AWXRecurringWithIntentSession!
-    private var mockRecurringSession: AWXRecurringSession!
     private var mockDelegate: MockProviderDelegate!
     private var mockMethodType: AWXPaymentMethodType!
     private var factory: ProviderFactory!
@@ -46,36 +43,6 @@ class ProviderFactoryTests: XCTestCase {
         )
         mockSession = session
         
-        // Create mock one-off session (convertible to Session)
-        let oneOffSession = AWXOneOffSession()
-        oneOffSession.paymentIntent = mockPaymentIntent
-        oneOffSession.countryCode = "US"
-        oneOffSession.returnURL = "https://example.com"
-        oneOffSession.autoCapture = true
-        oneOffSession.autoSaveCardForFuturePayments = true
-        mockOneOffSession = oneOffSession
-        
-        // Create mock recurring with intent session (convertible to Session)
-        let recurringWithIntentSession = AWXRecurringWithIntentSession()
-        recurringWithIntentSession.paymentIntent = mockPaymentIntent
-        recurringWithIntentSession.countryCode = "US"
-        recurringWithIntentSession.returnURL = "https://example.com"
-        recurringWithIntentSession.autoCapture = true
-        recurringWithIntentSession.nextTriggerByType = .merchantType
-        recurringWithIntentSession.merchantTriggerReason = .unscheduled
-        mockRecurringWithIntentSession = recurringWithIntentSession
-        
-        // Create mock recurring session (not convertible to Session)
-        let recurringSession = AWXRecurringSession()
-        recurringSession.setAmount(NSDecimalNumber(string: "10.00"))
-        recurringSession.setCurrency("USD")
-        recurringSession.setCustomerId("customer_id")
-        recurringSession.countryCode = "US"
-        recurringSession.returnURL = "https://example.com"
-        recurringSession.nextTriggerByType = .merchantType
-        recurringSession.merchantTriggerReason = .unscheduled
-        mockRecurringSession = recurringSession
-        
         // Create mock delegate
         mockDelegate = MockProviderDelegate()
         
@@ -93,9 +60,6 @@ class ProviderFactoryTests: XCTestCase {
     override func tearDown() {
         mockPaymentIntent = nil
         mockSession = nil
-        mockOneOffSession = nil
-        mockRecurringWithIntentSession = nil
-        mockRecurringSession = nil
         mockDelegate = nil
         mockMethodType = nil
         factory = nil
@@ -119,51 +83,6 @@ class ProviderFactoryTests: XCTestCase {
         XCTAssertTrue(provider is ApplePayProvider)
     }
     
-    func testApplePayProviderWithOneOffSession() {
-        // Configure for Apple Pay
-        mockMethodType.name = AWXApplePayKey
-        
-        // Get provider
-        let provider = factory.applePayProvider(
-            delegate: mockDelegate,
-            session: mockOneOffSession,
-            type: mockMethodType
-        )
-        
-        // Verify correct provider type - should be ApplePayProvider since AWXOneOffSession is convertible to Session
-        XCTAssertTrue(provider is ApplePayProvider)
-    }
-    
-    func testApplePayProviderWithRecurringWithIntentSession() {
-        // Configure for Apple Pay
-        mockMethodType.name = AWXApplePayKey
-        
-        // Get provider
-        let provider = factory.applePayProvider(
-            delegate: mockDelegate,
-            session: mockRecurringWithIntentSession,
-            type: mockMethodType
-        )
-        
-        // Verify correct provider type - should be ApplePayProvider since AWXRecurringWithIntentSession is convertible to Session
-        XCTAssertTrue(provider is ApplePayProvider)
-    }
-    
-    func testApplePayProviderWithRecurringSession() {
-        // Configure for Apple Pay
-        mockMethodType.name = AWXApplePayKey
-        
-        // Get provider
-        let provider = factory.applePayProvider(
-            delegate: mockDelegate,
-            session: mockRecurringSession,
-            type: mockMethodType
-        )
-        
-        // Verify correct provider type - should be AWXApplePayProvider since AWXRecurringSession is not convertible to Session
-        XCTAssertTrue(provider is AWXApplePayProvider)
-    }
-    
     // MARK: - Card Provider Tests
     
     func testCardProviderWithUnifiedSession() {
@@ -179,51 +98,6 @@ class ProviderFactoryTests: XCTestCase {
         
         // Verify correct provider type
         XCTAssertTrue(provider is CardProvider)
-    }
-    
-    func testCardProviderWithOneOffSession() {
-        // Configure for Card payment
-        mockMethodType.name = AWXCardKey
-        
-        // Get provider
-        let provider = factory.cardProvider(
-            delegate: mockDelegate,
-            session: mockOneOffSession,
-            type: mockMethodType
-        )
-        
-        // Verify correct provider type - should be CardProvider since AWXOneOffSession is convertible to Session
-        XCTAssertTrue(provider is CardProvider)
-    }
-    
-    func testCardProviderWithRecurringWithIntentSession() {
-        // Configure for Card payment
-        mockMethodType.name = AWXCardKey
-        
-        // Get provider
-        let provider = factory.cardProvider(
-            delegate: mockDelegate,
-            session: mockRecurringWithIntentSession,
-            type: mockMethodType
-        )
-        
-        // Verify correct provider type - should be CardProvider since AWXRecurringWithIntentSession is convertible to Session
-        XCTAssertTrue(provider is CardProvider)
-    }
-    
-    func testCardProviderWithRecurringSession() {
-        // Configure for Card payment
-        mockMethodType.name = AWXCardKey
-        
-        // Get provider
-        let provider = factory.cardProvider(
-            delegate: mockDelegate,
-            session: mockRecurringSession,
-            type: mockMethodType
-        )
-        
-        // Verify correct provider type - should be AWXCardProvider since AWXRecurringSession is not convertible to Session
-        XCTAssertTrue(provider is AWXCardProvider)
     }
     
     // MARK: - Redirect Provider Tests
@@ -242,57 +116,6 @@ class ProviderFactoryTests: XCTestCase {
         )
         
         // Verify correct provider type - always AWXRedirectActionProvider, but with converted session
-        XCTAssertTrue(provider is AWXRedirectActionProvider)
-    }
-    
-    func testRedirectProviderWithOneOffSession() async throws {
-        // Configure for redirect payment
-        mockMethodType.name = "paypal"
-        mockMethodType.resources = AWXResources()
-        mockMethodType.resources.hasSchema = true
-        
-        // Get provider
-        let provider = try await factory.redirectProvider(
-            delegate: mockDelegate,
-            session: mockOneOffSession,
-            type: mockMethodType
-        )
-        
-        // Verify correct provider type - always AWXRedirectActionProvider
-        XCTAssertTrue(provider is AWXRedirectActionProvider)
-    }
-    
-    func testRedirectProviderWithRecurringWithIntentSession() async throws {
-        // Configure for redirect payment
-        mockMethodType.name = "paypal"
-        mockMethodType.resources = AWXResources()
-        mockMethodType.resources.hasSchema = true
-        
-        // Get provider
-        let provider = try await factory.redirectProvider(
-            delegate: mockDelegate,
-            session: mockRecurringWithIntentSession,
-            type: mockMethodType
-        )
-        
-        // Verify correct provider type - always AWXRedirectActionProvider
-        XCTAssertTrue(provider is AWXRedirectActionProvider)
-    }
-    
-    func testRedirectProviderWithRecurringSession() async throws {
-        // Configure for redirect payment
-        mockMethodType.name = "paypal"
-        mockMethodType.resources = AWXResources()
-        mockMethodType.resources.hasSchema = true
-        
-        // Get provider
-        let provider = try await factory.redirectProvider(
-            delegate: mockDelegate,
-            session: mockRecurringSession,
-            type: mockMethodType
-        )
-        
-        // Verify correct provider type - always AWXRedirectActionProvider
         XCTAssertTrue(provider is AWXRedirectActionProvider)
     }
     

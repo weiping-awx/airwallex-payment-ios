@@ -15,7 +15,7 @@ import XCTest
 class PaymentSessionHandlerTests: XCTestCase {
 
     private var mockPaymentResultDelegate: MockPaymentResultDelegate!
-    private var mockSession: AWXOneOffSession!
+    private var mockSession: Session!
     private var mockCustomerId = "customer_id"
     private var mockClientSecret = "client_secret"
     private var mockIntentId = "intent_id"
@@ -30,8 +30,6 @@ class PaymentSessionHandlerTests: XCTestCase {
         super.setUp()
         // Put setup code here. This method is called before the invocation of each test method in the class.
         mockPaymentResultDelegate = MockPaymentResultDelegate()
-        mockSession = AWXOneOffSession()
-        mockSession.countryCode = "AU"
         mockMethodType = AWXPaymentMethodType()
         mockMethodType.name = AWXCardKey
         mockMethodType.cardSchemes = AWXCardScheme.allAvailable
@@ -41,7 +39,7 @@ class PaymentSessionHandlerTests: XCTestCase {
         mockPaymentIntent.clientSecret = mockClientSecret
         mockPaymentIntent.amount = NSDecimalNumber(value: 1)
         mockPaymentIntent.currency = "AUD"
-        mockSession.paymentIntent = mockPaymentIntent
+        mockSession = Session(paymentIntent: mockPaymentIntent, countryCode: "AU")
 
         mockAddress = AWXAddress()
         mockAddress.countryCode = "AU"
@@ -123,8 +121,8 @@ class PaymentSessionHandlerTests: XCTestCase {
         mockSessionHandler.startApplePay()
         guard let error = mockPaymentResultDelegate.error,
               case let PaymentSessionHandler.ValidationError.invalidPayment(underlyingError: error) = error,
-              case AWXApplePayProvider.ValidationError.invalidMethodType = error else {
-            XCTFail("Expected AWXApplePayProvider.ValidationError.InvalidMethodType but got \(String(describing: mockPaymentResultDelegate.error))")
+              case ApplePayProvider.ValidationError.invalidMethodType = error else {
+            XCTFail("Expected ApplePayProvider.ValidationError.InvalidMethodType but got \(String(describing: mockPaymentResultDelegate.error))")
             return
         }
     }
@@ -135,8 +133,8 @@ class PaymentSessionHandlerTests: XCTestCase {
         mockSessionHandler.startApplePay()
         guard let error = mockPaymentResultDelegate.error,
               case let PaymentSessionHandler.ValidationError.invalidPayment(underlyingError: error) = error,
-              case AWXApplePayProvider.ValidationError.invalidApplePayOptions(_) = error else {
-            XCTFail("Expected AWXApplePayProvider.ValidationError.invalidApplePayOptions but got \(String(describing: mockPaymentResultDelegate.error))")
+              case ApplePayProvider.ValidationError.invalidApplePayOptions(_) = error else {
+            XCTFail("Expected ApplePayProvider.ValidationError.invalidApplePayOptions but got \(String(describing: mockPaymentResultDelegate.error))")
             return
         }
     }
@@ -147,8 +145,8 @@ class PaymentSessionHandlerTests: XCTestCase {
         mockSessionHandler.startApplePay()
         guard let error = mockPaymentResultDelegate.error,
               case let PaymentSessionHandler.ValidationError.invalidPayment(underlyingError: error) = error,
-              case AWXApplePayProvider.ValidationError.invalidApplePayOptions = error else {
-            XCTFail("Expected AWXApplePayProvider.ValidationError.invalidApplePayOptions but got \(String(describing: mockPaymentResultDelegate.error))")
+              case ApplePayProvider.ValidationError.invalidApplePayOptions = error else {
+            XCTFail("Expected ApplePayProvider.ValidationError.invalidApplePayOptions but got \(String(describing: mockPaymentResultDelegate.error))")
             return
         }
     }
@@ -160,8 +158,8 @@ class PaymentSessionHandlerTests: XCTestCase {
         mockSessionHandler.startApplePay()
         guard let error = mockPaymentResultDelegate.error,
               case let PaymentSessionHandler.ValidationError.invalidPayment(underlyingError: error) = error,
-              case AWXApplePayProvider.ValidationError.invalidApplePayOptions = error else {
-            XCTFail("Expected AWXApplePayProvider.ValidationError.invalidApplePayOptions but got \(String(describing: mockPaymentResultDelegate.error))")
+              case ApplePayProvider.ValidationError.invalidApplePayOptions = error else {
+            XCTFail("Expected ApplePayProvider.ValidationError.invalidApplePayOptions but got \(String(describing: mockPaymentResultDelegate.error))")
             return
         }
     }
@@ -175,8 +173,8 @@ class PaymentSessionHandlerTests: XCTestCase {
         mockSessionHandler.startCardPayment(with: card, billing: nil)
         guard let error = mockPaymentResultDelegate.error,
               case let PaymentSessionHandler.ValidationError.invalidPayment(underlyingError: error) = error,
-              case AWXCardProvider.ValidationError.invalidMethodType = error else {
-            XCTFail("Expected AWXCardProvider.ValidationError.invalidMethodType but got \(String(describing: mockPaymentResultDelegate.error))")
+              case CardProvider.ValidationError.invalidMethodType = error else {
+            XCTFail("Expected CardProvider.ValidationError.invalidMethodType but got \(String(describing: mockPaymentResultDelegate.error))")
             return
         }
     }
@@ -190,8 +188,8 @@ class PaymentSessionHandlerTests: XCTestCase {
         mockSessionHandler.startCardPayment(with: card, billing: nil)
         guard let error = mockPaymentResultDelegate.error,
               case let PaymentSessionHandler.ValidationError.invalidPayment(underlyingError: error) = error,
-              case AWXCardProvider.ValidationError.invalidCardSchemes = error else {
-            XCTFail("Expected AWXCardProvider.ValidationError.invalidCardSchemes but got \(String(describing: mockPaymentResultDelegate.error))")
+              case CardProvider.ValidationError.invalidCardSchemes = error else {
+            XCTFail("Expected CardProvider.ValidationError.invalidCardSchemes but got \(String(describing: mockPaymentResultDelegate.error))")
             return
         }
     }
@@ -205,8 +203,8 @@ class PaymentSessionHandlerTests: XCTestCase {
         mockSessionHandler.startCardPayment(with: card, billing: nil)
         guard let error = mockPaymentResultDelegate.error,
               case let PaymentSessionHandler.ValidationError.invalidPayment(underlyingError: error) = error,
-              case AWXCardProvider.ValidationError.invalidCardSchemes = error else {
-            XCTFail("Expected AWXCardProvider.ValidationError.invalidCardSchemes but got \(String(describing: mockPaymentResultDelegate.error))")
+              case CardProvider.ValidationError.invalidCardSchemes = error else {
+            XCTFail("Expected CardProvider.ValidationError.invalidCardSchemes but got \(String(describing: mockPaymentResultDelegate.error))")
             return
         }
     }
@@ -218,8 +216,8 @@ class PaymentSessionHandlerTests: XCTestCase {
         mockSessionHandler.startCardPayment(with: card, billing: nil)
         guard let error = mockPaymentResultDelegate.error,
               case let PaymentSessionHandler.ValidationError.invalidPayment(underlyingError: error) = error,
-              case AWXCardProvider.ValidationError.invalidCardInfo = error else {
-            XCTFail("Expected AWXCardProvider.ValidationError.invalidCardInfo but got \(String(describing: mockPaymentResultDelegate.error))")
+              case CardProvider.ValidationError.invalidCardInfo = error else {
+            XCTFail("Expected CardProvider.ValidationError.invalidCardInfo but got \(String(describing: mockPaymentResultDelegate.error))")
             return
         }
     }
@@ -231,8 +229,8 @@ class PaymentSessionHandlerTests: XCTestCase {
         mockSessionHandler.startCardPayment(with: card, billing: nil)
         guard let error = mockPaymentResultDelegate.error,
               case let PaymentSessionHandler.ValidationError.invalidPayment(underlyingError: error) = error,
-              case AWXCardProvider.ValidationError.invalidCardInfo = error else {
-            XCTFail("Expected AWXCardProvider.ValidationError.invalidCardInfo")
+              case CardProvider.ValidationError.invalidCardInfo = error else {
+            XCTFail("Expected CardProvider.ValidationError.invalidCardInfo")
             return
         }
         
@@ -241,8 +239,8 @@ class PaymentSessionHandlerTests: XCTestCase {
         mockSessionHandler.startCardPayment(with: card, billing: nil)
         guard let error = mockPaymentResultDelegate.error,
               case let PaymentSessionHandler.ValidationError.invalidPayment(underlyingError: error) = error,
-              case AWXCardProvider.ValidationError.invalidCardInfo = error else {
-            XCTFail("Expected AWXCardProvider.ValidationError.invalidCardInfo")
+              case CardProvider.ValidationError.invalidCardInfo = error else {
+            XCTFail("Expected CardProvider.ValidationError.invalidCardInfo")
             return
         }
         
@@ -254,8 +252,8 @@ class PaymentSessionHandlerTests: XCTestCase {
         mockSessionHandler.startCardPayment(with: card, billing: nil)
         guard let error = mockPaymentResultDelegate.error,
               case let PaymentSessionHandler.ValidationError.invalidPayment(underlyingError: error) = error,
-              case AWXCardProvider.ValidationError.invalidCardInfo = error else {
-            XCTFail("Expected AWXCardProvider.ValidationError.invalidCardInfo but got \(String(describing: mockPaymentResultDelegate.error))")
+              case CardProvider.ValidationError.invalidCardInfo = error else {
+            XCTFail("Expected CardProvider.ValidationError.invalidCardInfo but got \(String(describing: mockPaymentResultDelegate.error))")
             return
         }
         
@@ -264,8 +262,8 @@ class PaymentSessionHandlerTests: XCTestCase {
         mockSessionHandler.startCardPayment(with: card, billing: nil)
         guard let error = mockPaymentResultDelegate.error,
               case let PaymentSessionHandler.ValidationError.invalidPayment(underlyingError: error) = error,
-              case AWXCardProvider.ValidationError.invalidCardInfo = error else {
-            XCTFail("Expected AWXCardProvider.ValidationError.invalidCardInfo but got \(String(describing: mockPaymentResultDelegate.error))")
+              case CardProvider.ValidationError.invalidCardInfo = error else {
+            XCTFail("Expected CardProvider.ValidationError.invalidCardInfo but got \(String(describing: mockPaymentResultDelegate.error))")
             return
         }
     }
@@ -276,8 +274,8 @@ class PaymentSessionHandlerTests: XCTestCase {
         mockSessionHandler.startCardPayment(with: card, billing: nil)
         guard let error = mockPaymentResultDelegate.error,
               case let PaymentSessionHandler.ValidationError.invalidPayment(underlyingError: error) = error,
-              case AWXCardProvider.ValidationError.invalidCardInfo = error else {
-            XCTFail("Expected AWXCardProvider.ValidationError.invalidCardInfo but got \(String(describing: mockPaymentResultDelegate.error))")
+              case CardProvider.ValidationError.invalidCardInfo = error else {
+            XCTFail("Expected CardProvider.ValidationError.invalidCardInfo but got \(String(describing: mockPaymentResultDelegate.error))")
             return
         }
     }
@@ -290,8 +288,8 @@ class PaymentSessionHandlerTests: XCTestCase {
         mockSessionHandler.startCardPayment(with: card, billing: nil)
         guard let error = mockPaymentResultDelegate.error,
               case let PaymentSessionHandler.ValidationError.invalidPayment(underlyingError: error) = error,
-              case AWXCardProvider.ValidationError.invalidBillingInfo = error else {
-            XCTFail("Expected AWXCardProvider.ValidationError.invalidBillingInfo but got \(String(describing: mockPaymentResultDelegate.error))")
+              case CardProvider.ValidationError.invalidBillingInfo = error else {
+            XCTFail("Expected CardProvider.ValidationError.invalidBillingInfo but got \(String(describing: mockPaymentResultDelegate.error))")
             return
         }
     }
@@ -306,8 +304,8 @@ class PaymentSessionHandlerTests: XCTestCase {
         mockSessionHandler.startCardPayment(with: card, billing: billing)
         guard let error = mockPaymentResultDelegate.error,
               case let PaymentSessionHandler.ValidationError.invalidPayment(underlyingError: error) = error,
-              case AWXCardProvider.ValidationError.invalidBillingInfo = error else {
-            XCTFail("Expected AWXCardProvider.ValidationError.invalidBillingInfo but got \(String(describing: mockPaymentResultDelegate.error))")
+              case CardProvider.ValidationError.invalidBillingInfo = error else {
+            XCTFail("Expected CardProvider.ValidationError.invalidBillingInfo but got \(String(describing: mockPaymentResultDelegate.error))")
             return
         }
     }
@@ -324,8 +322,8 @@ class PaymentSessionHandlerTests: XCTestCase {
         mockSessionHandler.startCardPayment(with: card, billing: billing)
         guard let error = mockPaymentResultDelegate.error,
               case let PaymentSessionHandler.ValidationError.invalidPayment(underlyingError: error) = error,
-              case AWXCardProvider.ValidationError.invalidBillingInfo = error else {
-            XCTFail("Expected AWXCardProvider.ValidationError.invalidBillingInfo but got \(String(describing: mockPaymentResultDelegate.error))")
+              case CardProvider.ValidationError.invalidBillingInfo = error else {
+            XCTFail("Expected CardProvider.ValidationError.invalidBillingInfo but got \(String(describing: mockPaymentResultDelegate.error))")
             return
         }
     }
@@ -343,8 +341,8 @@ class PaymentSessionHandlerTests: XCTestCase {
         mockSessionHandler.startCardPayment(with: card, billing: billing)
         guard let error = mockPaymentResultDelegate.error,
               case let PaymentSessionHandler.ValidationError.invalidPayment(underlyingError: error) = error,
-              case AWXCardProvider.ValidationError.invalidBillingInfo = error else {
-            XCTFail("Expected AWXCardProvider.ValidationError.invalidBillingInfo but got \(String(describing: mockPaymentResultDelegate.error))")
+              case CardProvider.ValidationError.invalidBillingInfo = error else {
+            XCTFail("Expected CardProvider.ValidationError.invalidBillingInfo but got \(String(describing: mockPaymentResultDelegate.error))")
             return
         }
     }
@@ -362,8 +360,8 @@ class PaymentSessionHandlerTests: XCTestCase {
         mockSessionHandler.startCardPayment(with: card, billing: billing)
         guard let error = mockPaymentResultDelegate.error,
               case let PaymentSessionHandler.ValidationError.invalidPayment(underlyingError: error) = error,
-              case AWXCardProvider.ValidationError.invalidBillingInfo = error else {
-            XCTFail("Expected AWXCardProvider.ValidationError.invalidBillingInfo but got \(String(describing: mockPaymentResultDelegate.error))")
+              case CardProvider.ValidationError.invalidBillingInfo = error else {
+            XCTFail("Expected CardProvider.ValidationError.invalidBillingInfo but got \(String(describing: mockPaymentResultDelegate.error))")
             return
         }
     }
@@ -381,8 +379,8 @@ class PaymentSessionHandlerTests: XCTestCase {
         mockSessionHandler.startCardPayment(with: card, billing: billing)
         guard let error = mockPaymentResultDelegate.error,
               case let PaymentSessionHandler.ValidationError.invalidPayment(underlyingError: error) = error,
-              case AWXCardProvider.ValidationError.invalidBillingInfo = error else {
-            XCTFail("Expected AWXCardProvider.ValidationError.invalidBillingInfo but got \(String(describing: mockPaymentResultDelegate.error))")
+              case CardProvider.ValidationError.invalidBillingInfo = error else {
+            XCTFail("Expected CardProvider.ValidationError.invalidBillingInfo but got \(String(describing: mockPaymentResultDelegate.error))")
             return
         }
     }
@@ -400,8 +398,8 @@ class PaymentSessionHandlerTests: XCTestCase {
         mockSessionHandler.startCardPayment(with: card, billing: billing)
         guard let error = mockPaymentResultDelegate.error,
               case let PaymentSessionHandler.ValidationError.invalidPayment(underlyingError: error) = error,
-              case AWXCardProvider.ValidationError.invalidBillingInfo = error else {
-            XCTFail("Expected AWXCardProvider.ValidationError.invalidBillingInfo but got \(String(describing: mockPaymentResultDelegate.error))")
+              case CardProvider.ValidationError.invalidBillingInfo = error else {
+            XCTFail("Expected CardProvider.ValidationError.invalidBillingInfo but got \(String(describing: mockPaymentResultDelegate.error))")
             return
         }
     }
@@ -419,8 +417,8 @@ class PaymentSessionHandlerTests: XCTestCase {
         mockSessionHandler.startCardPayment(with: card, billing: billing)
         guard let error = mockPaymentResultDelegate.error,
               case let PaymentSessionHandler.ValidationError.invalidPayment(underlyingError: error) = error,
-              case AWXCardProvider.ValidationError.invalidBillingInfo = error else {
-            XCTFail("Expected AWXCardProvider.ValidationError.invalidBillingInfo but got \(String(describing: mockPaymentResultDelegate.error))")
+              case CardProvider.ValidationError.invalidBillingInfo = error else {
+            XCTFail("Expected CardProvider.ValidationError.invalidBillingInfo but got \(String(describing: mockPaymentResultDelegate.error))")
             return
         }
     }
@@ -438,8 +436,8 @@ class PaymentSessionHandlerTests: XCTestCase {
         mockSessionHandler.startCardPayment(with: card, billing: billing)
         guard let error = mockPaymentResultDelegate.error,
               case let PaymentSessionHandler.ValidationError.invalidPayment(underlyingError: error) = error,
-              case AWXCardProvider.ValidationError.invalidBillingInfo = error else {
-            XCTFail("Expected AWXCardProvider.ValidationError.invalidBillingInfo but got \(String(describing: mockPaymentResultDelegate.error))")
+              case CardProvider.ValidationError.invalidBillingInfo = error else {
+            XCTFail("Expected CardProvider.ValidationError.invalidBillingInfo but got \(String(describing: mockPaymentResultDelegate.error))")
             return
         }
     }
@@ -451,8 +449,8 @@ class PaymentSessionHandlerTests: XCTestCase {
         mockSessionHandler.startConsentPayment(with: consent)
         guard let error = mockPaymentResultDelegate.error,
               case let PaymentSessionHandler.ValidationError.invalidPayment(underlyingError: error) = error,
-              case AWXCardProvider.ValidationError.invalidConsent = error else {
-            XCTFail("Expected AWXCardProvider.ValidationError.invalidConsent but got \(String(describing: mockPaymentResultDelegate.error))")
+              case CardProvider.ValidationError.invalidConsent = error else {
+            XCTFail("Expected CardProvider.ValidationError.invalidConsent but got \(String(describing: mockPaymentResultDelegate.error))")
             return
         }
     }
@@ -465,8 +463,8 @@ class PaymentSessionHandlerTests: XCTestCase {
         mockSessionHandler.startConsentPayment(with: consent)
         guard let error = mockPaymentResultDelegate.error,
               case let PaymentSessionHandler.ValidationError.invalidPayment(underlyingError: error) = error,
-              case AWXCardProvider.ValidationError.invalidMethodType = error else {
-            XCTFail("Expected AWXCardProvider.ValidationError.invalidMethodType but got \(String(describing: mockPaymentResultDelegate.error))")
+              case CardProvider.ValidationError.invalidMethodType = error else {
+            XCTFail("Expected CardProvider.ValidationError.invalidMethodType but got \(String(describing: mockPaymentResultDelegate.error))")
             return
         }
     }
@@ -476,8 +474,8 @@ class PaymentSessionHandlerTests: XCTestCase {
         mockSessionHandler.startConsentPayment(withId: "")
         guard let error = mockPaymentResultDelegate.error,
               case let PaymentSessionHandler.ValidationError.invalidPayment(underlyingError: error) = error,
-              case AWXCardProvider.ValidationError.invalidConsent = error else {
-            XCTFail("Expected AWXCardProvider.ValidationError.invalidConsent but got \(String(describing: mockPaymentResultDelegate.error))")
+              case CardProvider.ValidationError.invalidConsent = error else {
+            XCTFail("Expected CardProvider.ValidationError.invalidConsent but got \(String(describing: mockPaymentResultDelegate.error))")
             return
         }
     }
@@ -559,11 +557,11 @@ class PaymentSessionHandlerTests: XCTestCase {
 
     func testProviderDidInitializePaymentIntentId() {
         let mockIntentId = "mock_intent_id"
-        let session = AWXRecurringSession()
+        let session = TestSessionFactory.recurringSession()
         XCTAssertNoThrow {
             let handler = PaymentSessionHandler(session: session, viewController: self.mockPaymentResultDelegate)
             handler.provider(self.mockProvider, didInitializePaymentIntentId: mockIntentId)
-            XCTAssertEqual(session.paymentIntentId(), mockIntentId)
+            XCTAssertEqual(session.paymentIntentId, mockIntentId)
         }
     }
 
@@ -1138,6 +1136,7 @@ class PaymentSessionHandlerTests: XCTestCase {
             methodType: nil,
             shouldSucceed: true
         )
+        mockRedirectProvider.completesAutomatically = false
         mockFactory.mockRedirectProvider = mockRedirectProvider
         handler.providerFactory = mockFactory
 
@@ -1149,7 +1148,7 @@ class PaymentSessionHandlerTests: XCTestCase {
         // confirm with method
         let mockMethod = AWXPaymentMethod()
         mockMethod.type = "alipayhk"
-        await handler.confirmRedirectPayment(with: "alipayhk", additionalInfo: nil)
+        await handler.confirmRedirectPayment(with: mockMethod.type, additionalInfo: nil)
         XCTAssertEqual(handler.paymentMethodName, "alipayhk")
     }
 

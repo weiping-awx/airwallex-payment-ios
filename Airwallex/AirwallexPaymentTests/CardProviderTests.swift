@@ -83,21 +83,7 @@ class CardProviderTests: XCTestCase {
     }
     
     func testCanHandleWithInvalidSession() {
-        // Test with invalid session types
-        
-        // Test with AWXOneOffSession
-        let oneOffSession = AWXOneOffSession()
-        oneOffSession.paymentIntent = mockPaymentIntent
-        XCTAssertFalse(CardProvider.canHandle(oneOffSession, paymentMethod: mockMethodType))
-        
-        // Test with AWXRecurringSession
-        let recurringSession = AWXRecurringSession()
-        XCTAssertFalse(CardProvider.canHandle(recurringSession, paymentMethod: mockMethodType))
-        
-        // Test with AWXRecurringWithIntentSession
-        let recurringWithIntentSession = AWXRecurringWithIntentSession()
-        recurringWithIntentSession.paymentIntent = mockPaymentIntent
-        XCTAssertFalse(CardProvider.canHandle(recurringWithIntentSession, paymentMethod: mockMethodType))
+        XCTAssertFalse(CardProvider.canHandle(FakeAWXSession(), paymentMethod: mockMethodType))
     }
     
     func testCanHandleWithInvalidPaymentMethod() {

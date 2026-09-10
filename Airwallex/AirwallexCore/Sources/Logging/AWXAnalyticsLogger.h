@@ -8,7 +8,8 @@
 
 #import <Foundation/Foundation.h>
 
-@class AWXAPIErrorResponse, AWXSession;
+@class AWXAPIErrorResponse;
+@protocol AWXSession;
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -41,7 +42,7 @@ NS_SWIFT_NAME(AnalyticsLogger)
 
 - (void)logActionWithName:(NSString *)actionName additionalInfo:(NSDictionary<NSString *, id> *)additionalInfo;
 
-- (void)bindSession:(AWXSession *)session additionalInfo:(NSDictionary<NSString *, id> *_Nullable)info;
+- (void)bindSession:(id<AWXSession>)session additionalInfo:(NSDictionary<NSString *, id> *_Nullable)info;
 
 - (void)bindExtraCommonData:(NSDictionary<NSString *, id> *)extraCommonData;
 

@@ -18,14 +18,14 @@
 
 @property (nonatomic, strong, readonly) Tracker *tracker;
 
-@property (nonatomic, strong, nullable) AWXSession *session;
+@property (nonatomic, strong, nullable) id<AWXSession> session;
 @property (nonatomic, strong, null_resettable) NSDictionary *sessionInfo;
 
 @end
 
 @interface NSMutableDictionary (extension)
 
-+ (instancetype)dictionaryWithSession:(AWXSession *)session extraInfo:(NSDictionary *)info;
++ (instancetype)dictionaryWithSession:(id<AWXSession>)session extraInfo:(NSDictionary *)info;
 
 @end
 
@@ -147,7 +147,7 @@
     }
 }
 
-- (void)bindSession:(AWXSession *)session additionalInfo:(NSDictionary<NSString *, id> *)info {
+- (void)bindSession:(id<AWXSession>)session additionalInfo:(NSDictionary<NSString *, id> *)info {
     self.session = session;
     self.sessionInfo = info;
 }
@@ -200,7 +200,7 @@
 
 @implementation NSMutableDictionary (extension)
 
-+ (instancetype)dictionaryWithSession:(AWXSession *)session extraInfo:(NSDictionary *)info {
++ (instancetype)dictionaryWithSession:(id<AWXSession>)session extraInfo:(NSDictionary *)info {
     NSMutableDictionary *dictionary = [NSMutableDictionary dictionaryWithDictionary:info];
     if (session.paymentIntentId) {
         dictionary[@"paymentIntentId"] = session.paymentIntentId;

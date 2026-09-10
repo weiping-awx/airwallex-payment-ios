@@ -33,13 +33,13 @@ class ApplePaySectionController: PaymentSectionController {
         case accordion
     }
 
-    let session: AWXSession
+    let session: Session
     private let methodType: AWXPaymentMethodType
     private var paymentSessionHandler: PaymentSessionHandlerProtocol?
     private let methodProvider: PaymentMethodProvider
     let paymentUIContext: PaymentSheetUIContext
 
-    init(session: AWXSession,
+    init(session: Session,
          methodType: AWXPaymentMethodType,
          methodProvider: PaymentMethodProvider,
          paymentUIContext: PaymentSheetUIContext) {

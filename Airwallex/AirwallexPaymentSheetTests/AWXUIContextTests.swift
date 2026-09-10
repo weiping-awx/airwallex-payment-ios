@@ -15,7 +15,7 @@ import XCTest
 
 @MainActor class AWXUIContextTests: XCTestCase {
     
-    private var mockOneoffSession: AWXOneOffSession!
+    private var mockOneoffSession: Session!
     private var mockViewController: MockPaymentResultDelegate!
     private var mockCustomerId = "customer_id"
     private var mockClientSecret = "client_secret"
@@ -24,17 +24,15 @@ import XCTest
     
     override func setUpWithError() throws {
         try super.setUpWithError()
-        mockOneoffSession = AWXOneOffSession()
-        mockOneoffSession.countryCode = "AU"
         mockPaymentIntent = AWXPaymentIntent()
         mockViewController = MockPaymentResultDelegate()
         
-        mockOneoffSession.paymentIntent = mockPaymentIntent
         mockPaymentIntent.customerId = mockCustomerId
         mockPaymentIntent.clientSecret = mockClientSecret
         mockPaymentIntent.id = mockIntentId
         mockPaymentIntent.currency = "AUD"
         mockPaymentIntent.amount = NSDecimalNumber(value: 1)
+        mockOneoffSession = Session(paymentIntent: mockPaymentIntent, countryCode: "AU")
         
         AWXAPIClientConfiguration.shared().clientSecret = mockClientSecret
     }
@@ -60,7 +58,7 @@ import XCTest
     }
     
     func testLaunchPaymentPaymentIntentAssertionOneOffSession() {
-        mockOneoffSession.paymentIntent = nil
+        mockPaymentIntent.id = ""
         AWXUIContext.launchPayment(
             from: mockViewController,
             session: mockOneoffSession,
@@ -73,15 +71,19 @@ import XCTest
         }
         
         guard case AWXUIContext.LaunchError.invalidSession(underlyingError: let underlyingError) = error,
-              case AWXSession.ValidationError.invalidData(_) = underlyingError else {
+              case Session.ValidationError.invalidPaymentIntent(_) = underlyingError else {
             XCTFail("Expected AWXUIContext.LaunchError.invalidPaymentIntent, but get \(error)")
             return
         }
     }
     
     func testLaunchPaymentPaymentIntentAssertionRecurringWithIntentSession() {
-        let session = AWXRecurringWithIntentSession()
-        session.countryCode = "AUD"
+        mockPaymentIntent.currency = "ZZZ"
+        let session = Session(
+            paymentIntent: mockPaymentIntent,
+            countryCode: "AU",
+            paymentConsentOptions: PaymentConsentOptions(nextTriggeredBy: .customerType)
+        )
         AWXUIContext.launchPayment(
             from: mockViewController,
             session: session,
@@ -94,16 +96,19 @@ import XCTest
         }
         
         guard case AWXUIContext.LaunchError.invalidSession(underlyingError: let underlyingError) = error,
-              case AWXSession.ValidationError.invalidData(_) = underlyingError else {
+              case Session.ValidationError.invalidData(_) = underlyingError else {
             XCTFail("Expected AWXUIContext.LaunchError.invalidPaymentIntent, but get \(error)")
             return
         }
     }
     
     func testLaunchPaymentCustomerIdAssertionRecurringSession() {
-        let session = AWXRecurringWithIntentSession()
-        session.countryCode = "AUD"
-        // check recurring session
+        mockPaymentIntent.customerId = nil
+        let session = Session(
+            paymentIntent: mockPaymentIntent,
+            countryCode: "AU",
+            paymentConsentOptions: PaymentConsentOptions(nextTriggeredBy: .customerType)
+        )
         AWXUIContext.launchPayment(
             from: mockViewController,
             session: session,
@@ -116,18 +121,19 @@ import XCTest
         }
         
         guard case AWXUIContext.LaunchError.invalidSession(underlyingError: let underlyingError) = error,
-              case AWXSession.ValidationError.invalidData(_) = underlyingError else {
+              case Session.ValidationError.invalidCustomerId(_) = underlyingError else {
             XCTFail("Expected AWXUIContext.LaunchError.invalidCustomerId, but get \(error)")
             return
         }
     }
     
     func testLaunchPaymentCustomerIdAssertionRecurringWithIntentSession() {
-        // check recurring with intent session
-        let recurringWithIntentSession = AWXRecurringWithIntentSession()
         mockPaymentIntent.customerId = nil
-        recurringWithIntentSession.countryCode = "AU"
-        recurringWithIntentSession.paymentIntent = mockPaymentIntent
+        let recurringWithIntentSession = Session(
+            paymentIntent: mockPaymentIntent,
+            countryCode: "AU",
+            paymentConsentOptions: PaymentConsentOptions(nextTriggeredBy: .customerType)
+        )
         AWXUIContext.launchPayment(
             from: mockViewController,
             session: recurringWithIntentSession,
@@ -140,27 +146,8 @@ import XCTest
         }
         
         guard case AWXUIContext.LaunchError.invalidSession(underlyingError: let underlyingError) = error,
-              case AWXSession.ValidationError.invalidCustomerId(_) = underlyingError else {
+              case Session.ValidationError.invalidCustomerId(_) = underlyingError else {
             XCTFail("Expected AWXUIContext.LaunchError.invalidCustomerId, but get \(error)")
-            return
-        }
-    }
-    
-    func testLaunchPaymentClientSecretAssertion() {
-        AWXAPIClientConfiguration.shared().clientSecret = nil
-        AWXUIContext.launchPayment(
-            from: mockViewController,
-            session: mockOneoffSession,
-            launchStyle: .push
-        )
-        
-        guard let error = mockViewController.error else {
-            XCTFail("error not validated")
-            return
-        }
-        
-        guard case AWXUIContext.LaunchError.invalidClientSecret = error else {
-            XCTFail("Expected AWXUIContext.LaunchError.invalidClientSecret, but get \(error)")
             return
         }
     }

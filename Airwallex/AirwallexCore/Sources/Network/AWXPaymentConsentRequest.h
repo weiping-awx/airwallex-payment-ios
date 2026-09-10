@@ -41,11 +41,6 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, assign) AirwallexNextTriggerByType nextTriggerByType;
 
 /**
- Whether it requires CVC.
- */
-@property (nonatomic, assign) BOOL requiresCVC;
-
-/**
  Merchant trigger reason
  */
 @property (nonatomic, assign) AirwallexMerchantTriggerReason merchantTriggerReason;

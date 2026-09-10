@@ -8,6 +8,7 @@
 
 import AirwallexCore
 @testable import AirwallexPayment
+import PassKit
 import UIKit
 import XCTest
 
@@ -28,193 +29,6 @@ class AWXSessionExtensionTests: XCTestCase {
         mockPaymentIntent.currency = "AUD"
         
         AWXAPIClientConfiguration.shared().clientSecret = mockClientSecret
-    }
-    
-    func testValidateOneOffSession() {
-        let session = AWXOneOffSession()
-        session.countryCode = "AU"
-        session.paymentIntent = mockPaymentIntent
-        
-        XCTAssertNoThrow(try session.validate())
-    }
-    
-    func testValidateOneOffSession_invalidCountryCode() {
-        let session = AWXOneOffSession()
-        session.countryCode = "AU"
-        session.paymentIntent = mockPaymentIntent
-        
-        XCTAssertNoThrow(try session.validate())
-        session.countryCode = "AA"
-        XCTAssertThrowsError(try session.validate()) { error in
-            guard case AWXSession.ValidationError.invalidData(_) = error else {
-                XCTFail(error.localizedDescription)
-                return
-            }
-        }
-    }
-    
-    func testValidateOneOffSessionWithoutPaymentIntent() {
-        let session = AWXOneOffSession()
-        session.countryCode = "AU"
-        XCTAssertThrowsError(try session.validate()) { error in
-            guard case AWXSession.ValidationError.invalidData(let message) = error,
-                  message == error.localizedDescription else {
-                XCTFail(error.localizedDescription)
-                return
-            }
-        }
-        session.paymentIntent = mockPaymentIntent
-        mockPaymentIntent.id = ""
-        XCTAssertThrowsError(try session.validate()) { error in
-            guard case AWXSession.ValidationError.invalidPaymentIntent(let message) = error,
-                  message == error.localizedDescription else {
-                XCTFail(error.localizedDescription)
-                return
-            }
-        }
-    }
-    
-    func testValidateOneOffSessionWithInvalidIntentId() {
-        let session = AWXOneOffSession()
-        session.countryCode = "AU"
-        session.paymentIntent = mockPaymentIntent
-        mockPaymentIntent.id = ""
-        XCTAssertThrowsError(try session.validate()) { error in
-            guard case AWXSession.ValidationError.invalidPaymentIntent(let message) = error,
-                  message == error.localizedDescription else {
-                XCTFail(error.localizedDescription)
-                return
-            }
-        }
-    }
-    
-    func testValidateOneOffSessionWithinvalidClientSecret() {
-        let session = AWXOneOffSession()
-        session.countryCode = "AU"
-        session.paymentIntent = mockPaymentIntent
-        mockPaymentIntent.clientSecret = ""
-        XCTAssertThrowsError(try session.validate()) { error in
-            guard case AWXSession.ValidationError.invalidPaymentIntent(let message) = error,
-                  message == error.localizedDescription else {
-                XCTFail(error.localizedDescription)
-                return
-            }
-        }
-    }
-    
-    func testValidateRecurringWithIntentSession() {
-        let session = AWXRecurringWithIntentSession()
-        session.paymentIntent = mockPaymentIntent
-        session.countryCode = "AU"
-        XCTAssertNoThrow(try session.validate())
-    }
-    
-    func testValidateRecurringWithIntentSessionWithoutCustomerId() {
-        let session = AWXRecurringWithIntentSession()
-        session.paymentIntent = mockPaymentIntent
-        session.countryCode = "AU"
-        XCTAssertNoThrow(try session.validate())
-        
-        mockPaymentIntent.customerId = nil
-        
-        XCTAssertThrowsError(try session.validate()) { error in
-            guard case AWXSession.ValidationError.invalidCustomerId(_) = error else {
-                XCTFail(error.localizedDescription)
-                return
-            }
-        }
-    }
-    
-    func testValidateRecurringWithIntentSessionWithoutPaymentIntent() {
-        let session = AWXRecurringWithIntentSession()
-        session.countryCode = "AU"
-        session.paymentIntent = mockPaymentIntent
-        XCTAssertNoThrow(try session.validate())
-        
-        session.paymentIntent = nil
-        XCTAssertThrowsError(try session.validate()) { error in
-            guard case AWXSession.ValidationError.invalidData(let message) = error,
-                  message == error.localizedDescription else {
-                XCTFail(error.localizedDescription)
-                return
-            }
-        }
-    }
-    
-    func testValidateRecurringWithIntentSessionWithInvalidIntentId() {
-        let session = AWXRecurringWithIntentSession()
-        mockPaymentIntent.id = ""
-        session.countryCode = "AU"
-        session.paymentIntent = mockPaymentIntent
-        XCTAssertThrowsError(try session.validate()) { error in
-            guard case AWXSession.ValidationError.invalidPaymentIntent(let message) = error,
-                  message == error.localizedDescription else {
-                XCTFail(error.localizedDescription)
-                return
-            }
-        }
-    }
-    
-    func testValidateRecurringWithIntentSessionWithInvalidClientSecret() {
-        let session = AWXRecurringWithIntentSession()
-        mockPaymentIntent.clientSecret = ""
-        session.countryCode = "AU"
-        session.paymentIntent = mockPaymentIntent
-        XCTAssertThrowsError(try session.validate()) { error in
-            guard case AWXSession.ValidationError.invalidPaymentIntent(let message) = error,
-                  message == error.localizedDescription else {
-                XCTFail(error.localizedDescription)
-                return
-            }
-        }
-    }
-    
-    func testValidateRecurringSession() {
-        let session = AWXRecurringSession()
-        session.countryCode = "AU"
-        session.setCurrency("AUD")
-        session.setAmount(NSDecimalNumber(value: 1))
-        session.setCustomerId(mockCustomerId)
-        
-        XCTAssertNoThrow(try session.validate())
-    }
-    
-    func testValidateRecurringSession_invalidData() {
-        let session = AWXRecurringSession()
-        session.countryCode = "AU"
-        session.setCustomerId(mockCustomerId)
-        session.setCurrency("AUD")
-        
-        XCTAssertThrowsError(try session.validate()) { error in
-            guard case AWXSession.ValidationError.invalidData(_) = error else {
-                XCTFail(error.localizedDescription)
-                return
-            }
-        }
-        
-        session.setAmount(NSDecimalNumber(value: 1))
-        XCTAssertNoThrow(try session.validate())
-        
-        session.setCurrency("ZZZ")
-        XCTAssertThrowsError(try session.validate()) { error in
-            guard case AWXSession.ValidationError.invalidData(_) = error else {
-                XCTFail(error.localizedDescription)
-                return
-            }
-        }
-    }
-    
-    func testValidateRecurringSessionWithoutCustomerId() {
-        let session = AWXRecurringSession()
-        session.countryCode = "AU"
-        session.setCurrency("AUD")
-        session.setAmount(NSDecimalNumber(value: 1))
-        XCTAssertThrowsError(try session.validate()) { error in
-            guard case AWXSession.ValidationError.invalidCustomerId(_) = error else {
-                XCTFail(error.localizedDescription)
-                return
-            }
-        }
     }
     
     func testValidateSession() {
@@ -246,20 +60,6 @@ class AWXSessionExtensionTests: XCTestCase {
         )
         XCTAssertThrowsError(try session.validate())
     }
-    
-    func testValidateOneOffSessionWithEmptyCustomerId() {
-        mockPaymentIntent.customerId = ""
-        let session = AWXOneOffSession()
-        session.countryCode = "AU"
-        session.paymentIntent = mockPaymentIntent
-
-        XCTAssertThrowsError(try session.validate()) { error in
-            guard case AWXSession.ValidationError.invalidCustomerId(_) = error else {
-                XCTFail("Expected invalidCustomerId error, got: \(error.localizedDescription)")
-                return
-            }
-        }
-    }
 
     func testValidateSessionWithEmptyCustomerId() {
         mockPaymentIntent.customerId = ""
@@ -270,7 +70,7 @@ class AWXSessionExtensionTests: XCTestCase {
         )
 
         XCTAssertThrowsError(try session.validate()) { error in
-            guard case AWXSession.ValidationError.invalidCustomerId(_) = error else {
+            guard case Session.ValidationError.invalidCustomerId(_) = error else {
                 XCTFail("Expected invalidCustomerId error, got: \(error.localizedDescription)")
                 return
             }
@@ -287,17 +87,6 @@ class AWXSessionExtensionTests: XCTestCase {
         XCTAssertThrowsError(try session.validate())
     }
     
-    func testValidateInvalidSessionType() {
-        let session = AWXSession()
-        
-        XCTAssertThrowsError(try session.validate()) { error in
-            guard case AWXSession.ValidationError.invalidSessionType(_) = error else {
-                XCTFail(error.localizedDescription)
-                return
-            }
-        }
-    }
-
     func testValidateSessionWithoutPaymentIntentOrProvider() {
         // Test line 91: Session has neither paymentIntent nor paymentIntentProvider
         let session = Session(
@@ -335,7 +124,7 @@ class AWXSessionExtensionTests: XCTestCase {
         )
 
         XCTAssertThrowsError(try session.validate()) { error in
-            guard case AWXSession.ValidationError.invalidData(let message) = error else {
+            guard case Session.ValidationError.invalidData(let message) = error else {
                 XCTFail("Expected invalidData error, got: \(error.localizedDescription)")
                 return
             }
@@ -391,13 +180,6 @@ class AWXSessionExtensionTests: XCTestCase {
         )
 
         XCTAssertFalse(sessionWithIntent.isExpressCheckout)
-
-        // Test with legacy session - should not be express checkout
-        let legacySession = AWXOneOffSession()
-        legacySession.paymentIntent = mockPaymentIntent
-        legacySession.countryCode = "AU"
-
-        XCTAssertFalse(legacySession.isExpressCheckout)
     }
 
     // MARK: - shouldShowPayAsCta Tests
@@ -468,29 +250,24 @@ class AWXSessionExtensionTests: XCTestCase {
         XCTAssertTrue(session.shouldShowPayAsCta)
     }
 
-    func testShouldShowPayAsCta_OneOffSession() {
-        let session = AWXOneOffSession()
-        session.paymentIntent = mockPaymentIntent
-        session.countryCode = "AU"
-
-        XCTAssertTrue(session.shouldShowPayAsCta)
+    func testMakePaymentRequestOrError() throws {
+        let options = AWXApplePayOptions(merchantIdentifier: "merchant.com.test")
+        options.totalPriceLabel = "Airwallex"
+        let session = Session(
+            paymentIntent: mockPaymentIntent,
+            countryCode: "AU",
+            applePayOptions: options
+        )
+        let request = try session.makePaymentRequestOrError()
+        XCTAssertEqual(request.merchantIdentifier, "merchant.com.test")
+        XCTAssertEqual(request.countryCode, "AU")
+        XCTAssertEqual(request.currencyCode, "AUD")
+        XCTAssertEqual(request.paymentSummaryItems.first?.amount, mockPaymentIntent.amount)
+        XCTAssertEqual(request.paymentSummaryItems.first?.label, "Airwallex")
     }
 
-    func testShouldShowPayAsCta_RecurringSession() {
-        let session = AWXRecurringSession()
-        session.countryCode = "AU"
-        session.setCurrency("AUD")
-        session.setAmount(NSDecimalNumber(value: 100))
-        session.setCustomerId(mockCustomerId)
-
-        XCTAssertFalse(session.shouldShowPayAsCta)
-    }
-
-    func testShouldShowPayAsCta_RecurringWithIntentSession() {
-        let session = AWXRecurringWithIntentSession()
-        session.paymentIntent = mockPaymentIntent
-        session.countryCode = "AU"
-
-        XCTAssertTrue(session.shouldShowPayAsCta)
+    func testMakePaymentRequestOrErrorMissingOptions() {
+        let session = Session(paymentIntent: mockPaymentIntent, countryCode: "AU")
+        XCTAssertThrowsError(try session.makePaymentRequestOrError())
     }
 }

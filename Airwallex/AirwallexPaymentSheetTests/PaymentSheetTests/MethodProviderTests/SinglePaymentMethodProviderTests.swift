@@ -20,7 +20,7 @@ import XCTest
     var provider: SinglePaymentMethodProvider!
     var mockAPIClient: AWXAPIClient!
     var mockData: Data!
-    var mockSession: AWXSession!
+    var mockSession: Session!
     var updates: [PaymentMethodProviderUpdateType]!
     var cancellable: AnyCancellable?
     
@@ -32,7 +32,7 @@ import XCTest
         let clientConfiguration = AWXAPIClientConfiguration()
         clientConfiguration.sessionConfiguration = sessionConfiguration
         mockAPIClient = AWXAPIClient(configuration: clientConfiguration)
-        mockSession = AWXOneOffSession()
+        mockSession = TestSessionFactory.session()
         
         let mockURL = URL(string: "https://api-demo.airwallex.com/api/v1/pa/config/payment_method_types/card?flow=mobile_app&transaction_mode=oneoff")!
         mockSuccessResponse = HTTPURLResponse(
@@ -151,8 +151,8 @@ import XCTest
         }
         
         XCTAssertEqual(provider.session, mockSession)
-        XCTAssertEqual(provider.selectedMethod?.transactionMode, mockSession.transactionMode())
-        XCTAssertEqual(provider.selectedMethod?.transactionMode, provider.session.transactionMode())
+        XCTAssertEqual(provider.selectedMethod?.transactionMode, mockSession.transactionMode)
+        XCTAssertEqual(provider.selectedMethod?.transactionMode, provider.session.transactionMode)
         XCTAssertFalse(provider.isApplePayAvailable)
         XCTAssertNil(provider.applePayMethodType)
         XCTAssertEqual(provider.method(named: AWXCardKey), provider.selectedMethod)
@@ -226,7 +226,7 @@ import XCTest
                 .value,
             "ja"
         )
-        XCTAssertEqual(provider.selectedMethod?.transactionMode, mockSession.transactionMode())
+        XCTAssertEqual(provider.selectedMethod?.transactionMode, mockSession.transactionMode)
         XCTAssertFalse(provider.isApplePayAvailable)
         XCTAssertNil(provider.applePayMethodType)
         XCTAssertEqual(provider.method(named: "online_banking"), provider.selectedMethod)

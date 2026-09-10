@@ -24,7 +24,7 @@
 @interface AWXDefaultProvider ()
 
 @property (nonatomic, weak, readwrite) id<AWXProviderDelegate> delegate;
-@property (nonatomic, strong, readwrite) AWXSession *session;
+@property (nonatomic, strong, readwrite) id<AWXSession> session;
 @property (nonatomic, strong, readwrite, nullable) AWXPaymentMethod *paymentMethod;
 @property (nonatomic, strong) NSString *paymentIntentId;
 @property (nonatomic, strong) AWXNextActionHandler *nextActionHandler;
@@ -33,17 +33,17 @@
 
 @implementation AWXDefaultProvider
 
-+ (BOOL)canHandleSession:(AWXSession *)session paymentMethod:(AWXPaymentMethodType *)paymentMethod {
++ (BOOL)canHandleSession:(id<AWXSession>)session paymentMethod:(AWXPaymentMethodType *)paymentMethod {
     return paymentMethod.name != AWXCardKey &&
            paymentMethod.name != AWXApplePayKey &&
            paymentMethod.hasSchema;
 }
 
-- (instancetype)initWithDelegate:(id<AWXProviderDelegate>)delegate session:(AWXSession *)session {
+- (instancetype)initWithDelegate:(id<AWXProviderDelegate>)delegate session:(id<AWXSession>)session {
     return [self initWithDelegate:delegate session:session paymentMethodType:nil];
 }
 
-- (instancetype)initWithDelegate:(id<AWXProviderDelegate>)delegate session:(AWXSession *)session paymentMethodType:(AWXPaymentMethodType *)paymentMethodType {
+- (instancetype)initWithDelegate:(id<AWXProviderDelegate>)delegate session:(id<AWXSession>)session paymentMethodType:(AWXPaymentMethodType *)paymentMethodType {
     self = [super init];
     if (self) {
         _delegate = delegate;
@@ -75,39 +75,39 @@
 
 - (void)createPaymentConsentAndConfirmIntentWithPaymentMethod:(AWXPaymentMethod *)paymentMethod
                                                    completion:(AWXRequestHandler)completion {
-    if ([self.session isKindOfClass:[AWXOneOffSession class]]) {
-        __weak __typeof(self) weakSelf = self;
+    id<AWXSession> session = self.session;
+    BOOL isOneOff = [session.transactionMode isEqualToString:AWXPaymentTransactionModeOneOff];
+    BOOL isZeroAmount = [session.amount compare:[NSDecimalNumber zero]] != NSOrderedDescending;
+
+    if (isOneOff) {
         [self log:@"One off payment flow."];
+        __weak __typeof(self) weakSelf = self;
         [self createPaymentConsentWithPaymentMethod:paymentMethod
-                                         customerId:self.session.customerId
-                                           currency:self.session.currency
+                                         customerId:session.customerId
+                                           currency:session.currency
                                   nextTriggerByType:AirwallexNextTriggerByCustomerType
-                                        requiresCVC:true
                               merchantTriggerReason:AirwallexMerchantTriggerReasonUndefined
                                          completion:^(AWXResponse *_Nullable response, NSError *_Nullable error) {
                                              __strong __typeof(weakSelf) strongSelf = weakSelf;
-                                             NSString *returnURL = self.session.returnURL;
+                                             NSString *returnURL = session.returnURL;
                                              if (strongSelf.paymentConsent && [paymentMethod.type isEqualToString:AWXCardKey]) {
                                                  returnURL = AWXThreeDSReturnURL;
                                              }
-                                             AWXOneOffSession *session = (AWXOneOffSession *)strongSelf.session;
-                                             [strongSelf confirmPaymentIntentWithId:session.paymentIntent.Id
-                                                                         customerId:session.paymentIntent.customerId
+                                             [strongSelf confirmPaymentIntentWithId:session.paymentIntentId
+                                                                         customerId:session.customerId
                                                                       paymentMethod:paymentMethod
                                                                      paymentConsent:strongSelf.paymentConsent
                                                                           returnURL:returnURL
                                                                         autoCapture:session.autoCapture
                                                                          completion:completion];
                                          }];
-    } else if ([self.session isKindOfClass:[AWXRecurringSession class]]) {
+    } else if (isZeroAmount) {
         [self log:@"Recurring payment flow."];
-        AWXRecurringSession *session = (AWXRecurringSession *)self.session;
         __weak __typeof(self) weakSelf = self;
         [self createPaymentConsentWithPaymentMethod:paymentMethod
                                          customerId:session.customerId
                                            currency:session.currency
                                   nextTriggerByType:session.nextTriggerByType
-                                        requiresCVC:session.requiresCVC
                               merchantTriggerReason:session.merchantTriggerReason
                                          completion:^(AWXResponse *_Nullable response, NSError *_Nullable error) {
                                              __strong __typeof(weakSelf) strongSelf = weakSelf;
@@ -116,7 +116,6 @@
                                                  if (strongSelf.paymentConsent && [paymentMethod.type isEqualToString:AWXCardKey]) {
                                                      returnURL = AWXThreeDSReturnURL;
                                                  }
-                                                 AWXRecurringSession *session = (AWXRecurringSession *)strongSelf.session;
                                                  [strongSelf verifyPaymentConsentWithPaymentMethod:paymentMethod
                                                                                     paymentConsent:strongSelf.paymentConsent
                                                                                           currency:session.currency
@@ -127,23 +126,20 @@
                                                  completion(nil, error);
                                              }
                                          }];
-    } else if ([self.session isKindOfClass:[AWXRecurringWithIntentSession class]]) {
+    } else {
         [self log:@"Recurring with Intent payment flow."];
-        AWXRecurringWithIntentSession *session = (AWXRecurringWithIntentSession *)self.session;
         __weak __typeof(self) weakSelf = self;
         [self createPaymentConsentWithPaymentMethod:paymentMethod
-                                         customerId:session.paymentIntent.customerId
-                                           currency:session.paymentIntent.currency
+                                         customerId:session.customerId
+                                           currency:session.currency
                                   nextTriggerByType:session.nextTriggerByType
-                                        requiresCVC:session.requiresCVC
                               merchantTriggerReason:session.merchantTriggerReason
                                          completion:^(AWXResponse *_Nullable response, NSError *_Nullable error) {
                                              __strong __typeof(weakSelf) strongSelf = weakSelf;
-                                             AWXRecurringWithIntentSession *session = (AWXRecurringWithIntentSession *)self.session;
                                              if ([paymentMethod.type isEqualToString:AWXCardKey] || [paymentMethod.type isEqualToString:AWXApplePayKey]) {
-                                                 // will continue to confirm intent event if consent creation failed
-                                                 [strongSelf confirmPaymentIntentWithId:session.paymentIntent.Id
-                                                                             customerId:session.paymentIntent.customerId
+                                                 // will continue to confirm intent even if consent creation failed
+                                                 [strongSelf confirmPaymentIntentWithId:session.paymentIntentId
+                                                                             customerId:session.customerId
                                                                           paymentMethod:paymentMethod
                                                                          paymentConsent:strongSelf.paymentConsent
                                                                               returnURL:AWXThreeDSReturnURL
@@ -161,8 +157,8 @@
                                                  }
                                                  [strongSelf verifyPaymentConsentWithPaymentMethod:paymentMethod
                                                                                     paymentConsent:strongSelf.paymentConsent
-                                                                                          currency:session.paymentIntent.currency
-                                                                                            amount:session.paymentIntent.amount
+                                                                                          currency:session.currency
+                                                                                            amount:session.amount
                                                                                          returnURL:returnURL
                                                                                         completion:completion];
                                              }
@@ -244,14 +240,14 @@
 - (void)confirmPaymentIntentWithPaymentMethodInternal:(AWXPaymentMethod *)paymentMethod
                                        paymentConsent:(AWXPaymentConsent *)paymentConsent
                                            completion:(AWXRequestHandler)completion {
-    if ([self.session isKindOfClass:[AWXOneOffSession class]]) {
-        NSString *returnURL = self.session.returnURL;
+    id<AWXSession> session = self.session;
+    if ([session.transactionMode isEqualToString:AWXPaymentTransactionModeOneOff]) {
+        NSString *returnURL = session.returnURL;
         if (paymentConsent && [paymentMethod.type isEqualToString:AWXCardKey]) {
             returnURL = AWXThreeDSReturnURL;
         }
-        AWXOneOffSession *session = (AWXOneOffSession *)self.session;
-        [self confirmPaymentIntentWithId:session.paymentIntent.Id
-                              customerId:session.paymentIntent.customerId
+        [self confirmPaymentIntentWithId:session.paymentIntentId
+                              customerId:session.customerId
                            paymentMethod:paymentMethod
                           paymentConsent:paymentConsent
                                returnURL:returnURL
@@ -296,7 +292,6 @@
                                    customerId:(nullable NSString *)customerId
                                      currency:(NSString *)currency
                             nextTriggerByType:(AirwallexNextTriggerByType)nextTriggerByType
-                                  requiresCVC:(BOOL)requiresCVC
                         merchantTriggerReason:(AirwallexMerchantTriggerReason)merchantTriggerReason
                                    completion:(AWXRequestHandler)completion {
     AWXCreatePaymentConsentRequest *request = [AWXCreatePaymentConsentRequest new];
@@ -304,7 +299,6 @@
     request.customerId = customerId;
     request.currency = currency;
     request.nextTriggerByType = nextTriggerByType;
-    request.requiresCVC = requiresCVC;
     request.merchantTriggerReason = merchantTriggerReason;
 
     AWXAPIClient *client = [[AWXAPIClient alloc] initWithConfiguration:[AWXAPIClientConfiguration sharedConfiguration]];

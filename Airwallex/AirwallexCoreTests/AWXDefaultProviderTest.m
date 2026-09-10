@@ -28,7 +28,6 @@
                                    customerId:(nullable NSString *)customerId
                                      currency:(NSString *)currency
                             nextTriggerByType:(AirwallexNextTriggerByType)nextTriggerByType
-                                  requiresCVC:(BOOL)requiresCVC
                         merchantTriggerReason:(AirwallexMerchantTriggerReason)merchantTriggerReason
                                    completion:(AWXRequestHandler)completion;
 
@@ -71,7 +70,7 @@ NSString *const kMockKey = @"MOCK";
 }
 
 - (void)testCanHandleSessionAndPaymentMethodDefaultImplementation {
-    AWXSession *session = [AWXSession new];
+    id<AWXSession> session = [AWXFakeSession new];
     AWXPaymentMethodType *paymentMethod = [AWXPaymentMethodType new];
     paymentMethod.name = AWXCardKey;
     XCTAssertFalse([AWXDefaultProvider canHandleSession:session paymentMethod:paymentMethod]);
@@ -85,7 +84,7 @@ NSString *const kMockKey = @"MOCK";
 }
 
 - (void)testConfirmPaymentIntentWithoutCompletionBlock {
-    [self createProviderAndMockWithSession:[AWXSession new]];
+    [self createProviderAndMockWithSession:[AWXFakeSession new]];
 
     [self.provider confirmPaymentIntentWithPaymentMethod:[AWXPaymentMethod new] paymentConsent:nil];
 
@@ -96,7 +95,7 @@ NSString *const kMockKey = @"MOCK";
 
 - (void)testConfirmPaymentIntentWithCard {
     AWXAPIClient *client = [self mockAPIClient];
-    AWXOneOffSession *session = [AWXOneOffSession new];
+    AWXFakeSession *session = [AWXFakeSession oneOffSession];
     session.autoCapture = YES;
     AWXProviderDelegateSpy *spy = [AWXProviderDelegateSpy new];
     AWXDefaultProvider *provider = [[AWXDefaultProvider alloc] initWithDelegate:spy session:session];
@@ -115,7 +114,7 @@ NSString *const kMockKey = @"MOCK";
 
 - (void)testConfirmPaymentIntentWithApplePay {
     AWXAPIClient *client = [self mockAPIClient];
-    AWXOneOffSession *session = [AWXOneOffSession new];
+    AWXFakeSession *session = [AWXFakeSession oneOffSession];
     session.autoCapture = YES;
     AWXProviderDelegateSpy *spy = [AWXProviderDelegateSpy new];
     AWXDefaultProvider *provider = [[AWXDefaultProvider alloc] initWithDelegate:spy session:session];
@@ -133,14 +132,13 @@ NSString *const kMockKey = @"MOCK";
 }
 
 - (void)testCreatePaymentConsentAndConfirmIntentWithOneOffSession {
-    [self createProviderAndMockWithSession:[AWXOneOffSession new]];
+    [self createProviderAndMockWithSession:[AWXFakeSession oneOffSession]];
     [self.provider createPaymentConsentAndConfirmIntentWithPaymentMethod:[AWXPaymentMethod new]];
 
     OCMVerify(times(1), [self.providerMock createPaymentConsentWithPaymentMethod:[OCMArg any]
                                                                       customerId:[OCMArg any]
                                                                         currency:[OCMArg any]
                                                                nextTriggerByType:AirwallexNextTriggerByCustomerType
-                                                                     requiresCVC:[OCMArg any]
                                                            merchantTriggerReason:AirwallexMerchantTriggerReasonUndefined
                                                                       completion:([OCMArg invokeBlockWithArgs:self.response, self.error, nil])]);
     OCMVerify(times(1), [self.providerMock confirmPaymentIntentWithId:[OCMArg any]
@@ -153,15 +151,13 @@ NSString *const kMockKey = @"MOCK";
 }
 
 - (void)testCreatePaymentConsentAndConfirmIntentWithRecurringSession {
-    AWXRecurringSession *session = [AWXRecurringSession new];
-    session.requiresCVC = YES;
+    AWXFakeSession *session = [AWXFakeSession recurringSession];
     [self createProviderAndMockWithSession:session hasError:NO];
     [self.provider createPaymentConsentAndConfirmIntentWithPaymentMethod:[AWXPaymentMethod new]];
     OCMVerify(times(1), [self.providerMock createPaymentConsentWithPaymentMethod:[OCMArg any]
                                                                       customerId:[OCMArg any]
                                                                         currency:[OCMArg any]
                                                                nextTriggerByType:AirwallexNextTriggerByCustomerType
-                                                                     requiresCVC:[OCMArg any]
                                                            merchantTriggerReason:AirwallexMerchantTriggerReasonUndefined
                                                                       completion:([OCMArg invokeBlockWithArgs:self.response, [NSNull null], nil])]);
     OCMVerify(times(1), [self.providerMock verifyPaymentConsentWithPaymentMethod:[OCMArg any]
@@ -173,19 +169,17 @@ NSString *const kMockKey = @"MOCK";
 }
 
 - (void)testCreatePaymentConsentAndConfirmIntentWithRecurringSessionWhenError {
-    AWXRecurringSession *session = [AWXRecurringSession new];
-    session.requiresCVC = YES;
+    AWXFakeSession *session = [AWXFakeSession recurringSession];
     [self createProviderAndMockWithSession:session];
     [self.provider createPaymentConsentAndConfirmIntentWithPaymentMethod:[AWXPaymentMethod new]];
     OCMVerify(times(1), [self.providerMock completeWithResponse:nil error:self.error]);
 }
 
 - (void)testCreateLPMPaymentConsentAndVerifyRecurringWithIntentSession {
-    AWXRecurringWithIntentSession *session = [AWXRecurringWithIntentSession new];
+    AWXFakeSession *session = [AWXFakeSession recurringWithIntentSession];
     AWXPaymentMethod *paymentMethod = [AWXPaymentMethod new];
     paymentMethod.type = @"alipay";
     paymentMethod.additionalParams = [NSDictionary dictionary];
-    session.requiresCVC = YES;
     [self createProviderAndMockWithSession:session hasError:NO];
     [self.provider createPaymentConsentAndConfirmIntentWithPaymentMethod:paymentMethod];
 
@@ -193,7 +187,6 @@ NSString *const kMockKey = @"MOCK";
                                                                       customerId:[OCMArg any]
                                                                         currency:[OCMArg any]
                                                                nextTriggerByType:AirwallexNextTriggerByCustomerType
-                                                                     requiresCVC:[OCMArg any]
                                                            merchantTriggerReason:AirwallexMerchantTriggerReasonUndefined
                                                                       completion:([OCMArg invokeBlockWithArgs:self.response, self.error, nil])]);
     OCMVerify(times(1), [self.providerMock verifyPaymentConsentWithPaymentMethod:[OCMArg any]
@@ -205,11 +198,10 @@ NSString *const kMockKey = @"MOCK";
 }
 
 - (void)testCreateLPMPaymentConsentAndAbortVerifyRecurringWithIntentSession {
-    AWXRecurringWithIntentSession *session = [AWXRecurringWithIntentSession new];
+    AWXFakeSession *session = [AWXFakeSession recurringWithIntentSession];
     AWXPaymentMethod *paymentMethod = [AWXPaymentMethod new];
     paymentMethod.type = @"alipay";
     paymentMethod.additionalParams = [NSDictionary dictionary];
-    session.requiresCVC = YES;
     [self createProviderAndMockWithSession:session hasError:YES];
     [self.provider createPaymentConsentAndConfirmIntentWithPaymentMethod:paymentMethod];
 
@@ -217,7 +209,6 @@ NSString *const kMockKey = @"MOCK";
                                                                       customerId:[OCMArg any]
                                                                         currency:[OCMArg any]
                                                                nextTriggerByType:AirwallexNextTriggerByCustomerType
-                                                                     requiresCVC:[OCMArg any]
                                                            merchantTriggerReason:AirwallexMerchantTriggerReasonUndefined
                                                                       completion:([OCMArg invokeBlockWithArgs:self.response, self.error, nil])]);
     // verify consent should not be called if create payment consent failed
@@ -230,8 +221,7 @@ NSString *const kMockKey = @"MOCK";
 }
 
 - (void)testCreatePaymentConsentAndConfirmIntentWithRecurringWithIntentSessionAndCard {
-    AWXRecurringWithIntentSession *session = [AWXRecurringWithIntentSession new];
-    session.requiresCVC = YES;
+    AWXFakeSession *session = [AWXFakeSession recurringWithIntentSession];
     [self createProviderAndMockWithSession:session];
     AWXPaymentMethod *paymentMethod = [AWXPaymentMethod new];
     paymentMethod.type = AWXCardKey;
@@ -241,7 +231,6 @@ NSString *const kMockKey = @"MOCK";
                                                                       customerId:[OCMArg any]
                                                                         currency:[OCMArg any]
                                                                nextTriggerByType:AirwallexNextTriggerByCustomerType
-                                                                     requiresCVC:[OCMArg any]
                                                            merchantTriggerReason:AirwallexMerchantTriggerReasonUndefined
                                                                       completion:([OCMArg invokeBlockWithArgs:self.response, self.error, nil])]);
     OCMVerify(times(1), [self.providerMock confirmPaymentIntentWithId:[OCMArg any]
@@ -259,7 +248,7 @@ NSString *const kMockKey = @"MOCK";
     paymentMethod.type = AWXCardKey;
     AWXPaymentConsent *paymentConsent = [AWXPaymentConsent new];
     paymentConsent.Id = @"consentId";
-    AWXDefaultProvider *provider = [[AWXDefaultProvider alloc] initWithDelegate:mockDelegateSpy session:[AWXOneOffSession new] paymentMethodType:[AWXPaymentMethodType new]];
+    AWXDefaultProvider *provider = [[AWXDefaultProvider alloc] initWithDelegate:mockDelegateSpy session:[AWXFakeSession oneOffSession] paymentMethodType:[AWXPaymentMethodType new]];
 
     [provider confirmPaymentIntentWithPaymentMethod:paymentMethod
                                      paymentConsent:paymentConsent];
@@ -271,7 +260,7 @@ NSString *const kMockKey = @"MOCK";
     id mockDelegateSpy = OCMClassMock([AWXProviderDelegateSpy class]);
     AWXPaymentMethod *paymentMethod = [AWXPaymentMethod new];
     paymentMethod.type = AWXCardKey;
-    AWXDefaultProvider *provider = [[AWXDefaultProvider alloc] initWithDelegate:mockDelegateSpy session:[AWXOneOffSession new] paymentMethodType:[AWXPaymentMethodType new]];
+    AWXDefaultProvider *provider = [[AWXDefaultProvider alloc] initWithDelegate:mockDelegateSpy session:[AWXFakeSession oneOffSession] paymentMethodType:[AWXPaymentMethodType new]];
 
     // No paymentConsent set, but response has paymentConsentId
     [provider confirmPaymentIntentWithPaymentMethod:paymentMethod paymentConsent:nil];
@@ -288,7 +277,7 @@ NSString *const kMockKey = @"MOCK";
     id mockDelegateSpy = OCMClassMock([AWXProviderDelegateSpy class]);
     AWXPaymentMethod *paymentMethod = [AWXPaymentMethod new];
     paymentMethod.type = AWXCardKey;
-    AWXDefaultProvider *provider = [[AWXDefaultProvider alloc] initWithDelegate:mockDelegateSpy session:[AWXOneOffSession new] paymentMethodType:[AWXPaymentMethodType new]];
+    AWXDefaultProvider *provider = [[AWXDefaultProvider alloc] initWithDelegate:mockDelegateSpy session:[AWXFakeSession oneOffSession] paymentMethodType:[AWXPaymentMethodType new]];
 
     // No paymentConsent set and response has no paymentConsentId
     [provider confirmPaymentIntentWithPaymentMethod:paymentMethod paymentConsent:nil];
@@ -316,7 +305,7 @@ NSString *const kMockKey = @"MOCK";
 
 - (void)testCompleteWithResponseWhenHasNextAction {
     AWXProviderDelegateEmpty *spy = [AWXProviderDelegateEmpty new];
-    AWXDefaultProvider *provider = [[AWXDefaultProvider alloc] initWithDelegate:spy session:[AWXOneOffSession new] paymentMethodType:[AWXPaymentMethodType new]];
+    AWXDefaultProvider *provider = [[AWXDefaultProvider alloc] initWithDelegate:spy session:[AWXFakeSession oneOffSession] paymentMethodType:[AWXPaymentMethodType new]];
     id mockHandler = OCMClassMock([AWXNextActionHandler class]);
     OCMStub([mockHandler initWithDelegate:[OCMArg any] session:[OCMArg any]]).andReturn(mockHandler);
     OCMStub([mockHandler alloc]).andReturn(mockHandler);
@@ -330,7 +319,7 @@ NSString *const kMockKey = @"MOCK";
 }
 
 - (void)testHandleFlow {
-    [self createProviderAndMockWithSession:[AWXSession new]];
+    [self createProviderAndMockWithSession:[AWXFakeSession new]];
     [self.provider handleFlow];
     OCMVerify(times(1), [self.providerMock confirmPaymentIntentWithPaymentMethod:[OCMArg any]
                                                                   paymentConsent:[OCMArg any]]);
@@ -341,7 +330,7 @@ NSString *const kMockKey = @"MOCK";
     AWXPaymentConsent *paymentConsent = [AWXPaymentConsent new];
     paymentConsent.Id = @"consentId";
     AWXProviderDelegateSpy *spy = [AWXProviderDelegateSpy new];
-    AWXDefaultProvider *provider = [[AWXDefaultProvider alloc] initWithDelegate:spy session:[AWXOneOffSession new]];
+    AWXDefaultProvider *provider = [[AWXDefaultProvider alloc] initWithDelegate:spy session:[AWXFakeSession oneOffSession]];
 
     [provider verifyPaymentConsentWithPaymentMethod:[AWXPaymentMethod new]
                                      paymentConsent:paymentConsent
@@ -357,11 +346,11 @@ NSString *const kMockKey = @"MOCK";
     OCMVerify(times(1), [client send:request withCompletionHandler:[OCMArg any]]);
 }
 
-- (void)createProviderAndMockWithSession:(AWXSession *)session {
+- (void)createProviderAndMockWithSession:(id<AWXSession>)session {
     [self createProviderAndMockWithSession:session hasError:YES];
 }
 
-- (void)createProviderAndMockWithSession:(AWXSession *)session hasError:(BOOL)hasError {
+- (void)createProviderAndMockWithSession:(id<AWXSession>)session hasError:(BOOL)hasError {
     AWXProviderDelegateSpy *spy = [AWXProviderDelegateSpy new];
     AWXDefaultProvider *provider = [[AWXDefaultProvider alloc] initWithDelegate:spy session:session];
     id providerMock = OCMPartialMock(provider);
@@ -372,23 +361,14 @@ NSString *const kMockKey = @"MOCK";
                                                  paymentConsent:[OCMArg any]
                                                      completion:([OCMArg invokeBlockWithArgs:response, error, nil])]);
 
-    if (hasError) {
-        OCMStub([providerMock createPaymentConsentWithPaymentMethod:[OCMArg any]
-                                                         customerId:[OCMArg any]
-                                                           currency:[OCMArg any]
-                                                  nextTriggerByType:AirwallexNextTriggerByCustomerType
-                                                        requiresCVC:[OCMArg any]
-                                              merchantTriggerReason:AirwallexMerchantTriggerReasonUndefined
-                                                         completion:([OCMArg invokeBlockWithArgs:response, error, nil])]);
-    } else {
-        OCMStub([providerMock createPaymentConsentWithPaymentMethod:[OCMArg any]
-                                                         customerId:[OCMArg any]
-                                                           currency:[OCMArg any]
-                                                  nextTriggerByType:AirwallexNextTriggerByCustomerType
-                                                        requiresCVC:[OCMArg any]
-                                              merchantTriggerReason:AirwallexMerchantTriggerReasonUndefined
-                                                         completion:([OCMArg invokeBlockWithArgs:response, [NSNull null], nil])]);
-    }
+    id consentCompletion = hasError ? [OCMArg invokeBlockWithArgs:response, error, nil]
+                                    : [OCMArg invokeBlockWithArgs:response, [NSNull null], nil];
+    OCMStub([providerMock createPaymentConsentWithPaymentMethod:[OCMArg any]
+                                                     customerId:[OCMArg any]
+                                                       currency:[OCMArg any]
+                                              nextTriggerByType:AirwallexNextTriggerByCustomerType
+                                          merchantTriggerReason:AirwallexMerchantTriggerReasonUndefined
+                                                     completion:consentCompletion]);
 
     OCMStub([providerMock confirmPaymentIntentWithId:[OCMArg any]
                                           customerId:[OCMArg any]

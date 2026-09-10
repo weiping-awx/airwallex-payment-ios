@@ -7,8 +7,6 @@
 //
 
 #import "AWXConstants.h"
-#import "AWXApplePayProvider.h"
-#import "AWXCardProvider.h"
 #import "AWXDefaultProvider.h"
 #import "AWXPaymentMethod.h"
 #import <XCTest/XCTest.h>
@@ -41,40 +39,6 @@
     XCTAssertTrue([AWXApplePaySupportedNetworks() containsObject:PKPaymentNetworkJCB]);
     XCTAssertTrue([AWXApplePaySupportedNetworks() containsObject:PKPaymentNetworkAmex]);
     XCTAssertTrue([AWXApplePaySupportedNetworks() containsObject:PKPaymentNetworkDiscover]);
-}
-
-- (void)testClassToHandleFlowForPaymentMethodTypeApplePay {
-    AWXPaymentMethodType *type = [AWXPaymentMethodType new];
-    type.name = @"applepay";
-
-    XCTAssertEqualObjects(ClassToHandleFlowForPaymentMethodType(type), [AWXApplePayProvider class]);
-}
-
-- (void)testClassToHandleFlowForPaymentMethodTypeCard {
-    AWXPaymentMethodType *type = [AWXPaymentMethodType new];
-    type.name = @"card";
-
-    XCTAssertEqualObjects(ClassToHandleFlowForPaymentMethodType(type), [AWXCardProvider class]);
-}
-
-- (void)testClassToHandleFlowForPaymentMethodTypeSchema {
-    AWXPaymentMethodType *type = [AWXPaymentMethodType new];
-    type.name = @"wechatpay";
-    AWXResources *resources = [AWXResources new];
-    resources.hasSchema = YES;
-    type.resources = resources;
-
-    XCTAssertEqualObjects(ClassToHandleFlowForPaymentMethodType(type), [AWXDefaultProvider class]);
-}
-
-- (void)testClassToHandleFlowForPaymentMethodTypeDefault {
-    AWXPaymentMethodType *type = [AWXPaymentMethodType new];
-    type.name = @"somethingelse";
-    AWXResources *resources = [AWXResources new];
-    resources.hasSchema = NO;
-    type.resources = resources;
-
-    XCTAssertNil(ClassToHandleFlowForPaymentMethodType(type));
 }
 
 - (void)testFormatAirwallexSDKMode {

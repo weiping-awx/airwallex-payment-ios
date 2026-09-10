@@ -14,12 +14,12 @@ import UIKit
 
 class CardProvider: PaymentProvider {
     
-    override class func canHandle(_ session: AWXSession, paymentMethod: AWXPaymentMethodType) -> Bool {
-        guard session is Session else {
+    override class func canHandle(_ session: any AWXSession, paymentMethod: AWXPaymentMethodType) -> Bool {
+        guard let session = session as? Session else {
             return false
         }
         do {
-            try AWXCardProvider.validateMethodTypeAndSession(paymentMethodType: paymentMethod, session: session)
+            try CardProvider.validateMethodTypeAndSession(paymentMethodType: paymentMethod, session: session)
             return true
         } catch {
             return false
@@ -35,9 +35,9 @@ class CardProvider: PaymentProvider {
             method.type = AWXCardKey
             method.billing = billing
             method.card = card
-            method.customerId = unifiedSession.customerId()
+            method.customerId = unifiedSession.customerId
 
-            let consentOptions = if saveCard, let customerId = unifiedSession.customerId(), !customerId.isEmpty {
+            let consentOptions = if saveCard, let customerId = unifiedSession.customerId, !customerId.isEmpty {
                 PaymentConsentOptions(nextTriggeredBy: .customerType)
             } else {
                 unifiedSession.paymentConsentOptions

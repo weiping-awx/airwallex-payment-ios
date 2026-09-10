@@ -37,35 +37,30 @@ package extension AWXSession {
 
     /// Formatted session amount with currency code (e.g. for CVC total label).
     var totalAmountText: String {
-        amount().string(withCurrencyCode: currency())
+        amount.string(withCurrencyCode: currency)
     }
 }
 
-public extension AWXSession {
+public extension Session {
     enum ValidationError: LocalizedError, CustomNSError {
         case invalidPaymentIntent(String)
         case invalidCustomerId(String)
-        case invalidSessionType(String)
         case invalidData(String)
         case invalidAmount(String)
-        
-        //  CustomNSError
+
         public static var errorDomain: String {
             AWXSDKErrorDomain
         }
-        
+
         public var errorUserInfo: [String: Any] {
-            [ NSLocalizedDescriptionKey: errorDescription ]
+            [NSLocalizedDescriptionKey: errorDescription]
         }
-        
-        //  LocalizedError
+
         var errorDescription: String {
             switch self {
             case .invalidPaymentIntent(let message):
                 return message
             case .invalidCustomerId(let message):
-                return message
-            case .invalidSessionType(let message):
                 return message
             case .invalidData(let message):
                 return message
@@ -74,77 +69,50 @@ public extension AWXSession {
             }
         }
     }
-    
+
     func validate() throws {
-        if !(self is AWXOneOffSession || self is AWXRecurringSession || self is AWXRecurringWithIntentSession || self is Session) {
-            throw ValidationError.invalidSessionType(
-                "Invalid session type: \(type(of: self))"
-            )
-        }
-        
-        if let errorMessage = validateData() {
-            // utilize this objc implementation to check nil for nonnull properties
-            throw ValidationError.invalidData(errorMessage)
-        }
         guard NSLocale.isoCountryCodes.contains(countryCode) else {
             throw ValidationError.invalidData(
                 "invalid country code: \(String(describing: countryCode))"
             )
         }
-        
-        guard NSLocale.isoCurrencyCodes.contains(currency()) else {
+
+        guard NSLocale.isoCurrencyCodes.contains(currency) else {
             throw ValidationError.invalidData(
-                "Invalid currency code: \(String(describing: currency())), ISO 4217 currency code required"
+                "Invalid currency code: \(String(describing: currency)), ISO 4217 currency code required"
             )
         }
-        
-        if let session = self as? AWXOneOffSession {
-            try validate(paymentIntent: session.paymentIntent)
-        } else if let session = self as? AWXRecurringWithIntentSession {
-            try validate(paymentIntent: session.paymentIntent)
-            guard let customerId = session.customerId(), !customerId.isEmpty else {
-                throw ValidationError.invalidCustomerId(
-                    "Customer ID required"
-                )
-            }
-        } else if let session = self as? AWXRecurringSession {
-            guard let customerId = session.customerId(), !customerId.isEmpty else {
-                throw ValidationError.invalidCustomerId(
-                    "Customer ID required"
-                )
-            }
-        } else if let session = self as? Session {
-            guard session.paymentIntent != nil || session.paymentIntentProvider != nil else {
-                throw ValidationError.invalidPaymentIntent(
-                    "Payment intent or intent provider should exist"
-                )
-            }
-            if let paymentIntent = session.paymentIntent {
-                try validate(paymentIntent: paymentIntent)
-                if let options = session.paymentConsentOptions {
-                    guard let customerId = session.customerId(), !customerId.isEmpty else {
-                        throw ValidationError.invalidCustomerId(
-                            "Customer ID required"
-                        )
-                    }
-                    try options.validate()
-                    if let currency = options.termsOfUse?.paymentCurrency {
-                        guard paymentIntent.currency == currency else {
-                            throw ValidationError.invalidData(
-                                "There is a currency mismatch between the payment intent and the terms of use"
-                            )
-                        }
-                    }
-                } else {
-                    guard paymentIntent.amount.doubleValue > 0 else {
-                        throw ValidationError.invalidAmount(
-                            "Amount should greater than 0 for one-off payment"
+
+        guard paymentIntent != nil || paymentIntentProvider != nil else {
+            throw ValidationError.invalidPaymentIntent(
+                "Payment intent or intent provider should exist"
+            )
+        }
+        if let paymentIntent {
+            try validate(paymentIntent: paymentIntent)
+            if let options = paymentConsentOptions {
+                guard let customerId = customerId, !customerId.isEmpty else {
+                    throw ValidationError.invalidCustomerId(
+                        "Customer ID required"
+                    )
+                }
+                try options.validate()
+                if let currency = options.termsOfUse?.paymentCurrency {
+                    guard paymentIntent.currency == currency else {
+                        throw ValidationError.invalidData(
+                            "There is a currency mismatch between the payment intent and the terms of use"
                         )
                     }
                 }
+            } else {
+                guard paymentIntent.amount.doubleValue > 0 else {
+                    throw ValidationError.invalidAmount(
+                        "Amount should greater than 0 for one-off payment"
+                    )
+                }
             }
         }
-        if let customerId = customerId() {
+        if let customerId = customerId {
             guard !customerId.isEmpty else {
                 throw ValidationError.invalidCustomerId(
                     "Customer ID should never be empty string"
@@ -152,7 +120,7 @@ public extension AWXSession {
             }
         }
     }
-    
+
     private func validate(paymentIntent: AWXPaymentIntent?) throws {
         guard let paymentIntent else {
             throw ValidationError.invalidPaymentIntent(
@@ -164,24 +132,19 @@ public extension AWXSession {
                 "Intent id required"
             )
         }
-        
+
         guard !paymentIntent.clientSecret.isEmpty else {
             throw ValidationError.invalidPaymentIntent(
                 "Client secret required"
             )
         }
     }
-    
+
     var isExpressCheckout: Bool {
-        (self as? Session)?.paymentIntentProvider != nil
+        paymentIntentProvider != nil
     }
 
     var shouldShowPayAsCta: Bool {
-        if let session = self as? Session {
-            session.amount().doubleValue > 0
-        } else {
-            // legacy sessions
-            !(self is AWXRecurringSession)
-        }
+        amount.doubleValue > 0
     }
 }

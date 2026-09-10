@@ -95,7 +95,7 @@ class PaymentSheetUIContext: PaymentUIContextProviding {
 @MainActor
 protocol PaymentSectionController: SectionController where SectionType == PaymentSectionType, ItemType == String {
     var paymentUIContext: PaymentSheetUIContext { get }
-    var session: AWXSession { get }
+    var session: Session { get }
 }
 
 extension PaymentSectionController {

@@ -15,7 +15,7 @@ import Foundation
 
 final class PaymentSheetMethodProvider: PaymentMethodProvider {
     
-    let session: AWXSession
+    let session: Session
     let language: AWXPaymentLanguage
     let updatePublisher = PassthroughSubject<PaymentMethodProviderUpdateType, Never>()
     var selectedMethod: AWXPaymentMethodType? {
@@ -37,7 +37,7 @@ final class PaymentSheetMethodProvider: PaymentMethodProvider {
     /// fingerprint -> MIT consent object
     private var mitConsents = [String: AWXPaymentConsent]()
 
-    init(session: AWXSession,
+    init(session: Session,
          apiClient: AWXAPIClient = AWXAPIClient.init(configuration: .shared()),
          isApplePaySelectable: Bool = false) {
         self.session = session
@@ -51,10 +51,7 @@ final class PaymentSheetMethodProvider: PaymentMethodProvider {
         methods = filterMethods(methodsResult)
         
         // Only fetch consents if AWXCardKey in the filtered methods
-        if methods.contains(where: { $0.name.lowercased() == AWXCardKey }),
-           session is Session || session is AWXOneOffSession || session is AWXRecurringWithIntentSession {
-            // AWXOneOffSession and AWXRecurringWithIntentSession can be converted to Session internally to
-            // work with the simplified consent flow
+        if methods.contains(where: { $0.name.lowercased() == AWXCardKey }) {
             let consentsResult = try await getAllConsents()
             let (filteredConsents, mitConsents) = filterConsents(consentsResult)
             consents = filteredConsents
@@ -81,7 +78,7 @@ final class PaymentSheetMethodProvider: PaymentMethodProvider {
     func getPaymentMethodTypeDetails(name: String) async throws -> AWXGetPaymentMethodTypeResponse {
         let request = AWXGetPaymentMethodTypeRequest()
         request.name = name
-        request.transactionMode = session.transactionMode()
+        request.transactionMode = session.transactionMode
         request.lang = language.rawValue
         return try await apiClient.send(request) as! AWXGetPaymentMethodTypeResponse
     }
@@ -98,10 +95,10 @@ final class PaymentSheetMethodProvider: PaymentMethodProvider {
 private extension PaymentSheetMethodProvider {
     
     func getAllMethodTypes() async throws -> [AWXPaymentMethodType] {
-        try await (session as? Session)?.ensurePaymentIntent()
+        try await session.ensurePaymentIntent()
         let request = AWXGetPaymentMethodTypesRequest()
-        request.transactionCurrency = session.currency()
-        request.transactionMode = session.transactionMode()
+        request.transactionCurrency = session.currency
+        request.transactionMode = session.transactionMode
         request.countryCode = session.countryCode
         request.lang = language.rawValue
         request.pageNum = 0
@@ -111,10 +108,9 @@ private extension PaymentSheetMethodProvider {
     }
     
     func getAllConsents() async throws -> [AWXPaymentConsent] {
-        guard let customerId = session.customerId(),
+        guard let customerId = session.customerId,
               !customerId.isEmpty,
-              !session.hidePaymentConsents,
-              !(session is AWXRecurringSession) else {
+              !session.hidePaymentConsents else {
             return []
         }
         

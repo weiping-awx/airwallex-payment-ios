@@ -38,7 +38,7 @@ class CardPaymentConsentSectionController: PaymentSectionController {
     }
     private var consents: [AWXPaymentConsent]
 
-    var session: AWXSession {
+    var session: Session {
         methodProvider.session
     }
 
@@ -510,7 +510,7 @@ private extension CardPaymentConsentSectionController {
                 .subtype: Self.subType
             ]
         )
-        debugLog("Payment failed. Intent ID: \(session.paymentIntentId() ?? ""). Reason: \(message)")
+        debugLog("Payment failed. Intent ID: \(session.paymentIntentId ?? ""). Reason: \(message)")
     }
 
     func confirmConsentPayment(consent: AWXPaymentConsent) {

@@ -23,7 +23,7 @@ private extension String {
 /// This section controlelr is for schema payment
 class SchemaPaymentSectionController: NSObject, PaymentSectionController {
     typealias SectionItem = CompoundItem<PaymentSectionType, String>
-    var session: AWXSession {
+    var session: Session {
         methodProvider.session
     }
     private var paymentSessionHandler: PaymentSessionHandlerProtocol?
@@ -176,7 +176,7 @@ class SchemaPaymentSectionController: NSObject, PaymentSectionController {
                 //  request method details from server
                 let response = try await methodProvider.getPaymentMethodTypeDetails(name: name)
                 //  check schema
-                let schema = response.schemas.first { $0.transactionMode == session.transactionMode() }
+                let schema = response.schemas.first { $0.transactionMode == session.transactionMode }
                 guard let schema, !schema.fields.isEmpty else {
                     throw NSLocalizedString("Invalid schema", bundle: .paymentSheet.language(language), comment: "schema section - invalid schema data").asError()
                 }
@@ -232,7 +232,7 @@ class SchemaPaymentSectionController: NSObject, PaymentSectionController {
                     if field.uiType == AWXField.UIType.phone {
                         let prefix = AWXField.phonePrefix(
                             countryCode: session.countryCode,
-                            currencyCode: session.currency()
+                            currencyCode: session.currency
                         )
                         
                         if let prefix, !prefix.isEmpty {
@@ -386,7 +386,7 @@ private extension SchemaPaymentSectionController {
         Task { [weak self] in
             guard let self else { return }
             await paymentSessionHandler?.confirmRedirectPayment(with: paymentMethod)
-            debugLog("Start payment. Intent ID: \(session.paymentIntentId() ?? "")")
+            debugLog("Start payment. Intent ID: \(session.paymentIntentId ?? "")")
         }
     }
 

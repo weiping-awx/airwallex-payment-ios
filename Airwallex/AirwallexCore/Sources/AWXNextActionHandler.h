@@ -17,7 +17,7 @@ NS_ASSUME_NONNULL_BEGIN
 /// Previously used/generated payment consent
 @property (nonatomic, strong, nullable) AWXPaymentConsent *paymentConsent;
 
-- (instancetype)initWithDelegate:(id<AWXProviderDelegate>)delegate session:(AWXSession *)session;
+- (instancetype)initWithDelegate:(id<AWXProviderDelegate>)delegate session:(id<AWXSession>)session;
 
 - (void)handleNextAction:(AWXConfirmPaymentNextAction *)nextAction;
 

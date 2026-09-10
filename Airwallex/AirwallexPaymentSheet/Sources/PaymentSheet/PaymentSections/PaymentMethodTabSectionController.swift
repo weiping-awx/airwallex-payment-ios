@@ -14,7 +14,7 @@ import AirwallexPayment
     
 class PaymentMethodTabSectionController: SectionController {
     typealias SectionItem = CompoundItem<PaymentSectionType, String>
-    private var session: AWXSession {
+    private var session: Session {
         methodProvider.session
     }
     

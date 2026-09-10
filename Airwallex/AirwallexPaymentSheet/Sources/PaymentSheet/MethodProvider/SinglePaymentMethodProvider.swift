@@ -18,7 +18,7 @@ class SinglePaymentMethodProvider: PaymentMethodProvider {
     let name: String
     private var supportedCardBrands: [AWXCardBrand]?
     
-    init(session: AWXSession,
+    init(session: Session,
          name: String,
          supportedCardBrands: [AWXCardBrand]? = nil) {
         self.session = session
@@ -42,7 +42,7 @@ class SinglePaymentMethodProvider: PaymentMethodProvider {
     
     var consents = [AWXPaymentConsent]()
     
-    let session: AWXSession
+    let session: Session
 
     let language: AWXPaymentLanguage
     
@@ -54,7 +54,7 @@ class SinglePaymentMethodProvider: PaymentMethodProvider {
     func getPaymentMethodTypes() async throws {
         let method = AWXPaymentMethodType()
         method.name = name
-        method.transactionMode = session.transactionMode()
+        method.transactionMode = session.transactionMode
         method.resources = AWXResources()
         switch name {
         case AWXApplePayKey:
@@ -89,10 +89,10 @@ class SinglePaymentMethodProvider: PaymentMethodProvider {
         guard let task, !task.isCancelled else {
             let request = AWXGetPaymentMethodTypeRequest()
             request.name = name
-            request.transactionMode = session.transactionMode()
+            request.transactionMode = session.transactionMode
             request.lang = language.rawValue
             let task = Task {
-                try await (session as? Session)?.ensurePaymentIntent()
+                try await session.ensurePaymentIntent()
                 return try await apiClient.send(request) as! AWXGetPaymentMethodTypeResponse
             }
             self.task = task

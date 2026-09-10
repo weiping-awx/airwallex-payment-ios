@@ -12,22 +12,22 @@ import PassKit
 import AirwallexCore
 #endif
 
-extension AWXApplePayProvider {
+extension ApplePayProvider {
     enum ValidationError: CustomNSError, LocalizedError {
         case invalidMethodType(String)
         case invalidSession(underlyingError: Error)
         case invalidApplePayOptions(String)
         case applePayNotSupported(String)
-        
+
         // CustomNSError - for objc
         static var errorDomain: String {
             AWXSDKErrorDomain
         }
-        
+
         var errorUserInfo: [String: Any] {
             [NSLocalizedDescriptionKey: errorDescription]
         }
-        
+
         // LocalizedError - for error.localizedDescription
         var errorDescription: String {
             switch self {
@@ -42,8 +42,8 @@ extension AWXApplePayProvider {
             }
         }
     }
-    
-    class func validate(paymentMethodType: AWXPaymentMethodType?, session: AWXSession) throws {
+
+    class func validate(paymentMethodType: AWXPaymentMethodType?, session: Session) throws {
         if let methodType = paymentMethodType {
             guard methodType.name == AWXApplePayKey else {
                 let localizedString = "Invalid payment method name %@ for apple pay"
@@ -51,32 +51,32 @@ extension AWXApplePayProvider {
                 throw ValidationError.invalidMethodType(message)
             }
         }
-        
+
         do {
             try session.validate()
         } catch {
             throw ValidationError.invalidSession(underlyingError: error)
         }
-        
+
         guard let options = session.applePayOptions else {
             throw ValidationError.invalidApplePayOptions(
                 "Missing Apple Pay options in session."
             )
         }
-        
+
         guard !options.merchantIdentifier.isEmpty else {
             throw ValidationError.invalidApplePayOptions(
                 "Apple Pay Merchant ID required"
             )
         }
-        
+
         let networks = Set(AWXApplePaySupportedNetworks())
         for network in options.supportedNetworks where !networks.contains(network) {
             let localizedString = "Payment network %@ not supported"
             let message = String(format: localizedString, network.rawValue)
             throw ValidationError.invalidApplePayOptions(message)
         }
-        
+
         if #available(iOS 15.0, *) {
             guard PKPaymentAuthorizationController.canMakePayments() else {
                 throw ValidationError.applePayNotSupported(
@@ -93,37 +93,23 @@ extension AWXApplePayProvider {
                 )
             }
         }
-        
-        if session.transactionMode() == AWXPaymentTransactionModeRecurring {
-            if let session = session as? AWXRecurringSession {
-                guard session.nextTriggerByType != .customerType else {
-                    throw ValidationError.applePayNotSupported(
-                        "CIT not supported by Apple Pay"
-                    )
-                }
-            } else if let session = session as? AWXRecurringWithIntentSession {
-                guard session.nextTriggerByType != .customerType else {
-                    throw ValidationError.applePayNotSupported(
-                        "CIT not supported by Apple Pay"
-                    )
-                }
-            } else if let session = session as? Session {
-                guard session.paymentConsentOptions?.nextTriggeredBy != .customerType else {
-                    throw ValidationError.applePayNotSupported(
-                        "CIT not supported by Apple Pay"
-                    )
-                }
+
+        if session.transactionMode == AWXPaymentTransactionModeRecurring {
+            guard session.paymentConsentOptions?.nextTriggeredBy != .customerType else {
+                throw ValidationError.applePayNotSupported(
+                    "CIT not supported by Apple Pay"
+                )
             }
         }
     }
-    
+
     func validate() throws {
-        try AWXApplePayProvider.validate(paymentMethodType: paymentMethodType, session: session)
+        try ApplePayProvider.validate(paymentMethodType: paymentMethodType, session: unifiedSession)
     }
 }
 
-extension AWXCardProvider {
-    
+extension CardProvider {
+
     enum ValidationError: CustomNSError, LocalizedError {
         case invalidMethodType(String)
         case invalidSession(underlyingError: Error)
@@ -131,16 +117,16 @@ extension AWXCardProvider {
         case invalidCardInfo(underlyingError: Error)
         case invalidBillingInfo(String)
         case invalidConsent(String)
-        
+
         // CustomNSError - for objc
         static var errorDomain: String {
             AWXSDKErrorDomain
         }
-        
+
         var errorUserInfo: [String: Any] {
             [NSLocalizedDescriptionKey: errorDescription]
         }
-        
+
         // LocalizedError - for error.localizedDescription
         var errorDescription: String {
             switch self {
@@ -159,13 +145,13 @@ extension AWXCardProvider {
             }
         }
     }
-    
-    class func validate(card: AWXCard, billing: AWXPlaceDetails?, paymentMethodType: AWXPaymentMethodType?, session: AWXSession) throws {
+
+    class func validate(card: AWXCard, billing: AWXPlaceDetails?, paymentMethodType: AWXPaymentMethodType?, session: Session) throws {
         try validateMethodTypeAndSession(paymentMethodType: paymentMethodType, session: session)
         do {
             // if paymentMethodType is nil, means it's comes from low level API integration
             let cardSchemes = paymentMethodType?.cardSchemes ?? AWXCardScheme.allAvailable
-            
+
             try AWXCardValidator.validate(
                 card: card,
                 nameRequired: session.requiredBillingContactFields.contains(.name),
@@ -175,9 +161,9 @@ extension AWXCardProvider {
         } catch {
             throw ValidationError.invalidCardInfo(underlyingError: error)
         }
-        
+
         guard !session.requiredBillingContactFields.isEmpty else { return }
-        
+
         guard let billing else {
             throw ValidationError.invalidBillingInfo(
                 "Billing info required"
@@ -210,7 +196,7 @@ extension AWXCardProvider {
                 switch spec.kind {
                 case .street:   value = address.street;   fieldName = "street"
                 case .state:    value = address.state;    fieldName = "state"
-                case .city:     value = address.city;     fieldName = "city"
+                case .city:    value = address.city;     fieldName = "city"
                 case .postcode: value = address.postcode; fieldName = "postcode"
                 }
                 guard let value, !value.isEmpty else {
@@ -240,33 +226,24 @@ extension AWXCardProvider {
             }
         }
     }
-    
-    func validate(card: AWXCard, billing: AWXPlaceDetails?) throws {
-        try AWXCardProvider.validate(card: card, billing: billing, paymentMethodType: paymentMethodType, session: session)
-    }
-    
-    class func validate(consent: AWXPaymentConsent, paymentMethodType: AWXPaymentMethodType?, session: AWXSession) throws {
+
+    class func validate(consent: AWXPaymentConsent, paymentMethodType: AWXPaymentMethodType?, session: Session) throws {
         try validateMethodTypeAndSession(paymentMethodType: paymentMethodType, session: session)
         guard !consent.id.isEmpty else {
             throw ValidationError.invalidConsent(
                 "Consent ID required"
             )
         }
-        if let session = Session.convertFromLegacySession(session),
-           session.paymentConsentOptions != nil {
+        if session.paymentConsentOptions != nil {
             guard consent.paymentMethod?.id != nil else {
                 throw ValidationError.invalidConsent("method id required for recurring transactoin with consent")
             }
         }
     }
-    
-    func validate(consent: AWXPaymentConsent) throws {
-        try AWXCardProvider.validate(consent: consent, paymentMethodType: paymentMethodType, session: session)
-    }
-    
-    class func validate(consentId: String, paymentMethodType: AWXPaymentMethodType?, session: AWXSession) throws {
+
+    class func validate(consentId: String, paymentMethodType: AWXPaymentMethodType?, session: Session) throws {
         try validateMethodTypeAndSession(paymentMethodType: paymentMethodType, session: session)
-        guard session.transactionMode() == AWXPaymentTransactionModeOneOff else {
+        guard session.transactionMode == AWXPaymentTransactionModeOneOff else {
             throw ValidationError.invalidSession(
                 underlyingError: "transaction mode should be one-off for consent payment with consent Id".asError()
             )
@@ -277,12 +254,8 @@ extension AWXCardProvider {
             )
         }
     }
-    
-    func validate(consentId: String) throws {
-        try AWXCardProvider.validate(consentId: consentId, paymentMethodType: paymentMethodType, session: session)
-    }
-    
-    class func validateMethodTypeAndSession(paymentMethodType: AWXPaymentMethodType?, session: AWXSession) throws {
+
+    class func validateMethodTypeAndSession(paymentMethodType: AWXPaymentMethodType?, session: Session) throws {
         if let methodType = paymentMethodType {
             guard methodType.name == AWXCardKey else {
                 let localizedString = "Invalid payment method name %@ for card payment"
@@ -294,7 +267,7 @@ extension AWXCardProvider {
                     "No valid card schemes for payment"
                 )
             }
-            
+
             let allAvailable = Set(AWXCardBrand.allAvailable.map { $0.rawValue })
             for name in methodType.cardSchemes.map({ $0.name }) {
                 guard allAvailable.contains(name) else {
@@ -310,9 +283,22 @@ extension AWXCardProvider {
             throw ValidationError.invalidSession(underlyingError: error)
         }
     }
-    
-    private func validateMethodTypeAndSession() throws {
-        try AWXCardProvider.validateMethodTypeAndSession(paymentMethodType: paymentMethodType, session: session)
+
+    func validate(card: AWXCard, billing: AWXPlaceDetails?) throws {
+        try CardProvider.validate(
+            card: card,
+            billing: billing,
+            paymentMethodType: paymentMethodType,
+            session: unifiedSession
+        )
+    }
+
+    func validate(consent: AWXPaymentConsent) throws {
+        try CardProvider.validate(
+            consent: consent,
+            paymentMethodType: paymentMethodType,
+            session: unifiedSession
+        )
     }
 }
 
@@ -320,16 +306,16 @@ extension AWXRedirectActionProvider {
     enum ValidationError: CustomNSError, LocalizedError {
         case invalidMethodType(String)
         case invalidSession(underlyingError: Error)
-        
+
         // CustomNSError - for objc
         static var errorDomain: String {
             AWXSDKErrorDomain
         }
-        
+
         var errorUserInfo: [String: Any] {
             [NSLocalizedDescriptionKey: errorDescription]
         }
-        
+
         // LocalizedError - for error.localizedDescription
         var errorDescription: String {
             switch self {
@@ -340,8 +326,8 @@ extension AWXRedirectActionProvider {
             }
         }
     }
-    
-    class func validate(name: String, paymentMethodType: AWXPaymentMethodType?, session: AWXSession) throws {
+
+    class func validate(name: String, paymentMethodType: AWXPaymentMethodType?, session: Session) throws {
         if let paymentMethodType {
             guard paymentMethodType.name == name,
                   name != AWXCardKey,
@@ -358,8 +344,17 @@ extension AWXRedirectActionProvider {
             throw ValidationError.invalidSession(underlyingError: error)
         }
     }
-    
+
     func validate(name: String) throws {
+        guard let session = session as? Session else {
+            throw ValidationError.invalidSession(
+                underlyingError: NSError(
+                    domain: AWXSDKErrorDomain,
+                    code: -1,
+                    userInfo: [NSLocalizedDescriptionKey: "Invalid session type: \(type(of: session))"]
+                )
+            )
+        }
         try AWXRedirectActionProvider.validate(name: name, paymentMethodType: paymentMethodType, session: session)
     }
 }

@@ -75,16 +75,10 @@ class ApplePayProviderTests: XCTestCase {
         let methodType = AWXPaymentMethodType()
         methodType.name = AWXApplePayKey
 
-        let oneOffSession = AWXOneOffSession()
-        oneOffSession.paymentIntent = mockPaymentIntent
-        XCTAssertFalse(ApplePayProvider.canHandle(oneOffSession, paymentMethod: methodType))
+        XCTAssertFalse(ApplePayProvider.canHandle(FakeAWXSession(), paymentMethod: methodType))
 
-        let recurringSession = AWXRecurringSession()
-        XCTAssertFalse(ApplePayProvider.canHandle(recurringSession, paymentMethod: methodType))
-
-        let recurringWithIntentSession = AWXRecurringWithIntentSession()
-        recurringWithIntentSession.paymentIntent = mockPaymentIntent
-        XCTAssertFalse(ApplePayProvider.canHandle(recurringWithIntentSession, paymentMethod: methodType))
+        let sessionWithoutApplePay = Session(paymentIntent: mockPaymentIntent, countryCode: "US")
+        XCTAssertFalse(ApplePayProvider.canHandle(sessionWithoutApplePay, paymentMethod: methodType))
     }
 
     // MARK: - Payment status handling
@@ -105,7 +99,7 @@ class ApplePayProviderTests: XCTestCase {
         )
 
         XCTAssertThrowsError(try provider.startPayment()) { error in
-            XCTAssertTrue(error is AWXApplePayProvider.ValidationError)
+            XCTAssertTrue(error is ApplePayProvider.ValidationError)
         }
     }
 

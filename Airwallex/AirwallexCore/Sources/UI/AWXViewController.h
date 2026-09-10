@@ -8,7 +8,8 @@
 
 #import <UIKit/UIKit.h>
 
-@class AWXSession, AWXDefaultProvider;
+@class AWXDefaultProvider;
+@protocol AWXSession;
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -20,7 +21,7 @@ NS_ASSUME_NONNULL_BEGIN
 /**
  One of one-off / recurring / recurring with intent session.
  */
-@property (nonatomic, strong, nullable) AWXSession *session;
+@property (nonatomic, strong, nullable) id<AWXSession> session;
 
 /**
  Provider to handle session

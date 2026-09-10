@@ -72,7 +72,7 @@ public class PaymentSessionHandler: NSObject {
             return "payment_validation_failure"
         }
     }
-    let session: AWXSession
+    let session: Session
     
     private(set) var actionProvider: AWXDefaultProvider?
     
@@ -113,7 +113,7 @@ public class PaymentSessionHandler: NSObject {
     ///   - viewController: The view controller that initiates the payment process. If `nil`, the topmost visible view controller will be used automatically.
     ///   - paymentResultDelegate: delegate which conforms to `AWXPaymentResultDelegate` for handling payment results
     ///   - methodType: The payment method type returned from the server (optional).
-    @objc public convenience init(session: AWXSession,
+    @objc public convenience init(session: Session,
                                   viewController: UIViewController? = nil,
                                   paymentResultDelegate: AWXPaymentResultDelegate?,
                                   methodType: AWXPaymentMethodType? = nil) {
@@ -133,7 +133,7 @@ public class PaymentSessionHandler: NSObject {
     ///   - session: The payment session containing relevant transaction details.
     ///   - viewController: The view controller initiating the payment, which conforms to `AWXPaymentResultDelegate` for handling payment results.
     ///   - methodType: The payment method type returned from the server (optional).
-    @objc public convenience init(session: AWXSession,
+    @objc public convenience init(session: Session,
                                   viewController: UIViewController & AWXPaymentResultDelegate,
                                   methodType: AWXPaymentMethodType? = nil) {
         self.init(
@@ -154,7 +154,7 @@ public class PaymentSessionHandler: NSObject {
     ///   - session: The payment session containing relevant transaction details.
     ///   - methodType: The payment method type returned from the server (optional).
     ///   - paymentUIContext: The UI context containing viewController, delegate, and dismiss action.
-    package init(session: AWXSession,
+    package init(session: Session,
                  methodType: AWXPaymentMethodType? = nil,
                  paymentUIContext: any PaymentUIContextProviding) {
         self.session = session
@@ -245,39 +245,31 @@ public class PaymentSessionHandler: NSObject {
         }
     }
     
-    class func canHandle(methodType: AWXPaymentMethodType, session: AWXSession) -> Bool {
-        guard session.transactionMode() == methodType.transactionMode,
+    class func canHandle(methodType: AWXPaymentMethodType, session: Session) -> Bool {
+        guard session.transactionMode == methodType.transactionMode,
               !methodType.displayName.isEmpty,
               !methodType.name.isEmpty else {
             return false
         }
-        if methodType.name == AWXApplePayKey || methodType.name == AWXCardKey,
-           let session = Session.convertFromLegacySession(session) {
-            // we will eventually use Session on this branch
-            if methodType.name == AWXCardKey {
-                return CardProvider.canHandle(session, paymentMethod: methodType)
-            } else {
-                return ApplePayProvider.canHandle(session, paymentMethod: methodType)
-            }
-        } else {
-            // fallback to use legacy sessions for LPM method type or session which can not be converted to Session. (e.g. AWXRecurringSession)
-            guard let providerClass = ClassToHandleFlowForPaymentMethodType(methodType),
-                  providerClass.canHandle(session, paymentMethod: methodType) else {
-                // for now the `canHandle(...)` of AWXDefaultProvider doesn't check session at all
-                // so we just pass session to it no matter it's a legacy session or `Session`
-                return false
-            }
-            
-            if methodType.name == AWXWeChatPayKey {
-                
-#if canImport(WechatOpenSDKDynamic)
-                return true
-#else
-                return false
-#endif
-            }
-            return true
+        
+        if methodType.name == AWXCardKey {
+            return CardProvider.canHandle(session, paymentMethod: methodType)
         }
+        if methodType.name == AWXApplePayKey {
+            return ApplePayProvider.canHandle(session, paymentMethod: methodType)
+        }
+
+        guard AWXDefaultProvider.canHandle(session, paymentMethod: methodType) else {
+            return false
+        }
+        if methodType.name == AWXWeChatPayKey {
+#if canImport(WechatOpenSDKDynamic)
+            return true
+#else
+            return false
+#endif
+        }
+        return true
     }
 }
 
@@ -310,7 +302,7 @@ package extension PaymentSessionHandler {
                             saveCard: Bool = false) {
         calledMethodName = AWXCardKey
         do {
-            try AWXCardProvider.validate(
+            try CardProvider.validate(
                 card: card,
                 billing: billing,
                 paymentMethodType: methodType,
@@ -342,15 +334,11 @@ package extension PaymentSessionHandler {
     ///   If The payment method details, which may require additional input such as a CVC for validation.
     func confirmConsentPayment(with consent: AWXPaymentConsent) {
         calledMethodName = AWXCardKey
-        guard let unifiedSession = Session.convertFromLegacySession(session) else {
-            handleFailure("Invalid session (payment intent required)".asError())
-            return
-        }
         do {
-            try AWXCardProvider.validate(
+            try CardProvider.validate(
                 consent: consent,
                 paymentMethodType: methodType,
-                session: unifiedSession
+                session: session
             )
         } catch {
             handleFailure(error)
@@ -359,7 +347,7 @@ package extension PaymentSessionHandler {
         // Simplified consent flow
         let cardProvider = providerFactory.cardProvider(
             delegate: self,
-            session: unifiedSession,
+            session: session,
             type: methodType
         )
         actionProvider = cardProvider
@@ -372,16 +360,12 @@ package extension PaymentSessionHandler {
     /// - Parameter consentId: The previously generated consent identifier.
     func confirmConsentPayment(withId consentId: String, requiresCVC: Bool = false) {
         calledMethodName = AWXCardKey
-        guard let unifiedSession = Session.convertFromLegacySession(session) else {
-            handleFailure("Invalid session (payment intent required)".asError())
-            return
-        }
-        assert(unifiedSession.paymentConsentOptions == nil, "If you want to generate a new consent from an existing one, confirm using the payment consent object instead of just the consent ID.")
+        assert(session.paymentConsentOptions == nil, "If you want to generate a new consent from an existing one, confirm using the payment consent object instead of just the consent ID.")
         do {
-            try AWXCardProvider.validate(
+            try CardProvider.validate(
                 consentId: consentId,
                 paymentMethodType: methodType,
-                session: unifiedSession
+                session: session
             )
         } catch {
             handleFailure(error)
@@ -390,7 +374,7 @@ package extension PaymentSessionHandler {
         // Simplified consent flow
         let cardProvider = providerFactory.cardProvider(
             delegate: self,
-            session: unifiedSession,
+            session: session,
             type: methodType
         )
         actionProvider = cardProvider
@@ -508,8 +492,6 @@ extension PaymentSessionHandler: AWXProviderDelegate {
             paymentResultDelegate?.paymentViewController(viewController, didCompleteWith: .failure, error: error)
             return
         }
-        // if convertion from/to legacy session happens
-        // self.session will be the original session and `provider.session` will be the converted session
         let actionHandler = actionProviderClass.init(delegate: self, session: provider.session)
         actionHandler.paymentConsent = provider.paymentConsent
         actionHandler.handle(nextAction)

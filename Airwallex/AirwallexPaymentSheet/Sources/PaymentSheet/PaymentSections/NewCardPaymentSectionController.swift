@@ -19,7 +19,7 @@ private extension String {
     static let consentToggle = "consentToggle"
     static let cardInfo = "cardInfo"
     static let checkoutButton = "checkoutButton"
-    /// display this item only when session is AWXOneOffSession && has customerId
+    /// display this item only when session is one-off && has customerId
     static let saveCardToggle = "saveCardToggle"
     static let unionPayWarning = "unionPayWarning"
     // billing fields
@@ -37,7 +37,7 @@ class NewCardPaymentSectionController: NSObject, PaymentSectionController {
     private var methodType: AWXPaymentMethodType
 
     private var paymentSessionHandler: PaymentSessionHandlerProtocol?
-    var session: AWXSession {
+    var session: Session {
         methodProvider.session
     }
     private let methodProvider: PaymentMethodProvider
@@ -100,11 +100,7 @@ class NewCardPaymentSectionController: NSObject, PaymentSectionController {
             addressRuleProvider.isValid($0)
         } ?? false
         createViewModelForRequiredFields()
-        if let session = session as? Session {
-            self.shouldSaveCard = supportCardSaving && session.autoSaveCardForFuturePayments
-        } else if let oneOffSession = methodProvider.session as? AWXOneOffSession {
-            self.shouldSaveCard = supportCardSaving && oneOffSession.autoSaveCardForFuturePayments
-        }
+        self.shouldSaveCard = supportCardSaving && session.autoSaveCardForFuturePayments
     }
     
     // MARK: - SectionController
@@ -287,8 +283,8 @@ class NewCardPaymentSectionController: NSObject, PaymentSectionController {
 private extension NewCardPaymentSectionController {
     
     var supportCardSaving: Bool {
-        guard session.transactionMode() == AWXPaymentTransactionModeOneOff,
-           let customerId = session.customerId(),
+        guard session.transactionMode == AWXPaymentTransactionModeOneOff,
+           let customerId = session.customerId,
            !customerId.isEmpty else {
             return false
         }
@@ -315,7 +311,7 @@ private extension NewCardPaymentSectionController {
 
         // Confirm payment phase
         RiskLogger.log(.clickPaymentButton, screen: .createCard)
-        debugLog("Start payment. Intent ID: \(session.paymentIntentId() ?? "")")
+        debugLog("Start payment. Intent ID: \(session.paymentIntentId ?? "")")
 
         let card = viewModelForCardInfo.cardFromCollectedInfo()
         if let name = viewModelForCardholderName?.text?.trimmed {
@@ -371,7 +367,7 @@ private extension NewCardPaymentSectionController {
                 .subtype: Self.subType
             ]
         )
-        debugLog("Payment failed. Intent ID: \(session.paymentIntentId() ?? ""). Reason: \(message)")
+        debugLog("Payment failed. Intent ID: \(session.paymentIntentId ?? ""). Reason: \(message)")
     }
 
     func scrollToFirstInvalidField() {

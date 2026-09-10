@@ -208,9 +208,7 @@ import XCTest
 
     func testDefaultButtonType_SubscribeForRecurring() {
         // Use a recurring session where shouldShowPayAsCta is false
-        let recurringSession = AWXRecurringSession()
-        recurringSession.countryCode = "AU"
-        recurringSession.setCustomerId("customer_id")
+        let recurringSession = TestSessionFactory.recurringSession()
         mockMethodProvider.session = recurringSession
         mockManager.performUpdates()
         mockViewController.view.layoutIfNeeded()

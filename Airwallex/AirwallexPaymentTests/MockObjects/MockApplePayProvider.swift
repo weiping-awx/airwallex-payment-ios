@@ -16,7 +16,7 @@ class MockApplePayProvider: AWXDefaultProvider, ApplePayProviderProtocol {
     var resultStatus: AirwallexPaymentStatus = .failure
 
     init(delegate: AWXProviderDelegate,
-         session: AWXSession,
+         session: Session,
          methodType: AWXPaymentMethodType? = nil,
          shouldSucceed: Bool = true,
          resultStatus: AirwallexPaymentStatus = .failure) {

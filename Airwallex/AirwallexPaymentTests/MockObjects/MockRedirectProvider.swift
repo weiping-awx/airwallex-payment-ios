@@ -13,12 +13,13 @@ import Foundation
 class MockRedirectProvider: AWXDefaultProvider, RedirectProviderProtocol {
     var startPaymentCalled = false
     var shouldSucceed = true
+    var completesAutomatically = true
     
     var lastPaymentMethodUsed: String?
     var lastAdditionalInfoUsed: [String: String]?
     
     init(delegate: AWXProviderDelegate,
-         session: AWXSession,
+         session: Session,
          methodType: AWXPaymentMethodType? = nil,
          shouldSucceed: Bool = true) {
         self.shouldSucceed = shouldSucceed
@@ -29,6 +30,8 @@ class MockRedirectProvider: AWXDefaultProvider, RedirectProviderProtocol {
         startPaymentCalled = true
         lastPaymentMethodUsed = paymentMethod
         lastAdditionalInfoUsed = additionalInfo
+        
+        guard completesAutomatically else { return }
         
         // Simulate the flow by calling delegate methods
         Task { @MainActor in

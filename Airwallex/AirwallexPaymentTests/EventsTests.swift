@@ -64,10 +64,7 @@ class EventsTests: XCTestCase {
     // MARK: - buildSessionLevelInfo Tests
 
     func testBuildSessionLevelInfoWithDefaults() {
-        let session = AWXOneOffSession()
-        let paymentIntent = AWXPaymentIntent()
-        paymentIntent.id = "test_intent_id"
-        session.paymentIntent = paymentIntent
+        let session = TestSessionFactory.session()
 
         let info = AnalyticsLogger.buildSessionLevelInfo(session: session, extraInfo: nil)
 
@@ -77,21 +74,17 @@ class EventsTests: XCTestCase {
     }
 
     func testBuildSessionLevelInfoWithRecurringSession() {
-        let session = AWXRecurringSession()
+        let session = TestSessionFactory.recurringSession()
 
         let info = AnalyticsLogger.buildSessionLevelInfo(session: session, extraInfo: nil)
 
         XCTAssertEqual(info["expressCheckout"] as? Bool, false)
         XCTAssertEqual(info["transactionMode"] as? String, "recurring")
-        XCTAssertEqual(info["legacyConsentFlow"] as? Bool, true)
+        XCTAssertNil(info["legacyConsentFlow"])
     }
 
     func testBuildSessionLevelInfoWithRecurringWithIntentSession() {
-        let session = AWXRecurringWithIntentSession()
-        let paymentIntent = AWXPaymentIntent()
-        paymentIntent.id = "test_intent_id"
-        paymentIntent.amount = NSDecimalNumber(value: 100)
-        session.paymentIntent = paymentIntent
+        let session = TestSessionFactory.recurringSession(amount: 100)
 
         let info = AnalyticsLogger.buildSessionLevelInfo(session: session, extraInfo: nil)
 
@@ -100,27 +93,16 @@ class EventsTests: XCTestCase {
     }
 
     func testBuildSessionLevelInfoWithRecurringSessionZeroAmount() {
-        let paymentIntent = AWXPaymentIntent()
-        paymentIntent.id = "test_intent_id"
-        paymentIntent.amount = NSDecimalNumber.zero
-        paymentIntent.currency = "AUD"
-        let session = Session(
-            paymentIntent: paymentIntent,
-            countryCode: "AU",
-            paymentConsentOptions: PaymentConsentOptions(nextTriggeredBy: .customerType)
-        )
+        let session = TestSessionFactory.recurringSession()
 
         let info = AnalyticsLogger.buildSessionLevelInfo(session: session, extraInfo: nil)
 
         XCTAssertEqual(info["transactionMode"] as? String, "recurring")
-        XCTAssertEqual(info["legacyConsentFlow"] as? Bool, true)
+        XCTAssertNil(info["legacyConsentFlow"])
     }
 
     func testBuildSessionLevelInfoWithExtraInfo() {
-        let session = AWXOneOffSession()
-        let paymentIntent = AWXPaymentIntent()
-        paymentIntent.id = "test_intent_id"
-        session.paymentIntent = paymentIntent
+        let session = TestSessionFactory.session()
 
         let extraInfo: [AnalyticEvent.Fields: Any] = [
             .launchType: "dropin",
@@ -137,10 +119,7 @@ class EventsTests: XCTestCase {
     }
 
     func testBuildSessionLevelInfoExtraInfoOverridesDefaults() {
-        let session = AWXOneOffSession()
-        let paymentIntent = AWXPaymentIntent()
-        paymentIntent.id = "test_intent_id"
-        session.paymentIntent = paymentIntent
+        let session = TestSessionFactory.session()
 
         let extraInfo: [AnalyticEvent.Fields: Any] = [
             .layout: "tab",

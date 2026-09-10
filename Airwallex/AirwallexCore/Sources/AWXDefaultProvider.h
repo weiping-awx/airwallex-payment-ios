@@ -106,7 +106,7 @@ NS_SWIFT_UI_ACTOR
 /**
  A session which includes the detail of payment.
  */
-@property (nonatomic, readonly) AWXSession *session;
+@property (nonatomic, readonly) id<AWXSession> session;
 
 /**
  Original payment method response
@@ -129,12 +129,12 @@ NS_SWIFT_UI_ACTOR
  Indicating whether the provider can handle a particular session. Default implementation returns YES. Subclasses can override to
  do additional checks.
  */
-+ (BOOL)canHandleSession:(AWXSession *)session paymentMethod:(AWXPaymentMethodType *)paymentMethod;
++ (BOOL)canHandleSession:(id<AWXSession>)session paymentMethod:(AWXPaymentMethodType *)paymentMethod;
 
 - (instancetype)init NS_UNAVAILABLE;
 + (instancetype)new NS_UNAVAILABLE;
-- (instancetype)initWithDelegate:(id<AWXProviderDelegate>)delegate session:(AWXSession *)session;
-- (instancetype)initWithDelegate:(id<AWXProviderDelegate>)delegate session:(AWXSession *)session paymentMethodType:(AWXPaymentMethodType *_Nullable)paymentMethodType;
+- (instancetype)initWithDelegate:(id<AWXProviderDelegate>)delegate session:(id<AWXSession>)session;
+- (instancetype)initWithDelegate:(id<AWXProviderDelegate>)delegate session:(id<AWXSession>)session paymentMethodType:(AWXPaymentMethodType *_Nullable)paymentMethodType;
 
 /**
  Start the payment flow.

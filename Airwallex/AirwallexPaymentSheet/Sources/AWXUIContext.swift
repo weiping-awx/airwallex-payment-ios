@@ -56,7 +56,6 @@ import AirwallexPayment
         case invalidCardBrand(String)
         case invalidViewHierarchy(String)
         case invalidMethodFilter(String)
-        case invalidClientSecret(String)
         case invalidSession(underlyingError: Error)
 
         // CustomNSError - for objc
@@ -79,8 +78,6 @@ import AirwallexPayment
                 return "Invalid method filter: \(message)"
             case .invalidSession(underlyingError: let error):
                 return "Invalid session: \(error.localizedDescription)"
-            case .invalidClientSecret(let message):
-                return "Client secret required: \(message)"
             }
         }
         // ErrorLoggable
@@ -108,7 +105,7 @@ import AirwallexPayment
     ///   - launchStyle: The presentation style of the payment sheet. Defaults to `.push`.
     ///   - layout: layout of payment sheet
     @MainActor static func launchPayment(from hostingVC: UIViewController & AWXPaymentResultDelegate,
-                                         session: AWXSession,
+                                         session: Session,
                                          filterBy methodNames: [String]? = nil,
                                          launchStyle: LaunchStyle = .push,
                                          layout: PaymentLayout = .tab) {
@@ -131,7 +128,7 @@ import AirwallexPayment
     ///   - launchStyle: The presentation style of the payment sheet. Defaults to `.push`.
     ///   - layout: layout of payment sheet
     @MainActor static func launchPayment(from hostingVC: UIViewController,
-                                         session: AWXSession,
+                                         session: Session,
                                          paymentResultDelegate: AWXPaymentResultDelegate,
                                          filterBy methodNames: [String]? = nil,
                                          launchStyle: LaunchStyle = .push,
@@ -169,7 +166,7 @@ import AirwallexPayment
     ///   - supportedBrands: A list of supported card brands for the payment session.
     ///   - launchStyle: The presentation style of the payment sheet, which defaults to `.push`.
     @MainActor static func launchCardPayment(from hostingVC: UIViewController & AWXPaymentResultDelegate,
-                                             session: AWXSession,
+                                             session: Session,
                                              supportedBrands: [AWXCardBrand] = AWXCardBrand.allAvailable,
                                              launchStyle: LaunchStyle = .push) {
         launchCardPayment(
@@ -188,7 +185,7 @@ import AirwallexPayment
     ///   - paymentResultDelegate: The delegate responsible for handling the payment result.
     ///   - launchStyle: The presentation style of the payment sheet, which defaults to `.push`.
     @MainActor static func launchCardPayment(from hostingVC: UIViewController,
-                                             session: AWXSession,
+                                             session: Session,
                                              paymentResultDelegate: AWXPaymentResultDelegate,
                                              supportedBrands: [AWXCardBrand] = AWXCardBrand.allAvailable,
                                              launchStyle: LaunchStyle = .push) {
@@ -213,7 +210,7 @@ import AirwallexPayment
     ///   - launchStyle: The presentation style of the payment sheet. Defaults to `.push`.
     @MainActor static func launchPayment(name: String,
                                          from hostingVC: UIViewController,
-                                         session: AWXSession,
+                                         session: Session,
                                          paymentResultDelegate: AWXPaymentResultDelegate,
                                          supportedBrands: [AWXCardBrand]? = AWXCardBrand.allAvailable,
                                          launchStyle: LaunchStyle = .push) {
@@ -249,7 +246,7 @@ import AirwallexPayment
     ///   - session: The current payment session.
     ///   - configuration: Configuration for the payment flow.
     @MainActor static func launchPayment(from hostingVC: UIViewController & AWXPaymentResultDelegate,
-                                         session: AWXSession,
+                                         session: Session,
                                          configuration: Configuration) {
         performLaunch(
             from: hostingVC,
@@ -266,7 +263,7 @@ import AirwallexPayment
     ///   - paymentResultDelegate: The delegate responsible for handling the payment result.
     ///   - configuration: Configuration for the payment flow.
     @MainActor static func launchPayment(from hostingVC: UIViewController,
-                                         session: AWXSession,
+                                         session: Session,
                                          paymentResultDelegate: AWXPaymentResultDelegate,
                                          configuration: Configuration) {
         performLaunch(
@@ -283,7 +280,7 @@ import AirwallexPayment
 private extension AWXUIContext {
     
     static func performLaunch(from hostingVC: UIViewController,
-                              session: AWXSession,
+                              session: Session,
                               paymentResultDelegate: AWXPaymentResultDelegate,
                               configuration: Configuration) {
         let elementType = resolvedElementType(for: configuration)
@@ -327,7 +324,7 @@ private extension AWXUIContext {
         }
     }
 
-    static func makeMethodProvider(session: AWXSession,
+    static func makeMethodProvider(session: Session,
                                    configuration: Configuration,
                                    elementType: ElementType) throws -> PaymentMethodProvider {
         switch elementType {
@@ -362,22 +359,14 @@ private extension AWXUIContext {
         }
     }
 
-    static func validateSession(_ session: AWXSession) throws {
+    static func validateSession(_ session: Session) throws {
         do {
             try session.validate()
         } catch {
             throw LaunchError.invalidSession(underlyingError: error)
         }
-
-        if session is Session {
-            // client secret will be updated on `AWXAPIClientConfiguration.shared()`
-            // when `session.ensurePaymentIntent()` called
-        } else {
-            guard let secret = AWXAPIClientConfiguration.shared().clientSecret,
-                  !secret.isEmpty else {
-                throw LaunchError.invalidClientSecret("please update client secret on AWXAPIClientConfiguration.shared()")
-            }
-        }
+        // client secret will be updated on `AWXAPIClientConfiguration.shared()`
+        // when `session.ensurePaymentIntent()` is called
     }
 
     @MainActor static func presentPaymentUI(from hostingVC: UIViewController,
@@ -457,7 +446,7 @@ private extension AWXUIContext {
         }
     }
 
-    static func logLaunchAnalytics(session: AWXSession,
+    static func logLaunchAnalytics(session: Session,
                                    configuration: Configuration,
                                    elementType: ElementType) {
         switch elementType {

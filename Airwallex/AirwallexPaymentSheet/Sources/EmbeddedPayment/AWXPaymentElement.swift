@@ -86,7 +86,7 @@ public class AWXPaymentElement: NSObject {
     /// - Throws: `AWXUIContext.LaunchError` if session validation fails or payment methods cannot be fetched.
     @objc
     public static func create(
-        session: AWXSession,
+        session: Session,
         delegate: AWXPaymentElementDelegate,
         configuration: Configuration = Configuration()
     ) async throws -> AWXPaymentElement {
@@ -101,7 +101,7 @@ public class AWXPaymentElement: NSObject {
     }
 
     static func makeMethodProvider(
-        session: AWXSession,
+        session: Session,
         configuration: Configuration
     ) throws -> PaymentMethodProvider {
         switch configuration.elementType {
@@ -126,7 +126,7 @@ public class AWXPaymentElement: NSObject {
     }
     
     static func create(
-        session: AWXSession,
+        session: Session,
         methodProvider: PaymentMethodProvider,
         delegate: AWXPaymentElementDelegate,
         configuration: Configuration = Configuration()

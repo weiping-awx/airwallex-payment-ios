@@ -36,8 +36,7 @@ struct DefaultPaymentAuthorizationControllerFactory: PaymentAuthorizationControl
 }
 
 /// `ApplePayProvider` is a Swift implementation of the Apple Pay payment provider.
-/// It handles payment method with Apple Pay, providing a more Swift-idiomatic interface
-/// while preserving all functionality of the Objective-C AWXApplePayProvider.
+/// It handles payment method with Apple Pay, providing a more Swift-idiomatic interface.
 class ApplePayProvider: PaymentProvider {
     
     /// Represents the current state of the Apple Pay payment flow
@@ -72,12 +71,12 @@ class ApplePayProvider: PaymentProvider {
     ///   - session: The session to check
     ///   - paymentMethod: The payment method to check
     /// - Returns: True if the provider can handle the session and payment method
-    override class func canHandle(_ session: AWXSession, paymentMethod: AWXPaymentMethodType) -> Bool {
-        guard session is Session else {
+    override class func canHandle(_ session: any AWXSession, paymentMethod: AWXPaymentMethodType) -> Bool {
+        guard let session = session as? Session else {
             return false
         }
         do {
-            try AWXApplePayProvider.validate(paymentMethodType: paymentMethod, session: session)
+            try ApplePayProvider.validate(paymentMethodType: paymentMethod, session: session)
             return true
         } catch {
             return false
@@ -116,7 +115,7 @@ class ApplePayProvider: PaymentProvider {
     /// Launch Apple Pay sheet to confirm the payment intent
     func startPayment() throws {
         startTime = Date()
-        try AWXApplePayProvider.validate(paymentMethodType: paymentMethodType, session: unifiedSession)
+        try ApplePayProvider.validate(paymentMethodType: paymentMethodType, session: unifiedSession)
         paymentState = .notPresented
         didHandlePresentationFail = false
         didDismissWhilePending = false
@@ -244,7 +243,7 @@ class ApplePayProvider: PaymentProvider {
         AnalyticsLogger.log(action: .applePayAuthorized, extraInfo: extraEventInfo)
         let method = AWXPaymentMethod()
         method.type = AWXApplePayKey
-        method.customerId = unifiedSession.customerId()
+        method.customerId = unifiedSession.customerId
         
         let billingPayload = payment.billingContact?.payloadForRequest()
         do {

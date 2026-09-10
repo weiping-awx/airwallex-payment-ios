@@ -339,9 +339,7 @@ class PaymentSectionControllerProtocolTests: BasePaymentSectionControllerTests {
     }
 
     func testCheckoutButtonTitle_RecurringSession_DefaultsConfirm() {
-        let session = AWXRecurringSession()
-        session.countryCode = "AU"
-        session.setCustomerId("customer_id")
+        let session = TestSessionFactory.recurringSession()
         mockMethodProvider.session = session
         mockMethodProvider.session.requiredBillingContactFields = []
         mockManager.performUpdates()
@@ -372,9 +370,7 @@ class PaymentSectionControllerProtocolTests: BasePaymentSectionControllerTests {
     }
 
     func testCheckoutButtonTitle_CustomTitle_OverridesRecurringDefault() {
-        let session = AWXRecurringSession()
-        session.countryCode = "AU"
-        session.setCustomerId("customer_id")
+        let session = TestSessionFactory.recurringSession()
         mockMethodProvider.session = session
         mockMethodProvider.session.requiredBillingContactFields = []
         mockSectionProvider.paymentUIContext.checkoutButtonConfiguration.title = "Donate"

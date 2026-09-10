@@ -78,7 +78,7 @@ class MockPaymentSessionHandlerFactory: PaymentSessionHandlerFactory {
 
     var mockHandler: MockPaymentSessionHandler
     var createHandlerCalled = false
-    var lastSession: AWXSession?
+    var lastSession: Session?
     var lastMethodType: AWXPaymentMethodType?
 
     init(mockHandler: MockPaymentSessionHandler? = nil) {
@@ -86,7 +86,7 @@ class MockPaymentSessionHandlerFactory: PaymentSessionHandlerFactory {
     }
 
     func createHandler(
-        session: AWXSession,
+        session: Session,
         methodType: AWXPaymentMethodType?,
         paymentUIContext: any PaymentUIContextProviding
     ) -> PaymentSessionHandlerProtocol {

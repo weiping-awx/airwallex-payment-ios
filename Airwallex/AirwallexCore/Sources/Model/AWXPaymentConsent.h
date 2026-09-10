@@ -53,11 +53,6 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, copy) NSString *merchantTriggerReason;
 
 /**
- Whether it requires CVC.
- */
-@property (nonatomic) BOOL requiresCVC;
-
-/**
  Created at date.
  */
 @property (nonatomic, copy) NSString *createdAt;
