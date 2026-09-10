@@ -175,7 +175,7 @@ extension EmbeddedIntegrationDemoViewController: AWXPaymentElementDelegate {
                 action: action
             )
         case .inProgress:
-            if let intentId = session?.paymentIntentId() {
+            if let intentId = session?.paymentIntentId {
                 Task {
                     startLoading()
                     await startPollingForPaymentIntent(intentId) { [weak self] in

@@ -65,9 +65,6 @@ struct ExamplesKeys {
     
     @RawRepresentableStorage("paymentLayout", defaultValue: AWXUIContext.PaymentLayout.tab)
     static var paymentLayout: AWXUIContext.PaymentLayout
-    
-    @Storage("preferUnifiedSession", defaultValue: true)
-    static var preferUnifiedSession: Bool
 
     @Storage("expressCheckout", defaultValue: true)
     static var expressCheckout: Bool
@@ -99,7 +96,6 @@ struct ExamplesKeys {
                 countryCode: ExamplesKeys.countryCode,
                 returnUrl: ExamplesKeys.returnUrl,
                 paymentLayout: ExamplesKeys.paymentLayout,
-                preferUnifiedSession: ExamplesKeys.preferUnifiedSession,
                 expressCheckout: ExamplesKeys.expressCheckout,
                 sdkLang: ExamplesKeys.sdkLang
             )
@@ -123,7 +119,6 @@ struct ExamplesKeys {
             ExamplesKeys.countryCode = newValue.countryCode
             ExamplesKeys.returnUrl = newValue.returnUrl
             ExamplesKeys.paymentLayout = newValue.paymentLayout
-            ExamplesKeys.preferUnifiedSession = newValue.preferUnifiedSession
             ExamplesKeys.expressCheckout = newValue.expressCheckout
             ExamplesKeys.sdkLang = newValue.sdkLang
         }
@@ -149,7 +144,6 @@ struct ExamplesKeys {
         var returnUrl: String
         
         var paymentLayout: AWXUIContext.PaymentLayout
-        var preferUnifiedSession: Bool
         var expressCheckout: Bool
         var sdkLang: String?
 
@@ -170,7 +164,6 @@ struct ExamplesKeys {
              countryCode: String,
              returnUrl: String,
              paymentLayout: AWXUIContext.PaymentLayout,
-             preferUnifiedSession: Bool,
              expressCheckout: Bool,
              sdkLang: String? = nil) {
             self.environment = environment
@@ -190,7 +183,6 @@ struct ExamplesKeys {
             self.countryCode = countryCode
             self.returnUrl = returnUrl
             self.paymentLayout = paymentLayout
-            self.preferUnifiedSession = preferUnifiedSession
             self.expressCheckout = expressCheckout
             self.sdkLang = sdkLang
         }
@@ -214,7 +206,6 @@ struct ExamplesKeys {
                 ├── Country Code: \(countryCode)
                 ├── Return URL: \(returnUrl)
                 ├── Payment Layout: \(paymentLayout)
-                ├── Prefer Unified Session: \(preferUnifiedSession)
                 ├── Express Checkout: \(expressCheckout)
                 ├── SDK Language: \(sdkLang ?? "Default")
                 """

@@ -294,7 +294,6 @@ class GetPaymentConsentsViewController: UITableViewController {
         result += "- Payment Method: \(consent.paymentMethod?.type ?? "None")\n"
         result += "- Next Triggered By: \(consent.nextTriggeredBy)\n"
         result += "- Merchant Trigger Reason: \(consent.merchantTriggerReason)\n"
-        result += "- Requires CVC: \(consent.requiresCVC ? "Yes" : "No")\n"
         result += "- Created At: \(consent.createdAt)\n"
         result += "- Updated At: \(consent.updatedAt)\n"
         result += "- Client Secret: \(consent.clientSecret)\n"

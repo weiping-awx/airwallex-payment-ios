@@ -18,7 +18,6 @@ enum AccessibilityIdentifiers {
         static let textFieldForCustomerID = "textFieldForCustomerID"
         static let actionButtonForCustomerID = "actionButtonForCustomerID"
         static let toggleFor3DS = "toggleFor3DS"
-        static let toggleForUnifiedSession = "toggleForUnifiedSession"
         static let toggleForExpressCheckout = "toggleForExpressCheckout"
         static let versionLabel = "versionLabel"
     }

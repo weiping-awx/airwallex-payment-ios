@@ -40,7 +40,7 @@ class IntegrationDemoListViewController: UIViewController {
 
     var paymentStatusPoller: PaymentStatusPoller?
 
-    var session: AWXSession?
+    var session: Session?
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -190,22 +190,18 @@ extension IntegrationDemoListViewController {
         return secret
     }
     
-    func createPaymentSession(force3DS: Bool = ExamplesKeys.force3DS) async throws -> AWXSession {
-        var session: AWXSession
-        if ExamplesKeys.preferUnifiedSession {
-            if ExamplesKeys.expressCheckout {
-                session = try createUnifiedSessionWithProvider(force3DS: force3DS)
-            } else {
-                session = try await createUnifiedSessionWithIntent(force3DS: force3DS)
-            }
+    func createPaymentSession(force3DS: Bool = ExamplesKeys.force3DS) async throws -> Session {
+        let session: Session
+        if ExamplesKeys.expressCheckout {
+            session = try createUnifiedSessionWithProvider(force3DS: force3DS)
         } else {
-            session = try await createLegacySession(force3DS: force3DS)
+            session = try await createUnifiedSessionWithIntent(force3DS: force3DS)
         }
         self.session = session
         return session
     }
     
-    func createUnifiedSessionWithIntent(force3DS: Bool = ExamplesKeys.force3DS) async throws -> AWXSession {
+    func createUnifiedSessionWithIntent(force3DS: Bool = ExamplesKeys.force3DS) async throws -> Session {
         // Create payment intent
         let paymentIntent = try await Airwallex.apiClient.createPaymentIntent(
             amount: amount.decimalValue,
@@ -225,7 +221,7 @@ extension IntegrationDemoListViewController {
         return session
     }
     
-    func createUnifiedSessionWithProvider(force3DS: Bool = ExamplesKeys.force3DS) throws -> AWXSession {
+    func createUnifiedSessionWithProvider(force3DS: Bool = ExamplesKeys.force3DS) throws -> Session {
         // Merchant trigger reason
         let session = Session(
             paymentIntentProvider: self,
@@ -251,60 +247,6 @@ extension IntegrationDemoListViewController {
             nextTriggeredBy: type,
             merchantTriggerReason: reason
         )
-    }
-    
-    func createLegacySession(force3DS: Bool = ExamplesKeys.force3DS) async throws -> AWXSession {
-        // create payment session
-        var paymentSession: AWXSession
-        switch ExamplesKeys.checkoutMode {
-        case .oneOff:
-            // create payment intent
-            let paymentIntent = try await Airwallex.apiClient.createPaymentIntent(force3DS: force3DS)
-            // update client secret
-            AWXAPIClientConfiguration.shared().clientSecret = paymentIntent.clientSecret
-            // create AWXOneOffSession
-            let session = AWXOneOffSession()
-            session.paymentIntent = paymentIntent
-            session.autoCapture = ExamplesKeys.autoCapture
-            paymentSession = session
-        case .recurring:
-            // generate client secret
-            let clientSecret = try await generateClientSecretForRecurringPayment()
-            // update client secret
-            AWXAPIClientConfiguration.shared().clientSecret = clientSecret
-            // create AWXRecurringSession
-            let session = AWXRecurringSession()
-            session.setCurrency(ExamplesKeys.currency)
-            session.setAmount(NSDecimalNumber(string: ExamplesKeys.amount))
-            session.setCustomerId(ExamplesKeys.customerId)
-            session.nextTriggerByType = ExamplesKeys.nextTriggerByType
-            session.merchantTriggerReason = .unscheduled
-            paymentSession = session
-        case .recurringWithIntent:
-            // create payment intent
-            let paymentIntent = try await Airwallex.apiClient.createPaymentIntent(force3DS: force3DS)
-            // update client secret
-            AWXAPIClientConfiguration.shared().clientSecret = paymentIntent.clientSecret
-            // create AWXRecurringWithIntentSession
-            let session = AWXRecurringWithIntentSession()
-            session.paymentIntent = paymentIntent
-            session.nextTriggerByType = ExamplesKeys.nextTriggerByType
-            session.autoCapture = ExamplesKeys.autoCapture
-            session.merchantTriggerReason = .scheduled
-            paymentSession = session
-        }
-        // update `paymentSession.billing` if you want to reuse shipping address for billing address
-        paymentSession.billing = shippingAddress
-        paymentSession.countryCode = ExamplesKeys.countryCode
-        // setup options for applepay
-        paymentSession.applePayOptions = DemoDataSource.applePayOptions
-        // setup returnURL (schema or universalLink of your app) which is required for payments like wechat pay
-        paymentSession.returnURL = ExamplesKeys.returnUrl
-        // update required billing contact fields
-        paymentSession.requiredBillingContactFields = getRequiredBillingContactFields()
-        // Preferred BCP-47 language identifier for SDK UI.
-        paymentSession.lang = ExamplesKeys.sdkLang
-        return paymentSession
     }
     
     func getRequiredBillingContactFields() -> RequiredBillingContactFields {
@@ -342,8 +284,8 @@ extension IntegrationDemoListViewController: AWXPaymentResultDelegate {
             showAlert(message: "Your payment has been charged", title: "Payment successful")
         case .inProgress:
             print("Payment in progress, you should check payment status from time to time from backend and show result to the payer")
-            // Extract intent ID and start polling using paymentIntentId()
-            if let intentId = session?.paymentIntentId() {
+            // Extract intent ID and start polling using paymentIntentId
+            if let intentId = session?.paymentIntentId {
                 Task {
                     startLoading()
                     await startPollingForPaymentIntent(intentId)
@@ -379,7 +321,7 @@ extension IntegrationDemoListViewController {
             let attempt = try await poller.getPaymentAttempt()
             showAlert(
                 message: attempt.description,
-                title: session?.paymentIntentId() ?? "",
+                title: session?.paymentIntentId ?? "",
                 action: onComplete
             )
         } catch let error as PaymentStatusPoller.PollingError {

@@ -188,12 +188,9 @@ Airwallex.setMode(.demoMode) // .demoMode, .previewMode, .stagingMode, .producti
 
 如果使用 `Session` 对象，无需手动更新客户端密钥，SDK 会自动处理。
 
-> [!NOTE]
-> 如果仍使用已废弃的 `AWXOneOffSession`、`AWXRecurringSession` 和 `AWXRecurringWithIntentSession`，请参考 [6.1.9 版本集成文档](https://github.com/airwallex/airwallex-payment-ios/tree/6.1.9?tab=readme-ov-file#integration) 主动更新 `clientSecret`。
-
 #### 创建 Session
 
-6.2.0 引入的 `Session` 简化了集成方式。建议使用 `Session`，替代已废弃的 `AWXOneOffSession`、`AWXRecurringSession` 和 `AWXRecurringWithIntentSession`。
+构造 `Session` 并传入 `AWXUIContext`、`AWXPaymentElement` 或 `PaymentSessionHandler`。`AWXSession` 是 SDK 内部使用的 Objective-C 协议，商户不应自行实现。
 
 **方式 1：使用预先创建的 payment intent 初始化**
 
@@ -247,35 +244,6 @@ let session = Session(
     paymentIntentProvider: provider, // payment intent 将在需要时创建
     countryCode: "US"
 )
-```
-
-> [!NOTE]
-> 下一个大版本发布前，SDK 仍支持 `AWXOneOffSession`、`AWXRecurringSession` 和 `AWXRecurringWithIntentSession`。具体步骤见 [6.1.9 集成文档](https://github.com/airwallex/airwallex-payment-ios/tree/6.1.9?tab=readme-ov-file#integration)。
-
-```mermaid
----
-title: Mapping between Session and Legacy Sessions
----
-flowchart LR
-    A{Session}
-    B1[AWXOneOffSession]
-    B2{Recurring transaction}
-    C1[AWXRecurringSession]
-    C2[AWXRecurringWithIntentSession]
-
-subgraph Session.swift
-    A
-end 
-
-A -- paymentConsentOptions == nil --> B1
-A -- paymentConsentOptions != nil --> B2
-
-subgraph Legacy Sessions
-    B1;C1;C2
-end
-
-B2 -- amount = 0 --> C1
-B2 -- amount > 0 --> C2
 ```
 
 ### 可选设置

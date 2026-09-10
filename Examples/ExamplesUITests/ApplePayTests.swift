@@ -66,20 +66,7 @@ final class ApplePayTests: XCTestCase {
         testApplePay(checkoutMode: .recurringWithIntent)
     }
     
-    func testApplePay_oneOff_lagacySession() throws {
-        testApplePay(checkoutMode: .oneOff, preferUnifiedSession: false)
-    }
-    
-    func testApplePay_recurring_lagacySession() throws {
-        testApplePay(checkoutMode: .recurring, preferUnifiedSession: false)
-    }
-    
-    func testApplePay_recurringWithIntent_lagacySession() throws {
-        testApplePay(checkoutMode: .recurringWithIntent, preferUnifiedSession: false)
-    }
-    
     private func testApplePay(checkoutMode: CheckoutMode,
-                              preferUnifiedSession: Bool = true,
                               preferExpressCheckout: Bool = true) {
         let nextTriggerByCustomer = (checkoutMode == .recurring || checkoutMode == .recurringWithIntent) ? false : nil
         launchAppAndEnsureSettings(
@@ -87,7 +74,7 @@ final class ApplePayTests: XCTestCase {
             checkoutMode: checkoutMode,
             customerID: customerId,
             nextTriggerByCustomer: nextTriggerByCustomer,
-            preferUnifiedSession: preferUnifiedSession
+            preferExpressCheckout: preferExpressCheckout
         )
         UIIntegrationDemoScreen.openDefaultPaymentList()
         PaymentSheetScreen.waitForExistence(.animationTimeout)

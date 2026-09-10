@@ -37,7 +37,6 @@ import XCTest
             app,
             checkoutMode: .oneOff,
             customerID: customerId,
-            preferUnifiedSession: true
         )
         UIIntegrationDemoScreen.openDefaultPaymentList()
         PaymentSheetScreen.waitForExistence()
@@ -66,7 +65,6 @@ import XCTest
             app,
             checkoutMode: .oneOff,
             customerID: customerId,
-            preferUnifiedSession: true
         )
         // pay with MIT
         UIIntegrationDemoScreen.openDefaultPaymentList()
@@ -110,7 +108,6 @@ import XCTest
             app,
             checkoutMode: .oneOff,
             customerID: customerId,
-            preferUnifiedSession: true
         )
         // pay with TestCards.visa3DS
         UIIntegrationDemoScreen.openDefaultPaymentList()
@@ -187,7 +184,6 @@ private extension CardRegisteredUserUnifiedSessionTests {
             checkoutMode: withPayment ? .recurringWithIntent : .recurring,
             customerID: customerId,
             nextTriggerByCustomer: true,
-            preferUnifiedSession: true
         )
         // pay with TestCards.visa3DS
         UIIntegrationDemoScreen.openDefaultPaymentList()
@@ -239,7 +235,6 @@ private extension CardRegisteredUserUnifiedSessionTests {
             checkoutMode: withPayment ? .recurringWithIntent : .recurring,
             customerID: customerId,
             nextTriggerByCustomer: false,
-            preferUnifiedSession: true
         )
         // pay with TestCards.visa
         UIIntegrationDemoScreen.openDefaultPaymentList()
@@ -276,7 +271,6 @@ private extension CardRegisteredUserUnifiedSessionTests {
             checkoutMode: withPayment ? .recurringWithIntent : .recurring,
             customerID: customerId,
             nextTriggerByCustomer: true,
-            preferUnifiedSession: true
         )
         // create CIT consent from MIT consent
         UIIntegrationDemoScreen.openDefaultPaymentList()

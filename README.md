@@ -189,12 +189,9 @@ When calling `payment_intents/create`:
 
 If you use the `Session` object, you do not need to update the client secret yourself. The SDK handles it.
 
-> [!NOTE]
-> If you still use the deprecated `AWXSession` subclasses, see the [6.1.9 integration guide](https://github.com/airwallex/airwallex-payment-ios/tree/6.1.9?tab=readme-ov-file#integration).
-
 #### Payment Session
 
-`Session` (introduced in 6.2.0) is the recommended way to integrate. Prefer it over the legacy `AWXOneOffSession`, `AWXRecurringSession`, and `AWXRecurringWithIntentSession`.
+Construct a `Session` and pass it into `AWXUIContext`, `AWXPaymentElement`, or `PaymentSessionHandler`. `AWXSession` is an Objective-C protocol used internally; merchants should not conform to it.
 
 **Option 1: Initialize with a pre-created payment intent**
 
@@ -248,34 +245,6 @@ let session = Session(
     paymentIntentProvider: provider, // payment intent is created when needed
     countryCode: "US"
 )
-```
-
-> [!NOTE]
-> Legacy session types remain supported until the next major release. See the [6.1.9 integration guide](https://github.com/airwallex/airwallex-payment-ios/tree/6.1.9?tab=readme-ov-file#integration). 
-```mermaid
----
-title: Mapping between Session and Legacy Sessions
----
-flowchart LR
-    A{Session}
-    B1[AWXOneOffSession]
-    B2{Recurring transaction}
-    C1[AWXRecurringSession]
-    C2[AWXRecurringWithIntentSession]
-
-subgraph Session.swift
-    A
-end 
-
-A -- paymentConsentOptions == nil --> B1
-A -- paymentConsentOptions != nil --> B2
-
-subgraph Legacy Sessions
-    B1;C1;C2
-end
-
-B2 -- amount = 0 --> C1
-B2 -- amount > 0 --> C2
 ```
 
 ### Optional Setup

@@ -44,7 +44,6 @@ extension XCTestCase {
                                     customerID: String = "",
                                     force3DS: Bool = false,
                                     nextTriggerByCustomer: Bool? = nil,
-                                    preferUnifiedSession: Bool = true,
                                     preferExpressCheckout: Bool = true,
                                     useTabLayout: Bool = true) {
         app.launchEnvironment[UITestingEnvironmentVariable.isUITesting] = "1"
@@ -65,8 +64,7 @@ extension XCTestCase {
             SettingsScreen.ensureNextTriggerByCustomer(nextTriggerByCustomer)
         }
         SettingsScreen.ensureForce3DS(force3DS)
-        SettingsScreen.ensurePreferUnifiedSession(preferUnifiedSession)
-        SettingsScreen.ensureExpressCheckout(preferUnifiedSession && preferExpressCheckout)
+        SettingsScreen.ensureExpressCheckout(preferExpressCheckout)
         SettingsScreen.ensureCustomerID(customerID)
         SettingsScreen.save()
         UIIntegrationDemoScreen.validate()

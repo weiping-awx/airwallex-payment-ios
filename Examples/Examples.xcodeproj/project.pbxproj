@@ -72,7 +72,6 @@
 		D8D5064E2E3CB7060098CACD /* ThreeDSScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8D5063F2E3CB7060098CACD /* ThreeDSScreen.swift */; };
 		D8D5064F2E3CB7060098CACD /* ApplePayTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8D506422E3CB7060098CACD /* ApplePayTests.swift */; };
 		D8D506502E3CB7060098CACD /* CardGuestUserCheckoutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8D506432E3CB7060098CACD /* CardGuestUserCheckoutTests.swift */; };
-		D8D506512E3CB7060098CACD /* CardRegisteredUserCheckoutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8D506442E3CB7060098CACD /* CardRegisteredUserCheckoutTests.swift */; };
 		D8D506522E3CB7060098CACD /* UITestingUtils.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8D506452E3CB7060098CACD /* UITestingUtils.swift */; };
 		D8EB808A2D67067200C2F975 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8EB80892D67067200C2F975 /* AppDelegate.swift */; };
 		D8EB808C2D67067200C2F976 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8EB808B2D67067200C2F976 /* SceneDelegate.swift */; };
@@ -190,7 +189,6 @@
 		D8D5063F2E3CB7060098CACD /* ThreeDSScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThreeDSScreen.swift; sourceTree = "<group>"; };
 		D8D506422E3CB7060098CACD /* ApplePayTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApplePayTests.swift; sourceTree = "<group>"; };
 		D8D506432E3CB7060098CACD /* CardGuestUserCheckoutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardGuestUserCheckoutTests.swift; sourceTree = "<group>"; };
-		D8D506442E3CB7060098CACD /* CardRegisteredUserCheckoutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardRegisteredUserCheckoutTests.swift; sourceTree = "<group>"; };
 		D8D506452E3CB7060098CACD /* UITestingUtils.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UITestingUtils.swift; sourceTree = "<group>"; };
 		D8EB80892D67067200C2F975 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		D8EB808B2D67067200C2F976 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
@@ -430,7 +428,6 @@
 				D8D506412E3CB7060098CACD /* Screens */,
 				D8D506422E3CB7060098CACD /* ApplePayTests.swift */,
 				D8D506432E3CB7060098CACD /* CardGuestUserCheckoutTests.swift */,
-				D8D506442E3CB7060098CACD /* CardRegisteredUserCheckoutTests.swift */,
 				D8C8CA792E695CFF00A2B5E8 /* CardRegisteredUserUnifiedSessionTests.swift */,
 				D8344EC22F599C0E0087BF54 /* EmbeddedElementTests.swift */,
 				D8D506452E3CB7060098CACD /* UITestingUtils.swift */,
@@ -590,9 +587,13 @@
 			inputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Examples/Pods-Examples-resources-${CONFIGURATION}-input-files.xcfilelist",
 			);
+			inputPaths = (
+			);
 			name = "[CP] Copy Pods Resources";
 			outputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Examples/Pods-Examples-resources-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
@@ -626,9 +627,13 @@
 			inputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Examples/Pods-Examples-frameworks-${CONFIGURATION}-input-files.xcfilelist",
 			);
+			inputPaths = (
+			);
 			name = "[CP] Embed Pods Frameworks";
 			outputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Examples/Pods-Examples-frameworks-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
@@ -751,7 +756,6 @@
 				D8C8CA7A2E695CFF00A2B5E8 /* CardRegisteredUserUnifiedSessionTests.swift in Sources */,
 				D8344EC32F599C0E0087BF54 /* EmbeddedElementTests.swift in Sources */,
 				D8D506502E3CB7060098CACD /* CardGuestUserCheckoutTests.swift in Sources */,
-				D8D506512E3CB7060098CACD /* CardRegisteredUserCheckoutTests.swift in Sources */,
 				D8D506522E3CB7060098CACD /* UITestingUtils.swift in Sources */,
 				D823D8E12DDC36F400B27CA1 /* CheckoutMode.swift in Sources */,
 			);

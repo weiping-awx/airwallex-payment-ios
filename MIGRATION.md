@@ -1,4 +1,21 @@
 # Migration Guides
+## Migrating from 6.x to 7.x
+
+This is a **source-breaking** change. Public payment APIs now take a concrete `Session` only.
+
+### Session
+
+- Construct `Session` and pass it into `AWXUIContext`, `AWXPaymentElement`, and `PaymentSessionHandler`.
+- `AWXSession` is now an Objective-C protocol used internally. Merchants should not conform to it.
+- Removed: `AWXOneOffSession`, `AWXRecurringSession`, `AWXRecurringWithIntentSession`.
+- Recurring payments use `PaymentConsentOptions` on `Session` (amount `0` creates a consent only; amount `> 0` confirms the intent as well).
+
+### Providers
+
+Removed: `AWXCardProvider` and `AWXApplePayProvider`. Continue using `PaymentSessionHandler` (or the Swift `CardProvider` / `ApplePayProvider` used internally by the SDK).
+
+`AWXUIContext.LaunchError.invalidClientSecret` is removed. The SDK sets the client secret from `Session` when the payment intent is ensured.
+
 ## Migrating from versions < 6.0.0
 
 ### Dependency optimization

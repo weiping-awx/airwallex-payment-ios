@@ -30,10 +30,6 @@ final class CardGuestUserCheckoutTests: XCTestCase {
         testCardPayment(cardNumber: TestCards.visa3DS, threeDSChallenge: true)
     }
     
-    func testCardPayment_oneOff_3DS_Combined_legacySession() throws {
-        testCardPayment(cardNumber: TestCards.visa3DS, preferUnifiedSession: false, threeDSChallenge: true)
-    }
-    
     func testCardPayment_oneOff_3DS_Combined_accordionLayout() throws {
         testCardPayment(cardNumber: TestCards.visa3DS, threeDSChallenge: true, useTabLayout: false)
     }
@@ -51,20 +47,22 @@ final class CardGuestUserCheckoutTests: XCTestCase {
     }
     
     func testCardPayment_oneOff_3DS_None_no_express_checkout() throws {
-        testCardPayment(cardNumber: TestCards.visa, threeDSChallenge: false)
+        testCardPayment(
+            cardNumber: TestCards.visa,
+            threeDSChallenge: false,
+            preferExpressCheckout: false
+        )
     }
     
     private func testCardPayment(cardNumber: String,
-                                 preferUnifiedSession: Bool = true,
-                                 preferExpressCheckout: Bool = true,
                                  threeDSChallenge: Bool,
+                                 preferExpressCheckout: Bool = true,
                                  useTabLayout: Bool = true) {
         launchAppAndEnsureSettings(
             app,
             checkoutMode: .oneOff,
             customerID: "",
             force3DS: false,
-            preferUnifiedSession: preferUnifiedSession,
             preferExpressCheckout: preferExpressCheckout,
             useTabLayout: useTabLayout
         )
