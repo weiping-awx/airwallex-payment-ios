@@ -35,10 +35,20 @@
     if (merchantTriggerReasonString) {
         parameters[@"merchant_trigger_reason"] = merchantTriggerReasonString;
     }
-    // API version 2022-11-11+: the PaymentConsent create request no longer accepts a
-    // `payment_method` payload. The payment method is supplied later in the verify
-    // (AWXVerifyPaymentConsentRequest) or confirm (AWXConfirmPaymentIntentRequest) step,
-    // to which the caller passes the same payment method object.
+    NSMutableDictionary *paymentParams = @{}.mutableCopy;
+    if (self.paymentMethod.Id) {
+        paymentParams[@"id"] = self.paymentMethod.Id;
+    }
+    if (self.paymentMethod.type) {
+        paymentParams[@"type"] = self.paymentMethod.type;
+        paymentParams[self.paymentMethod.type] = self.paymentMethod.additionalParams;
+    }
+    if (paymentParams.allKeys) {
+        [parameters addEntriesFromDictionary:@{
+            @"payment_method": paymentParams
+        }];
+    }
+
     return parameters;
 }
 
@@ -60,32 +70,30 @@
 
 - (nullable NSDictionary *)parameters {
     NSMutableDictionary *parameters = [NSMutableDictionary dictionary];
+    parameters[@"request_id"] = self.requestId;
     if (self.returnURL) {
         parameters[@"return_url"] = self.returnURL;
     }
-
-    // API version 2024-02-22+ (aligned with checkout-ui `useVerifyConsentByCard`):
-    // card fields (cvc, three_ds, cryptogram, external_three_ds) move out of
-    // `verification_options.card` into the top-level `payment_method.card`;
-    // `verification_options.card` retains only the currency. `request_id` is not
-    // accepted by the verify endpoint and is no longer sent.
-    NSMutableDictionary *verificationValue = [NSMutableDictionary dictionary];
-    if (self.options.card) {
-        if (self.currency) {
-            verificationValue[@"currency"] = self.currency;
-        }
-        parameters[@"payment_method"] = self.options.encodeToJSON;
-    } else if ([self.options.type isEqualToString:AWXApplePayKey]) {
-        if (self.amount) {
-            verificationValue[@"amount"] = self.amount.stringValue;
-        }
-        if (self.currency) {
-            verificationValue[@"currency"] = self.currency;
+    NSDictionary *params = self.options.encodeToJSON;
+    id value = [params valueForKey:self.options.type];
+    if (value) {
+        if (self.options.card) {
+            NSMutableDictionary *cardParams = @{}.mutableCopy;
+            cardParams[@"amount"] = self.amount.stringValue;
+            cardParams[@"currency"] = self.currency;
+            if (self.options.card.cvc) {
+                cardParams[@"cvc"] = self.options.card.cvc;
+            }
+            value = cardParams.copy;
+        } else if ([self.options.type isEqualToString:AWXApplePayKey]) {
+            value = @{@"amount": self.amount.stringValue, @"currency": self.currency};
         }
     }
-    parameters[@"verification_options"] = @{
-        self.options.type: verificationValue
+
+    NSDictionary *options = @{
+        self.options.type: value
     };
+    parameters[@"verification_options"] = options;
 
     if (self.device) {
         parameters[@"device_data"] = [self.device encodeToJSON];
