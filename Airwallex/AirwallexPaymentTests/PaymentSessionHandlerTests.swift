@@ -784,6 +784,8 @@ class PaymentSessionHandlerTests: XCTestCase {
         methodType.name = AWXWeChatPayKey
         methodType.displayName = "WeChat Pay"
         methodType.transactionMode = AWXPaymentTransactionModeOneOff
+        methodType.resources = AWXResources()
+        methodType.resources.hasSchema = true
         
         // Create matching session
         let session = Session(

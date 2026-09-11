@@ -115,8 +115,7 @@ class ProviderFactoryTests: XCTestCase {
             type: mockMethodType
         )
         
-        // Verify correct provider type - always AWXRedirectActionProvider, but with converted session
-        XCTAssertTrue(provider is AWXRedirectActionProvider)
+        XCTAssertTrue(provider is LPMProvider)
     }
     
     // MARK: - Edge Cases

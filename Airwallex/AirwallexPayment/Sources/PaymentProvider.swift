@@ -34,18 +34,17 @@ class PaymentProvider: AWXDefaultProvider {
     
     /// Confirms a payment intent by sending a request with the provided payment method and consent information.
     /// - Parameters:
-    ///   - method: The payment method to use for confirming the intent. Optional.
+    ///   - method: The payment method to use for confirming the intent.
     ///   - consent: The payment consent information. Optional.
     ///   - consentOptions: The associated PaymentConsent to set up along with the PaymentIntent. Optional
     /// - Returns: request object
     /// - Throws: An error if the payment intent cannot be ensured
-    @MainActor func createConfirmIntentRequest(method: AWXPaymentMethod?,
+    @MainActor func createConfirmIntentRequest(method: AWXPaymentMethod,
                                                consent: AWXPaymentConsent?,
                                                consentOptions: PaymentConsentOptions?) async throws -> AWXConfirmPaymentIntentRequest {
         defer {
             self.delegate?.providerDidEndRequest(self)
         }
-        assert(method != nil || consent != nil)
         self.delegate?.providerDidStartRequest(self)
         // Ensure payment intent exists
         let intent = try await unifiedSession.ensurePaymentIntent()
@@ -56,12 +55,12 @@ class PaymentProvider: AWXDefaultProvider {
         request.paymentConsent = consent
         request.device = AWXDevice.withRiskSessionId()
         request.consentOptions = consentOptions?.encodeToJSON()
-        // TODO: Currently hardcoded to AWXThreeDSReturnURL for Apple Pay and Card payments (3DS webView interception).
-        // When LPM supports simplified consent flow, check payment method type and use session.returnURL for redirect payments.
-        request.returnURL = AWXThreeDSReturnURL
-        if let method {
-            request.options = createPaymentMethodOptions(method)
+        if [AWXCardKey, AWXApplePayKey].contains(method.type) {
+            request.returnURL = AWXThreeDSReturnURL
+        } else {
+            request.returnURL = unifiedSession.returnURL
         }
+        request.options = createPaymentMethodOptions(method)
         return request
     }
     

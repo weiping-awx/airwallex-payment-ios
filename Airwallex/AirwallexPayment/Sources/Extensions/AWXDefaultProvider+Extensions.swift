@@ -303,46 +303,10 @@ extension CardProvider {
 }
 
 extension AWXRedirectActionProvider {
-    enum ValidationError: CustomNSError, LocalizedError {
-        case invalidMethodType(String)
-        case invalidSession(underlyingError: Error)
-
-        // CustomNSError - for objc
-        static var errorDomain: String {
-            AWXSDKErrorDomain
-        }
-
-        var errorUserInfo: [String: Any] {
-            [NSLocalizedDescriptionKey: errorDescription]
-        }
-
-        // LocalizedError - for error.localizedDescription
-        var errorDescription: String {
-            switch self {
-            case .invalidMethodType(let message):
-                return message
-            case .invalidSession(underlyingError: let error):
-                return error.localizedDescription
-            }
-        }
-    }
+    typealias ValidationError = LPMProvider.ValidationError
 
     class func validate(name: String, paymentMethodType: AWXPaymentMethodType?, session: Session) throws {
-        if let paymentMethodType {
-            guard paymentMethodType.name == name,
-                  name != AWXCardKey,
-                  name != AWXApplePayKey,
-                  paymentMethodType.hasSchema else {
-                let localizedString = "Invalid payment method name %@"
-                let message = String(format: localizedString, name)
-                throw ValidationError.invalidMethodType(message)
-            }
-        }
-        do {
-            try session.validate()
-        } catch {
-            throw ValidationError.invalidSession(underlyingError: error)
-        }
+        try LPMProvider.validate(name: name, paymentMethodType: paymentMethodType, session: session)
     }
 
     func validate(name: String) throws {
@@ -355,6 +319,6 @@ extension AWXRedirectActionProvider {
                 )
             )
         }
-        try AWXRedirectActionProvider.validate(name: name, paymentMethodType: paymentMethodType, session: session)
+        try LPMProvider.validate(name: name, paymentMethodType: paymentMethodType, session: session)
     }
 }

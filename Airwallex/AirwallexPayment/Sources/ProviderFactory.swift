@@ -51,6 +51,13 @@ final class ProviderFactory: ProviderFactoryProtocol {
     func redirectProvider(delegate: any AWXProviderDelegate,
                           session: Session,
                           type: AWXPaymentMethodType?) async throws -> RedirectProviderProtocol {
+        if session.paymentConsentOptions == nil {
+            return LPMProvider(
+                delegate: delegate,
+                session: session,
+                methodType: type
+            )
+        }
         try await session.ensurePaymentIntent()
         return AWXRedirectActionProvider(
             delegate: delegate,
@@ -78,9 +85,21 @@ protocol CardProviderProtocol: AWXDefaultProvider {
 extension CardProvider: CardProviderProtocol {}
 
 protocol RedirectProviderProtocol: AWXDefaultProvider {
-    func confirmPaymentIntent(with: String, additionalInfo: [String: String]?)
+    func confirmPaymentIntent(with name: String, additionalInfo: [String: String]?) async
+
+    func confirmPaymentIntent(with paymentMethod: AWXPaymentMethod) async
 
     func validate(name: String) throws
 }
 
-extension AWXRedirectActionProvider: RedirectProviderProtocol {}
+extension LPMProvider: RedirectProviderProtocol {}
+
+extension AWXRedirectActionProvider: RedirectProviderProtocol {
+    func confirmPaymentIntent(with name: String, additionalInfo: [String: String]?) async {
+        confirmPaymentIntent(with: name, additionalInfo: additionalInfo, flow: .app)
+    }
+
+    func confirmPaymentIntent(with paymentMethod: AWXPaymentMethod) async {
+        confirmPaymentIntent(with: paymentMethod, paymentConsent: nil, flow: .app)
+    }
+}

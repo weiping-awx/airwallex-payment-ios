@@ -26,18 +26,16 @@ class MockRedirectProvider: AWXDefaultProvider, RedirectProviderProtocol {
         super.init(delegate: delegate, session: session, paymentMethodType: methodType)
     }
     
-    func confirmPaymentIntent(with paymentMethod: String, additionalInfo: [String: String]?) {
+    func confirmPaymentIntent(with name: String, additionalInfo: [String: String]?) async {
         startPaymentCalled = true
-        lastPaymentMethodUsed = paymentMethod
+        lastPaymentMethodUsed = name
         lastAdditionalInfoUsed = additionalInfo
         
         guard completesAutomatically else { return }
         
-        // Simulate the flow by calling delegate methods
-        Task { @MainActor in
+        await MainActor.run {
             delegate?.providerDidStartRequest(self)
             
-            // Simulate success or failure immediately
             if shouldSucceed {
                 delegate?.provider(self, didCompleteWith: .success, error: nil)
             } else {
@@ -47,6 +45,10 @@ class MockRedirectProvider: AWXDefaultProvider, RedirectProviderProtocol {
             
             delegate?.providerDidEndRequest(self)
         }
+    }
+
+    func confirmPaymentIntent(with paymentMethod: AWXPaymentMethod) async {
+        await confirmPaymentIntent(with: paymentMethod.type, additionalInfo: nil)
     }
     
     func validate(name: String) throws {

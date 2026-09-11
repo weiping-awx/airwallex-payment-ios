@@ -185,21 +185,20 @@ class PaymentProviderTests: XCTestCase {
             methodType: mockMethodType
         )
         
-        // Create a payment consent
+        let method = AWXPaymentMethod()
+        method.type = AWXCardKey
         let consent = AWXPaymentConsent()
         consent.id = "test_consent_id"
         
-        // Test creating confirm intent request with consent
-        let request = try await provider.createConfirmIntentRequest(method: nil, consent: consent, consentOptions: nil)
+        let request = try await provider.createConfirmIntentRequest(method: method, consent: consent, consentOptions: nil)
         
-        // Verify request is correctly configured
         XCTAssertEqual(request.intentId, mockPaymentIntent.id)
         XCTAssertEqual(request.customerId, mockPaymentIntent.customerId)
-        XCTAssertNil(request.paymentMethod)
+        XCTAssertEqual(request.paymentMethod, method)
         XCTAssertEqual(request.paymentConsent, consent)
         XCTAssertNotNil(request.device)
         XCTAssertEqual(request.returnURL, AWXThreeDSReturnURL)
-        XCTAssertNil(request.options)
+        XCTAssertNotNil(request.options)
         XCTAssertNil(request.consentOptions)
     }
     
@@ -211,13 +210,13 @@ class PaymentProviderTests: XCTestCase {
             methodType: mockMethodType
         )
         
-        // Create a payment consent
+        let method = AWXPaymentMethod()
+        method.type = AWXCardKey
         let consent = AWXPaymentConsent()
         consent.id = "test_consent_id"
         
-        // Test creating confirm intent request with consent
         let request = try await provider.createConfirmIntentRequest(
-            method: nil,
+            method: method,
             consent: consent,
             consentOptions: PaymentConsentOptions(
                 nextTriggeredBy: .merchantType,

@@ -258,18 +258,14 @@ public class PaymentSessionHandler: NSObject {
         if methodType.name == AWXApplePayKey {
             return ApplePayProvider.canHandle(session, paymentMethod: methodType)
         }
-
-        guard AWXDefaultProvider.canHandle(session, paymentMethod: methodType) else {
-            return false
-        }
         if methodType.name == AWXWeChatPayKey {
 #if canImport(WechatOpenSDKDynamic)
-            return true
+            return LPMProvider.canHandle(session, paymentMethod: methodType)
 #else
             return false
 #endif
         }
-        return true
+        return LPMProvider.canHandle(session, paymentMethod: methodType)
     }
 }
 
@@ -399,7 +395,7 @@ package extension PaymentSessionHandler {
             )
             try redirectAction.validate(name: name)
             actionProvider = redirectAction
-            redirectAction.confirmPaymentIntent(with: name, additionalInfo: additionalInfo)
+            await redirectAction.confirmPaymentIntent(with: name, additionalInfo: additionalInfo)
         } catch {
             handleFailure(error)
         }
@@ -420,7 +416,7 @@ package extension PaymentSessionHandler {
             )
             try redirectAction.validate(name: paymentMethod.type)
             actionProvider = redirectAction
-            redirectAction.confirmPaymentIntent(with: paymentMethod, paymentConsent: nil, flow: .app)
+            await redirectAction.confirmPaymentIntent(with: paymentMethod)
         } catch {
             handleFailure(error)
         }
