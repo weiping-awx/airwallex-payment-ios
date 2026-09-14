@@ -38,21 +38,48 @@ class LPMProvider: PaymentProvider {
         await confirmPayment(with: paymentMethod)
     }
 
+    let useNewConsentFlow = false
+
     func confirmPayment(with method: AWXPaymentMethod) async {
         do {
             try validate(name: method.type)
             applyFlowMetadata(to: method)
-            let request = try await createConfirmIntentRequest(
-                method: method,
-                consent: nil,
-                consentOptions: nil
-            )
-            await confirmIntent(request)
+            if let consentOptions = unifiedSession.paymentConsentOptions {
+                if useNewConsentFlow {
+                    let request = try await createConfirmIntentRequest(method: method, consent: nil, consentOptions: consentOptions)
+                    await confirmIntent(request)
+                } else {
+                    try await createAndVerifyConsent(method: method, consentOptions: consentOptions)
+                }
+            } else {
+                let request = try await createConfirmIntentRequest(
+                    method: method,
+                    consent: nil,
+                    consentOptions: nil
+                )
+                await confirmIntent(request)
+            }
         } catch {
             await MainActor.run {
                 delegate?.provider(self, didCompleteWith: .failure, error: error)
             }
         }
+    }
+
+    func createAndVerifyConsent(method: AWXPaymentMethod, consentOptions: PaymentConsentOptions) async throws {
+        let createRequest = AWXCreatePaymentConsentRequest()
+        createRequest.customerId = unifiedSession.customerId
+        createRequest.nextTriggerByType = consentOptions.nextTriggeredBy
+        createRequest.merchantTriggerReason = consentOptions.merchantTriggerReason
+        let createResponse = try await createConsent(createRequest)
+
+        let verifyRequest = AWXVerifyPaymentConsentRequest()
+        verifyRequest.paymentMethod = method
+        verifyRequest.consent = createResponse.consent
+        verifyRequest.device = AWXDevice.withRiskSessionId()
+        verifyRequest.currency = unifiedSession.currency
+        verifyRequest.returnURL = unifiedSession.returnURL
+        await verifyConsent(verifyRequest)
     }
 }
 

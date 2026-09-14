@@ -51,18 +51,10 @@ final class ProviderFactory: ProviderFactoryProtocol {
     func redirectProvider(delegate: any AWXProviderDelegate,
                           session: Session,
                           type: AWXPaymentMethodType?) async throws -> RedirectProviderProtocol {
-        if session.paymentConsentOptions == nil {
-            return LPMProvider(
-                delegate: delegate,
-                session: session,
-                methodType: type
-            )
-        }
-        try await session.ensurePaymentIntent()
-        return AWXRedirectActionProvider(
+        LPMProvider(
             delegate: delegate,
             session: session,
-            paymentMethodType: type
+            methodType: type
         )
     }
 }

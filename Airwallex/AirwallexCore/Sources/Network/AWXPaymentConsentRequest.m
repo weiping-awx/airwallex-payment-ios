@@ -12,7 +12,6 @@
 #import "AWXPaymentConsent.h"
 #import "AWXPaymentConsentResponse.h"
 #import "AWXPaymentMethod.h"
-#import "AWXPaymentMethodOptions.h"
 
 @implementation AWXCreatePaymentConsentRequest
 
@@ -28,26 +27,11 @@
     NSMutableDictionary *parameters = [NSMutableDictionary dictionary];
     parameters[@"request_id"] = self.requestId;
     parameters[@"customer_id"] = self.customerId;
-    parameters[@"currency"] = self.currency;
     parameters[@"next_triggered_by"] = FormatNextTriggerByType(self.nextTriggerByType);
     NSString *merchantTriggerReasonString = FormatMerchantTriggerReason(self.merchantTriggerReason);
     if (merchantTriggerReasonString) {
         parameters[@"merchant_trigger_reason"] = merchantTriggerReasonString;
     }
-    NSMutableDictionary *paymentParams = @{}.mutableCopy;
-    if (self.paymentMethod.Id) {
-        paymentParams[@"id"] = self.paymentMethod.Id;
-    }
-    if (self.paymentMethod.type) {
-        paymentParams[@"type"] = self.paymentMethod.type;
-        paymentParams[self.paymentMethod.type] = self.paymentMethod.additionalParams;
-    }
-    if (paymentParams.allKeys) {
-        [parameters addEntriesFromDictionary:@{
-            @"payment_method": paymentParams
-        }];
-    }
-
     return parameters;
 }
 
@@ -73,26 +57,14 @@
     if (self.returnURL) {
         parameters[@"return_url"] = self.returnURL;
     }
-    NSDictionary *params = self.options.encodeToJSON;
-    id value = [params valueForKey:self.options.type];
-    if (value) {
-        if (self.options.card) {
-            NSMutableDictionary *cardParams = @{}.mutableCopy;
-            cardParams[@"amount"] = self.amount.stringValue;
-            cardParams[@"currency"] = self.currency;
-            if (self.options.card.cvc) {
-                cardParams[@"cvc"] = self.options.card.cvc;
-            }
-            value = cardParams.copy;
-        } else if ([self.options.type isEqualToString:AWXApplePayKey]) {
-            value = @{@"amount": self.amount.stringValue, @"currency": self.currency};
-        }
+    if (self.paymentMethod) {
+        parameters[@"payment_method"] = [self.paymentMethod encodeToJSON];
     }
 
-    NSDictionary *options = @{
-        self.options.type: value
-    };
-    parameters[@"verification_options"] = options;
+    NSDictionary *verificationOptions = [self verificationOptions];
+    if (verificationOptions.count > 0) {
+        parameters[@"verification_options"] = verificationOptions;
+    }
 
     if (self.device) {
         parameters[@"device_data"] = [self.device encodeToJSON];
@@ -102,24 +74,24 @@
     return parameters;
 }
 
+- (NSDictionary *)verificationOptions {
+    NSString *type = self.paymentMethod.type;
+    if ([type isEqualToString:AWXWeChatPayKey]) {
+        return @{AWXWeChatPayKey: @{@"currency": self.currency}};
+    }
+    if ([type isEqualToString:AWXCardKey]) {
+        NSMutableDictionary *cardParams = [NSMutableDictionary dictionary];
+        cardParams[@"currency"] = self.currency;
+        return @{AWXCardKey: cardParams};
+    }
+    if ([type isEqualToString:AWXApplePayKey]) {
+        return @{AWXApplePayKey: @{@"currency": self.currency}};
+    }
+    return @{};
+}
+
 - (Class)responseClass {
     return AWXVerifyPaymentConsentResponse.class;
-}
-
-@end
-
-@implementation AWXRetrievePaymentConsentRequest
-
-- (NSString *)path {
-    return [NSString stringWithFormat:@"/api/v1/pa/payment_consents/%@", self.consentId];
-}
-
-- (AWXHTTPMethod)method {
-    return AWXHTTPMethodGET;
-}
-
-- (Class)responseClass {
-    return AWXCreatePaymentConsentResponse.class;
 }
 
 @end

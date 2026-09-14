@@ -7,6 +7,7 @@
 //
 
 #import "AWXPaymentConsentRequest.h"
+#import "AWXConstants.h"
 #import "AWXDevice.h"
 #import "AWXPaymentConsentResponse.h"
 #import "AWXPaymentMethod.h"
@@ -20,17 +21,17 @@
 
 - (void)testCreatePaymentConsentRequestParameters {
     AWXCreatePaymentConsentRequest *request = [AWXCreatePaymentConsentRequest new];
-
-    AWXPaymentMethod *method = [AWXPaymentMethod new];
-    method.type = @"applepay";
-    NSDictionary *dict = @{@"data": @"test", @"signature": @"abc"};
-    method.additionalParams = dict;
-
-    request.paymentMethod = method;
+    request.customerId = @"cus_123";
+    request.nextTriggerByType = AirwallexNextTriggerByMerchantType;
     request.merchantTriggerReason = AirwallexMerchantTriggerReasonScheduled;
+
+    XCTAssertEqualObjects(request.parameters[@"customer_id"], @"cus_123");
+    XCTAssertEqualObjects(request.parameters[@"next_triggered_by"], @"merchant");
     XCTAssertEqualObjects(request.parameters[@"merchant_trigger_reason"], @"scheduled");
-    NSDictionary *methodDict = @{@"applepay": dict, @"type": @"applepay"};
-    XCTAssertEqualObjects(request.parameters[@"payment_method"], methodDict);
+    XCTAssertNotNil(request.parameters[@"request_id"]);
+    XCTAssertNil(request.parameters[@"payment_method"]);
+    XCTAssertNil(request.parameters[@"currency"]);
+    XCTAssertNil(request.parameters[@"terms_of_use"]);
 }
 
 - (void)testGetPaymentConsentsRequest {
@@ -51,20 +52,48 @@
     AWXVerifyPaymentConsentRequest *request = [AWXVerifyPaymentConsentRequest new];
 
     AWXPaymentMethod *method = [AWXPaymentMethod new];
-    method.type = @"applepay";
-    NSDictionary *dict = @{@"data": @"test", @"signature": @"abc"};
-    method.additionalParams = dict;
-
-    request.amount = [NSDecimalNumber one];
+    method.type = @"paypal";
+    method.additionalParams = @{@"flow": @"mobile_app", @"os_type": @"ios"};
+    request.paymentMethod = method;
+    request.returnURL = @"https://example.com";
     request.currency = @"AUD";
-    request.options = method;
-    NSDictionary *methodDict = @{@"applepay": @{@"amount": @"1", @"currency": @"AUD"}};
-    XCTAssertEqualObjects(request.parameters[@"verification_options"], methodDict);
+
+    NSDictionary *paymentMethod = request.parameters[@"payment_method"];
+    XCTAssertEqualObjects(paymentMethod[@"type"], @"paypal");
+    XCTAssertEqualObjects(paymentMethod[@"paypal"], (@{@"flow": @"mobile_app", @"os_type": @"ios"}));
+    XCTAssertEqualObjects(request.parameters[@"return_url"], @"https://example.com");
+    XCTAssertNotNil(request.parameters[@"request_id"]);
+    XCTAssertNil(request.parameters[@"verification_options"]);
 
     AWXDevice *device = [AWXDevice new];
     device.deviceId = @"abcd";
     request.device = device;
     XCTAssertEqualObjects(request.parameters[@"device_data"], device.encodeToJSON);
+}
+
+- (void)testVerifyPaymentConsentRequestWeChatVerificationOptions {
+    AWXVerifyPaymentConsentRequest *request = [AWXVerifyPaymentConsentRequest new];
+    AWXPaymentMethod *method = [AWXPaymentMethod new];
+    method.type = AWXWeChatPayKey;
+    method.additionalParams = @{@"flow": @"mobile_app", @"os_type": @"ios"};
+    request.paymentMethod = method;
+    request.currency = @"AUD";
+
+    XCTAssertEqualObjects(request.parameters[@"verification_options"], @{AWXWeChatPayKey: @{@"currency": @"AUD"}});
+}
+
+- (void)testVerifyPaymentConsentRequestApplePayVerificationOptions {
+    AWXVerifyPaymentConsentRequest *request = [AWXVerifyPaymentConsentRequest new];
+    AWXPaymentMethod *method = [AWXPaymentMethod new];
+    method.type = AWXApplePayKey;
+    NSDictionary *dict = @{@"data": @"test", @"signature": @"abc"};
+    method.additionalParams = dict;
+    request.paymentMethod = method;
+    request.currency = @"AUD";
+
+    NSDictionary *expected = @{AWXApplePayKey: @{@"currency": @"AUD"}};
+    XCTAssertEqualObjects(request.parameters[@"verification_options"], expected);
+    XCTAssertEqualObjects(request.parameters[@"payment_method"][@"applepay"], dict);
 }
 
 @end

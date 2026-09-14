@@ -185,6 +185,6 @@ class ProviderFactoryTests: XCTestCase {
             session: mockSession,
             type: mockMethodType
         )
-        XCTAssertTrue(redirectProvider is AWXRedirectActionProvider)
+        XCTAssertTrue(redirectProvider is LPMProvider)
     }
 }

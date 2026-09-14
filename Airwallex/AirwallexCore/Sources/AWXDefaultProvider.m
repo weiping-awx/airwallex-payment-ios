@@ -288,16 +288,14 @@
     [client send:request withCompletionHandler:completion];
 }
 
-- (void)createPaymentConsentWithPaymentMethod:(AWXPaymentMethod *)paymentMethod
+- (void)createPaymentConsentWithPaymentMethod:(__unused AWXPaymentMethod *)paymentMethod
                                    customerId:(nullable NSString *)customerId
-                                     currency:(NSString *)currency
+                                     currency:(__unused NSString *)currency
                             nextTriggerByType:(AirwallexNextTriggerByType)nextTriggerByType
                         merchantTriggerReason:(AirwallexMerchantTriggerReason)merchantTriggerReason
                                    completion:(AWXRequestHandler)completion {
     AWXCreatePaymentConsentRequest *request = [AWXCreatePaymentConsentRequest new];
-    request.paymentMethod = paymentMethod;
     request.customerId = customerId;
-    request.currency = currency;
     request.nextTriggerByType = nextTriggerByType;
     request.merchantTriggerReason = merchantTriggerReason;
 
@@ -319,14 +317,13 @@
 - (void)verifyPaymentConsentWithPaymentMethod:(AWXPaymentMethod *)paymentMethod
                                paymentConsent:(AWXPaymentConsent *)paymentConsent
                                      currency:(NSString *)currency
-                                       amount:(NSDecimalNumber *)amount
+                                       amount:(__unused NSDecimalNumber *)amount
                                     returnURL:(NSString *)returnURL
                                    completion:(AWXRequestHandler)completion {
     AWXVerifyPaymentConsentRequest *request = [AWXVerifyPaymentConsentRequest new];
-    request.options = paymentMethod;
+    request.paymentMethod = paymentMethod;
     request.consent = paymentConsent;
     request.currency = currency;
-    request.amount = amount;
     request.returnURL = returnURL;
     request.device = [AWXDevice deviceWithRiskSessionId];
 

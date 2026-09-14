@@ -10,9 +10,7 @@
 #import "AWXConstants.h"
 
 @class AWXPaymentMethod;
-@class AWXPaymentMethodOptions;
 @class AWXDevice;
-@class AWXPaymentConsentVerifyOptions;
 @class AWXPaymentConsent;
 
 NS_ASSUME_NONNULL_BEGIN
@@ -26,14 +24,6 @@ NS_ASSUME_NONNULL_BEGIN
  Customer ID.
  */
 @property (nonatomic, copy, nullable) NSString *customerId;
-/**
- A currency code.
- */
-@property (nonatomic, strong, nullable) NSString *currency;
-/**
- Payment method object.
- */
-@property (nonatomic, strong) AWXPaymentMethod *paymentMethod;
 
 /**
  Next trigger By type.
@@ -55,21 +45,16 @@ NS_ASSUME_NONNULL_BEGIN
 /**
  A currency code.
  */
-@property (nonatomic, strong, nullable) NSString *currency;
-
-/**
- Amount.
- */
-@property (nonatomic, strong) NSDecimalNumber *amount;
+@property (nonatomic, copy) NSString *currency;
 
 /**
  Return url.
  */
 @property (nonatomic, copy, nullable) NSString *returnURL;
 /**
- Payment method object.
+ Payment method object. Serialized as top-level `payment_method`.
  */
-@property (nonatomic, strong, nullable) AWXPaymentMethod *options;
+@property (nonatomic, strong, nullable) AWXPaymentMethod *paymentMethod;
 /**
  Payment consent object.
  */
@@ -78,18 +63,6 @@ NS_ASSUME_NONNULL_BEGIN
  Device object.
  */
 @property (nonatomic, strong, nullable) AWXDevice *device;
-
-@end
-
-/**
- `AWXRetrievePaymentConsentRequest` includes the request of payment consent.
- */
-@interface AWXRetrievePaymentConsentRequest : AWXRequest
-
-/**
- Consent ID.
- */
-@property (nonatomic, copy) NSString *consentId;
 
 @end
 
