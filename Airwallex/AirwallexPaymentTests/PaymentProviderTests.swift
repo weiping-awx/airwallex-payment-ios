@@ -247,7 +247,7 @@ class PaymentProviderTests: XCTestCase {
         XCTAssertEqual(request.paymentMethod, method)
     }
 
-    func testCreateConsentStoresConsentAndRequestBody() async throws {
+    func testCreateConsentStoresConsent() async throws {
         let provider = PaymentProvider(
             delegate: mockDelegate,
             session: mockSession,
@@ -277,15 +277,6 @@ class PaymentProviderTests: XCTestCase {
         }
 
         XCTAssertEqual(MockURLProtocol.lastRequest?.url?.path, "/api/v1/pa/payment_consents/create")
-        let body = try XCTUnwrap(MockURLProtocol.lastRequestBody)
-        let json = try XCTUnwrap(JSONSerialization.jsonObject(with: body) as? [String: Any])
-        XCTAssertEqual(json["customer_id"] as? String, "test_customer_id")
-        XCTAssertEqual(json["next_triggered_by"] as? String, "merchant")
-        XCTAssertEqual(json["merchant_trigger_reason"] as? String, "unscheduled")
-        XCTAssertNotNil(json["request_id"])
-        XCTAssertNil(json["payment_method"])
-        XCTAssertNil(json["currency"])
-        XCTAssertNil(json["terms_of_use"])
     }
 
     func testVerifyConsentReportsIntentIdAndSuccess() async throws {

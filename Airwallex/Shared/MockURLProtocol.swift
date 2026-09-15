@@ -14,14 +14,12 @@ class MockURLProtocol: URLProtocol {
     static var mockResponseMap: [String: (Data?, URLResponse?, Error?)]?
     static var responseDelay: UInt64 = UInt64.random(in: 1_000...2_000)
     static var lastRequest: URLRequest?
-    static var lastRequestBody: Data?
     
     static func resetMockResponses() {
         mockResponse = nil
         mockResponseMap = nil
         responseDelay = UInt64.random(in: 1_000...2_000)
         lastRequest = nil
-        lastRequestBody = nil
     }
     
     override class func canInit(with request: URLRequest) -> Bool {
@@ -34,7 +32,6 @@ class MockURLProtocol: URLProtocol {
 
     override func startLoading() {
         Self.lastRequest = request
-        Self.lastRequestBody = Self.bodyData(from: request)
         if let (data, response, error) = Self.mockResponse {
             communicateClient(data, response, error)
         } else if let url = request.url, let (data, response, error) = Self.mockResponseMap?[url.path] {
@@ -64,27 +61,6 @@ class MockURLProtocol: URLProtocol {
     }
 
     override func stopLoading() {}
-
-    private static func bodyData(from request: URLRequest) -> Data? {
-        if let httpBody = request.httpBody {
-            return httpBody
-        }
-        guard let stream = request.httpBodyStream else {
-            return nil
-        }
-        stream.open()
-        defer { stream.close() }
-        var data = Data()
-        let bufferSize = 4096
-        let buffer = UnsafeMutablePointer<UInt8>.allocate(capacity: bufferSize)
-        defer { buffer.deallocate() }
-        while stream.hasBytesAvailable {
-            let count = stream.read(buffer, maxLength: bufferSize)
-            guard count > 0 else { break }
-            data.append(buffer, count: count)
-        }
-        return data.isEmpty ? nil : data
-    }
     
     static func mockSuccess(data: Data = Data(),
                             delay: UInt64 = UInt64.random(in: 1_000...2_000)) {

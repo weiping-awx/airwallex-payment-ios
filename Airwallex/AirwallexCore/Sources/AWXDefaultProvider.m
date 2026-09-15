@@ -134,16 +134,34 @@
                                            currency:session.currency
                                   nextTriggerByType:session.nextTriggerByType
                               merchantTriggerReason:session.merchantTriggerReason
-                                         completion:^(AWXResponse *_Nullable __unused response, NSError *_Nullable __unused error) {
+                                         completion:^(AWXResponse *_Nullable response, NSError *_Nullable error) {
                                              __strong __typeof(weakSelf) strongSelf = weakSelf;
-                                             // Card/Apple Pay continue to confirm even if consent creation failed.
-                                             [strongSelf confirmPaymentIntentWithId:session.paymentIntentId
-                                                                         customerId:session.customerId
-                                                                      paymentMethod:paymentMethod
-                                                                     paymentConsent:strongSelf.paymentConsent
-                                                                          returnURL:AWXThreeDSReturnURL
-                                                                        autoCapture:session.autoCapture
-                                                                         completion:completion];
+                                             if ([paymentMethod.type isEqualToString:AWXCardKey] || [paymentMethod.type isEqualToString:AWXApplePayKey]) {
+                                                 // will continue to confirm intent even if consent creation failed
+                                                 [strongSelf confirmPaymentIntentWithId:session.paymentIntentId
+                                                                             customerId:session.customerId
+                                                                          paymentMethod:paymentMethod
+                                                                         paymentConsent:strongSelf.paymentConsent
+                                                                              returnURL:AWXThreeDSReturnURL
+                                                                            autoCapture:session.autoCapture
+                                                                             completion:completion];
+                                             } else {
+                                                 if (error || !response) {
+                                                     // if consent creation failed, there is no reason continue to verify the nonexising consent
+                                                     completion(nil, error);
+                                                     return;
+                                                 }
+                                                 NSString *returnURL = session.returnURL;
+                                                 if (strongSelf.paymentConsent && [paymentMethod.type isEqualToString:AWXCardKey]) {
+                                                     returnURL = AWXThreeDSReturnURL;
+                                                 }
+                                                 [strongSelf verifyPaymentConsentWithPaymentMethod:paymentMethod
+                                                                                    paymentConsent:strongSelf.paymentConsent
+                                                                                          currency:session.currency
+                                                                                            amount:session.amount
+                                                                                         returnURL:returnURL
+                                                                                        completion:completion];
+                                             }
                                          }];
     }
 }

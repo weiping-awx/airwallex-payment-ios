@@ -160,7 +160,7 @@ extension CardProvider {
     func createPaymentRequestWithExistingConsent(consentId: String, cvc: String?) async throws -> AWXConfirmPaymentIntentRequest {
         let consent = AWXPaymentConsent()
         consent.id = consentId
-        var method = AWXPaymentMethod()
+        let method = AWXPaymentMethod()
         method.type = AWXCardKey
         if let cvc {
             method.card = AWXCard()

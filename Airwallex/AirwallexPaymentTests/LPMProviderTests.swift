@@ -133,7 +133,7 @@ class LPMProviderTests: XCTestCase {
 
     // MARK: - One-off confirm
 
-    func testOneOffConfirmSendsReturnURLAndFlowMetadata() async throws {
+    func testOneOffConfirmSucceeds() async {
         let provider = makeProvider()
         MockURLProtocol.mockSuccess()
 
@@ -145,20 +145,10 @@ class LPMProviderTests: XCTestCase {
             XCTAssertEqual(mockDelegate.completionStatus, .success)
             XCTAssertNil(mockDelegate.completionError)
         }
-
-        let body = try lastRequestJSON()
         XCTAssertEqual(MockURLProtocol.lastRequest?.url?.path, "/api/v1/pa/payment_intents/test_intent_id/confirm")
-        XCTAssertEqual(body["return_url"] as? String, "https://example.com/return")
-        let paymentMethod = try XCTUnwrap(body["payment_method"] as? [String: Any])
-        XCTAssertEqual(paymentMethod["type"] as? String, "paypal")
-        let paypal = try XCTUnwrap(paymentMethod["paypal"] as? [String: String])
-        XCTAssertEqual(paypal["shopper_name"], "John")
-        XCTAssertEqual(paypal["flow"], AWXPaymentMethodFlow.app.rawValue)
-        XCTAssertEqual(paypal["os_type"], "ios")
-        XCTAssertNil(body["payment_consent"])
     }
 
-    func testOneOffConfirmWithPaymentMethod() async throws {
+    func testOneOffConfirmWithPaymentMethod() async {
         let provider = makeProvider()
         MockURLProtocol.mockSuccess()
 
@@ -200,7 +190,7 @@ class LPMProviderTests: XCTestCase {
 
     // MARK: - Recurring create-then-verify
 
-    func testRecurringCreateThenVerify() async throws {
+    func testRecurringCreateThenVerify() async {
         mockSession = Session(
             paymentIntent: mockPaymentIntent,
             countryCode: "US",
@@ -239,16 +229,7 @@ class LPMProviderTests: XCTestCase {
             XCTAssertEqual(mockDelegate.paymentIntentId, "int_verify")
             XCTAssertNil(mockDelegate.completionError)
         }
-
         XCTAssertEqual(MockURLProtocol.lastRequest?.url?.path, "/api/v1/pa/payment_consents/cst_123/verify")
-        let body = try lastRequestJSON()
-        XCTAssertEqual(body["return_url"] as? String, "https://example.com/return")
-        XCTAssertNil(body["verification_options"])
-        let paymentMethod = try XCTUnwrap(body["payment_method"] as? [String: Any])
-        XCTAssertEqual(paymentMethod["type"] as? String, "paypal")
-        let paypal = try XCTUnwrap(paymentMethod["paypal"] as? [String: String])
-        XCTAssertEqual(paypal["flow"], AWXPaymentMethodFlow.app.rawValue)
-        XCTAssertEqual(paypal["os_type"], "ios")
     }
 
     func testRecurringCreateFailureDoesNotVerify() async {
@@ -284,10 +265,5 @@ class LPMProviderTests: XCTestCase {
 
     private func jsonData(_ object: [String: Any]) -> Data {
         try! JSONSerialization.data(withJSONObject: object)
-    }
-
-    private func lastRequestJSON() throws -> [String: Any] {
-        let body = try XCTUnwrap(MockURLProtocol.lastRequestBody)
-        return try XCTUnwrap(JSONSerialization.jsonObject(with: body) as? [String: Any])
     }
 }

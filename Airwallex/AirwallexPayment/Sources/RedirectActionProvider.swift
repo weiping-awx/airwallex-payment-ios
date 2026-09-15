@@ -19,6 +19,7 @@ import UIKit
 @objc(AWXRedirectActionProvider)
 @objcMembers
 class RedirectActionProvider: AWXDefaultActionProvider {
+    /// Test seam so unit tests can stub URL opening without mocking `UIApplication`.
     var openURL: (URL, @escaping (Bool) -> Void) -> Void = { url, completion in
         UIApplication.shared.open(url, options: [:], completionHandler: completion)
     }
