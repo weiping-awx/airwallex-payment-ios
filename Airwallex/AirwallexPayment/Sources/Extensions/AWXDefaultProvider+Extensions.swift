@@ -301,24 +301,3 @@ extension CardProvider {
         )
     }
 }
-
-extension AWXRedirectActionProvider {
-    typealias ValidationError = LPMProvider.ValidationError
-
-    class func validate(name: String, paymentMethodType: AWXPaymentMethodType?, session: Session) throws {
-        try LPMProvider.validate(name: name, paymentMethodType: paymentMethodType, session: session)
-    }
-
-    func validate(name: String) throws {
-        guard let session = session as? Session else {
-            throw ValidationError.invalidSession(
-                underlyingError: NSError(
-                    domain: AWXSDKErrorDomain,
-                    code: -1,
-                    userInfo: [NSLocalizedDescriptionKey: "Invalid session type: \(type(of: session))"]
-                )
-            )
-        }
-        try LPMProvider.validate(name: name, paymentMethodType: paymentMethodType, session: session)
-    }
-}

@@ -524,52 +524,6 @@ class AWXDefaultProviderExtensionTests: XCTestCase {
         XCTAssertNoThrow(try CardProvider.validate(consentId: "cst_validConsentId", paymentMethodType: nil, session: mockSession))
     }
 
-    func testRedirectActionProviderValidate() {
-        let provider = AWXRedirectActionProvider(delegate: mockProviderDelegate, session: mockSession, paymentMethodType: mockMethodType)
-        
-        // Test valid method name
-        mockMethodType.name = "redirect"
-        mockMethodType.resources = AWXResources()
-        mockMethodType.resources.hasSchema = true
-        XCTAssertNoThrow(try provider.validate(name: "redirect"))
-        
-        // Test invalid method name
-        XCTAssertThrowsError(try provider.validate(name: "invalidName")) { error in
-            guard case AWXRedirectActionProvider.ValidationError.invalidMethodType(_) = error else {
-                XCTFail("Expected AWXRedirectActionProvider.ValidationError.invalidMethodType, but got \(error)")
-                return
-            }
-        }
-        
-        // Test invalid method type for card payment
-        mockMethodType.name = AWXCardKey
-        XCTAssertThrowsError(try provider.validate(name: AWXCardKey)) { error in
-            guard case AWXRedirectActionProvider.ValidationError.invalidMethodType(_) = error else {
-                XCTFail("Expected AWXRedirectActionProvider.ValidationError.invalidMethodType, but got \(error)")
-                return
-            }
-        }
-        
-        // Test invalid method type for Apple Pay
-        mockMethodType.name = AWXApplePayKey
-        XCTAssertThrowsError(try provider.validate(name: AWXApplePayKey)) { error in
-            guard case AWXRedirectActionProvider.ValidationError.invalidMethodType(_) = error else {
-                XCTFail("Expected AWXRedirectActionProvider.ValidationError.invalidMethodType, but got \(error)")
-                return
-            }
-        }
-        
-        // Test invalid session
-        mockPaymentIntent.id = ""
-        mockMethodType.name = "redirect"
-        XCTAssertThrowsError(try provider.validate(name: "redirect")) { error in
-            guard case AWXRedirectActionProvider.ValidationError.invalidSession(_) = error else {
-                XCTFail("Expected AWXRedirectActionProvider.ValidationError.invalidSession, but got \(error)")
-                return
-            }
-        }
-    }
-
     // MARK: - Additional tests for ApplePayProvider.validate()
     
     func testApplePayValidateHappyPath() {

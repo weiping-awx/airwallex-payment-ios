@@ -175,51 +175,6 @@ NSString *const kMockKey = @"MOCK";
     OCMVerify(times(1), [self.providerMock completeWithResponse:nil error:self.error]);
 }
 
-- (void)testCreateLPMPaymentConsentAndVerifyRecurringWithIntentSession {
-    AWXFakeSession *session = [AWXFakeSession recurringWithIntentSession];
-    AWXPaymentMethod *paymentMethod = [AWXPaymentMethod new];
-    paymentMethod.type = @"alipay";
-    paymentMethod.additionalParams = [NSDictionary dictionary];
-    [self createProviderAndMockWithSession:session hasError:NO];
-    [self.provider createPaymentConsentAndConfirmIntentWithPaymentMethod:paymentMethod];
-
-    OCMVerify(times(1), [self.providerMock createPaymentConsentWithPaymentMethod:[OCMArg any]
-                                                                      customerId:[OCMArg any]
-                                                                        currency:[OCMArg any]
-                                                               nextTriggerByType:AirwallexNextTriggerByCustomerType
-                                                           merchantTriggerReason:AirwallexMerchantTriggerReasonUndefined
-                                                                      completion:([OCMArg invokeBlockWithArgs:self.response, self.error, nil])]);
-    OCMVerify(times(1), [self.providerMock verifyPaymentConsentWithPaymentMethod:[OCMArg any]
-                                                                  paymentConsent:[OCMArg any]
-                                                                        currency:[OCMArg any]
-                                                                          amount:[OCMArg any]
-                                                                       returnURL:[OCMArg any]
-                                                                      completion:([OCMArg invokeBlockWithArgs:self.response, self.error, nil])]);
-}
-
-- (void)testCreateLPMPaymentConsentAndAbortVerifyRecurringWithIntentSession {
-    AWXFakeSession *session = [AWXFakeSession recurringWithIntentSession];
-    AWXPaymentMethod *paymentMethod = [AWXPaymentMethod new];
-    paymentMethod.type = @"alipay";
-    paymentMethod.additionalParams = [NSDictionary dictionary];
-    [self createProviderAndMockWithSession:session hasError:YES];
-    [self.provider createPaymentConsentAndConfirmIntentWithPaymentMethod:paymentMethod];
-
-    OCMVerify(times(1), [self.providerMock createPaymentConsentWithPaymentMethod:[OCMArg any]
-                                                                      customerId:[OCMArg any]
-                                                                        currency:[OCMArg any]
-                                                               nextTriggerByType:AirwallexNextTriggerByCustomerType
-                                                           merchantTriggerReason:AirwallexMerchantTriggerReasonUndefined
-                                                                      completion:([OCMArg invokeBlockWithArgs:self.response, self.error, nil])]);
-    // verify consent should not be called if create payment consent failed
-    OCMVerify(times(0), [self.providerMock verifyPaymentConsentWithPaymentMethod:[OCMArg any]
-                                                                  paymentConsent:[OCMArg any]
-                                                                        currency:[OCMArg any]
-                                                                          amount:[OCMArg any]
-                                                                       returnURL:[OCMArg any]
-                                                                      completion:([OCMArg invokeBlockWithArgs:self.response, self.error, nil])]);
-}
-
 - (void)testCreatePaymentConsentAndConfirmIntentWithRecurringWithIntentSessionAndCard {
     AWXFakeSession *session = [AWXFakeSession recurringWithIntentSession];
     [self createProviderAndMockWithSession:session];

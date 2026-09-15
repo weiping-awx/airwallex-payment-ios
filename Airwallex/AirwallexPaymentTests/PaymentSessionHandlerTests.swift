@@ -485,10 +485,10 @@ class PaymentSessionHandlerTests: XCTestCase {
         mockMethodType.name = AWXCardKey
         mockSessionHandler.startRedirectPayment(with: AWXCardKey, additionalInfo: nil)
         try? await Task.sleep(nanoseconds: 100_000_000)
-        guard let error = await mockPaymentResultDelegate.error,
+        guard let error = mockPaymentResultDelegate.error,
               case let PaymentSessionHandler.ValidationError.invalidPayment(underlyingError: error) = error,
-              case AWXRedirectActionProvider.ValidationError.invalidMethodType = error else {
-            XCTFail("Expected AWXRedirectActionProvider.ValidationError.invalidMethodType but got \(await String(describing: mockPaymentResultDelegate.error))")
+              case LPMProvider.ValidationError.invalidMethodType = error else {
+            XCTFail("Expected LPMProvider.ValidationError.invalidMethodType but got \(String(describing: mockPaymentResultDelegate.error))")
             return
         }
     }
@@ -497,10 +497,10 @@ class PaymentSessionHandlerTests: XCTestCase {
         mockMethodType.name = AWXApplePayKey
         mockSessionHandler.startRedirectPayment(with: AWXApplePayKey, additionalInfo: nil)
         try? await Task.sleep(nanoseconds: 100_000_000)
-        guard let error = await mockPaymentResultDelegate.error,
+        guard let error = mockPaymentResultDelegate.error,
               case let PaymentSessionHandler.ValidationError.invalidPayment(underlyingError: error) = error,
-              case AWXRedirectActionProvider.ValidationError.invalidMethodType = error else {
-            XCTFail("Expected AWXRedirectActionProvider.ValidationError.invalidMethodType but got \(await String(describing: mockPaymentResultDelegate.error))")
+              case LPMProvider.ValidationError.invalidMethodType = error else {
+            XCTFail("Expected LPMProvider.ValidationError.invalidMethodType but got \(String(describing: mockPaymentResultDelegate.error))")
             return
         }
     }
@@ -509,10 +509,10 @@ class PaymentSessionHandlerTests: XCTestCase {
         mockMethodType.name = "paypal"
         mockSessionHandler.startRedirectPayment(with: "wechatpay", additionalInfo: nil)
         try? await Task.sleep(nanoseconds: 100_000_000)
-        guard let error = await mockPaymentResultDelegate.error,
+        guard let error = mockPaymentResultDelegate.error,
               case let PaymentSessionHandler.ValidationError.invalidPayment(underlyingError: error) = error,
-              case AWXRedirectActionProvider.ValidationError.invalidMethodType = error else {
-            XCTFail("Expected AWXRedirectActionProvider.ValidationError.invalidMethodType but got \(await String(describing: mockPaymentResultDelegate.error))")
+              case LPMProvider.ValidationError.invalidMethodType = error else {
+            XCTFail("Expected LPMProvider.ValidationError.invalidMethodType but got \(String(describing: mockPaymentResultDelegate.error))")
             return
         }
     }
@@ -1040,6 +1040,43 @@ class PaymentSessionHandlerTests: XCTestCase {
         XCTAssertTrue(mockFactory.redirectProviderCalled)
         XCTAssertTrue(mockRedirectProvider.startPaymentCalled)
         XCTAssertEqual(mockRedirectProvider.lastPaymentMethodUsed, "wechatpay")
+    }
+
+    func testRedirectPaymentRecurringUsesRedirectProviderOnly() async {
+        let session = Session(
+            paymentIntent: mockPaymentIntent,
+            countryCode: "AU",
+            paymentConsentOptions: PaymentConsentOptions(nextTriggeredBy: .merchantType),
+            returnURL: "https://example.com"
+        )
+        mockMethodType.name = "paypal"
+        mockMethodType.resources = AWXResources()
+        mockMethodType.resources.hasSchema = true
+
+        let handler = PaymentSessionHandler(
+            session: session,
+            viewController: mockPaymentResultDelegate,
+            paymentResultDelegate: mockPaymentResultDelegate,
+            methodType: mockMethodType
+        )
+        let mockFactory = MockProviderFactory()
+        let mockRedirectProvider = MockRedirectProvider(
+            delegate: handler,
+            session: session,
+            methodType: mockMethodType,
+            shouldSucceed: true
+        )
+        mockFactory.mockRedirectProvider = mockRedirectProvider
+        handler.providerFactory = mockFactory
+
+        handler.startRedirectPayment(with: "paypal", additionalInfo: nil)
+        try? await Task.sleep(nanoseconds: 100_000_000)
+
+        XCTAssertTrue(mockFactory.redirectProviderCalled)
+        XCTAssertFalse(mockFactory.cardProviderCalled)
+        XCTAssertFalse(mockFactory.applePayProviderCalled)
+        XCTAssertTrue(mockRedirectProvider.startPaymentCalled)
+        XCTAssertEqual(mockRedirectProvider.lastPaymentMethodUsed, "paypal")
     }
 
     // MARK: - Tests for paymentMethodName

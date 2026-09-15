@@ -69,9 +69,9 @@ class PaymentProvider: AWXDefaultProvider {
         do {
             self.delegate?.providerDidStartRequest(self)
             let response: AWXConfirmPaymentIntentResponse = try await apiClient.sendRequest(request)
-            handleRequestSucceed(nextAction: response.nextAction, error: nil)
+            handleRequestComplete(nextAction: response.nextAction, error: nil)
         } catch {
-            handleRequestSucceed(nextAction: nil, error: error)
+            handleRequestComplete(nextAction: nil, error: error)
         }
     }
 
@@ -92,15 +92,15 @@ class PaymentProvider: AWXDefaultProvider {
             if !response.initialPaymentIntentId.isEmpty {
                 delegate?.provider(self, didInitializePaymentIntentId: response.initialPaymentIntentId)
             }
-            handleRequestSucceed(nextAction: response.nextAction, error: nil)
+            handleRequestComplete(nextAction: response.nextAction, error: nil)
         } catch {
-            handleRequestSucceed(nextAction: nil, error: error)
+            handleRequestComplete(nextAction: nil, error: error)
         }
     }
 }
 
 extension PaymentProvider {
-    func handleRequestSucceed(nextAction: AWXConfirmPaymentNextAction?, error: Error?) {
+    func handleRequestComplete(nextAction: AWXConfirmPaymentNextAction?, error: Error?) {
         delegate?.providerDidEndRequest(self)
         if error == nil {
             if let nextAction {

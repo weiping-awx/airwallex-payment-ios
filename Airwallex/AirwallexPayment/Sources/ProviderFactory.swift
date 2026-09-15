@@ -85,13 +85,3 @@ protocol RedirectProviderProtocol: AWXDefaultProvider {
 }
 
 extension LPMProvider: RedirectProviderProtocol {}
-
-extension AWXRedirectActionProvider: RedirectProviderProtocol {
-    func confirmPaymentIntent(with name: String, additionalInfo: [String: String]?) async {
-        confirmPaymentIntent(with: name, additionalInfo: additionalInfo, flow: .app)
-    }
-
-    func confirmPaymentIntent(with paymentMethod: AWXPaymentMethod) async {
-        confirmPaymentIntent(with: paymentMethod, paymentConsent: nil, flow: .app)
-    }
-}
