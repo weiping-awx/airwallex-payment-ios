@@ -29,6 +29,12 @@ Pod::Spec.new do |s|
         'AirwallexPayment' => 'Airwallex/AirwallexPayment/Resources/**/*'
     }
     plugin.dependency 'Airwallex/AirwallexCore'
+    plugin.dependency 'Airwallex/AirwallexCoreSwift'
+  end
+
+  s.subspec 'AirwallexCoreSwift' do |plugin|
+    plugin.source_files = 'Airwallex/AirwallexCoreSwift/Sources/**/*.swift'
+    plugin.dependency 'Airwallex/AirwallexCore'
   end
   
   s.subspec 'AirwallexCore' do |plugin|
@@ -49,9 +55,8 @@ Pod::Spec.new do |s|
   end
   
   s.subspec 'AirwallexWeChatPay' do |plugin|
-    plugin.dependency 'Airwallex/AirwallexCore'
-    plugin.source_files = 'Airwallex/AirwallexWeChatPay/**/*.{h,m}'
-    plugin.public_header_files = 'Airwallex/AirwallexWeChatPay/*.h'
+    plugin.dependency 'Airwallex/AirwallexCoreSwift'
+    plugin.source_files = 'Airwallex/AirwallexWeChatPay/**/*.swift'
     plugin.vendored_frameworks = 'Frameworks/WechatOpenSDKDynamic.xcframework'
   end
   

@@ -227,6 +227,14 @@ NS_ASSUME_NONNULL_BEGIN
  */
 @property (nonatomic, readonly) NSString *clientSecret;
 
+/// Unique identifier of the Payment Consent related to this Payment Intent.
+@property (nonatomic, readonly) NSString *paymentConsentId;
+
+/**
+ Next action.
+ */
+@property (nonatomic, readonly, nullable) AWXConfirmPaymentNextAction *nextAction;
+
 @end
 
 /**

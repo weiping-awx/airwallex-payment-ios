@@ -221,9 +221,9 @@ class ApplePayProvider: PaymentProvider {
                 }
                 switch confirmIntentResponse {
                 case .success(let response):
-                    handleRequestComplete(nextAction: response.nextAction, error: nil)
+                    handleRequestComplete(response, error: nil)
                 case .failure(let error):
-                    handleRequestComplete(nextAction: nil, error: error)
+                    handleRequestComplete(nil, error: error)
                 }
             }
             if let currentController {
@@ -260,7 +260,7 @@ class ApplePayProvider: PaymentProvider {
             paymentState = .complete
             if didDismissWhilePending {
                 AnalyticsLogger.log(action: .applePayFinished, extraInfo: extraEventInfo)
-                handleRequestComplete(nextAction: response.nextAction, error: nil)
+                handleRequestComplete(response, error: nil)
             }
             return PKPaymentAuthorizationResult(status: .success, errors: nil)
         } catch {
@@ -268,7 +268,7 @@ class ApplePayProvider: PaymentProvider {
             paymentState = .complete
             if didDismissWhilePending {
                 AnalyticsLogger.log(action: .applePayFinished, extraInfo: extraEventInfo)
-                handleRequestComplete(nextAction: nil, error: error)
+                handleRequestComplete(nil, error: error)
             }
             return PKPaymentAuthorizationResult(status: .failure, errors: [error])
         }

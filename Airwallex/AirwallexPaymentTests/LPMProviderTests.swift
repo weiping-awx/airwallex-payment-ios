@@ -215,7 +215,7 @@ class LPMProviderTests: XCTestCase {
                 nil
             ),
             "/api/v1/pa/payment_consents/cst_123/verify": (
-                jsonData(["status": "VERIFIED", "initial_payment_intent_id": "int_verify"]),
+                jsonData(["id": "cst_123", "status": "VERIFIED", "initial_payment_intent_id": "int_verify"]),
                 successResponse,
                 nil
             )

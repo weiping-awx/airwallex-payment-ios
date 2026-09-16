@@ -7,19 +7,23 @@
 //
 
 import AirwallexCore
+#if canImport(AirwallexCoreSwift)
+import AirwallexCoreSwift
+#endif
 @testable import AirwallexPayment
 import UIKit
 import XCTest
 
+@MainActor
 class ThreeDSActionProviderTests: XCTestCase {
 
-    private var mockDelegate: MockProviderDelegate!
+    private var host: MockProviderDelegate!
     private var session: Session!
     private var provider: ThreeDSActionProvider!
 
     override func setUp() {
         super.setUp()
-        mockDelegate = MockProviderDelegate()
+        host = MockProviderDelegate()
         let intent = AWXPaymentIntent()
         intent.id = "int_123"
         intent.amount = NSDecimalNumber(string: "10.00")
@@ -29,111 +33,143 @@ class ThreeDSActionProviderTests: XCTestCase {
             countryCode: "US",
             returnURL: "https://www.airwallex.com"
         )
-        provider = ThreeDSActionProvider(delegate: mockDelegate, session: session)
+        provider = ThreeDSActionProvider(
+            context: ActionContext(
+                session: session,
+                hostViewController: host,
+                dismissPresented: {}
+            )
+        )
         AWXTheme.shared().tintColor = UIColor(red: 0, green: 0, blue: 0, alpha: 1)
     }
 
     override func tearDown() {
         AWXTheme.shared().tintColor = nil
         provider = nil
-        mockDelegate = nil
+        host = nil
         session = nil
         super.tearDown()
     }
 
     // MARK: - handleNextAction
 
-    func testHandleNextAction_withURL_presentsWebView() {
+    func testHandleNextAction_withURL_presentsWebView() async {
         let nextAction = AWXConfirmPaymentNextAction.decode(fromJSON: [
             "type": "redirect_iframe",
             "method": "GET",
             "url": "https://pci-api.airwallex.com/api/v1/pa/gateway/nl/domain_secure/redirect/start?key=abc"
         ]) as! AWXConfirmPaymentNextAction
 
-        provider.handle(nextAction)
+        let task = Task {
+            await provider.handleNextAction(nextAction)
+        }
+        await Task.yield()
+        await Task.yield()
 
-        XCTAssertEqual(mockDelegate.didStartRequest, 1)
-        let nav = mockDelegate.presentedViewControllerSpy as? UINavigationController
+        let nav = host.presentedViewControllerSpy as? UINavigationController
         let webView = nav?.viewControllers.first as? ThreeDSViewController
         XCTAssertNotNil(webView)
 
         let components = URLComponents(url: webView!.url, resolvingAgainstBaseURL: false)
         XCTAssertEqual(components?.queryItems?.first(where: { $0.name == "color" })?.value, "#000000")
         XCTAssertEqual(components?.queryItems?.first(where: { $0.name == "key" })?.value, "abc")
+        task.cancel()
     }
 
-    func testHandleNextAction_withMissingURL_completesWithError() {
+    func testHandleNextAction_withMissingURL_completesWithError() async {
         let nextAction = AWXConfirmPaymentNextAction.decode(fromJSON: [
             "type": "redirect_iframe"
         ]) as! AWXConfirmPaymentNextAction
 
-        provider.handle(nextAction)
+        let result = await provider.handleNextAction(nextAction)
 
-        XCTAssertEqual(mockDelegate.completionStatus, .failure)
-        XCTAssertEqual((mockDelegate.completionError as NSError?)?.domain, AWXSDKErrorDomain)
-        XCTAssertEqual((mockDelegate.completionError as NSError?)?.localizedDescription, "Missing 3DS redirect URL.")
+        XCTAssertEqual(result.status, .failure)
+        XCTAssertEqual((result.error as NSError?)?.domain, AWXSDKErrorDomain)
+        XCTAssertEqual((result.error as NSError?)?.localizedDescription, "Missing 3DS redirect URL.")
     }
 
-    func testClassToHandleNextActionResolvesProvider() {
+    func testFactoryResolvesProvider() {
         let nextAction = AWXConfirmPaymentNextAction.decode(fromJSON: [
             "type": "redirect_iframe",
             "url": "https://example.com"
         ]) as! AWXConfirmPaymentNextAction
-        XCTAssertTrue(ClassToHandleNextActionForType(nextAction) is ThreeDSActionProvider.Type)
-        XCTAssertTrue(NSClassFromString("AWX3DSActionProvider") is ThreeDSActionProvider.Type)
+        let resolved = ActionProviderFactory.make(
+            for: nextAction,
+            context: ActionContext(session: session, hostViewController: host, dismissPresented: {})
+        )
+        XCTAssertTrue(resolved is ThreeDSActionProvider)
     }
 
     // MARK: - handleReturnURL
 
-    func testHandleReturnURL_withCancelError_completesWithCancel() {
+    func testHandleReturnURL_withCancelError_completesWithCancel() async {
         let cancelError = NSError(
             domain: AWXSDKErrorDomain,
             code: AWXSDKErrorCode.userCancelled.rawValue,
             userInfo: [NSLocalizedDescriptionKey: "3DS has been cancelled by user."]
         )
 
-        provider.handleReturnURL(nil, error: cancelError)
+        let result = await provider.handleReturnURL(nil, error: cancelError)
 
-        XCTAssertEqual(mockDelegate.completionStatus, .cancel)
-        XCTAssertNil(mockDelegate.completionError)
+        XCTAssertEqual(result.status, .cancel)
+        XCTAssertNil(result.error)
     }
 
-    func testHandleReturnURL_withOtherError_completesWithFailure() {
+    func testHandleReturnURL_withOtherError_completesWithFailure() async {
         let otherError = NSError(
             domain: AWXSDKErrorDomain,
             code: -1,
             userInfo: [NSLocalizedDescriptionKey: "Unknown issue."]
         )
 
-        provider.handleReturnURL(nil, error: otherError)
+        let result = await provider.handleReturnURL(nil, error: otherError)
 
-        XCTAssertEqual(mockDelegate.completionStatus, .failure)
-        XCTAssertEqual((mockDelegate.completionError as NSError?)?.localizedDescription, "Unknown issue.")
+        XCTAssertEqual(result.status, .failure)
+        XCTAssertEqual((result.error as NSError?)?.localizedDescription, "Unknown issue.")
     }
 
-    func testHandleReturnURL_withErrorCodeInQuery_completesWithFailure() {
-        provider.handleReturnURL(
+    func testHandleReturnURL_withErrorCodeInQuery_completesWithFailure() async {
+        let result = await provider.handleReturnURL(
             "https://www.airwallex.com/?error_code=three_ds_failed&error_message=Authentication%20failed",
             error: nil
         )
 
-        XCTAssertEqual(mockDelegate.completionStatus, .failure)
-        XCTAssertEqual((mockDelegate.completionError as NSError?)?.localizedDescription, "Authentication failed")
+        XCTAssertEqual(result.status, .failure)
+        XCTAssertEqual((result.error as NSError?)?.localizedDescription, "Authentication failed")
     }
 
-    func testHandleReturnURL_withSuccessURL_retrievesIntent() {
-        let spy = RetrievingSpy(delegate: mockDelegate, session: session)
+    func testHandleReturnURL_withSuccessURL_oneOffCompletesWithoutRetrievingIntent() async {
+        var retrieveIntentCount = 0
+        provider.retrieveIntentOverride = {
+            retrieveIntentCount += 1
+            return .success(paymentConsentId: nil)
+        }
 
-        spy.handleReturnURL("https://www.airwallex.com/?payment_intent_id=int_123", error: nil)
+        let result = await provider.handleReturnURL("https://www.airwallex.com/?payment_intent_id=int_123", error: nil)
 
-        XCTAssertEqual(spy.retrieveIntentCount, 1)
+        XCTAssertEqual(retrieveIntentCount, 0)
+        XCTAssertEqual(result.status, .success)
+        XCTAssertNil(result.paymentConsentId)
     }
-}
 
-private class RetrievingSpy: ThreeDSActionProvider {
-    var retrieveIntentCount = 0
+    func testHandleReturnURL_withSuccessURL_recurringRetrievesIntent() async {
+        provider = ThreeDSActionProvider(
+            context: ActionContext(
+                session: TestSessionFactory.recurringSession(),
+                hostViewController: host,
+                dismissPresented: {}
+            )
+        )
+        var retrieveIntentCount = 0
+        provider.retrieveIntentOverride = {
+            retrieveIntentCount += 1
+            return .success(paymentConsentId: "cst_123")
+        }
 
-    override func retrieveIntent() {
-        retrieveIntentCount += 1
+        let result = await provider.handleReturnURL("https://www.airwallex.com/?payment_intent_id=int_123", error: nil)
+
+        XCTAssertEqual(retrieveIntentCount, 1)
+        XCTAssertEqual(result.status, .success)
+        XCTAssertEqual(result.paymentConsentId, "cst_123")
     }
 }

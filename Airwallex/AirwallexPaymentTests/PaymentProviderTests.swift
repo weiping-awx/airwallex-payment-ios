@@ -288,6 +288,7 @@ class PaymentProviderTests: XCTestCase {
         )
         MockURLProtocol.mockSuccess(
             data: try JSONSerialization.data(withJSONObject: [
+                "id": "cst_verify",
                 "status": "VERIFIED",
                 "initial_payment_intent_id": "int_from_verify"
             ])
@@ -310,10 +311,59 @@ class PaymentProviderTests: XCTestCase {
 
         await MainActor.run {
             XCTAssertEqual(mockDelegate.paymentIntentId, "int_from_verify")
+            XCTAssertEqual(mockDelegate.paymentConsentId, "cst_verify")
             XCTAssertEqual(mockDelegate.completionStatus, .success)
             XCTAssertNil(mockDelegate.completionError)
         }
         XCTAssertEqual(MockURLProtocol.lastRequest?.url?.path, "/api/v1/pa/payment_consents/cst_verify/verify")
+    }
+
+    func testConfirmIntentReportsPaymentConsentId() async throws {
+        let provider = PaymentProvider(
+            delegate: mockDelegate,
+            session: mockSession,
+            methodType: mockMethodType,
+            apiClient: mockApiClient
+        )
+        MockURLProtocol.mockSuccess(
+            data: try JSONSerialization.data(withJSONObject: [
+                "status": "SUCCEEDED",
+                "payment_consent_id": "cst_from_confirm"
+            ])
+        )
+        let method = AWXPaymentMethod()
+        method.type = AWXCardKey
+        let request = try await provider.createConfirmIntentRequest(method: method, consent: nil, consentOptions: nil)
+        await provider.confirmIntent(request)
+
+        await MainActor.run {
+            XCTAssertEqual(mockDelegate.completionStatus, .success)
+            XCTAssertEqual(mockDelegate.paymentConsentId, "cst_from_confirm")
+            XCTAssertNil(mockDelegate.completionError)
+        }
+    }
+
+    func testConfirmIntentWithoutPaymentConsentId() async throws {
+        let provider = PaymentProvider(
+            delegate: mockDelegate,
+            session: mockSession,
+            methodType: mockMethodType,
+            apiClient: mockApiClient
+        )
+        MockURLProtocol.mockSuccess(
+            data: try JSONSerialization.data(withJSONObject: [
+                "status": "SUCCEEDED"
+            ])
+        )
+        let method = AWXPaymentMethod()
+        method.type = AWXCardKey
+        let request = try await provider.createConfirmIntentRequest(method: method, consent: nil, consentOptions: nil)
+        await provider.confirmIntent(request)
+
+        await MainActor.run {
+            XCTAssertEqual(mockDelegate.completionStatus, .success)
+            XCTAssertNil(mockDelegate.paymentConsentId)
+        }
     }
 
     func testVerifyConsentFailure() async {
@@ -337,6 +387,176 @@ class PaymentProviderTests: XCTestCase {
         await MainActor.run {
             XCTAssertEqual(mockDelegate.completionStatus, .failure)
             XCTAssertNotNil(mockDelegate.completionError)
+        }
+    }
+
+    // MARK: - Next Action Orchestration
+
+    func testHandleRequestCompleteUnknownNextActionFailsWithoutConsent() async throws {
+        let provider = makeProvider()
+        let response = try confirmResponse([
+            "status": "REQUIRES_CUSTOMER_ACTION",
+            "payment_consent_id": "cst_ignored",
+            "next_action": ["type": "not_a_real_type"]
+        ])
+
+        await MainActor.run {
+            provider.handleRequestComplete(response, error: nil)
+        }
+        await waitUntilCompleted()
+
+        await MainActor.run {
+            XCTAssertEqual(mockDelegate.didEndRequest, 1)
+            XCTAssertEqual(mockDelegate.didStartRequest, 1)
+            XCTAssertEqual(mockDelegate.completionStatus, .failure)
+            XCTAssertEqual(
+                (mockDelegate.completionError as NSError?)?.localizedDescription,
+                "Unknown next action type."
+            )
+            XCTAssertNil(mockDelegate.paymentConsentId)
+        }
+    }
+
+    func testHandleRequestCompleteCallSDKWithoutWeChatFails() async throws {
+        let provider = makeProvider()
+        let response = try confirmResponse([
+            "status": "REQUIRES_CUSTOMER_ACTION",
+            "payment_consent_id": "cst_ignored",
+            "next_action": ["type": "call_sdk"]
+        ])
+
+        await MainActor.run {
+            provider.handleRequestComplete(response, error: nil)
+        }
+        await waitUntilCompleted()
+
+        await MainActor.run {
+            XCTAssertEqual(mockDelegate.completionStatus, .failure)
+            XCTAssertEqual(
+                (mockDelegate.completionError as NSError?)?.localizedDescription,
+                "Unknown next action type."
+            )
+            XCTAssertNil(mockDelegate.paymentConsentId)
+        }
+    }
+
+    func testHandleRequestCompleteRedirectWithoutURLFails() async throws {
+        let provider = makeProvider()
+        let response = try confirmResponse([
+            "status": "REQUIRES_CUSTOMER_ACTION",
+            "next_action": ["type": "redirect"]
+        ])
+
+        await MainActor.run {
+            provider.handleRequestComplete(response, error: nil)
+        }
+        await waitUntilCompleted()
+
+        await MainActor.run {
+            XCTAssertEqual(mockDelegate.completionStatus, .failure)
+            XCTAssertEqual(
+                (mockDelegate.completionError as NSError?)?.localizedDescription,
+                "Missing redirect URL."
+            )
+            XCTAssertNil(mockDelegate.paymentConsentId)
+        }
+    }
+
+    func testConfirmIntentUnknownNextActionFails() async throws {
+        let provider = makeProvider()
+        MockURLProtocol.mockSuccess(
+            data: try JSONSerialization.data(withJSONObject: [
+                "status": "REQUIRES_CUSTOMER_ACTION",
+                "payment_consent_id": "cst_from_confirm",
+                "next_action": ["type": "unknown_action"]
+            ])
+        )
+        let method = AWXPaymentMethod()
+        method.type = AWXCardKey
+        let request = try await provider.createConfirmIntentRequest(method: method, consent: nil, consentOptions: nil)
+        await provider.confirmIntent(request)
+        await waitUntilCompleted()
+
+        await MainActor.run {
+            XCTAssertEqual(mockDelegate.completionStatus, .failure)
+            XCTAssertEqual(
+                (mockDelegate.completionError as NSError?)?.localizedDescription,
+                "Unknown next action type."
+            )
+            XCTAssertNil(mockDelegate.paymentConsentId)
+        }
+    }
+
+    func testVerifyConsentUnknownNextActionFailsWithoutConsent() async throws {
+        let provider = makeProvider()
+        MockURLProtocol.mockSuccess(
+            data: try JSONSerialization.data(withJSONObject: [
+                "id": "cst_verify",
+                "status": "PENDING",
+                "initial_payment_intent_id": "int_from_verify",
+                "next_action": ["type": "not_a_real_type"]
+            ])
+        )
+
+        let consent = AWXPaymentConsent()
+        consent.id = "cst_verify"
+        let request = AWXVerifyPaymentConsentRequest()
+        request.paymentMethod = AWXPaymentMethod()
+        request.consent = consent
+        request.currency = "USD"
+
+        await provider.verifyConsent(request)
+        await waitUntilCompleted()
+
+        await MainActor.run {
+            XCTAssertEqual(mockDelegate.paymentIntentId, "int_from_verify")
+            XCTAssertEqual(mockDelegate.completionStatus, .failure)
+            XCTAssertEqual(
+                (mockDelegate.completionError as NSError?)?.localizedDescription,
+                "Unknown next action type."
+            )
+            XCTAssertNil(mockDelegate.paymentConsentId)
+        }
+    }
+
+    func testHandleRequestCompleteWithErrorDoesNotStartNextAction() {
+        let provider = makeProvider()
+        let error = NSError(domain: AWXSDKErrorDomain, code: -1, userInfo: [
+            NSLocalizedDescriptionKey: "network failed"
+        ])
+
+        provider.handleRequestComplete(nil, error: error)
+
+        XCTAssertEqual(mockDelegate.didEndRequest, 1)
+        XCTAssertEqual(mockDelegate.didStartRequest, 0)
+        XCTAssertEqual(mockDelegate.completionStatus, .failure)
+        XCTAssertEqual((mockDelegate.completionError as NSError?)?.localizedDescription, "network failed")
+        XCTAssertNil(mockDelegate.paymentConsentId)
+    }
+
+    // MARK: - Helpers
+
+    private func makeProvider() -> PaymentProvider {
+        PaymentProvider(
+            delegate: mockDelegate,
+            session: mockSession,
+            methodType: mockMethodType,
+            apiClient: mockApiClient
+        )
+    }
+
+    private func confirmResponse(_ json: [String: Any]) throws -> AWXConfirmPaymentIntentResponse {
+        let data = try JSONSerialization.data(withJSONObject: json)
+        return AWXConfirmPaymentIntentResponse.parse(data) as! AWXConfirmPaymentIntentResponse
+    }
+
+    private func waitUntilCompleted(timeout: TimeInterval = 2) async {
+        let deadline = Date().addingTimeInterval(timeout)
+        while mockDelegate.completionStatus == nil, Date() < deadline {
+            try? await Task.sleep(nanoseconds: 10_000_000)
+        }
+        if mockDelegate.completionStatus == nil {
+            XCTFail("Timed out waiting for payment completion")
         }
     }
 }

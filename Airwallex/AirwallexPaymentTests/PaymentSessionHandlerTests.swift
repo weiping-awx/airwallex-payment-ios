@@ -595,60 +595,6 @@ class PaymentSessionHandlerTests: XCTestCase {
         XCTAssertEqual(mockPaymentResultDelegate.status, .inProgress)
     }
 
-    func testProviderShouldHandleNextAction() async {
-        let nextAction = AWXConfirmPaymentNextAction()
-        mockSessionHandler.provider(mockProvider, shouldHandle: nextAction)
-        await Task.yield()
-        await Task.yield()
-        XCTAssertEqual(mockPaymentResultDelegate.status, .failure)
-    }
-
-    func testProviderHandleNotExistingCallSDKAction() async {
-        let nextAction = AWXConfirmPaymentNextAction.decode(fromJSON: ["type": "call_sdk"]) as! AWXConfirmPaymentNextAction
-        mockSessionHandler.provider(mockProvider, shouldHandle: nextAction)
-        await Task.yield()
-        await Task.yield()
-        XCTAssertEqual(mockPaymentResultDelegate.status, .failure)
-    }
-
-    func testProviderShouldHandleNextActionWithConsent() async {
-        let mockAPIClient = makeMockAPIClient()
-        MockURLProtocol.mockFailure(
-            withError: NSError(domain: NSURLErrorDomain, code: NSURLErrorNotConnectedToInternet, userInfo: nil)
-        )
-
-        let mockConsent = AWXPaymentConsent()
-        mockConsent.id = "mock_cst_id"
-        // Use a 3DS start URL (not the return-URL prefix) so presenting the web view
-        // does not immediately intercept navigation and retrieve the PaymentIntent.
-        let nextAction = AWXConfirmPaymentNextAction.decode(fromJSON: [
-            "type": "redirect_iframe",
-            "method": "mock_method",
-            "url": "https://pci-api.airwallex.com/api/v1/pa/gateway/nl/domain_secure/redirect/start"
-        ]) as! AWXConfirmPaymentNextAction
-        mockProvider.paymentConsent = mockConsent
-
-        let completion = expectation(description: "3DS retrieve completed")
-        mockPaymentResultDelegate.didCompleteExpectation = completion
-
-        mockSessionHandler.provider(mockProvider, shouldHandle: nextAction)
-        XCTAssertNotNil(mockSessionHandler.actionProvider)
-        XCTAssertNotNil(mockSessionHandler.actionProvider?.paymentConsent)
-        XCTAssertEqual(mockSessionHandler.actionProvider?.paymentConsent?.id, mockConsent.id)
-
-        guard let threeDSProvider = mockSessionHandler.actionProvider as? ThreeDSActionProvider else {
-            XCTFail("Expected ThreeDSActionProvider for redirect_iframe")
-            return
-        }
-        threeDSProvider.apiClient = mockAPIClient
-        // Simulate ThreeDSViewController intercepting the redirect to the return URL,
-        // which retrieves the PaymentIntent through the injected mock client.
-        threeDSProvider.handleReturnURL(AWXThreeDSReturnURL, error: nil)
-
-        await fulfillment(of: [completion], timeout: 2.0)
-        XCTAssertEqual(mockPaymentResultDelegate.status, .failure)
-    }
-
     func testProviderShouldInsertController() {
         let controller = UIViewController()
         mockSessionHandler.provider(mockProvider, shouldInsert: controller)
@@ -793,15 +739,9 @@ class PaymentSessionHandlerTests: XCTestCase {
             countryCode: "US",
             returnURL: "https://example.com/return"
         )
-        
-        // The result depends on whether WechatOpenSDKDynamic is available
-        // This test is more to ensure code coverage than actual functionality testing
-        // since we can't control SDK availability in the test
-        #if canImport(WechatOpenSDKDynamic)
-        XCTAssertTrue(PaymentSessionHandler.canHandle(methodType: methodType, session: session))
-        #else
+
+        // AirwallexPaymentTests does not link AirwallexWeChatPay.
         XCTAssertFalse(PaymentSessionHandler.canHandle(methodType: methodType, session: session))
-        #endif
     }
     
     func testCanHandleWithDefaultProvider() {

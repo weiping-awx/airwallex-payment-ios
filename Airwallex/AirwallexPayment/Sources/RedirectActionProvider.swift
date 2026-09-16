@@ -9,69 +9,65 @@
 #if canImport(AirwallexCore)
 import AirwallexCore
 #endif
+#if canImport(AirwallexCoreSwift)
+import AirwallexCoreSwift
+#endif
 import UIKit
 
 /// Opens the redirect URL from a next action.
-///
-/// The ObjC runtime name must stay `AWXRedirectActionProvider` so
-/// `NSClassFromString(@"AWXRedirectActionProvider")` in `ClassToHandleNextActionForType`
-/// (`AWXConstants.m`) can still discover and instantiate this class.
-@objc(AWXRedirectActionProvider)
-@objcMembers
-class RedirectActionProvider: AWXDefaultActionProvider {
+final class RedirectActionProvider: ActionProvider {
     /// Test seam so unit tests can stub URL opening without mocking `UIApplication`.
-    var openURL: (URL, @escaping (Bool) -> Void) -> Void = { url, completion in
-        UIApplication.shared.open(url, options: [:], completionHandler: completion)
+    var openURL: (URL) async -> Bool = { url in
+        await UIApplication.shared.open(url)
+    }
+    private let context: ActionContext
+
+    init(context: ActionContext) {
+        self.context = context
     }
 
-    override func handle(_ nextAction: AWXConfirmPaymentNextAction) {
-        if delegate?.responds(
-            to: #selector(AWXProviderDelegate.provider(_:shouldPresent:forceToDismiss:withAnimation:))
-        ) == true {
-            delegate?.provider?(self, shouldPresent: nil, forceToDismiss: true, withAnimation: true)
-        }
+    func handleNextAction(_ nextAction: AWXConfirmPaymentNextAction) async -> ActionResult {
+        context.dismissPresented()
 
         guard let urlString = nextAction.url, let url = URL(string: urlString) else {
-            return
+            return .failure(
+                NSError(
+                    domain: AWXSDKErrorDomain,
+                    code: AWXSDKErrorCode.internalError.rawValue,
+                    userInfo: [NSLocalizedDescriptionKey: "Missing redirect URL."]
+                )
+            )
         }
-        open(url, fallbackURL: nextAction.fallbackUrl.flatMap(URL.init(string:)))
+        return await open(url, fallbackURL: nextAction.fallbackUrl.flatMap(URL.init(string:)))
     }
 
-    func open(_ url: URL, fallbackURL: URL?) {
-        openURL(url) { [weak self] success in
-            guard let self else { return }
-            if success {
-                self.handleRedirectionSuccess(url)
-                return
-            }
-            guard let fallbackURL else {
-                self.handleRedirectionFail(url)
-                return
-            }
-            self.openURL(fallbackURL) { fallbackSuccess in
-                if fallbackSuccess {
-                    self.handleRedirectionSuccess(fallbackURL)
-                } else {
-                    self.handleRedirectionFail(fallbackURL)
-                }
-            }
+    func open(_ url: URL, fallbackURL: URL?) async -> ActionResult {
+        if await openURL(url) {
+            return handleRedirectionSuccess(url)
         }
+        guard let fallbackURL else {
+            return handleRedirectionFail(url)
+        }
+        if await openURL(fallbackURL) {
+            return handleRedirectionSuccess(fallbackURL)
+        }
+        return handleRedirectionFail(fallbackURL)
     }
 
-    func handleRedirectionSuccess(_ url: URL) {
-        delegate?.provider(self, didCompleteWith: .inProgress, error: nil)
-        debugLog("Delegate: \(String(describing: delegate.map { type(of: $0) })), provider:didCompleteWithStatus:error: \(AirwallexPaymentStatus.inProgress.rawValue)")
+    func handleRedirectionSuccess(_ url: URL) -> ActionResult {
+        debugLog("Redirect succeeded: \(url.absoluteString)")
         AnalyticsLogger.shared().logPageView(withName: "payment_redirect", additionalInfo: ["url": url.absoluteString])
+        return .inProgress
     }
 
-    func handleRedirectionFail(_ url: URL) {
+    func handleRedirectionFail(_ url: URL) -> ActionResult {
         let info: [String: Any] = [
             NSLocalizedDescriptionKey: "Redirect to app failed.",
             NSURLErrorKey: url.absoluteString
         ]
         let error = NSError(domain: AWXSDKErrorDomain, code: -1, userInfo: info)
-        delegate?.provider(self, didCompleteWith: .failure, error: error)
-        debugLog("Delegate: \(String(describing: delegate.map { type(of: $0) })), provider:didCompleteWithStatus:error: \(AirwallexPaymentStatus.failure.rawValue)  \(error.localizedDescription)")
+        debugLog("Redirect failed: \(error.localizedDescription)")
         AnalyticsLogger.shared().logError(withName: "payment_redirect", additionalInfo: info)
+        return .failure(error)
     }
 }

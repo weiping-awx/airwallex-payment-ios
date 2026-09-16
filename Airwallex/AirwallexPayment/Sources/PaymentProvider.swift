@@ -9,13 +9,15 @@
 #if canImport(AirwallexCore)
 import AirwallexCore
 #endif
+#if canImport(AirwallexCoreSwift)
+import AirwallexCoreSwift
+#endif
 import UIKit
 
 /// Extension for handling simplified consent flow
 class PaymentProvider: AWXDefaultProvider {
     
     let apiClient: AWXAPIClient
-    private var nextActionHandler: AWXNextActionHandler?
     
     /// Returns the current session cast as a `Session` type, used for the simplified consent flow.
     /// - Note: This property force casts `session` to `Session`. Ensure that `session` is always of type `Session` to avoid runtime crashes.
@@ -69,9 +71,9 @@ class PaymentProvider: AWXDefaultProvider {
         do {
             self.delegate?.providerDidStartRequest(self)
             let response: AWXConfirmPaymentIntentResponse = try await apiClient.sendRequest(request)
-            handleRequestComplete(nextAction: response.nextAction, error: nil)
+            handleRequestComplete(response, error: nil)
         } catch {
-            handleRequestComplete(nextAction: nil, error: error)
+            handleRequestComplete(nil, error: error)
         }
     }
 
@@ -92,35 +94,51 @@ class PaymentProvider: AWXDefaultProvider {
             if !response.initialPaymentIntentId.isEmpty {
                 delegate?.provider(self, didInitializePaymentIntentId: response.initialPaymentIntentId)
             }
-            handleRequestComplete(nextAction: response.nextAction, error: nil)
+            handleRequestComplete(response, error: nil)
         } catch {
-            handleRequestComplete(nextAction: nil, error: error)
+            handleRequestComplete(nil, error: error)
         }
     }
 }
 
 extension PaymentProvider {
-    func handleRequestComplete(nextAction: AWXConfirmPaymentNextAction?, error: Error?) {
+    func handleRequestComplete(_ response: (any PaymentResultResponse)?, error: Error?) {
         delegate?.providerDidEndRequest(self)
-        if error == nil {
-            if let nextAction {
-                if let delegate, delegate.responds(to: #selector(AWXProviderDelegate.provider(_:shouldHandle:))) {
-                    delegate.provider?(self, shouldHandle: nextAction)
-                } else if let delegate {
-                    let handler = AWXNextActionHandler(delegate: delegate, session: session)
-                    handler.paymentConsent = paymentConsent
-                    handler.handle(nextAction)
-                    nextActionHandler = handler
-                }
-            } else {
-                if let consentId = paymentConsent?.id, !consentId.isEmpty {
-                    delegate?.provider?(self, didCompleteWithPaymentConsentId: consentId)
-                }
-                delegate?.provider(self, didCompleteWith: .success, error: nil)
-            }
-        } else {
+        if let error {
             delegate?.provider(self, didCompleteWith: .failure, error: error)
+            return
         }
+        if let nextAction = response?.nextAction {
+            delegate?.providerDidStartRequest(self)
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                let context = ActionContext(
+                    session: self.session,
+                    hostViewController: self.delegate?.hostViewController?(),
+                    dismissPresented: { [weak self] in
+                        guard let self else { return }
+                        self.delegate?.provider?(
+                            self,
+                            shouldPresent: nil,
+                            forceToDismiss: true,
+                            withAnimation: true
+                        )
+                    }
+                )
+                let handler = ActionProviderFactory.make(for: nextAction, context: context)
+                let result = await handler.handleNextAction(nextAction)
+                self.completePayment(with: result, fallbackConsentId: response?.consentId)
+            }
+            return
+        }
+        completePayment(with: .success(paymentConsentId: response?.consentId))
+    }
+
+    private func completePayment(with result: ActionResult, fallbackConsentId: String? = nil) {
+        if result.status == .success, let consentId = result.paymentConsentId ?? fallbackConsentId {
+            delegate?.provider?(self, didCompleteWithPaymentConsentId: consentId)
+        }
+        delegate?.provider(self, didCompleteWith: result.status, error: result.error)
     }
 
     func createPaymentMethodOptions(_ paymentMethod: AWXPaymentMethod) -> AWXPaymentMethodOptions? {

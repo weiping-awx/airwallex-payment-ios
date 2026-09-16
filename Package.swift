@@ -63,11 +63,20 @@ let package = Package(
         .target(
             name: "AirwallexPayment",
             dependencies: [
-                .target(name: "AirwallexCore")
+                .target(name: "AirwallexCore"),
+                .target(name: "AirwallexCoreSwift")
             ],
             path: "Airwallex/AirwallexPayment",
             sources: [ "Sources" ],
             resources: [ .process("Resources")]
+        ),
+        .target(
+            name: "AirwallexCoreSwift",
+            dependencies: [
+                .target(name: "AirwallexCore")
+            ],
+            path: "Airwallex/AirwallexCoreSwift",
+            sources: [ "Sources" ]
         ),
         .target(
             name: "AirwallexCore",
@@ -88,14 +97,10 @@ let package = Package(
         .target(
             name: "AirwallexWeChatPay",
             dependencies: [
-                "AirwallexCore",
+                .target(name: "AirwallexCoreSwift"),
                 .target(name: "WechatOpenSDKDynamic")
             ],
-            path: "Airwallex/AirwallexWeChatPay",
-            publicHeadersPath: "",
-            cSettings: [
-                .headerSearchPath("Internal")
-            ]
+            path: "Airwallex/AirwallexWeChatPay"
         ),
         .testTarget(
             name: "AirwallexCoreTests",

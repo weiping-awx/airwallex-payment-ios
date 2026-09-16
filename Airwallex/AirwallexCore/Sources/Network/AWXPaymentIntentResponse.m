@@ -166,6 +166,8 @@
 @property (nonatomic, copy, readwrite) NSString *updatedAt;
 @property (nonatomic, copy, readwrite) NSArray<NSString *> *availablePaymentMethodTypes;
 @property (nonatomic, copy, readwrite) NSString *clientSecret;
+@property (nonatomic, copy, readwrite) NSString *paymentConsentId;
+@property (nonatomic, strong, readwrite, nullable) AWXConfirmPaymentNextAction *nextAction;
 
 @end
 
@@ -190,6 +192,11 @@
     response.updatedAt = json[@"updated_at"];
     response.availablePaymentMethodTypes = json[@"available_payment_method_types"];
     response.clientSecret = json[@"client_secret"];
+    response.paymentConsentId = json[@"payment_consent_id"];
+    NSDictionary *nextAction = json[@"next_action"];
+    if (nextAction && [nextAction isKindOfClass:[NSDictionary class]]) {
+        response.nextAction = [AWXConfirmPaymentNextAction decodeFromJSON:nextAction];
+    }
     return response;
 }
 

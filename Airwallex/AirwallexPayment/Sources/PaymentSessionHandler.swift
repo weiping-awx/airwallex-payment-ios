@@ -9,6 +9,9 @@
 #if canImport(AirwallexCore)
 import AirwallexCore
 #endif
+#if canImport(AirwallexCoreSwift)
+import AirwallexCoreSwift
+#endif
 import UIKit
 
 /// A low-level API handler for managing Airwallex payment sessions.
@@ -259,11 +262,10 @@ public class PaymentSessionHandler: NSObject {
             return ApplePayProvider.canHandle(session, paymentMethod: methodType)
         }
         if methodType.name == AWXWeChatPayKey {
-#if canImport(WechatOpenSDKDynamic)
+            guard loadWeChatPayActionProviderClass() != nil else {
+                return false
+            }
             return LPMProvider.canHandle(session, paymentMethod: methodType)
-#else
-            return false
-#endif
         }
         return LPMProvider.canHandle(session, paymentMethod: methodType)
     }
@@ -473,25 +475,6 @@ extension PaymentSessionHandler: AWXProviderDelegate {
     
     public func hostViewController() -> UIViewController {
         return viewController
-    }
-    
-    public func provider(_ provider: AWXDefaultProvider, shouldHandle nextAction: AWXConfirmPaymentNextAction) {
-        debugLog("Provider: \(type(of: provider)), nextAction: \(nextAction.debugDescription)")
-        guard let actionProviderClass = ClassToHandleNextActionForType(nextAction) as? AWXDefaultActionProvider.Type else {
-            let error = NSError(
-                domain: AWXSDKErrorDomain,
-                code: -1,
-                userInfo: [
-                    NSLocalizedDescriptionKey: "No provider matched the next action."
-                ]
-            )
-            paymentResultDelegate?.paymentViewController(viewController, didCompleteWith: .failure, error: error)
-            return
-        }
-        let actionHandler = actionProviderClass.init(delegate: self, session: provider.session)
-        actionHandler.paymentConsent = provider.paymentConsent
-        actionHandler.handle(nextAction)
-        actionProvider = actionHandler
     }
     
     public func provider(_ provider: AWXDefaultProvider, shouldInsert controller: UIViewController) {

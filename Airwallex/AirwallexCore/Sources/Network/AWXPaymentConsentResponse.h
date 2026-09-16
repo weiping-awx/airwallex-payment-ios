@@ -30,6 +30,9 @@ NS_ASSUME_NONNULL_BEGIN
  */
 @interface AWXVerifyPaymentConsentResponse : AWXResponse
 
+/// Unique identifier of this Payment Consent.
+@property (nonatomic, readonly) NSString *Id;
+
 /**
  Payment status.
  */

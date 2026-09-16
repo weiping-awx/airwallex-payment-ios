@@ -9,54 +9,64 @@
 #if canImport(AirwallexCore)
 import AirwallexCore
 #endif
+#if canImport(AirwallexCoreSwift)
+import AirwallexCoreSwift
+#endif
 import UIKit
 
 /// Handles the card 3DS next-action flow: presents the hosted proxy page, reads the
 /// return URL, then retrieves the finalised PaymentIntent.
-///
-/// The ObjC runtime name must stay `AWX3DSActionProvider` so
-/// `NSClassFromString(@"AWX3DSActionProvider")` in `ClassToHandleNextActionForType`
-/// (`AWXConstants.m`) can still discover and instantiate this class.
-@objc(AWX3DSActionProvider)
-@objcMembers
-class ThreeDSActionProvider: AWXDefaultActionProvider {
+final class ThreeDSActionProvider: ActionProvider {
     var apiClient = AWXAPIClient(configuration: .shared())
+    /// Test seam so unit tests can stub intent retrieval without hitting the network.
+    var retrieveIntentOverride: (() async -> ActionResult)?
+    private let context: ActionContext
 
-    override func handle(_ nextAction: AWXConfirmPaymentNextAction) {
-        delegate?.providerDidStartRequest(self)
-        debugLog("Delegate: \(String(describing: delegate.map { type(of: $0) })), providerDidStartRequest:")
-        present3DSFlow(with: nextAction)
+    init(context: ActionContext) {
+        self.context = context
     }
 
-    func present3DSFlow(with nextAction: AWXConfirmPaymentNextAction) {
+    func handleNextAction(_ nextAction: AWXConfirmPaymentNextAction) async -> ActionResult {
         guard let urlString = nextAction.url, !urlString.isEmpty, let url = URL(string: urlString)?.appendingThemeColorQuery() else {
-            complete(
-                with: nil,
-                error: NSError(
+            return .failure(
+                NSError(
                     domain: AWXSDKErrorDomain,
                     code: AWXSDKErrorCode.internalError.rawValue,
                     userInfo: [NSLocalizedDescriptionKey: "Missing 3DS redirect URL."]
                 )
             )
-            return
         }
+        let (returnURL, error) = await present3DSFlow(url: url)
+        return await handleReturnURL(returnURL, error: error)
+    }
 
-        let webViewController = ThreeDSViewController(url: url, returnURLPrefix: AWXThreeDSReturnURL) { [weak self] returnURL, error in
-            self?.handleReturnURL(returnURL, error: error)
+    func present3DSFlow(url: URL) async -> (String?, Error?) {
+        guard let host = context.hostViewController else {
+            return (
+                nil,
+                NSError(
+                    domain: AWXSDKErrorDomain,
+                    code: AWXSDKErrorCode.internalError.rawValue,
+                    userInfo: [NSLocalizedDescriptionKey: "Missing host view controller."]
+                )
+            )
         }
-        present(UINavigationController(rootViewController: webViewController))
+        return await withCheckedContinuation { continuation in
+            let webViewController = ThreeDSViewController(url: url, returnURLPrefix: AWXThreeDSReturnURL) { returnURL, error in
+                continuation.resume(returning: (returnURL, error))
+            }
+            host.present(UINavigationController(rootViewController: webViewController), animated: true)
+        }
     }
 
     /// Handles the return URL the hosted 3DS page redirects to once authentication finishes.
-    func handleReturnURL(_ returnURL: String?, error: Error?) {
+    func handleReturnURL(_ returnURL: String?, error: Error?) async -> ActionResult {
         if let error {
             let nsError = error as NSError
             if nsError.domain == AWXSDKErrorDomain, nsError.code == AWXSDKErrorCode.userCancelled.rawValue {
-                delegate?.provider(self, didCompleteWith: .cancel, error: nil)
-            } else {
-                complete(with: nil, error: error)
+                return .cancel
             }
-            return
+            return .failure(error)
         }
 
         // The proxy page appends an error_code / error_message (or error / message) to the
@@ -77,48 +87,34 @@ class ThreeDSActionProvider: AWXDefaultActionProvider {
 
         if let errorCode, !errorCode.isEmpty {
             let message = (errorMessage?.isEmpty == false) ? errorMessage! : errorCode
-            complete(
-                with: nil,
-                error: NSError(
+            return .failure(
+                NSError(
                     domain: AWXSDKErrorDomain,
                     code: AWXSDKErrorCode.internalError.rawValue,
                     userInfo: [NSLocalizedDescriptionKey: message]
                 )
             )
-            return
         }
-
-        retrieveIntent()
+        if context.session.transactionMode == AWXPaymentTransactionModeRecurring {
+            return await retrieveIntent()
+        } else {
+            return .success(paymentConsentId: nil)
+        }
     }
 
     /// Fetches the finalised PaymentIntent so the provider can report the terminal status.
-    func retrieveIntent() {
-        let request = RetrieveConfirmIntentRequest()
-        request.intentId = session.paymentIntentId ?? ""
-        apiClient.send(request) { [weak self] response, error in
-            guard let self else { return }
-            if let error {
-                self.complete(with: nil, error: error)
-                return
-            }
-            self.complete(with: response as? AWXConfirmPaymentIntentResponse, error: nil)
+    func retrieveIntent() async -> ActionResult {
+        if let retrieveIntentOverride {
+            return await retrieveIntentOverride()
         }
-    }
-
-    private func present(_ controller: UIViewController) {
-        if let host = delegate?.hostViewController?() {
-            host.present(controller, animated: true)
-        } else {
-            delegate?.provider?(self, shouldPresent: controller, forceToDismiss: false, withAnimation: true)
+        let request = AWXRetrievePaymentIntentRequest()
+        request.intentId = context.session.paymentIntentId ?? ""
+        do {
+            let response: AWXGetPaymentIntentResponse = try await apiClient.sendRequest(request)
+            return .success(paymentConsentId: response.consentId)
+        } catch {
+            return .failure(error)
         }
-    }
-}
-
-/// GET /payment_intents/{id} parsed as `AWXConfirmPaymentIntentResponse` so the
-/// result flows back through the existing provider completion path.
-private final class RetrieveConfirmIntentRequest: AWXRetrievePaymentIntentRequest {
-    override func responseClass() -> AnyClass {
-        AWXConfirmPaymentIntentResponse.self
     }
 }
 

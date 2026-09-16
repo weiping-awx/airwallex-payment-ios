@@ -30,6 +30,7 @@
 
 @interface AWXVerifyPaymentConsentResponse ()
 
+@property (nonatomic, copy, readwrite) NSString *Id;
 @property (nonatomic, copy, readwrite) NSString *status;
 @property (nonatomic, copy, readwrite) NSString *initialPaymentIntentId;
 @property (nonatomic, strong, readwrite, nullable) AWXConfirmPaymentNextAction *nextAction;
@@ -43,6 +44,7 @@
     id json = [NSJSONSerialization JSONObjectWithData:data options:NSJSONReadingMutableContainers error:&error];
     AWXVerifyPaymentConsentResponse *response = [[AWXVerifyPaymentConsentResponse alloc] init];
 
+    response.Id = json[@"id"];
     response.status = json[@"status"];
     response.initialPaymentIntentId = json[@"initial_payment_intent_id"];
     NSDictionary *nextAction = json[@"next_action"];
