@@ -161,14 +161,9 @@ final class CardCVCViewController: UIViewController {
         cvcFieldContainer.addSubview(cvcTextField)
         contentView.addSubview(confirmButton)
 
-        let scrollViewBottom: NSLayoutConstraint
-        if #available(iOS 15.0, *) {
-            // Shrink the scroll view above the keyboard (same effect as ObjC bottomConstraint).
-            // Must pin scrollView — not content inside it — to keyboardLayoutGuide.
-            scrollViewBottom = scrollView.bottomAnchor.constraint(equalTo: view.keyboardLayoutGuide.topAnchor)
-        } else {
-            scrollViewBottom = scrollView.bottomAnchor.constraint(equalTo: view.bottomAnchor)
-        }
+        // Shrink the scroll view above the keyboard (same effect as ObjC bottomConstraint).
+        // Must pin scrollView — not content inside it — to keyboardLayoutGuide.
+        let scrollViewBottom = scrollView.bottomAnchor.constraint(equalTo: view.keyboardLayoutGuide.topAnchor)
 
         NSLayoutConstraint.activate([
             scrollView.topAnchor.constraint(equalTo: view.topAnchor),

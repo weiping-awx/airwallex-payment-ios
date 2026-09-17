@@ -33,9 +33,7 @@
     XCTAssertTrue([AWXApplePaySupportedNetworks() containsObject:PKPaymentNetworkVisa]);
     XCTAssertTrue([AWXApplePaySupportedNetworks() containsObject:PKPaymentNetworkMasterCard]);
     XCTAssertTrue([AWXApplePaySupportedNetworks() containsObject:PKPaymentNetworkChinaUnionPay]);
-    if (@available(iOS 12.0, *)) {
-        XCTAssertTrue([AWXApplePaySupportedNetworks() containsObject:PKPaymentNetworkMaestro]);
-    }
+    XCTAssertTrue([AWXApplePaySupportedNetworks() containsObject:PKPaymentNetworkMaestro]);
     XCTAssertTrue([AWXApplePaySupportedNetworks() containsObject:PKPaymentNetworkJCB]);
     XCTAssertTrue([AWXApplePaySupportedNetworks() containsObject:PKPaymentNetworkAmex]);
     XCTAssertTrue([AWXApplePaySupportedNetworks() containsObject:PKPaymentNetworkDiscover]);

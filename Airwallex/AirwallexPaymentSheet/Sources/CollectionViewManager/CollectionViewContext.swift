@@ -113,9 +113,6 @@ class CollectionViewContext<Section: Hashable & Sendable, Item: Hashable & Senda
         if invalidateLayout {
             self.invalidateLayout(for: items)
         }
-        // TODO: Update to `snapshot.reconfigureItems(items)` once the deployment target is iOS 15.0 or later.
-        //            snapshot.reconfigureItems(items)
-        //            dataSource.apply(snapshot, animatingDifferences: animatingDifferences)
     }
     
     func delete(items: [SectionItem], animatingDifferences: Bool = false) {

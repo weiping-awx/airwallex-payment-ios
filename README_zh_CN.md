@@ -78,8 +78,9 @@ Airwallex iOS SDK 可将支付方式集成到您的 iOS 应用中。您可以在
 
 ## 要求
 
-- iOS 13.0+
-- Xcode 15.4+（对于旧版本的 Xcode，请参考 5.4.3 版本）
+Airwallex iOS SDK 支持所有 [Apple 官方支持的 Xcode 版本](https://developer.apple.com/news/upcoming-requirements/)，并兼容目标为 iOS 15 及以上的应用。
+
+如需 iOS 13 和 14 支持，请使用 [6.7.0](https://github.com/airwallex/airwallex-payment-ios/releases/tag/6.7.0) 版本。
 
 ## 示例项目
 

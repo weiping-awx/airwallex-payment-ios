@@ -77,21 +77,10 @@ extension ApplePayProvider {
             throw ValidationError.invalidApplePayOptions(message)
         }
 
-        if #available(iOS 15.0, *) {
-            guard PKPaymentAuthorizationController.canMakePayments() else {
-                throw ValidationError.applePayNotSupported(
-                    "Payment not supported via Apple Pay."
-                )
-            }
-        } else {
-            guard PKPaymentAuthorizationController.canMakePayments(
-                usingNetworks: options.supportedNetworks,
-                capabilities: options.merchantCapabilities
-            ) else {
-                throw ValidationError.applePayNotSupported(
-                    "Payment not supported via Apple Pay."
-                )
-            }
+        guard PKPaymentAuthorizationController.canMakePayments() else {
+            throw ValidationError.applePayNotSupported(
+                "Payment not supported via Apple Pay."
+            )
         }
 
         if session.transactionMode == AWXPaymentTransactionModeRecurring {

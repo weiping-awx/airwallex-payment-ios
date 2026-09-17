@@ -185,11 +185,7 @@ class GetPaymentConsentsViewController: UITableViewController {
         }
         if let consentID {
             let row = Row.consent(consentID)
-            if #available(iOS 15.0, *) {
-                snapshot.reconfigureItems([row])
-            } else {
-                snapshot.reloadItems([row])
-            }
+            snapshot.reconfigureItems([row])
         }
         dataSource.apply(snapshot)
     }

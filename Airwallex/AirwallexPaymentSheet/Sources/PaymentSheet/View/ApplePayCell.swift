@@ -26,23 +26,11 @@ class ApplePayCell: UICollectionViewCell, ViewReusable, ViewConfigurable {
         #if compiler(>=6.2)
         if #available(iOS 26, *) {
             view = PKPaymentButton(type: type, style: .automatic, disableCardArt: disableCardArt)
-        } else if #available(iOS 14, *) {
-            view = PKPaymentButton(paymentButtonType: type, paymentButtonStyle: .automatic)
         } else {
-            view = PKPaymentButton(
-                paymentButtonType: type,
-                paymentButtonStyle: traitCollection.userInterfaceStyle == .dark ? .white : .black
-            )
+            view = PKPaymentButton(paymentButtonType: type, paymentButtonStyle: .automatic)
         }
         #else
-        if #available(iOS 14, *) {
-            view = PKPaymentButton(paymentButtonType: type, paymentButtonStyle: .automatic)
-        } else {
-            view = PKPaymentButton(
-                paymentButtonType: type,
-                paymentButtonStyle: traitCollection.userInterfaceStyle == .dark ? .white : .black
-            )
-        }
+        view = PKPaymentButton(paymentButtonType: type, paymentButtonStyle: .automatic)
         #endif
         view.translatesAutoresizingMaskIntoConstraints = false
         view.addTarget(self, action: #selector(onPaymentButtonTapped), for: .touchUpInside)
@@ -67,14 +55,6 @@ class ApplePayCell: UICollectionViewCell, ViewReusable, ViewConfigurable {
         self.viewModel = viewModel
     }
 
-    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
-        super.traitCollectionDidChange(previousTraitCollection)
-        if #available(iOS 14, *) { return }
-        if self.traitCollection.hasDifferentColorAppearance(comparedTo: previousTraitCollection) {
-            setupPaymentButton(viewModel?.buttonType ?? .plain)
-        }
-    }
-    
     @objc func onPaymentButtonTapped() {
         viewModel?.onPaymentButtonTapped()
     }

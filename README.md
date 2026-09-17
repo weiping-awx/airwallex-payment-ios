@@ -78,8 +78,9 @@ Follow the [integration guide](#integration) and explore the [example project](#
 
 ## Requirements
 
-- iOS 13.0+
-- Xcode 15.4+ (For older Xcode versions, refer to release 5.4.3)
+The Airwallex iOS SDK supports all [Apple-supported Xcode versions](https://developer.apple.com/news/upcoming-requirements/) and is compatible with apps targeting iOS 15 or above.
+
+For iOS 13 and 14 support, please use [6.7.0](https://github.com/airwallex/airwallex-payment-ios/releases/tag/6.7.0).
 
 ## Examples
 

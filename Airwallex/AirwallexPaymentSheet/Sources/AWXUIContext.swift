@@ -428,10 +428,8 @@ private extension AWXUIContext {
                 nav.navigationBar.standardAppearance = appearance
                 nav.navigationBar.scrollEdgeAppearance = appearance
                 nav.navigationBar.compactAppearance = appearance
+                nav.navigationBar.compactScrollEdgeAppearance = appearance
                 nav.navigationBar.tintColor = UIColor.awxColor(.iconLink)
-                if #available(iOS 15.0, *) {
-                    nav.navigationBar.compactScrollEdgeAppearance = appearance
-                }
             }
             paymentUIContext.dismissAction = { [weak nav] completion in
                 guard let nav else {
