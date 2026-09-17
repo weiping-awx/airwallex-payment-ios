@@ -140,7 +140,7 @@ final class CardCVCViewController: UIViewController {
     }
 
     private func setupNavigationItem() {
-        let image = UIImage(named: "close", in: .resource())?
+        let image = UIImage(named: "close", in: .payment)?
             .withRenderingMode(.alwaysTemplate)
             .withTintColor(.awxColor(.iconPrimary))
         navigationItem.leftBarButtonItem = UIBarButtonItem(

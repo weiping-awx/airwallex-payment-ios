@@ -1279,7 +1279,6 @@
 		D8BD9E112D0191BF0045A892 /* Resources */ = {
 			isa = PBXGroup;
 			children = (
-				D8BD9E0D2D0191BF0045A892 /* Airwallex.xcassets */,
 				D8BD9E102D0191BF0045A892 /* PrivacyInfo.xcprivacy */,
 			);
 			path = Resources;
@@ -1305,6 +1304,7 @@
 		D8D36E552E5C5CAC005618D4 /* Resources */ = {
 			isa = PBXGroup;
 			children = (
+				D8BD9E0D2D0191BF0045A892 /* Airwallex.xcassets */,
 				A1FA77400200000000000001 /* address.json */,
 				D8D36E532E5C5CAC005618D4 /* Localizable.strings */,
 				D8D36E542E5C5CAC005618D4 /* PrivacyInfo.xcprivacy */,

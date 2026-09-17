@@ -54,7 +54,7 @@ final class ThreeDSViewController: UIViewController, WKNavigationDelegate, WKUID
         view.addSubview(webView)
         self.webView = webView
 
-        let closeImage = UIImage(named: "close", in: .resource(), compatibleWith: nil)?
+        let closeImage = UIImage(named: "close", in: .payment, compatibleWith: nil)?
             .withRenderingMode(.alwaysTemplate)
         navigationItem.leftBarButtonItem = UIBarButtonItem(
             image: closeImage,

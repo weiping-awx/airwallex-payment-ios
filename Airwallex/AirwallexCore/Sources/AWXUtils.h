@@ -17,13 +17,6 @@ NS_ASSUME_NONNULL_BEGIN
 
 @end
 
-@interface NSBundle (Utils)
-
-+ (NSBundle *)sdkBundle;
-+ (NSBundle *)resourceBundle;
-
-@end
-
 @interface NSString (Utils)
 
 - (NSString *)stringByInsertingBetweenWordsWithString:(NSString *)separator;

@@ -103,7 +103,7 @@ class PaymentViewController: UIViewController {
         self.navigationItem.largeTitleDisplayMode = .never
         view.backgroundColor = .awxColor(.backgroundPrimary)
         if navigationController?.viewControllers.first === self {
-            let image = UIImage(named: "close", in: .resource())?
+            let image = UIImage(named: "close", in: .payment)?
                 .withTintColor(.awxColor(.iconPrimary), renderingMode: .alwaysTemplate)
             navigationItem.leftBarButtonItem = UIBarButtonItem(
                 image: image,

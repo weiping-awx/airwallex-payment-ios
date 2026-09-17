@@ -23,12 +23,6 @@ final class SessionTests: XCTestCase {
     private var mockReturnURL = "https://airwallex.com/return"
     private var mockBillingContactFields: RequiredBillingContactFields = [.name, .address]
     private var mockPaymentMethods = [AWXCardKey, AWXWeChatPayKey]
-    private var defaultCoreLanguage: String {
-        Bundle.preferredLocalizations(
-            from: Bundle.resource().localizations,
-            forPreferences: Bundle.main.localizations
-        ).first ?? "en"
-    }
     
     override func setUpWithError() throws {
         try super.setUpWithError()

@@ -222,7 +222,7 @@ private extension AWXShippingViewController {
         )
 
         if navigationController?.viewControllers.first === self {
-            let image = UIImage(named: "close", in: .resource())?
+            let image = UIImage(named: "close", in: .payment)?
                 .withTintColor(.awxColor(.iconPrimary), renderingMode: .alwaysTemplate)
             navigationItem.leftBarButtonItem = UIBarButtonItem(
                 primaryAction: UIAction(
