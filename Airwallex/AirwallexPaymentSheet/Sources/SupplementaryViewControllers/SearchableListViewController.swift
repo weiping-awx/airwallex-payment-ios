@@ -63,19 +63,17 @@ class SearchableListViewController<Item: SearchableListItem>: UITableViewControl
 
         let closeTitle = NSLocalizedString("Close", bundle: .paymentSheet.language(language), comment: "close button on navigation bar")
         navigationItem.rightBarButtonItem = UIBarButtonItem(
-            title: closeTitle,
-            style: .plain,
-            target: self,
-            action: #selector(close)
+            primaryAction: UIAction(
+                title: closeTitle,
+                handler: { [weak self] _ in
+                    self?.close()
+                }
+            )
         )
 
         tableView.register(UITableViewCell.self, forCellReuseIdentifier: reuseIdentifier)
         tableView.backgroundColor = .awxColor(.backgroundPrimary)
         tableView.separatorColor = .awxColor(.borderDecorative)
-    }
-
-    @objc private func close() {
-        dismiss(animated: true)
     }
 
     private func filterItems(for searchText: String) {

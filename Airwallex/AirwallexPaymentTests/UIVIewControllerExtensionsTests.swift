@@ -169,4 +169,90 @@ class UIVIewControllerExtensionsTests: XCTestCase {
 
         XCTAssertNil(topVC)
     }
+
+    // MARK: - UIViewController.close Tests
+
+    func testClose_whenPresentingViewControllerExists_dismisses() {
+        let mockVC = MockViewController()
+        let presentingVC = UIViewController()
+        mockVC.mockPresentingViewController = presentingVC
+
+        mockVC.close()
+
+        XCTAssertTrue(mockVC.dismissCalled)
+        XCTAssertEqual(mockVC.dismissAnimated, true)
+    }
+
+    func testClose_whenRootOfModalNavigationController_dismissesNavigationController() {
+        let mockVC = MockViewController()
+        mockVC.forceNilPresentingViewController = true
+        let mockNav = MockNavigationController(rootViewController: mockVC)
+        let presentingVC = UIViewController()
+        mockNav.mockPresentingViewController = presentingVC
+
+        mockVC.close()
+
+        XCTAssertFalse(mockVC.dismissCalled)
+        XCTAssertTrue(mockNav.dismissCalled)
+        XCTAssertEqual(mockNav.dismissAnimated, true)
+        XCTAssertFalse(mockNav.popCalled)
+    }
+
+    func testClose_whenPushedOnNavigationController_popsViewController() {
+        let rootVC = UIViewController()
+        let mockVC = MockViewController()
+        let mockNav = MockNavigationController(rootViewController: rootVC)
+        mockNav.pushViewController(mockVC, animated: false)
+
+        mockVC.close()
+
+        XCTAssertFalse(mockVC.dismissCalled)
+        XCTAssertFalse(mockNav.dismissCalled)
+        XCTAssertTrue(mockNav.popCalled)
+        XCTAssertEqual(mockNav.popAnimated, true)
+    }
+}
+
+private class MockViewController: UIViewController {
+    var mockPresentingViewController: UIViewController?
+    var forceNilPresentingViewController = false
+    var dismissCalled = false
+    var dismissAnimated: Bool?
+
+    override var presentingViewController: UIViewController? {
+        if forceNilPresentingViewController {
+            return nil
+        }
+        return mockPresentingViewController ?? super.presentingViewController
+    }
+
+    override func dismiss(animated flag: Bool, completion: (() -> Void)? = nil) {
+        dismissCalled = true
+        dismissAnimated = flag
+        completion?()
+    }
+}
+
+private class MockNavigationController: UINavigationController {
+    var mockPresentingViewController: UIViewController?
+    var popCalled = false
+    var popAnimated: Bool?
+    var dismissCalled = false
+    var dismissAnimated: Bool?
+
+    override var presentingViewController: UIViewController? {
+        mockPresentingViewController ?? super.presentingViewController
+    }
+
+    override func popViewController(animated: Bool) -> UIViewController? {
+        popCalled = true
+        popAnimated = animated
+        return super.popViewController(animated: animated)
+    }
+
+    override func dismiss(animated flag: Bool, completion: (() -> Void)? = nil) {
+        dismissCalled = true
+        dismissAnimated = flag
+        completion?()
+    }
 }

@@ -29,6 +29,19 @@ package extension UIViewController {
     var isLoading: Bool {
         view.isLoading
     }
+
+    func close() {
+        if presentingViewController != nil {
+            dismiss(animated: true)
+        } else if let navigationController {
+            if navigationController.viewControllers.first === self,
+               navigationController.presentingViewController != nil {
+                navigationController.dismiss(animated: true)
+            } else {
+                navigationController.popViewController(animated: true)
+            }
+        }
+    }
 }
 
 package extension UIViewController {

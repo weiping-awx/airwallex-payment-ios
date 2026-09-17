@@ -14,9 +14,7 @@ import WebKit
 
 /// Loads the effortless-3DS hosted proxy page (`nextAction.url`) and reports back
 /// when navigation reaches `returnURLPrefix`.
-final class ThreeDSViewController: AWXViewController, AWXPageViewTrackable, WKNavigationDelegate, WKUIDelegate {
-    var pageName: String { "webview_redirect" }
-
+final class ThreeDSViewController: UIViewController, WKNavigationDelegate, WKUIDelegate {
     let url: URL
     private let returnURLPrefix: String
     private var webHandler: ((String?, Error?) -> Void)?
@@ -38,6 +36,8 @@ final class ThreeDSViewController: AWXViewController, AWXPageViewTrackable, WKNa
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        view.backgroundColor = .awxColor(.backgroundPrimary)
+        AnalyticsLogger.log(pageView: .webviewRedirect)
 
         let script = "var meta = document.createElement('meta'); meta.setAttribute('name', 'viewport'); meta.setAttribute('content', 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no'); document.getElementsByTagName('head')[0].appendChild(meta);"
         let userScript = WKUserScript(source: script, injectionTime: .atDocumentEnd, forMainFrameOnly: true)

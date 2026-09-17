@@ -19,7 +19,7 @@ import AirwallexPayment
                                 didEditShipping shipping: AWXPlaceDetails)
 }
 
-@objc public class AWXShippingViewController: AWXViewController {
+@objc public class AWXShippingViewController: UIViewController {
 
     @objc public weak var delegate: (any AWXShippingViewControllerDelegate)?
 
@@ -198,28 +198,9 @@ import AirwallexPayment
 
     public override func viewDidLoad() {
         super.viewDidLoad()
+        AnalyticsLogger.log(pageView: .shippingAddress)
         setupUI()
         setupFields()
-    }
-
-    public override func viewDidAppear(_ animated: Bool) {
-        super.viewDidAppear(animated)
-        registerKeyboard()
-    }
-
-    public override func viewWillDisappear(_ animated: Bool) {
-        super.viewWillDisappear(animated)
-        unregisterKeyboard()
-    }
-
-    public override func activeScrollView() -> UIScrollView? {
-        scrollView
-    }
-}
-
-extension AWXShippingViewController: AWXPageViewTrackable {
-    public var pageName: String! {
-        "shipping_address"
     }
 }
 
@@ -244,10 +225,12 @@ private extension AWXShippingViewController {
             let image = UIImage(named: "close", in: .resource())?
                 .withTintColor(.awxColor(.iconPrimary), renderingMode: .alwaysTemplate)
             navigationItem.leftBarButtonItem = UIBarButtonItem(
-                image: image,
-                style: .plain,
-                target: self,
-                action: #selector(close(_:))
+                primaryAction: UIAction(
+                    image: image,
+                    handler: { [weak self] _ in
+                        self?.close()
+                    }
+                )
             )
         }
 
@@ -262,7 +245,7 @@ private extension AWXShippingViewController {
             scrollView.topAnchor.constraint(equalTo: view.topAnchor),
             scrollView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             scrollView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            scrollView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            scrollView.bottomAnchor.constraint(equalTo: view.keyboardLayoutGuide.topAnchor),
 
             stackView.topAnchor.constraint(equalTo: scrollView.topAnchor, constant: 16),
             stackView.leadingAnchor.constraint(equalTo: scrollView.leadingAnchor, constant: 16),

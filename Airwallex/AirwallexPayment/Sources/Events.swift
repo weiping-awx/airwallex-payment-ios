@@ -38,7 +38,9 @@ package enum AnalyticEvent {
     package enum PageView: String {
         case paymentMethodList = "payment_method_list"
         case applePaySheet = "apple_pay_sheet"
-        case cvcScreen = "cvc_screen"// when cvc required for consent payment in API integration
+        case cvcScreen = "cvc_screen" // when cvc required for consent payment in API integration
+        case webviewRedirect = "webview_redirect"
+        case shippingAddress = "shipping_address"
     }
     
     package struct PaymentMethodView: RawRepresentable {

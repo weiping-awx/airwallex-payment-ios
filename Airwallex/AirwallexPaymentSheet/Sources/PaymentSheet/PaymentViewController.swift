@@ -23,7 +23,7 @@ enum PaymentSectionType: Hashable {
     case accordion(AccordionSectionController.Position)
 }
 
-class PaymentViewController: AWXViewController {
+class PaymentViewController: UIViewController {
 
     let methodProvider: PaymentMethodProvider
     /// The originally configured layout, before any fallback logic is applied.
@@ -41,7 +41,6 @@ class PaymentViewController: AWXViewController {
         self.paymentResultDelegate = paymentUIContext.delegate
         self.layout = paymentUIContext.layout
         super.init(nibName: nil, bundle: nil)
-        self.session = methodProvider.session
         self.paymentUIContext.viewController = self
         self.paymentUIContext.delegate = self
     }
@@ -87,6 +86,7 @@ class PaymentViewController: AWXViewController {
     
     override func viewDidLoad() {
         super.viewDidLoad()
+        AnalyticsLogger.log(pageView: .paymentMethodList)
         setupUI()
         getMethodList()
         cancellable = methodProvider.updatePublisher.sink {[weak self] type in
@@ -97,16 +97,6 @@ class PaymentViewController: AWXViewController {
             }
             self.collectionViewManager.performUpdates(animatingDifferences: animating)
         }
-    }
-    
-    override func viewDidAppear(_ animated: Bool) {
-        super.viewDidAppear(animated)
-        registerKeyboard()
-    }
-    
-    override func viewDidDisappear(_ animated: Bool) {
-        super.viewDidDisappear(animated)
-        unregisterKeyboard()
     }
     
     private func setupUI() {
@@ -135,7 +125,7 @@ class PaymentViewController: AWXViewController {
             collectionView.topAnchor.constraint(equalTo: view.topAnchor),
             collectionView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             collectionView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            collectionView.bottomAnchor.constraint(equalTo: view.bottomAnchor)
+            collectionView.bottomAnchor.constraint(equalTo: view.keyboardLayoutGuide.topAnchor)
         ]
         NSLayoutConstraint.activate(constraints)
         
@@ -179,10 +169,6 @@ class PaymentViewController: AWXViewController {
             }
         }
     }
-    
-    override func activeScrollView() -> UIScrollView {
-        return collectionViewManager.collectionView
-    }
 }
 
 extension PaymentViewController: AWXPaymentResultDelegate {
@@ -206,12 +192,6 @@ extension PaymentViewController: AWXPaymentResultDelegate {
         didCompleteWithPaymentConsentId paymentConsentId: String
     ) {
         paymentResultDelegate?.paymentViewController?(self, didCompleteWithPaymentConsentId: paymentConsentId)
-    }
-}
-
-extension PaymentViewController: AWXPageViewTrackable {
-    var pageName: String! {
-        AnalyticEvent.PageView.paymentMethodList.rawValue
     }
 }
 
