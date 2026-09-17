@@ -114,16 +114,7 @@ extension PaymentProvider {
                 guard let self else { return }
                 let context = ActionContext(
                     session: self.session,
-                    hostViewController: self.delegate?.hostViewController?(),
-                    dismissPresented: { [weak self] in
-                        guard let self else { return }
-                        self.delegate?.provider?(
-                            self,
-                            shouldPresent: nil,
-                            forceToDismiss: true,
-                            withAnimation: true
-                        )
-                    }
+                    hostViewController: self.delegate?.hostViewController?()
                 )
                 let handler = ActionProviderFactory.make(for: nextAction, context: context)
                 let result = await handler.handleNextAction(nextAction)

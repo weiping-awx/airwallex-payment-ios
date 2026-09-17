@@ -40,10 +40,6 @@
     // no op
 }
 
-- (void)provider:(AWXDefaultProvider *)provider shouldPresentViewController:(nullable UIViewController *)controller forceToDismiss:(BOOL)forceToDismiss withAnimation:(BOOL)withAnimation {
-    // no op
-}
-
 - (UIViewController *)hostViewController {
     return _hostVC;
 }

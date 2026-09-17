@@ -19,25 +19,23 @@ class RedirectActionProviderTests: XCTestCase {
 
     private var session: Session!
     private var provider: RedirectActionProvider!
-    private var didDismiss = false
+    private var hostViewController: MockHostViewController!
 
     override func setUp() {
         super.setUp()
         session = TestSessionFactory.session(returnURL: "https://example.com")
-        didDismiss = false
+        hostViewController = MockHostViewController()
         provider = RedirectActionProvider(
             context: ActionContext(
                 session: session,
-                hostViewController: nil,
-                dismissPresented: { [weak self] in
-                    self?.didDismiss = true
-                }
+                hostViewController: hostViewController
             )
         )
     }
 
     override func tearDown() {
         provider = nil
+        hostViewController = nil
         session = nil
         super.tearDown()
     }
@@ -49,7 +47,7 @@ class RedirectActionProviderTests: XCTestCase {
         ]) as! AWXConfirmPaymentNextAction
         let resolved = ActionProviderFactory.make(
             for: nextAction,
-            context: ActionContext(session: session, hostViewController: nil, dismissPresented: {})
+            context: ActionContext(session: session, hostViewController: nil)
         )
         XCTAssertTrue(resolved is RedirectActionProvider)
     }
@@ -60,7 +58,7 @@ class RedirectActionProviderTests: XCTestCase {
         ]) as! AWXConfirmPaymentNextAction
         let resolved = ActionProviderFactory.make(
             for: nextAction,
-            context: ActionContext(session: session, hostViewController: nil, dismissPresented: {})
+            context: ActionContext(session: session, hostViewController: nil)
         )
         XCTAssertTrue(resolved is UnknownActionProvider)
     }
@@ -77,7 +75,7 @@ class RedirectActionProviderTests: XCTestCase {
         ]) as! AWXConfirmPaymentNextAction
         let result = await provider.handleNextAction(nextAction)
 
-        XCTAssertTrue(didDismiss)
+        XCTAssertTrue(hostViewController.spyPresented.dismissCalled)
         XCTAssertEqual(opened.map(\.absoluteString), ["http://abc.net"])
         XCTAssertEqual(result.status, .inProgress)
         XCTAssertNil(result.error)
@@ -124,5 +122,22 @@ class RedirectActionProviderTests: XCTestCase {
 
         XCTAssertEqual(result.status, .failure)
         XCTAssertEqual((result.error as NSError?)?.userInfo[NSURLErrorKey] as? String, "http://abc.net")
+    }
+}
+
+@MainActor
+private class MockHostViewController: UIViewController {
+    let spyPresented = SpyPresentedViewController()
+    override var presentedViewController: UIViewController? {
+        spyPresented
+    }
+}
+
+@MainActor
+private class SpyPresentedViewController: UIViewController {
+    var dismissCalled = false
+    override func dismiss(animated flag: Bool, completion: (() -> Void)? = nil) {
+        dismissCalled = true
+        completion?()
     }
 }

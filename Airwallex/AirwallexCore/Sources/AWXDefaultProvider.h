@@ -67,23 +67,6 @@ NS_SWIFT_UI_ACTOR
 - (void)provider:(AWXDefaultProvider *)provider shouldHandleNextAction:(AWXConfirmPaymentNextAction *)nextAction;
 
 /**
- This method is called when new controller is required.
-
- @param provider The provider handling payment.
- @param controller The view controller will be presented.
- @param forceToDismiss Whether the presenting view controller needs be dismissed forcibly.
- */
-- (void)provider:(AWXDefaultProvider *)provider shouldPresentViewController:(UIViewController *_Nullable)controller forceToDismiss:(BOOL)forceToDismiss withAnimation:(BOOL)withAnimation;
-
-/**
- This method is called when new controller is required. (as child view controller)
-
- @param provider The provider handling payment.
- @param controller The view controller will be presented.
- */
-- (void)provider:(AWXDefaultProvider *)provider shouldInsertViewController:(UIViewController *)controller;
-
-/**
  This method is called when payment is completed and payment consent id is produced.
 
  @param provider The provider handling payment.

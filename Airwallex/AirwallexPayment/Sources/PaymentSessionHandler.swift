@@ -476,34 +476,6 @@ extension PaymentSessionHandler: AWXProviderDelegate {
     public func hostViewController() -> UIViewController {
         return viewController
     }
-    
-    public func provider(_ provider: AWXDefaultProvider, shouldInsert controller: UIViewController) {
-        debugLog("Provider: \(type(of: provider))")
-        viewController.addChild(controller)
-        controller.view.frame = viewController.view.frame.insetBy(dx: 0, dy: viewController.view.frame.maxY)
-        viewController.view.addSubview(controller.view)
-        controller.didMove(toParent: viewController)
-    }
-    
-    public func provider(_ provider: AWXDefaultProvider,
-                         shouldPresent controller: UIViewController?,
-                         forceToDismiss: Bool,
-                         withAnimation: Bool) {
-        debugLog("Provider: \(type(of: provider))")
-        guard let controller else {
-            if forceToDismiss {
-                viewController.presentedViewController?.dismiss(animated: withAnimation)
-            }
-            return
-        }
-        if forceToDismiss {
-            viewController.presentedViewController?.dismiss(animated: withAnimation) {
-                self.viewController.present(controller, animated: withAnimation)
-            }
-        } else {
-            viewController.present(controller, animated: withAnimation)
-        }
-    }
 }
 
 private extension PaymentSessionHandler {

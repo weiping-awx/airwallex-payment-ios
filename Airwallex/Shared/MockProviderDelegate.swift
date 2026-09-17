@@ -48,14 +48,6 @@ class MockProviderDelegate: UIViewController, AWXProviderDelegate {
         // Empty implementation for testing
     }
     
-    func provider(_ provider: AWXDefaultProvider, shouldInsert controller: UIViewController) {
-        // Empty implementation for testing
-    }
-    
-    func provider(_ provider: AWXDefaultProvider, shouldPresent controller: UIViewController?, forceToDismiss: Bool, withAnimation: Bool) {
-        // Empty implementation for testing
-    }
-    
     // Reset the tracking state for tests
     func reset() {
         didStartRequest = 0

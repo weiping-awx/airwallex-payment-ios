@@ -36,8 +36,7 @@ class ThreeDSActionProviderTests: XCTestCase {
         provider = ThreeDSActionProvider(
             context: ActionContext(
                 session: session,
-                hostViewController: host,
-                dismissPresented: {}
+                hostViewController: host
             )
         )
         AWXTheme.shared().tintColor = UIColor(red: 0, green: 0, blue: 0, alpha: 1)
@@ -95,7 +94,7 @@ class ThreeDSActionProviderTests: XCTestCase {
         ]) as! AWXConfirmPaymentNextAction
         let resolved = ActionProviderFactory.make(
             for: nextAction,
-            context: ActionContext(session: session, hostViewController: host, dismissPresented: {})
+            context: ActionContext(session: session, hostViewController: host)
         )
         XCTAssertTrue(resolved is ThreeDSActionProvider)
     }
@@ -156,8 +155,7 @@ class ThreeDSActionProviderTests: XCTestCase {
         provider = ThreeDSActionProvider(
             context: ActionContext(
                 session: TestSessionFactory.recurringSession(),
-                hostViewController: host,
-                dismissPresented: {}
+                hostViewController: host
             )
         )
         var retrieveIntentCount = 0

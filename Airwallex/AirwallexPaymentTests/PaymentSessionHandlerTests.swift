@@ -594,32 +594,6 @@ class PaymentSessionHandlerTests: XCTestCase {
         await Task.yield()
         XCTAssertEqual(mockPaymentResultDelegate.status, .inProgress)
     }
-
-    func testProviderShouldInsertController() {
-        let controller = UIViewController()
-        mockSessionHandler.provider(mockProvider, shouldInsert: controller)
-        XCTAssertEqual(mockSessionHandler.hostViewController(), mockPaymentResultDelegate)
-        XCTAssertTrue(mockPaymentResultDelegate.children.contains(controller))
-    }
-
-    func testProviderShouldPresentController() {
-        let controller = UIViewController()
-        mockSessionHandler.provider(mockProvider, shouldPresent: controller, forceToDismiss: false, withAnimation: false)
-        XCTAssertEqual(mockSessionHandler.hostViewController(), mockPaymentResultDelegate)
-        XCTAssertEqual(mockPaymentResultDelegate.presentedViewControllerSpy, controller)
-    }
-    
-    func testProviderShouldPresentController_ForceDismiss() {
-        let controller = UIViewController()
-        mockPaymentResultDelegate.presentedViewControllerSpy = controller
-        mockSessionHandler.provider(mockProvider, shouldPresent: nil, forceToDismiss: true, withAnimation: false)
-        XCTAssertNil(mockPaymentResultDelegate.presentedViewControllerSpy)
-        
-        mockPaymentResultDelegate.presentedViewControllerSpy = controller
-        let controller2 = UIViewController()
-        mockSessionHandler.provider(mockProvider, shouldPresent: controller2, forceToDismiss: true, withAnimation: false)
-        XCTAssertEqual(controller2, mockPaymentResultDelegate.presentedViewControllerSpy)
-    }
     
     // MARK: - Tests for canHandle method
     func testCanHandleWithInvalidTransactionMode() {

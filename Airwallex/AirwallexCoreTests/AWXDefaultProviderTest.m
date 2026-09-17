@@ -9,13 +9,11 @@
 #import "AWXDefaultProvider.h"
 #import "AWXAnalyticsLogger.h"
 #import "AWXDevice.h"
-#import "AWXNextActionHandler.h"
 #import "AWXPaymentConsent.h"
 #import "AWXPaymentIntentRequest.h"
 #import "AWXPaymentIntentResponse.h"
 #import "AWXPaymentMethod.h"
 #import "AWXPaymentMethodOptions.h"
-#import "AWXProviderDelegateEmpty.h"
 #import "AWXProviderDelegateSpy.h"
 #import "AWXSession.h"
 #import "AWXTestUtils.h"
@@ -259,18 +257,15 @@ NSString *const kMockKey = @"MOCK";
 }
 
 - (void)testCompleteWithResponseWhenHasNextAction {
-    AWXProviderDelegateEmpty *spy = [AWXProviderDelegateEmpty new];
-    AWXDefaultProvider *provider = [[AWXDefaultProvider alloc] initWithDelegate:spy session:[AWXFakeSession oneOffSession] paymentMethodType:[AWXPaymentMethodType new]];
-    id mockHandler = OCMClassMock([AWXNextActionHandler class]);
-    OCMStub([mockHandler initWithDelegate:[OCMArg any] session:[OCMArg any]]).andReturn(mockHandler);
-    OCMStub([mockHandler alloc]).andReturn(mockHandler);
+    id mockDelegate = OCMProtocolMock(@protocol(AWXProviderDelegate));
+    AWXDefaultProvider *provider = [[AWXDefaultProvider alloc] initWithDelegate:mockDelegate session:[AWXFakeSession oneOffSession] paymentMethodType:[AWXPaymentMethodType new]];
 
     NSData *confirmResponseData = [NSJSONSerialization dataWithJSONObject:[AWXTestUtils jsonNamed:@"ConfirmPaymentIntent"] options:0 error:nil];
     AWXResponse *response = [AWXConfirmPaymentIntentResponse parse:confirmResponseData];
     AWXConfirmPaymentIntentResponse *confirmResponse = (AWXConfirmPaymentIntentResponse *)response;
     [provider completeWithResponse:confirmResponse error:nil];
 
-    OCMVerify(times(1), [mockHandler handleNextAction:[OCMArg any]]);
+    OCMVerify(times(1), [mockDelegate provider:provider shouldHandleNextAction:confirmResponse.nextAction]);
 }
 
 - (void)testHandleFlow {

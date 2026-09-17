@@ -55,16 +55,18 @@ package enum ActionResult {
 package struct ActionContext {
     package let session: any AWXSession
     package let hostViewController: UIViewController?
-    package let dismissPresented: () -> Void
 
     package init(
         session: any AWXSession,
-        hostViewController: UIViewController?,
-        dismissPresented: @escaping () -> Void
+        hostViewController: UIViewController?
     ) {
         self.session = session
         self.hostViewController = hostViewController
-        self.dismissPresented = dismissPresented
+    }
+
+    @MainActor
+    package func dismissPresented(animated: Bool = true) {
+        hostViewController?.presentedViewController?.dismiss(animated: animated)
     }
 }
 

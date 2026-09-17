@@ -9,7 +9,6 @@
 #import "AWXDefaultProvider.h"
 #import "AWXAnalyticsLogger.h"
 #import "AWXDevice.h"
-#import "AWXNextActionHandler.h"
 #import "AWXPaymentConsent.h"
 #import "AWXPaymentConsentRequest.h"
 #import "AWXPaymentConsentResponse.h"
@@ -27,7 +26,6 @@
 @property (nonatomic, strong, readwrite) id<AWXSession> session;
 @property (nonatomic, strong, readwrite, nullable) AWXPaymentMethod *paymentMethod;
 @property (nonatomic, strong) NSString *paymentIntentId;
-@property (nonatomic, strong) AWXNextActionHandler *nextActionHandler;
 
 @end
 
@@ -201,11 +199,6 @@
         if (response.nextAction) {
             if ([self.delegate respondsToSelector:@selector(provider:shouldHandleNextAction:)]) {
                 [self.delegate provider:self shouldHandleNextAction:response.nextAction];
-            } else {
-                AWXNextActionHandler *handler = [[AWXNextActionHandler alloc] initWithDelegate:self.delegate session:self.session];
-                handler.paymentConsent = self.paymentConsent;
-                [handler handleNextAction:response.nextAction];
-                self.nextActionHandler = handler;
             }
         } else {
             if ([self.delegate respondsToSelector:@selector(provider:didCompleteWithPaymentConsentId:)]) {

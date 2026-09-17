@@ -24,8 +24,7 @@ class WeChatPayActionProviderTests: XCTestCase {
         provider = WeChatPayActionProvider(
             context: ActionContext(
                 session: session,
-                hostViewController: nil,
-                dismissPresented: {}
+                hostViewController: nil
             )
         )
     }
