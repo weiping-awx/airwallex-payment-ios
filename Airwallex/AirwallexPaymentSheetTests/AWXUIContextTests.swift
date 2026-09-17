@@ -39,7 +39,7 @@ import XCTest
     
     override func tearDown() {
         AWXAPIClientConfiguration.shared().clientSecret = nil
-        AWXTheme.shared().tintColor = nil
+        Palette.tintColor = nil
         super.tearDown()
     }
     
@@ -346,12 +346,7 @@ import XCTest
         XCTAssertEqual(configuration.appearance.tintColor, .systemRed)
     }
 
-    func testConfiguration_IsCreatedByLegacyAPI_DefaultsToFalse() {
-        let configuration = AWXUIContext.Configuration()
-        XCTAssertFalse(configuration.isCreatedByLegacyAPI)
-    }
-
-    func testLaunchWithConfiguration_AppliesTintColorToTheme() {
+    func testLaunchWithConfiguration_AppliesTintColorToPalette() {
         let customColor = UIColor.systemGreen
         let configuration = AWXUIContext.Configuration()
         configuration.appearance.tintColor = customColor
@@ -364,35 +359,6 @@ import XCTest
         )
 
         XCTAssertNil(mockViewController.error, "unexpected error: \(String(describing: mockViewController.error))")
-        XCTAssertEqual(AWXTheme.shared().tintColor, customColor)
-    }
-
-    func testLegacyLaunch_DoesNotOverrideThemeTintColor() {
-        let customColor = UIColor.systemOrange
-        AWXTheme.shared().tintColor = customColor
-
-        AWXUIContext.launchPayment(
-            from: mockViewController,
-            session: mockOneoffSession,
-            filterBy: [AWXApplePayKey],
-            launchStyle: .present
-        )
-
-        XCTAssertNil(mockViewController.error, "unexpected error: \(String(describing: mockViewController.error))")
-        XCTAssertEqual(AWXTheme.shared().tintColor, customColor, "Legacy API should not override AWXTheme.shared().tintColor")
-    }
-
-    func testLegacyCardLaunch_DoesNotOverrideThemeTintColor() {
-        let customColor = UIColor.systemOrange
-        AWXTheme.shared().tintColor = customColor
-
-        AWXUIContext.launchCardPayment(
-            from: mockViewController,
-            session: mockOneoffSession,
-            launchStyle: .present
-        )
-
-        XCTAssertNil(mockViewController.error, "unexpected error: \(String(describing: mockViewController.error))")
-        XCTAssertEqual(AWXTheme.shared().tintColor, customColor, "Legacy card API should not override AWXTheme.shared().tintColor")
+        XCTAssertEqual(Palette.tintColor, customColor)
     }
 }

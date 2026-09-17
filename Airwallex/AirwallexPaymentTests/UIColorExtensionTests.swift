@@ -6,16 +6,16 @@
 //  Copyright © 2025 Airwallex. All rights reserved.
 //
 
+import AirwallexCore
+@testable import AirwallexPayment
 import UIKit
 import XCTest
-@testable import AirwallexPayment
-import AirwallexCore
 
 class UIColorExtensionTests: XCTestCase {
     
     override class func setUp() {
         super.setUp()
-        AWXTheme.shared().tintColor = nil
+        Palette.tintColor = nil
     }
     
     func testAwxColor() {
@@ -81,5 +81,3 @@ class UIColorExtensionTests: XCTestCase {
         XCTAssertEqual(interpolatedColor3, UIColor(red: 0.5, green: 0, blue: 0.5, alpha: 1))
     }
 }
-
-

@@ -39,11 +39,11 @@ class ThreeDSActionProviderTests: XCTestCase {
                 hostViewController: host
             )
         )
-        AWXTheme.shared().tintColor = UIColor(red: 0, green: 0, blue: 0, alpha: 1)
+        Palette.tintColor = UIColor(red: 0, green: 0, blue: 0, alpha: 1)
     }
 
     override func tearDown() {
-        AWXTheme.shared().tintColor = nil
+        Palette.tintColor = nil
         provider = nil
         host = nil
         session = nil

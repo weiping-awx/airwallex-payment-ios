@@ -7,12 +7,13 @@
 //
 
 import UIKit
-#if canImport(AirwallexCore)
-import AirwallexCore
-#endif
 
 public struct Palette {
-    
+
+    /// Primary brand color used to generate the theme scale.
+    /// `nil` restores the SDK default (purple 70 / 40).
+    package static var tintColor: UIColor?
+
     public enum SemanticColor {
         case theme
         // Background colors
@@ -202,7 +203,7 @@ public struct Palette {
     static let red100 = UIColor(hex: "#521004")
     
     static func themeColor(by level: Level) -> UIColor {
-        guard let themeColor = AWXTheme.shared().tintColor?.resolvedColor(with: UITraitCollection(userInterfaceStyle: .light)),
+        guard let themeColor = tintColor?.resolvedColor(with: UITraitCollection(userInterfaceStyle: .light)),
               themeColor != purple70 else {
             switch level {
             case .level5: return purple5
@@ -233,6 +234,19 @@ public struct Palette {
             )
         } else {
             return themeColor
+        }
+    }
+}
+
+extension UIColor {
+    convenience init(dynamicLightColor: UIColor, darkColor: UIColor) {
+        self.init { traitCollection in
+            switch traitCollection.userInterfaceStyle {
+            case .dark:
+                return darkColor
+            default:
+                return dynamicLightColor
+            }
         }
     }
 }

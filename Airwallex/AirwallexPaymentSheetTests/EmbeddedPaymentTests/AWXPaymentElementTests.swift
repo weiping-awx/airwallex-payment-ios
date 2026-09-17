@@ -189,7 +189,7 @@ final class AWXPaymentElementTests: XCTestCase {
             configuration: configuration
         )
 
-        XCTAssertEqual(AWXTheme.shared().tintColor, customColor)
+        XCTAssertEqual(Palette.tintColor, customColor)
     }
 
     // MARK: - makeMethodProvider Tests

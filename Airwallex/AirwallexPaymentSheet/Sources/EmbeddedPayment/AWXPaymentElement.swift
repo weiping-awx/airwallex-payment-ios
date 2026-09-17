@@ -178,7 +178,7 @@ public class AWXPaymentElement: NSObject {
         super.init()
 
         // Apply theme color from appearance configuration
-        AWXTheme.shared().tintColor = configuration.appearance.tintColor
+        Palette.tintColor = configuration.appearance.tintColor
 
         // Configure payment UI context
         self.paymentUIContext.layout = configuration.layout
