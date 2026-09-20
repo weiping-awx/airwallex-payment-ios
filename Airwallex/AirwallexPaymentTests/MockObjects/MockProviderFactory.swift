@@ -11,67 +11,57 @@ import AirwallexCore
 import Foundation
 
 class MockProviderFactory: ProviderFactoryProtocol {
-    
+
     var mockApplePayProvider: ApplePayProviderProtocol?
     var mockCardProvider: CardProviderProtocol?
     var mockRedirectProvider: RedirectProviderProtocol?
-    
+
     var applePayProviderCalled = false
     var cardProviderCalled = false
     var redirectProviderCalled = false
-    
-    func applePayProvider(delegate: any AWXProviderDelegate,
-                          session: Session,
-                          type: AWXPaymentMethodType?) -> ApplePayProviderProtocol {
+
+    func applePayProvider(delegate: any PaymentProviderDelegate,
+                          session: Session) -> ApplePayProviderProtocol {
         applePayProviderCalled = true
-        
+
         if let mockProvider = mockApplePayProvider {
             return mockProvider
         }
-        
-        // Return a default mock if none was provided
+
         return MockApplePayProvider(
             delegate: delegate,
-            session: session,
-            methodType: type
+            session: session
         )
     }
-    
-    func cardProvider(delegate: any AWXProviderDelegate,
-                      session: Session,
-                      type: AWXPaymentMethodType?) -> CardProviderProtocol {
+
+    func cardProvider(delegate: any PaymentProviderDelegate,
+                      session: Session) -> CardProviderProtocol {
         cardProviderCalled = true
-        
+
         if let mockProvider = mockCardProvider {
             return mockProvider
         }
-        
-        // Use the real factory as fallback
+
         return MockCardProvider(
             delegate: delegate,
-            session: session,
-            methodType: type
+            session: session
         )
     }
-    
-    func redirectProvider(delegate: any AWXProviderDelegate,
-                          session: Session,
-                          type: AWXPaymentMethodType?) async throws -> RedirectProviderProtocol {
+
+    func redirectProvider(delegate: any PaymentProviderDelegate,
+                          session: Session) async throws -> RedirectProviderProtocol {
         redirectProviderCalled = true
-        
+
         if let mockProvider = mockRedirectProvider {
             return mockProvider
         }
-        
-        // Use the real factory as fallback
+
         return MockRedirectProvider(
             delegate: delegate,
-            session: session,
-            methodType: type
+            session: session
         )
     }
-    
-    // Helper method to reset tracking state
+
     func reset() {
         applePayProviderCalled = false
         cardProviderCalled = false

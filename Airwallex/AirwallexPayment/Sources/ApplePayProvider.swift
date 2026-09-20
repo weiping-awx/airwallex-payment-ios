@@ -71,10 +71,7 @@ class ApplePayProvider: PaymentProvider {
     ///   - session: The session to check
     ///   - paymentMethod: The payment method to check
     /// - Returns: True if the provider can handle the session and payment method
-    override class func canHandle(_ session: any AWXSession, paymentMethod: AWXPaymentMethodType) -> Bool {
-        guard let session = session as? Session else {
-            return false
-        }
+    class func canHandle(_ session: Session, paymentMethod: AWXPaymentMethodType) -> Bool {
         do {
             try ApplePayProvider.validate(paymentMethodType: paymentMethod, session: session)
             return true
@@ -94,20 +91,18 @@ class ApplePayProvider: PaymentProvider {
             .providerId: providerId,
             .duration: Date().timeIntervalSince(startTime),
             .status: "\(paymentState)",
-            .supportedNetworks: unifiedSession.applePayOptions?.supportedNetworks ?? [],
+            .supportedNetworks: session.applePayOptions?.supportedNetworks ?? [],
         ]
     }
 
-    init(delegate: any AWXProviderDelegate,
+    init(delegate: any PaymentProviderDelegate,
          session: Session,
-         methodType: AWXPaymentMethodType?,
          apiClient: AWXAPIClient = AWXAPIClient(configuration: .shared()),
          controllerFactory: PaymentAuthorizationControllerFactory = DefaultPaymentAuthorizationControllerFactory()) {
         self.controllerFactory = controllerFactory
         super.init(
             delegate: delegate,
             session: session,
-            methodType: methodType,
             apiClient: apiClient
         )
     }
@@ -115,12 +110,12 @@ class ApplePayProvider: PaymentProvider {
     /// Launch Apple Pay sheet to confirm the payment intent
     func startPayment() throws {
         startTime = Date()
-        try ApplePayProvider.validate(paymentMethodType: paymentMethodType, session: unifiedSession)
+        try ApplePayProvider.validate(paymentMethodType: nil, session: session)
         paymentState = .notPresented
         didHandlePresentationFail = false
         didDismissWhilePending = false
-        
-        let request = try unifiedSession.makePaymentRequestOrError()
+
+        let request = try session.makePaymentRequestOrError()
 
         /// PKPaymentAuthorizationController's initializer is nonnull,
         /// so use PKPaymentAuthorizationViewController intead
@@ -243,7 +238,7 @@ class ApplePayProvider: PaymentProvider {
         AnalyticsLogger.log(action: .applePayAuthorized, extraInfo: extraEventInfo)
         let method = AWXPaymentMethod()
         method.type = AWXApplePayKey
-        method.customerId = unifiedSession.customerId
+        method.customerId = session.customerId
         
         let billingPayload = payment.billingContact?.payloadForRequest()
         do {
@@ -253,7 +248,7 @@ class ApplePayProvider: PaymentProvider {
             let request = try await createConfirmIntentRequest(
                 method: method,
                 consent: nil,
-                consentOptions: unifiedSession.paymentConsentOptions
+                consentOptions: session.paymentConsentOptions
             )
             let response: AWXConfirmPaymentIntentResponse = try await apiClient.sendRequest(request)
             confirmIntentResponse = Result.success(response)
@@ -298,6 +293,89 @@ extension ApplePayProvider: PKPaymentAuthorizationControllerDelegate {
     func paymentAuthorizationControllerDidFinish(_ controller: PKPaymentAuthorizationController) {
         assert(controller === currentController)
         handleControllerDidFinish()
+    }
+}
+
+// MARK: - Validation
+
+extension ApplePayProvider {
+    enum ValidationError: CustomNSError, LocalizedError {
+        case invalidMethodType(String)
+        case invalidSession(underlyingError: Error)
+        case invalidApplePayOptions(String)
+        case applePayNotSupported(String)
+
+        // CustomNSError - for objc
+        static var errorDomain: String {
+            AWXSDKErrorDomain
+        }
+
+        var errorUserInfo: [String: Any] {
+            [NSLocalizedDescriptionKey: errorDescription]
+        }
+
+        // LocalizedError - for error.localizedDescription
+        var errorDescription: String {
+            switch self {
+            case .invalidMethodType(let message):
+                return message
+            case .invalidSession(let error):
+                return error.localizedDescription
+            case .invalidApplePayOptions(let message):
+                return message
+            case .applePayNotSupported(let message):
+                return message
+            }
+        }
+    }
+
+    class func validate(paymentMethodType: AWXPaymentMethodType?, session: Session) throws {
+        if let methodType = paymentMethodType {
+            guard methodType.name == AWXApplePayKey else {
+                let localizedString = "Invalid payment method name %@ for apple pay"
+                let message = String(format: localizedString, methodType.name)
+                throw ValidationError.invalidMethodType(message)
+            }
+        }
+
+        do {
+            try session.validate()
+        } catch {
+            throw ValidationError.invalidSession(underlyingError: error)
+        }
+
+        guard let options = session.applePayOptions else {
+            throw ValidationError.invalidApplePayOptions(
+                "Missing Apple Pay options in session."
+            )
+        }
+
+        guard !options.merchantIdentifier.isEmpty else {
+            throw ValidationError.invalidApplePayOptions(
+                "Apple Pay Merchant ID required"
+            )
+        }
+
+        let networks = Set(AWXApplePaySupportedNetworks())
+        for network in options.supportedNetworks where !networks.contains(network) {
+            let localizedString = "Payment network %@ not supported"
+            let message = String(format: localizedString, network.rawValue)
+            throw ValidationError.invalidApplePayOptions(message)
+        }
+
+        guard PKPaymentAuthorizationController.canMakePayments() else {
+            throw ValidationError.applePayNotSupported(
+                "Payment not supported via Apple Pay."
+            )
+        }
+
+        if session.transactionMode == AWXPaymentTransactionModeRecurring {
+            guard session.paymentConsentOptions?.nextTriggeredBy != .customerType else {
+                throw ValidationError.applePayNotSupported(
+                    "CIT not supported by Apple Pay"
+                )
+            }
+        }
     }
 }
 

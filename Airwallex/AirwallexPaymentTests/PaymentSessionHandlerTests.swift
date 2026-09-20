@@ -24,7 +24,7 @@ class PaymentSessionHandlerTests: XCTestCase {
     
     private var mockMethodType: AWXPaymentMethodType!
     private var mockSessionHandler: PaymentSessionHandler!
-    private var mockProvider: AWXDefaultProvider!
+    private var mockProvider: PaymentProvider!
     
     override func setUp() {
         super.setUp()
@@ -50,7 +50,7 @@ class PaymentSessionHandlerTests: XCTestCase {
         
         AWXAPIClientConfiguration.shared().clientSecret = mockClientSecret
         
-        mockProvider = AWXDefaultProvider(delegate: MockProviderDelegate(), session: mockSession)
+        mockProvider = PaymentProvider(delegate: MockProviderDelegate(), session: mockSession)
         mockSessionHandler = PaymentSessionHandler(
             session: mockSession,
             viewController: mockPaymentResultDelegate,
@@ -517,7 +517,7 @@ class PaymentSessionHandlerTests: XCTestCase {
         }
     }
     
-    // add test cases for AWXProviderDelegate
+    // add test cases for PaymentProviderDelegate
     func testProviderDidStartRequest() {
         mockSessionHandler.providerDidStartRequest(mockProvider)
         XCTAssert(mockPaymentResultDelegate.isLoading)
@@ -755,7 +755,6 @@ class PaymentSessionHandlerTests: XCTestCase {
         let mockApplePayProvider = MockApplePayProvider(
             delegate: mockSessionHandler,
             session: mockSession,
-            methodType: mockMethodType,
             shouldSucceed: true
         )
         mockFactory.mockApplePayProvider = mockApplePayProvider
@@ -807,7 +806,6 @@ class PaymentSessionHandlerTests: XCTestCase {
         let mockCardProvider = MockCardProvider(
             delegate: mockSessionHandler,
             session: mockSession,
-            methodType: mockMethodType,
             shouldSucceed: true
         )
         mockFactory.mockCardProvider = mockCardProvider
@@ -851,7 +849,6 @@ class PaymentSessionHandlerTests: XCTestCase {
         let mockCardProvider = MockCardProvider(
             delegate: mockSessionHandler,
             session: mockSession,
-            methodType: mockMethodType,
             shouldSucceed: true
         )
         mockFactory.mockCardProvider = mockCardProvider
@@ -892,7 +889,6 @@ class PaymentSessionHandlerTests: XCTestCase {
         let mockCardProvider = MockCardProvider(
             delegate: mockSessionHandler,
             session: mockSession,
-            methodType: mockMethodType,
             shouldSucceed: true
         )
         mockFactory.mockCardProvider = mockCardProvider
@@ -924,13 +920,14 @@ class PaymentSessionHandlerTests: XCTestCase {
         // Setup Redirect method type
         mockMethodType.name = "wechatpay" // Example redirect payment method
         mockMethodType.displayName = "WeChat Pay"
+        mockMethodType.resources = AWXResources()
+        mockMethodType.resources.hasSchema = true
 
         // Create mock provider factory with a success-returning MockRedirectProvider
         let mockFactory = MockProviderFactory()
         let mockRedirectProvider = MockRedirectProvider(
             delegate: mockSessionHandler,
             session: mockSession,
-            methodType: mockMethodType,
             shouldSucceed: true
         )
         mockFactory.mockRedirectProvider = mockRedirectProvider
@@ -957,6 +954,7 @@ class PaymentSessionHandlerTests: XCTestCase {
     }
 
     func testRedirectPaymentRecurringUsesRedirectProviderOnly() async {
+        mockPaymentIntent.customerId = mockCustomerId
         let session = Session(
             paymentIntent: mockPaymentIntent,
             countryCode: "AU",
@@ -977,7 +975,6 @@ class PaymentSessionHandlerTests: XCTestCase {
         let mockRedirectProvider = MockRedirectProvider(
             delegate: handler,
             session: session,
-            methodType: mockMethodType,
             shouldSucceed: true
         )
         mockFactory.mockRedirectProvider = mockRedirectProvider
@@ -1001,6 +998,8 @@ class PaymentSessionHandlerTests: XCTestCase {
     }
 
     func testPaymentMethodNameForApplePay() {
+        mockSession.applePayOptions = AWXApplePayOptions(merchantIdentifier: "merchant.id")
+        mockSession.applePayOptions?.supportedNetworks = [.visa, .masterCard]
         let handler = PaymentSessionHandler(
             session: mockSession,
             viewController: mockPaymentResultDelegate,
@@ -1011,7 +1010,6 @@ class PaymentSessionHandlerTests: XCTestCase {
         let mockApplePayProvider = MockApplePayProvider(
             delegate: handler,
             session: mockSession,
-            methodType: nil,
             shouldSucceed: true
         )
         mockFactory.mockApplePayProvider = mockApplePayProvider
@@ -1033,7 +1031,6 @@ class PaymentSessionHandlerTests: XCTestCase {
         let mockCardProvider = MockCardProvider(
             delegate: handler,
             session: mockSession,
-            methodType: nil,
             shouldSucceed: true
         )
         mockFactory.mockCardProvider = mockCardProvider
@@ -1061,7 +1058,6 @@ class PaymentSessionHandlerTests: XCTestCase {
         let mockCardProvider = MockCardProvider(
             delegate: handler,
             session: mockSession,
-            methodType: nil,
             shouldSucceed: true
         )
         mockFactory.mockCardProvider = mockCardProvider
@@ -1086,7 +1082,6 @@ class PaymentSessionHandlerTests: XCTestCase {
         let mockRedirectProvider = MockRedirectProvider(
             delegate: handler,
             session: mockSession,
-            methodType: nil,
             shouldSucceed: true
         )
         mockRedirectProvider.completesAutomatically = false
@@ -1116,7 +1111,6 @@ class PaymentSessionHandlerTests: XCTestCase {
         let mockCardProvider = MockCardProvider(
             delegate: handler,
             session: mockSession,
-            methodType: nil,
             shouldSucceed: true
         )
         mockFactory.mockCardProvider = mockCardProvider
@@ -1139,6 +1133,8 @@ class PaymentSessionHandlerTests: XCTestCase {
     }
 
     func testPaymentMethodNameResetAfterPaymentCanceled() async {
+        mockSession.applePayOptions = AWXApplePayOptions(merchantIdentifier: "merchant.id")
+        mockSession.applePayOptions?.supportedNetworks = [.visa, .masterCard]
         let handler = PaymentSessionHandler(
             session: mockSession,
             viewController: mockPaymentResultDelegate,
@@ -1149,7 +1145,6 @@ class PaymentSessionHandlerTests: XCTestCase {
         let mockApplePayProvider = MockApplePayProvider(
             delegate: handler,
             session: mockSession,
-            methodType: nil,
             shouldSucceed: false,
             resultStatus: .cancel
         )
@@ -1177,7 +1172,6 @@ class PaymentSessionHandlerTests: XCTestCase {
         let mockCardProvider = MockCardProvider(
             delegate: handler,
             session: mockSession,
-            methodType: nil,
             shouldSucceed: false
         )
         mockFactory.mockCardProvider = mockCardProvider

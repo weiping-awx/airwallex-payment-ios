@@ -13,10 +13,7 @@ import Foundation
 
 class LPMProvider: PaymentProvider {
 
-    override class func canHandle(_ session: any AWXSession, paymentMethod: AWXPaymentMethodType) -> Bool {
-        guard let session = session as? Session else {
-            return false
-        }
+    class func canHandle(_ session: Session, paymentMethod: AWXPaymentMethodType) -> Bool {
         do {
             try validate(name: paymentMethod.name, paymentMethodType: paymentMethod, session: session)
             return true
@@ -42,9 +39,9 @@ class LPMProvider: PaymentProvider {
 
     func confirmPayment(with method: AWXPaymentMethod) async {
         do {
-            try validate(name: method.type)
+            try LPMProvider.validate(name: method.type, paymentMethodType: nil, session: session)
             applyFlowMetadata(to: method)
-            if let consentOptions = unifiedSession.paymentConsentOptions {
+            if let consentOptions = session.paymentConsentOptions {
                 if useNewConsentFlow {
                     let request = try await createConfirmIntentRequest(method: method, consent: nil, consentOptions: consentOptions)
                     await confirmIntent(request)
@@ -68,7 +65,7 @@ class LPMProvider: PaymentProvider {
 
     func createAndVerifyConsent(method: AWXPaymentMethod, consentOptions: PaymentConsentOptions) async throws {
         let createRequest = AWXCreatePaymentConsentRequest()
-        createRequest.customerId = unifiedSession.customerId
+        createRequest.customerId = session.customerId
         createRequest.nextTriggerByType = consentOptions.nextTriggeredBy
         createRequest.merchantTriggerReason = consentOptions.merchantTriggerReason
         let createResponse = try await createConsent(createRequest)
@@ -77,8 +74,8 @@ class LPMProvider: PaymentProvider {
         verifyRequest.paymentMethod = method
         verifyRequest.consent = createResponse.consent
         verifyRequest.device = AWXDevice.withRiskSessionId()
-        verifyRequest.currency = unifiedSession.currency
-        verifyRequest.returnURL = unifiedSession.returnURL
+        verifyRequest.currency = session.currency
+        verifyRequest.returnURL = session.returnURL
         await verifyConsent(verifyRequest)
     }
 }
@@ -122,10 +119,6 @@ extension LPMProvider {
         } catch {
             throw ValidationError.invalidSession(underlyingError: error)
         }
-    }
-
-    func validate(name: String) throws {
-        try LPMProvider.validate(name: name, paymentMethodType: paymentMethodType, session: unifiedSession)
     }
 
     func applyFlowMetadata(to method: AWXPaymentMethod) {

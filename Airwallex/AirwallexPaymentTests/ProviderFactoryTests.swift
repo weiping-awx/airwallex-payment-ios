@@ -75,8 +75,7 @@ class ProviderFactoryTests: XCTestCase {
         // Get provider
         let provider = factory.applePayProvider(
             delegate: mockDelegate,
-            session: mockSession,
-            type: mockMethodType
+            session: mockSession
         )
         
         // Verify correct provider type
@@ -92,8 +91,7 @@ class ProviderFactoryTests: XCTestCase {
         // Get provider
         let provider = factory.cardProvider(
             delegate: mockDelegate,
-            session: mockSession,
-            type: mockMethodType
+            session: mockSession
         )
         
         // Verify correct provider type
@@ -111,8 +109,7 @@ class ProviderFactoryTests: XCTestCase {
         // Get provider
         let provider = try await factory.redirectProvider(
             delegate: mockDelegate,
-            session: mockSession,
-            type: mockMethodType
+            session: mockSession
         )
         
         XCTAssertTrue(provider is LPMProvider)
@@ -126,24 +123,21 @@ class ProviderFactoryTests: XCTestCase {
         // Apple Pay Provider
         let applePayProvider = factory.applePayProvider(
             delegate: mockDelegate,
-            session: mockSession,
-            type: nil
+            session: mockSession
         )
         XCTAssertNotNil(applePayProvider)
         
         // Card Provider
         let cardProvider = factory.cardProvider(
             delegate: mockDelegate,
-            session: mockSession,
-            type: nil
+            session: mockSession
         )
         XCTAssertNotNil(cardProvider)
         
         // Redirect Provider
         let redirectProvider = try await factory.redirectProvider(
             delegate: mockDelegate,
-            session: mockSession,
-            type: nil
+            session: mockSession
         )
         XCTAssertNotNil(redirectProvider)
     }
@@ -164,8 +158,7 @@ class ProviderFactoryTests: XCTestCase {
         mockMethodType.name = AWXApplePayKey
         let applePayProvider = factory.applePayProvider(
             delegate: mockDelegate,
-            session: mockSession,
-            type: mockMethodType
+            session: mockSession
         )
         XCTAssertTrue(applePayProvider is ApplePayProvider)
         
@@ -173,8 +166,7 @@ class ProviderFactoryTests: XCTestCase {
         mockMethodType.name = AWXCardKey
         let cardProvider = factory.cardProvider(
             delegate: mockDelegate,
-            session: mockSession,
-            type: mockMethodType
+            session: mockSession
         )
         XCTAssertTrue(cardProvider is CardProvider)
         
@@ -182,8 +174,7 @@ class ProviderFactoryTests: XCTestCase {
         mockMethodType.name = "paypal"
         let redirectProvider = try await factory.redirectProvider(
             delegate: mockDelegate,
-            session: mockSession,
-            type: mockMethodType
+            session: mockSession
         )
         XCTAssertTrue(redirectProvider is LPMProvider)
     }

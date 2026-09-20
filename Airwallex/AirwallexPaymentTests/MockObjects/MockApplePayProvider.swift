@@ -10,29 +10,26 @@ import AirwallexCore
 @testable import AirwallexPayment
 import Foundation
 
-class MockApplePayProvider: AWXDefaultProvider, ApplePayProviderProtocol {
+class MockApplePayProvider: PaymentProvider, ApplePayProviderProtocol {
     var startPaymentCalled = false
     var shouldSucceed = true
     var resultStatus: AirwallexPaymentStatus = .failure
 
-    init(delegate: AWXProviderDelegate,
+    init(delegate: any PaymentProviderDelegate,
          session: Session,
-         methodType: AWXPaymentMethodType? = nil,
          shouldSucceed: Bool = true,
          resultStatus: AirwallexPaymentStatus = .failure) {
         self.shouldSucceed = shouldSucceed
         self.resultStatus = resultStatus
-        super.init(delegate: delegate, session: session, paymentMethodType: methodType)
+        super.init(delegate: delegate, session: session)
     }
 
     func startPayment() throws {
         startPaymentCalled = true
 
-        // Simulate the flow by calling delegate methods
         Task { @MainActor in
             delegate?.providerDidStartRequest(self)
 
-            // Simulate success or failure/cancel immediately
             if shouldSucceed {
                 delegate?.provider(self, didCompleteWith: .success, error: nil)
             } else {

@@ -48,18 +48,14 @@ class ApplePayProviderTests: XCTestCase {
     func testInitialization() {
         let delegate = MockProviderDelegate()
 
-        let methodType = AWXPaymentMethodType()
-        methodType.name = AWXApplePayKey
-
         let provider = ApplePayProvider(
             delegate: delegate,
             session: mockSession,
-            methodType: methodType,
             controllerFactory: mockFactory
         )
 
         XCTAssertTrue(provider.delegate === delegate)
-        XCTAssertEqual(provider.paymentMethodType, methodType)
+        XCTAssertTrue(provider.session === mockSession)
     }
 
     // MARK: - canHandle Static Method Tests
@@ -75,8 +71,6 @@ class ApplePayProviderTests: XCTestCase {
         let methodType = AWXPaymentMethodType()
         methodType.name = AWXApplePayKey
 
-        XCTAssertFalse(ApplePayProvider.canHandle(FakeAWXSession(), paymentMethod: methodType))
-
         let sessionWithoutApplePay = Session(paymentIntent: mockPaymentIntent, countryCode: "US")
         XCTAssertFalse(ApplePayProvider.canHandle(sessionWithoutApplePay, paymentMethod: methodType))
     }
@@ -88,13 +82,9 @@ class ApplePayProviderTests: XCTestCase {
 
         mockSession.applePayOptions = nil
 
-        let methodType = AWXPaymentMethodType()
-        methodType.name = AWXApplePayKey
-
         let provider = ApplePayProvider(
             delegate: delegate,
             session: mockSession,
-            methodType: methodType,
             controllerFactory: mockFactory
         )
 
@@ -106,15 +96,11 @@ class ApplePayProviderTests: XCTestCase {
     func testStartPaymentPresentation() async {
         let delegate = await MockProviderDelegate()
 
-        let methodType = AWXPaymentMethodType()
-        methodType.name = AWXApplePayKey
-
         mockFactory.shouldSucceedPresentation = true
 
         let provider = ApplePayProvider(
             delegate: delegate,
             session: mockSession,
-            methodType: methodType,
             controllerFactory: mockFactory
         )
 
@@ -135,15 +121,11 @@ class ApplePayProviderTests: XCTestCase {
     func testStartPaymentPresentationFailure() async {
         let delegate = await MockProviderDelegate()
 
-        let methodType = AWXPaymentMethodType()
-        methodType.name = AWXApplePayKey
-
         mockFactory.shouldSucceedPresentation = false
 
         let provider = ApplePayProvider(
             delegate: delegate,
             session: mockSession,
-            methodType: methodType,
             controllerFactory: mockFactory
         )
 
@@ -166,15 +148,11 @@ class ApplePayProviderTests: XCTestCase {
     func testDidAuthorizePaymentSuccess() async {
         let delegate = await MockProviderDelegate()
 
-        let methodType = AWXPaymentMethodType()
-        methodType.name = AWXApplePayKey
-
         mockFactory.shouldSucceedPresentation = true
 
         let provider = ApplePayProvider(
             delegate: delegate,
             session: mockSession,
-            methodType: methodType,
             apiClient: mockApiClient,
             controllerFactory: mockFactory
         )
@@ -212,15 +190,11 @@ class ApplePayProviderTests: XCTestCase {
     func testDidAuthorizePaymentFailure() async {
         let delegate = await MockProviderDelegate()
 
-        let methodType = AWXPaymentMethodType()
-        methodType.name = AWXApplePayKey
-
         mockFactory.shouldSucceedPresentation = true
 
         let provider = ApplePayProvider(
             delegate: delegate,
             session: mockSession,
-            methodType: methodType,
             apiClient: mockApiClient,
             controllerFactory: mockFactory
         )
@@ -260,15 +234,11 @@ class ApplePayProviderTests: XCTestCase {
     func testCancelledPayment() async {
         let delegate = await MockProviderDelegate()
 
-        let methodType = AWXPaymentMethodType()
-        methodType.name = AWXApplePayKey
-
         mockFactory.shouldSucceedPresentation = true
 
         let provider = ApplePayProvider(
             delegate: delegate,
             session: mockSession,
-            methodType: methodType,
             apiClient: mockApiClient,
             controllerFactory: mockFactory
         )
@@ -305,15 +275,11 @@ class ApplePayProviderTests: XCTestCase {
     func testPaymentSheetDismissedInPendingStatus() async {
         let delegate = await MockProviderDelegate()
 
-        let methodType = AWXPaymentMethodType()
-        methodType.name = AWXApplePayKey
-
         mockFactory.shouldSucceedPresentation = true
 
         let provider = ApplePayProvider(
             delegate: delegate,
             session: mockSession,
-            methodType: methodType,
             apiClient: mockApiClient,
             controllerFactory: mockFactory
         )
@@ -372,7 +338,6 @@ class ApplePayProviderTests: XCTestCase {
         let provider = ApplePayProvider(
             delegate: delegate,
             session: mockSession,
-            methodType: methodType,
             controllerFactory: mockFactory
         )
 
@@ -391,15 +356,11 @@ class ApplePayProviderTests: XCTestCase {
     func testPresentationWindowReturnsWindow() async {
         let delegate = MockProviderDelegate()
 
-        let methodType = AWXPaymentMethodType()
-        methodType.name = AWXApplePayKey
-
         mockFactory.shouldSucceedPresentation = true
 
         let provider = ApplePayProvider(
             delegate: delegate,
             session: mockSession,
-            methodType: methodType,
             controllerFactory: mockFactory
         )
 

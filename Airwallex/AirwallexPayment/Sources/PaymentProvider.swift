@@ -14,27 +14,35 @@ import AirwallexCoreSwift
 #endif
 import UIKit
 
-/// Extension for handling simplified consent flow
-class PaymentProvider: AWXDefaultProvider {
-    
+protocol PaymentProviderDelegate: AnyObject {
+    func providerDidStartRequest(_ provider: PaymentProvider)
+    func providerDidEndRequest(_ provider: PaymentProvider)
+    func provider(_ provider: PaymentProvider, didInitializePaymentIntentId paymentIntentId: String)
+    func provider(_ provider: PaymentProvider, didCompleteWith status: AirwallexPaymentStatus, error: Error?)
+    func hostViewController() -> UIViewController?
+    func provider(_ provider: PaymentProvider, didCompleteWithPaymentConsentId paymentConsentId: String)
+}
+
+extension PaymentProviderDelegate {
+    func hostViewController() -> UIViewController? { nil }
+    func provider(_ provider: PaymentProvider, didCompleteWithPaymentConsentId paymentConsentId: String) {}
+}
+
+class PaymentProvider: NSObject {
+
+    weak var delegate: (any PaymentProviderDelegate)?
+    let session: Session
     let apiClient: AWXAPIClient
-    
-    /// Returns the current session cast as a `Session` type, used for the simplified consent flow.
-    /// - Note: This property force casts `session` to `Session`. Ensure that `session` is always of type `Session` to avoid runtime crashes.
-    /// Sesion that works with the simplified consent flow
-    /// Only expected to be used by ApplePayProvider and CardProvider
-    var unifiedSession: Session {
-        session as! Session
-    }
-    
-    init(delegate: any AWXProviderDelegate,
+
+    init(delegate: any PaymentProviderDelegate,
          session: Session,
-         methodType: AWXPaymentMethodType?,
-         apiClient: AWXAPIClient = AWXAPIClient.init(configuration: .shared())) {
+         apiClient: AWXAPIClient = AWXAPIClient(configuration: .shared())) {
+        self.delegate = delegate
+        self.session = session
         self.apiClient = apiClient
-        super.init(delegate: delegate, session: session, paymentMethodType: methodType)
+        super.init()
     }
-    
+
     /// Confirms a payment intent by sending a request with the provided payment method and consent information.
     /// - Parameters:
     ///   - method: The payment method to use for confirming the intent.
@@ -50,7 +58,7 @@ class PaymentProvider: AWXDefaultProvider {
         }
         self.delegate?.providerDidStartRequest(self)
         // Ensure payment intent exists
-        let intent = try await unifiedSession.ensurePaymentIntent()
+        let intent = try await session.ensurePaymentIntent()
         let request = AWXConfirmPaymentIntentRequest()
         request.intentId = intent.id
         request.customerId = intent.customerId
@@ -61,12 +69,12 @@ class PaymentProvider: AWXDefaultProvider {
         if [AWXCardKey, AWXApplePayKey].contains(method.type) {
             request.returnURL = AWXThreeDSReturnURL
         } else {
-            request.returnURL = unifiedSession.returnURL
+            request.returnURL = session.returnURL
         }
         request.options = createPaymentMethodOptions(method)
         return request
     }
-    
+
     @MainActor func confirmIntent(_ request: AWXConfirmPaymentIntentRequest) async {
         do {
             self.delegate?.providerDidStartRequest(self)
@@ -82,9 +90,7 @@ class PaymentProvider: AWXDefaultProvider {
             self.delegate?.providerDidEndRequest(self)
         }
         self.delegate?.providerDidStartRequest(self)
-        let response: AWXCreatePaymentConsentResponse = try await apiClient.sendRequest(request)
-        paymentConsent = response.consent
-        return response
+        return try await apiClient.sendRequest(request)
     }
 
     @MainActor func verifyConsent(_ request: AWXVerifyPaymentConsentRequest) async {
@@ -114,7 +120,7 @@ extension PaymentProvider {
                 guard let self else { return }
                 let context = ActionContext(
                     session: self.session,
-                    hostViewController: self.delegate?.hostViewController?()
+                    hostViewController: self.delegate?.hostViewController()
                 )
                 let handler = ActionProviderFactory.make(for: nextAction, context: context)
                 let result = await handler.handleNextAction(nextAction)
@@ -127,7 +133,7 @@ extension PaymentProvider {
 
     private func completePayment(with result: ActionResult, fallbackConsentId: String? = nil) {
         if result.status == .success, let consentId = result.paymentConsentId ?? fallbackConsentId {
-            delegate?.provider?(self, didCompleteWithPaymentConsentId: consentId)
+            delegate?.provider(self, didCompleteWithPaymentConsentId: consentId)
         }
         delegate?.provider(self, didCompleteWith: result.status, error: result.error)
     }
@@ -137,11 +143,11 @@ extension PaymentProvider {
             return nil
         }
         let cardOptions = AWXCardOptions()
-        cardOptions.autoCapture = unifiedSession.autoCapture
+        cardOptions.autoCapture = session.autoCapture
         // API version 2024-06-14+ (effortless 3DS): the three_ds node is no longer sent in
         // the confirm request. The return URL is provided at the top level (request.returnURL)
         // and the backend drives the 3DS redirect/challenge itself.
-        
+
         let options = AWXPaymentMethodOptions()
         options.cardOptions = cardOptions
         return options

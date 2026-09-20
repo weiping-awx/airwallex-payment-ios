@@ -82,10 +82,6 @@ class CardProviderTests: XCTestCase {
         XCTAssertTrue(CardProvider.canHandle(mockSession, paymentMethod: mockMethodType))
     }
     
-    func testCanHandleWithInvalidSession() {
-        XCTAssertFalse(CardProvider.canHandle(FakeAWXSession(), paymentMethod: mockMethodType))
-    }
-    
     func testCanHandleWithInvalidPaymentMethod() {
         // Test with invalid payment method
         let methodType = AWXPaymentMethodType()
@@ -101,7 +97,6 @@ class CardProviderTests: XCTestCase {
         let provider = CardProvider(
             delegate: mockDelegate,
             session: mockSession,
-            methodType: mockMethodType,
             apiClient: mockApiClient
         )
         
@@ -139,7 +134,6 @@ class CardProviderTests: XCTestCase {
         let provider = CardProvider(
             delegate: mockDelegate,
             session: mockSession,
-            methodType: mockMethodType,
             apiClient: mockApiClient
         )
         
@@ -170,7 +164,6 @@ class CardProviderTests: XCTestCase {
         let provider = CardProvider(
             delegate: mockDelegate,
             session: mockSession,
-            methodType: mockMethodType,
             apiClient: mockApiClient
         )
         
@@ -206,7 +199,6 @@ class CardProviderTests: XCTestCase {
         let provider = CardProvider(
             delegate: mockDelegate,
             session: mockSession,
-            methodType: mockMethodType,
             apiClient: mockApiClient
         )
 
@@ -238,7 +230,6 @@ class CardProviderTests: XCTestCase {
         let provider = CardProvider(
             delegate: mockDelegate,
             session: mockSession,
-            methodType: mockMethodType,
             apiClient: mockApiClient
         )
         
@@ -278,7 +269,6 @@ class CardProviderTests: XCTestCase {
         let provider = CardProvider(
             delegate: mockDelegate,
             session: mockSession,
-            methodType: mockMethodType,
             apiClient: mockApiClient
         )
         
@@ -313,7 +303,6 @@ class CardProviderTests: XCTestCase {
         let provider = CardProvider(
             delegate: mockDelegate,
             session: mockSession,
-            methodType: mockMethodType,
             apiClient: mockApiClient
         )
         
@@ -342,7 +331,6 @@ class CardProviderTests: XCTestCase {
         let provider = CardProvider(
             delegate: mockDelegate,
             session: mockSession,
-            methodType: mockMethodType,
             apiClient: mockApiClient
         )
         
@@ -392,7 +380,6 @@ class CardProviderTests: XCTestCase {
         let provider = CardProvider(
             delegate: mockDelegate,
             session: mockSession,
-            methodType: mockMethodType,
             apiClient: mockApiClient
         )
         
@@ -440,7 +427,6 @@ class CardProviderTests: XCTestCase {
         let provider = CardProvider(
             delegate: mockDelegate,
             session: mockSession,
-            methodType: mockMethodType,
             apiClient: mockApiClient
         )
         
@@ -464,7 +450,6 @@ class CardProviderTests: XCTestCase {
         let provider = CardProvider(
             delegate: mockDelegate,
             session: mockSession,
-            methodType: mockMethodType,
             apiClient: mockApiClient
         )
         
@@ -501,7 +486,6 @@ class CardProviderTests: XCTestCase {
         let provider = CardProvider(
             delegate: mockDelegate,
             session: mockSession,
-            methodType: mockMethodType,
             apiClient: mockApiClient
         )
         
@@ -525,7 +509,6 @@ class CardProviderTests: XCTestCase {
         let provider = CardProvider(
             delegate: mockDelegate,
             session: mockSession,
-            methodType: mockMethodType,
             apiClient: mockApiClient
         )
         
@@ -560,7 +543,6 @@ class CardProviderTests: XCTestCase {
         let provider = CardProvider(
             delegate: mockDelegate,
             session: mockSession,
-            methodType: mockMethodType,
             apiClient: mockApiClient
         )
 
@@ -592,7 +574,6 @@ class CardProviderTests: XCTestCase {
         let provider = CardProvider(
             delegate: mockDelegate,
             session: mockSession,
-            methodType: methodType,
             apiClient: mockApiClient
         )
 

@@ -13,59 +13,50 @@ import Foundation
 
 protocol ProviderFactoryProtocol {
 
-    func applePayProvider(delegate: any AWXProviderDelegate,
-                          session: Session,
-                          type: AWXPaymentMethodType?) -> ApplePayProviderProtocol
+    func applePayProvider(delegate: any PaymentProviderDelegate,
+                          session: Session) -> ApplePayProviderProtocol
 
-    func cardProvider(delegate: any AWXProviderDelegate,
-                      session: Session,
-                      type: AWXPaymentMethodType?) -> CardProviderProtocol
+    func cardProvider(delegate: any PaymentProviderDelegate,
+                      session: Session) -> CardProviderProtocol
 
-    func redirectProvider(delegate: any AWXProviderDelegate,
-                          session: Session,
-                          type: AWXPaymentMethodType?) async throws -> RedirectProviderProtocol
+    func redirectProvider(delegate: any PaymentProviderDelegate,
+                          session: Session) async throws -> RedirectProviderProtocol
 }
 
 final class ProviderFactory: ProviderFactoryProtocol {
 
-    func applePayProvider(delegate: any AWXProviderDelegate,
-                          session: Session,
-                          type: AWXPaymentMethodType?) -> ApplePayProviderProtocol {
+    func applePayProvider(delegate: any PaymentProviderDelegate,
+                          session: Session) -> ApplePayProviderProtocol {
         ApplePayProvider(
             delegate: delegate,
-            session: session,
-            methodType: type
+            session: session
         )
     }
 
-    func cardProvider(delegate: any AWXProviderDelegate,
-                      session: Session,
-                      type: AWXPaymentMethodType?) -> CardProviderProtocol {
+    func cardProvider(delegate: any PaymentProviderDelegate,
+                      session: Session) -> CardProviderProtocol {
         CardProvider(
             delegate: delegate,
-            session: session,
-            methodType: type
+            session: session
         )
     }
 
-    func redirectProvider(delegate: any AWXProviderDelegate,
-                          session: Session,
-                          type: AWXPaymentMethodType?) async throws -> RedirectProviderProtocol {
+    func redirectProvider(delegate: any PaymentProviderDelegate,
+                          session: Session) async throws -> RedirectProviderProtocol {
         LPMProvider(
             delegate: delegate,
-            session: session,
-            methodType: type
+            session: session
         )
     }
 }
 
-protocol ApplePayProviderProtocol: AWXDefaultProvider {
+protocol ApplePayProviderProtocol: PaymentProvider {
     func startPayment() throws
 }
 
 extension ApplePayProvider: ApplePayProviderProtocol {}
 
-protocol CardProviderProtocol: AWXDefaultProvider {
+protocol CardProviderProtocol: PaymentProvider {
 
     func confirmIntentWithCard(_ card: AWXCard, billing: AWXPlaceDetails?, saveCard: Bool) async
 
@@ -76,12 +67,10 @@ protocol CardProviderProtocol: AWXDefaultProvider {
 
 extension CardProvider: CardProviderProtocol {}
 
-protocol RedirectProviderProtocol: AWXDefaultProvider {
+protocol RedirectProviderProtocol: PaymentProvider {
     func confirmPaymentIntent(with name: String, additionalInfo: [String: String]?) async
 
     func confirmPaymentIntent(with paymentMethod: AWXPaymentMethod) async
-
-    func validate(name: String) throws
 }
 
 extension LPMProvider: RedirectProviderProtocol {}

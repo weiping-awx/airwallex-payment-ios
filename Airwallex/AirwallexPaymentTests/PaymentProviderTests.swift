@@ -19,7 +19,6 @@ class PaymentProviderTests: XCTestCase {
     private var mockSession: Session!
     private var mockPaymentIntent: AWXPaymentIntent!
     private var mockApiClient: AWXAPIClient!
-    private var mockMethodType: AWXPaymentMethodType!
     
     // MARK: - Setup and Teardown
     
@@ -44,10 +43,6 @@ class PaymentProviderTests: XCTestCase {
             returnURL: "https://example.com"
         )
         
-        // Create mock payment method type
-        mockMethodType = AWXPaymentMethodType()
-        mockMethodType.name = AWXCardKey
-        
         // Create mock provider delegate
         mockDelegate = MockProviderDelegate()
         
@@ -64,7 +59,6 @@ class PaymentProviderTests: XCTestCase {
         mockSession = nil
         mockPaymentIntent = nil
         mockApiClient = nil
-        mockMethodType = nil
         MockURLProtocol.resetMockResponses()
         super.tearDown()
     }
@@ -76,14 +70,12 @@ class PaymentProviderTests: XCTestCase {
         let provider = PaymentProvider(
             delegate: mockDelegate,
             session: mockSession,
-            methodType: mockMethodType,
             apiClient: mockApiClient
         )
-        
+
         // Verify properties are correctly initialized
         XCTAssertTrue(provider.delegate === mockDelegate)
         XCTAssertTrue(provider.session === mockSession)
-        XCTAssertEqual(provider.paymentMethodType, mockMethodType)
         XCTAssertTrue(provider.apiClient === mockApiClient)
     }
     
@@ -93,8 +85,7 @@ class PaymentProviderTests: XCTestCase {
         // Create a provider
         let provider = PaymentProvider(
             delegate: mockDelegate,
-            session: mockSession,
-            methodType: mockMethodType
+            session: mockSession
         )
         
         // Create a card payment method
@@ -114,8 +105,7 @@ class PaymentProviderTests: XCTestCase {
         // Create a provider
         let provider = PaymentProvider(
             delegate: mockDelegate,
-            session: mockSession,
-            methodType: mockMethodType
+            session: mockSession
         )
         
         // Create an Apple Pay payment method
@@ -136,8 +126,7 @@ class PaymentProviderTests: XCTestCase {
         // Create a provider
         let provider = PaymentProvider(
             delegate: mockDelegate,
-            session: mockSession,
-            methodType: mockMethodType
+            session: mockSession
         )
         
         // Create an unsupported payment method
@@ -155,8 +144,7 @@ class PaymentProviderTests: XCTestCase {
         // Create a provider
         let provider = PaymentProvider(
             delegate: mockDelegate,
-            session: mockSession,
-            methodType: mockMethodType
+            session: mockSession
         )
         
         // Create a payment method
@@ -181,8 +169,7 @@ class PaymentProviderTests: XCTestCase {
         // Create a provider
         let provider = PaymentProvider(
             delegate: mockDelegate,
-            session: mockSession,
-            methodType: mockMethodType
+            session: mockSession
         )
         
         let method = AWXPaymentMethod()
@@ -206,8 +193,7 @@ class PaymentProviderTests: XCTestCase {
         // Create a provider
         let provider = PaymentProvider(
             delegate: mockDelegate,
-            session: mockSession,
-            methodType: mockMethodType
+            session: mockSession
         )
         
         let method = AWXPaymentMethod()
@@ -233,8 +219,7 @@ class PaymentProviderTests: XCTestCase {
     func testCreateConfirmIntentRequestForLPMUsesSessionReturnURL() async throws {
         let provider = PaymentProvider(
             delegate: mockDelegate,
-            session: mockSession,
-            methodType: mockMethodType
+            session: mockSession
         )
 
         let method = AWXPaymentMethod()
@@ -251,7 +236,6 @@ class PaymentProviderTests: XCTestCase {
         let provider = PaymentProvider(
             delegate: mockDelegate,
             session: mockSession,
-            methodType: mockMethodType,
             apiClient: mockApiClient
         )
         MockURLProtocol.mockSuccess(
@@ -270,7 +254,6 @@ class PaymentProviderTests: XCTestCase {
         let response = try await provider.createConsent(request)
 
         XCTAssertEqual(response.consent.id, "cst_create")
-        XCTAssertEqual(provider.paymentConsent?.id, "cst_create")
         await MainActor.run {
             XCTAssertEqual(mockDelegate.didStartRequest, 1)
             XCTAssertEqual(mockDelegate.didEndRequest, 1)
@@ -283,7 +266,6 @@ class PaymentProviderTests: XCTestCase {
         let provider = PaymentProvider(
             delegate: mockDelegate,
             session: mockSession,
-            methodType: mockMethodType,
             apiClient: mockApiClient
         )
         MockURLProtocol.mockSuccess(
@@ -322,7 +304,6 @@ class PaymentProviderTests: XCTestCase {
         let provider = PaymentProvider(
             delegate: mockDelegate,
             session: mockSession,
-            methodType: mockMethodType,
             apiClient: mockApiClient
         )
         MockURLProtocol.mockSuccess(
@@ -347,7 +328,6 @@ class PaymentProviderTests: XCTestCase {
         let provider = PaymentProvider(
             delegate: mockDelegate,
             session: mockSession,
-            methodType: mockMethodType,
             apiClient: mockApiClient
         )
         MockURLProtocol.mockSuccess(
@@ -370,7 +350,6 @@ class PaymentProviderTests: XCTestCase {
         let provider = PaymentProvider(
             delegate: mockDelegate,
             session: mockSession,
-            methodType: mockMethodType,
             apiClient: mockApiClient
         )
         MockURLProtocol.mockFailure()
@@ -540,7 +519,6 @@ class PaymentProviderTests: XCTestCase {
         PaymentProvider(
             delegate: mockDelegate,
             session: mockSession,
-            methodType: mockMethodType,
             apiClient: mockApiClient
         )
     }

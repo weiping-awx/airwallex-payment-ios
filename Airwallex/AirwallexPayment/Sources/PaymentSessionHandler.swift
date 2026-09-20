@@ -77,7 +77,7 @@ public class PaymentSessionHandler: NSObject {
     }
     let session: Session
     
-    private(set) var actionProvider: AWXDefaultProvider?
+    private(set) var actionProvider: PaymentProvider?
     
     var viewController: UIViewController {
         if let viewController = paymentUIContext.viewController {
@@ -276,10 +276,15 @@ package extension PaymentSessionHandler {
     /// Initiates an Apple Pay transaction.
     func confirmApplePay() {
         calledMethodName = AWXApplePayKey
+        do {
+            try ApplePayProvider.validate(paymentMethodType: methodType, session: session)
+        } catch {
+            handleFailure(error)
+            return
+        }
         let provider = providerFactory.applePayProvider(
             delegate: self,
-            session: session,
-            type: methodType
+            session: session
         )
         actionProvider = provider
         do {
@@ -312,8 +317,7 @@ package extension PaymentSessionHandler {
         }
         let provider = providerFactory.cardProvider(
             delegate: self,
-            session: session,
-            type: methodType
+            session: session
         )
         actionProvider = provider
         Task {
@@ -345,8 +349,7 @@ package extension PaymentSessionHandler {
         // Simplified consent flow
         let cardProvider = providerFactory.cardProvider(
             delegate: self,
-            session: session,
-            type: methodType
+            session: session
         )
         actionProvider = cardProvider
         Task {
@@ -372,8 +375,7 @@ package extension PaymentSessionHandler {
         // Simplified consent flow
         let cardProvider = providerFactory.cardProvider(
             delegate: self,
-            session: session,
-            type: methodType
+            session: session
         )
         actionProvider = cardProvider
         Task {
@@ -392,10 +394,9 @@ package extension PaymentSessionHandler {
         do {
             let redirectAction = try await providerFactory.redirectProvider(
                 delegate: self,
-                session: session,
-                type: methodType
+                session: session
             )
-            try redirectAction.validate(name: name)
+            try LPMProvider.validate(name: name, paymentMethodType: methodType, session: session)
             actionProvider = redirectAction
             await redirectAction.confirmPaymentIntent(with: name, additionalInfo: additionalInfo)
         } catch {
@@ -413,10 +414,9 @@ package extension PaymentSessionHandler {
         do {
             let redirectAction = try await providerFactory.redirectProvider(
                 delegate: self,
-                session: session,
-                type: methodType
+                session: session
             )
-            try redirectAction.validate(name: paymentMethod.type)
+            try LPMProvider.validate(name: paymentMethod.type, paymentMethodType: methodType, session: session)
             actionProvider = redirectAction
             await redirectAction.confirmPaymentIntent(with: paymentMethod)
         } catch {
@@ -432,32 +432,32 @@ package extension PaymentSessionHandler {
     }
 }
 
-extension PaymentSessionHandler: AWXProviderDelegate {
-    public func providerDidStartRequest(_ provider: AWXDefaultProvider) {
+extension PaymentSessionHandler: PaymentProviderDelegate {
+    func providerDidStartRequest(_ provider: PaymentProvider) {
         debugLog("Provider: \(type(of: provider))")
         if showIndicator {
             viewController.startLoading()
         }
     }
-    
-    public func providerDidEndRequest(_ provider: AWXDefaultProvider) {
+
+    func providerDidEndRequest(_ provider: PaymentProvider) {
         debugLog("Provider: \(type(of: provider))")
         if showIndicator {
             viewController.stopLoading()
         }
     }
-    
-    public func provider(_ provider: AWXDefaultProvider, didInitializePaymentIntentId paymentIntentId: String) {
+
+    func provider(_ provider: PaymentProvider, didInitializePaymentIntentId paymentIntentId: String) {
         debugLog("Provider: \(type(of: provider)), paymentIntentId: \(paymentIntentId)")
         session.updateInitialPaymentIntentId(paymentIntentId)
     }
-    
-    public func provider(_ provider: AWXDefaultProvider, didCompleteWithPaymentConsentId paymentConsentId: String) {
+
+    func provider(_ provider: PaymentProvider, didCompleteWithPaymentConsentId paymentConsentId: String) {
         debugLog("Provider: \(type(of: provider)), paymentConsentId: \(paymentConsentId)")
         paymentResultDelegate?.paymentViewController?(viewController, didCompleteWithPaymentConsentId: paymentConsentId)
     }
-    
-    public func provider(_ provider: AWXDefaultProvider, didCompleteWith status: AirwallexPaymentStatus, error: (any Error)?) {
+
+    func provider(_ provider: PaymentProvider, didCompleteWith status: AirwallexPaymentStatus, error: (any Error)?) {
         debugLog("Provider: \(type(of: provider)), stauts: \(status), error: \(error?.localizedDescription ?? "N/A")")
         if paymentUIContext.hasPaymentUI {
             if let methodType, methodType.name == AWXApplePayKey, status == .inProgress {
@@ -472,8 +472,8 @@ extension PaymentSessionHandler: AWXProviderDelegate {
         paymentResultDelegate?.paymentViewController(viewController, didCompleteWith: status, error: error)
         logPaymentComplete(status: status, error: error)
     }
-    
-    public func hostViewController() -> UIViewController {
+
+    func hostViewController() -> UIViewController? {
         return viewController
     }
 }

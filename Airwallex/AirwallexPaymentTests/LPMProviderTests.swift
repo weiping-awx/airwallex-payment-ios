@@ -66,10 +66,6 @@ class LPMProviderTests: XCTestCase {
         XCTAssertTrue(LPMProvider.canHandle(mockSession, paymentMethod: mockMethodType))
     }
 
-    func testCanHandleWithInvalidSession() {
-        XCTAssertFalse(LPMProvider.canHandle(FakeAWXSession(), paymentMethod: mockMethodType))
-    }
-
     func testCanHandleWithCardMethod() {
         mockMethodType.name = AWXCardKey
         XCTAssertFalse(LPMProvider.canHandle(mockSession, paymentMethod: mockMethodType))
@@ -88,13 +84,11 @@ class LPMProviderTests: XCTestCase {
     // MARK: - Validation
 
     func testValidateWithValidMethodName() {
-        let provider = makeProvider()
-        XCTAssertNoThrow(try provider.validate(name: "paypal"))
+        XCTAssertNoThrow(try LPMProvider.validate(name: "paypal", paymentMethodType: mockMethodType, session: mockSession))
     }
 
     func testValidateWithMismatchedMethodName() {
-        let provider = makeProvider()
-        XCTAssertThrowsError(try provider.validate(name: "wechatpay")) { error in
+        XCTAssertThrowsError(try LPMProvider.validate(name: "wechatpay", paymentMethodType: mockMethodType, session: mockSession)) { error in
             guard case LPMProvider.ValidationError.invalidMethodType = error else {
                 XCTFail("Expected LPMProvider.ValidationError.invalidMethodType, but got \(error)")
                 return
@@ -174,20 +168,6 @@ class LPMProviderTests: XCTestCase {
         }
     }
 
-    func testConfirmWithInvalidMethodNameDoesNotSendRequest() async {
-        let provider = makeProvider()
-        MockURLProtocol.mockSuccess()
-
-        await provider.confirmPaymentIntent(with: "wechatpay", additionalInfo: nil)
-
-        await MainActor.run {
-            XCTAssertEqual(mockDelegate.completionStatus, .failure)
-            XCTAssertNotNil(mockDelegate.completionError)
-            XCTAssertEqual(mockDelegate.didStartRequest, 0)
-        }
-        XCTAssertNil(MockURLProtocol.lastRequest)
-    }
-
     // MARK: - Recurring create-then-verify
 
     func testRecurringCreateThenVerify() async {
@@ -258,7 +238,6 @@ class LPMProviderTests: XCTestCase {
         LPMProvider(
             delegate: mockDelegate,
             session: mockSession,
-            methodType: mockMethodType,
             apiClient: mockApiClient
         )
     }

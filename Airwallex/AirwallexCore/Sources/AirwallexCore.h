@@ -24,7 +24,6 @@ FOUNDATION_EXPORT const unsigned char AirwallexCoreVersionString[];
 #import "AWXCardValidator.h"
 #import "AWXCodable.h"
 #import "AWXConstants.h"
-#import "AWXDefaultProvider.h"
 #import "AWXDevice.h"
 #import "AWXPaymentConsent.h"
 #import "AWXPaymentConsentRequest.h"

@@ -7,7 +7,6 @@
 //
 
 #import "AWXConstants.h"
-#import "AWXDefaultProvider.h"
 #import "AWXPaymentMethod.h"
 #import <XCTest/XCTest.h>
 
