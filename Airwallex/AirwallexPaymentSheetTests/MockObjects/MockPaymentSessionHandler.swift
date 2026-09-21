@@ -47,8 +47,9 @@ class MockPaymentSessionHandler: PaymentSessionHandlerProtocol {
         confirmConsentPaymentConsent = consent
     }
 
-    func confirmApplePay() {
+    func confirmApplePay() async -> AirwallexPaymentResult {
         confirmApplePayCalled = true
+        return .success(paymentConsentId: nil)
     }
 
     func confirmRedirectPayment(with paymentMethod: AWXPaymentMethod) async {

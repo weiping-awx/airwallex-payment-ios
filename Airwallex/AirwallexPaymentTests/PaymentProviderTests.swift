@@ -7,6 +7,9 @@
 //
 
 import AirwallexCore
+#if canImport(AirwallexCoreSwift)
+import AirwallexCoreSwift
+#endif
 @testable import AirwallexPayment
 import UIKit
 import XCTest
@@ -69,8 +72,7 @@ class PaymentProviderTests: XCTestCase {
         // Test initialization with valid parameters
         let provider = PaymentProvider(
             delegate: mockDelegate,
-            session: mockSession,
-            apiClient: mockApiClient
+            context: PaymentContext(session: mockSession, hostViewController: nil, apiClient: mockApiClient)
         )
 
         // Verify properties are correctly initialized
@@ -85,7 +87,7 @@ class PaymentProviderTests: XCTestCase {
         // Create a provider
         let provider = PaymentProvider(
             delegate: mockDelegate,
-            session: mockSession
+            context: PaymentContext(session: mockSession, hostViewController: nil)
         )
         
         // Create a card payment method
@@ -105,7 +107,7 @@ class PaymentProviderTests: XCTestCase {
         // Create a provider
         let provider = PaymentProvider(
             delegate: mockDelegate,
-            session: mockSession
+            context: PaymentContext(session: mockSession, hostViewController: nil)
         )
         
         // Create an Apple Pay payment method
@@ -126,7 +128,7 @@ class PaymentProviderTests: XCTestCase {
         // Create a provider
         let provider = PaymentProvider(
             delegate: mockDelegate,
-            session: mockSession
+            context: PaymentContext(session: mockSession, hostViewController: nil)
         )
         
         // Create an unsupported payment method
@@ -144,7 +146,7 @@ class PaymentProviderTests: XCTestCase {
         // Create a provider
         let provider = PaymentProvider(
             delegate: mockDelegate,
-            session: mockSession
+            context: PaymentContext(session: mockSession, hostViewController: nil)
         )
         
         // Create a payment method
@@ -169,7 +171,7 @@ class PaymentProviderTests: XCTestCase {
         // Create a provider
         let provider = PaymentProvider(
             delegate: mockDelegate,
-            session: mockSession
+            context: PaymentContext(session: mockSession, hostViewController: nil)
         )
         
         let method = AWXPaymentMethod()
@@ -193,7 +195,7 @@ class PaymentProviderTests: XCTestCase {
         // Create a provider
         let provider = PaymentProvider(
             delegate: mockDelegate,
-            session: mockSession
+            context: PaymentContext(session: mockSession, hostViewController: nil)
         )
         
         let method = AWXPaymentMethod()
@@ -219,7 +221,7 @@ class PaymentProviderTests: XCTestCase {
     func testCreateConfirmIntentRequestForLPMUsesSessionReturnURL() async throws {
         let provider = PaymentProvider(
             delegate: mockDelegate,
-            session: mockSession
+            context: PaymentContext(session: mockSession, hostViewController: nil)
         )
 
         let method = AWXPaymentMethod()
@@ -235,8 +237,7 @@ class PaymentProviderTests: XCTestCase {
     func testCreateConsentStoresConsent() async throws {
         let provider = PaymentProvider(
             delegate: mockDelegate,
-            session: mockSession,
-            apiClient: mockApiClient
+            context: PaymentContext(session: mockSession, hostViewController: nil, apiClient: mockApiClient)
         )
         MockURLProtocol.mockSuccess(
             data: try JSONSerialization.data(withJSONObject: [
@@ -265,8 +266,7 @@ class PaymentProviderTests: XCTestCase {
     func testVerifyConsentReportsIntentIdAndSuccess() async throws {
         let provider = PaymentProvider(
             delegate: mockDelegate,
-            session: mockSession,
-            apiClient: mockApiClient
+            context: PaymentContext(session: mockSession, hostViewController: nil, apiClient: mockApiClient)
         )
         MockURLProtocol.mockSuccess(
             data: try JSONSerialization.data(withJSONObject: [
@@ -303,8 +303,7 @@ class PaymentProviderTests: XCTestCase {
     func testConfirmIntentReportsPaymentConsentId() async throws {
         let provider = PaymentProvider(
             delegate: mockDelegate,
-            session: mockSession,
-            apiClient: mockApiClient
+            context: PaymentContext(session: mockSession, hostViewController: nil, apiClient: mockApiClient)
         )
         MockURLProtocol.mockSuccess(
             data: try JSONSerialization.data(withJSONObject: [
@@ -327,8 +326,7 @@ class PaymentProviderTests: XCTestCase {
     func testConfirmIntentWithoutPaymentConsentId() async throws {
         let provider = PaymentProvider(
             delegate: mockDelegate,
-            session: mockSession,
-            apiClient: mockApiClient
+            context: PaymentContext(session: mockSession, hostViewController: nil, apiClient: mockApiClient)
         )
         MockURLProtocol.mockSuccess(
             data: try JSONSerialization.data(withJSONObject: [
@@ -349,8 +347,7 @@ class PaymentProviderTests: XCTestCase {
     func testVerifyConsentFailure() async {
         let provider = PaymentProvider(
             delegate: mockDelegate,
-            session: mockSession,
-            apiClient: mockApiClient
+            context: PaymentContext(session: mockSession, hostViewController: nil, apiClient: mockApiClient)
         )
         MockURLProtocol.mockFailure()
 
@@ -498,13 +495,16 @@ class PaymentProviderTests: XCTestCase {
         }
     }
 
-    func testHandleRequestCompleteWithErrorDoesNotStartNextAction() {
+    func testHandleRequestCompleteWithErrorDoesNotStartNextAction() async {
         let provider = makeProvider()
         let error = NSError(domain: AWXSDKErrorDomain, code: -1, userInfo: [
             NSLocalizedDescriptionKey: "network failed"
         ])
 
-        provider.handleRequestComplete(nil, error: error)
+        await MainActor.run {
+            provider.handleRequestComplete(nil, error: error)
+        }
+        await waitUntilCompleted()
 
         XCTAssertEqual(mockDelegate.didEndRequest, 1)
         XCTAssertEqual(mockDelegate.didStartRequest, 0)
@@ -518,8 +518,7 @@ class PaymentProviderTests: XCTestCase {
     private func makeProvider() -> PaymentProvider {
         PaymentProvider(
             delegate: mockDelegate,
-            session: mockSession,
-            apiClient: mockApiClient
+            context: PaymentContext(session: mockSession, hostViewController: nil, apiClient: mockApiClient)
         )
     }
 

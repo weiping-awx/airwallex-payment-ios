@@ -53,7 +53,7 @@
     AWXPaymentConsent *consent = [AWXPaymentConsent new];
     PaymentSessionHandler *handler = [[PaymentSessionHandler alloc] initWithSession:session viewController:self paymentResultDelegate:self methodType:nil];
     handler = [[PaymentSessionHandler alloc] initWithSession:session viewController:self methodType:nil];
-    [handler startApplePay];
+    // startApplePay is Swift-only (async) and is not available from Objective-C.
     [handler startCardPaymentWith:card billing:billing saveCard:false];
     [handler startConsentPaymentWith:consent];
     [handler startConsentPaymentWithId:@"id"];

@@ -9,49 +9,50 @@
 #if canImport(AirwallexCore)
 import AirwallexCore
 #endif
+#if canImport(AirwallexCoreSwift)
+import AirwallexCoreSwift
+#endif
 import Foundation
 
 protocol ProviderFactoryProtocol {
 
-    func applePayProvider(delegate: any PaymentProviderDelegate,
-                          session: Session) -> ApplePayProviderProtocol
+    @MainActor
+    func applePayProvider(context: PaymentContext) -> ApplePayProviderProtocol
 
     func cardProvider(delegate: any PaymentProviderDelegate,
-                      session: Session) -> CardProviderProtocol
+                      context: PaymentContext) -> CardProviderProtocol
 
     func redirectProvider(delegate: any PaymentProviderDelegate,
-                          session: Session) async throws -> RedirectProviderProtocol
+                          context: PaymentContext) async throws -> RedirectProviderProtocol
 }
 
 final class ProviderFactory: ProviderFactoryProtocol {
 
-    func applePayProvider(delegate: any PaymentProviderDelegate,
-                          session: Session) -> ApplePayProviderProtocol {
-        ApplePayProvider(
-            delegate: delegate,
-            session: session
-        )
+    @MainActor
+    func applePayProvider(context: PaymentContext) -> ApplePayProviderProtocol {
+        ApplePayProvider(context: context)
     }
 
     func cardProvider(delegate: any PaymentProviderDelegate,
-                      session: Session) -> CardProviderProtocol {
+                      context: PaymentContext) -> CardProviderProtocol {
         CardProvider(
             delegate: delegate,
-            session: session
+            context: context
         )
     }
 
     func redirectProvider(delegate: any PaymentProviderDelegate,
-                          session: Session) async throws -> RedirectProviderProtocol {
+                          context: PaymentContext) async throws -> RedirectProviderProtocol {
         LPMProvider(
             delegate: delegate,
-            session: session
+            context: context
         )
     }
 }
 
 protocol ApplePayProviderProtocol: PaymentProvider {
-    func startPayment() throws
+    @MainActor
+    func startPayment() async -> AirwallexPaymentResult
 }
 
 extension ApplePayProvider: ApplePayProviderProtocol {}

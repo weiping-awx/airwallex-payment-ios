@@ -34,7 +34,7 @@ class ThreeDSActionProviderTests: XCTestCase {
             returnURL: "https://www.airwallex.com"
         )
         provider = ThreeDSActionProvider(
-            context: ActionContext(
+            context: PaymentContext(
                 session: session,
                 hostViewController: host
             )
@@ -94,7 +94,7 @@ class ThreeDSActionProviderTests: XCTestCase {
         ]) as! AWXConfirmPaymentNextAction
         let resolved = ActionProviderFactory.make(
             for: nextAction,
-            context: ActionContext(session: session, hostViewController: host)
+            context: PaymentContext(session: session, hostViewController: host)
         )
         XCTAssertTrue(resolved is ThreeDSActionProvider)
     }
@@ -153,7 +153,7 @@ class ThreeDSActionProviderTests: XCTestCase {
 
     func testHandleReturnURL_withSuccessURL_recurringRetrievesIntent() async {
         provider = ThreeDSActionProvider(
-            context: ActionContext(
+            context: PaymentContext(
                 session: TestSessionFactory.recurringSession(),
                 hostViewController: host
             )

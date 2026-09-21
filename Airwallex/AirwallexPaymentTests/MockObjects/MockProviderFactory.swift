@@ -7,6 +7,9 @@
 //
 
 import AirwallexCore
+#if canImport(AirwallexCoreSwift)
+import AirwallexCoreSwift
+#endif
 @testable import AirwallexPayment
 import Foundation
 
@@ -20,22 +23,19 @@ class MockProviderFactory: ProviderFactoryProtocol {
     var cardProviderCalled = false
     var redirectProviderCalled = false
 
-    func applePayProvider(delegate: any PaymentProviderDelegate,
-                          session: Session) -> ApplePayProviderProtocol {
+    @MainActor
+    func applePayProvider(context: PaymentContext) -> ApplePayProviderProtocol {
         applePayProviderCalled = true
 
         if let mockProvider = mockApplePayProvider {
             return mockProvider
         }
 
-        return MockApplePayProvider(
-            delegate: delegate,
-            session: session
-        )
+        return MockApplePayProvider(session: context.session as! Session)
     }
 
     func cardProvider(delegate: any PaymentProviderDelegate,
-                      session: Session) -> CardProviderProtocol {
+                      context: PaymentContext) -> CardProviderProtocol {
         cardProviderCalled = true
 
         if let mockProvider = mockCardProvider {
@@ -44,12 +44,12 @@ class MockProviderFactory: ProviderFactoryProtocol {
 
         return MockCardProvider(
             delegate: delegate,
-            session: session
+            session: context.session as! Session
         )
     }
 
     func redirectProvider(delegate: any PaymentProviderDelegate,
-                          session: Session) async throws -> RedirectProviderProtocol {
+                          context: PaymentContext) async throws -> RedirectProviderProtocol {
         redirectProviderCalled = true
 
         if let mockProvider = mockRedirectProvider {
@@ -58,7 +58,7 @@ class MockProviderFactory: ProviderFactoryProtocol {
 
         return MockRedirectProvider(
             delegate: delegate,
-            session: session
+            session: context.session as! Session
         )
     }
 

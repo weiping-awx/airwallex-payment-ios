@@ -20,9 +20,9 @@ final class RedirectActionProvider: ActionProvider {
     var openURL: (URL) async -> Bool = { url in
         await UIApplication.shared.open(url)
     }
-    private let context: ActionContext
+    private let context: PaymentContext
 
-    init(context: ActionContext) {
+    init(context: PaymentContext) {
         self.context = context
     }
 

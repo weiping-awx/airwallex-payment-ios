@@ -31,7 +31,7 @@ protocol PaymentSessionHandlerProtocol: AnyObject {
     func confirmConsentPayment(with consent: AWXPaymentConsent)
 
     /// Initiates an Apple Pay transaction.
-    func confirmApplePay()
+    func confirmApplePay() async -> AirwallexPaymentResult
 
     /// Initiates a schema-based redirect payment.
     /// - Parameter paymentMethod: The payment method with all required information.

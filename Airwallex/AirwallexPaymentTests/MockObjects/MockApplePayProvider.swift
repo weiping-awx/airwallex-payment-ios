@@ -7,6 +7,9 @@
 //
 
 import AirwallexCore
+#if canImport(AirwallexCoreSwift)
+import AirwallexCoreSwift
+#endif
 @testable import AirwallexPayment
 import Foundation
 
@@ -15,29 +18,31 @@ class MockApplePayProvider: PaymentProvider, ApplePayProviderProtocol {
     var shouldSucceed = true
     var resultStatus: AirwallexPaymentStatus = .failure
 
-    init(delegate: any PaymentProviderDelegate,
-         session: Session,
+    init(session: Session,
          shouldSucceed: Bool = true,
          resultStatus: AirwallexPaymentStatus = .failure) {
         self.shouldSucceed = shouldSucceed
         self.resultStatus = resultStatus
-        super.init(delegate: delegate, session: session)
+        super.init(context: PaymentContext(session: session, hostViewController: nil))
     }
 
-    func startPayment() throws {
+    @MainActor
+    func startPayment() async -> AirwallexPaymentResult {
         startPaymentCalled = true
-
-        Task { @MainActor in
-            delegate?.providerDidStartRequest(self)
-
-            if shouldSucceed {
-                delegate?.provider(self, didCompleteWith: .success, error: nil)
-            } else {
-                let error = NSError(domain: "MockApplePayProvider", code: -1, userInfo: [NSLocalizedDescriptionKey: "Mock Apple Pay failure"])
-                delegate?.provider(self, didCompleteWith: resultStatus, error: resultStatus == .failure ? error : nil)
-            }
-
-            delegate?.providerDidEndRequest(self)
+        if shouldSucceed {
+            return .success(paymentConsentId: nil)
+        }
+        switch resultStatus {
+        case .cancel:
+            return .cancel
+        case .inProgress:
+            return .inProgress
+        case .success:
+            return .success(paymentConsentId: nil)
+        case .failure:
+            return .failure(NSError(domain: "MockApplePayProvider", code: -1, userInfo: [NSLocalizedDescriptionKey: "Mock Apple Pay failure"]))
+        @unknown default:
+            return .failure(NSError(domain: "MockApplePayProvider", code: -1, userInfo: [NSLocalizedDescriptionKey: "Mock Apple Pay failure"]))
         }
     }
 }

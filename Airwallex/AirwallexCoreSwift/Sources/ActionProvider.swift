@@ -14,7 +14,7 @@ import UIKit
 /// Handles a PaymentIntent `next_action` and returns the terminal result.
 @MainActor
 package protocol ActionProvider: AnyObject {
-    init(context: ActionContext)
+    init(context: PaymentContext)
     func handleNextAction(_ nextAction: AWXConfirmPaymentNextAction) async -> ActionResult
 }
 
@@ -52,16 +52,19 @@ package enum ActionResult {
     }
 }
 
-package struct ActionContext {
+package struct PaymentContext {
     package let session: any AWXSession
     package let hostViewController: UIViewController?
+    package let apiClient: AWXAPIClient
 
     package init(
         session: any AWXSession,
-        hostViewController: UIViewController?
+        hostViewController: UIViewController?,
+        apiClient: AWXAPIClient = AWXAPIClient(configuration: .shared())
     ) {
         self.session = session
         self.hostViewController = hostViewController
+        self.apiClient = apiClient
     }
 
     @MainActor
@@ -72,7 +75,7 @@ package struct ActionContext {
 
 /// Fallback when `next_action.type` has no matching handler (or WeChat SDK is not linked).
 package final class UnknownActionProvider: ActionProvider {
-    package init(context _: ActionContext) {}
+    package init(context _: PaymentContext) {}
 
     package func handleNextAction(_: AWXConfirmPaymentNextAction) async -> ActionResult {
         .failure(

@@ -22,7 +22,7 @@ class WeChatPayActionProviderTests: XCTestCase {
         let session = FakeSession()
         session.returnURL = "https://example.com/return"
         provider = WeChatPayActionProvider(
-            context: ActionContext(
+            context: PaymentContext(
                 session: session,
                 hostViewController: nil
             )

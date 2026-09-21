@@ -7,6 +7,9 @@
 //
 
 import AirwallexCore
+#if canImport(AirwallexCoreSwift)
+import AirwallexCoreSwift
+#endif
 @testable import AirwallexPayment
 import UIKit
 import XCTest
@@ -96,8 +99,7 @@ class CardProviderTests: XCTestCase {
         // Configure a CardProvider
         let provider = CardProvider(
             delegate: mockDelegate,
-            session: mockSession,
-            apiClient: mockApiClient
+            context: PaymentContext(session: mockSession, hostViewController: nil, apiClient: mockApiClient)
         )
         
         // Configure mock URL protocol to return success
@@ -133,8 +135,7 @@ class CardProviderTests: XCTestCase {
         
         let provider = CardProvider(
             delegate: mockDelegate,
-            session: mockSession,
-            apiClient: mockApiClient
+            context: PaymentContext(session: mockSession, hostViewController: nil, apiClient: mockApiClient)
         )
         
         // Configure mock URL protocol to return success
@@ -163,8 +164,7 @@ class CardProviderTests: XCTestCase {
         // Configure a CardProvider
         let provider = CardProvider(
             delegate: mockDelegate,
-            session: mockSession,
-            apiClient: mockApiClient
+            context: PaymentContext(session: mockSession, hostViewController: nil, apiClient: mockApiClient)
         )
         
         // Configure mock URL protocol to return failure
@@ -198,8 +198,7 @@ class CardProviderTests: XCTestCase {
         
         let provider = CardProvider(
             delegate: mockDelegate,
-            session: mockSession,
-            apiClient: mockApiClient
+            context: PaymentContext(session: mockSession, hostViewController: nil, apiClient: mockApiClient)
         )
 
         // Call the method under test
@@ -229,8 +228,7 @@ class CardProviderTests: XCTestCase {
         // Configure a CardProvider
         let provider = CardProvider(
             delegate: mockDelegate,
-            session: mockSession,
-            apiClient: mockApiClient
+            context: PaymentContext(session: mockSession, hostViewController: nil, apiClient: mockApiClient)
         )
         
         // Configure mock URL protocol to return success
@@ -268,8 +266,7 @@ class CardProviderTests: XCTestCase {
         // Configure a CardProvider
         let provider = CardProvider(
             delegate: mockDelegate,
-            session: mockSession,
-            apiClient: mockApiClient
+            context: PaymentContext(session: mockSession, hostViewController: nil, apiClient: mockApiClient)
         )
         
         // Configure mock URL protocol to return success
@@ -302,8 +299,7 @@ class CardProviderTests: XCTestCase {
         // Configure a CardProvider
         let provider = CardProvider(
             delegate: mockDelegate,
-            session: mockSession,
-            apiClient: mockApiClient
+            context: PaymentContext(session: mockSession, hostViewController: nil, apiClient: mockApiClient)
         )
         
         // Configure mock URL protocol to return success
@@ -330,8 +326,7 @@ class CardProviderTests: XCTestCase {
         // Configure a CardProvider with a mock delegate that provides a view controller
         let provider = CardProvider(
             delegate: mockDelegate,
-            session: mockSession,
-            apiClient: mockApiClient
+            context: PaymentContext(session: mockSession, hostViewController: nil, apiClient: mockApiClient)
         )
         
         let consent = AWXPaymentConsent()
@@ -379,8 +374,7 @@ class CardProviderTests: XCTestCase {
         // Configure a CardProvider with a mock delegate that provides a view controller
         let provider = CardProvider(
             delegate: mockDelegate,
-            session: mockSession,
-            apiClient: mockApiClient
+            context: PaymentContext(session: mockSession, hostViewController: nil, apiClient: mockApiClient)
         )
         
         let consent = AWXPaymentConsent()
@@ -426,8 +420,7 @@ class CardProviderTests: XCTestCase {
         // Configure a CardProvider
         let provider = CardProvider(
             delegate: mockDelegate,
-            session: mockSession,
-            apiClient: mockApiClient
+            context: PaymentContext(session: mockSession, hostViewController: nil, apiClient: mockApiClient)
         )
         
         // Configure mock URL protocol to return success
@@ -449,8 +442,7 @@ class CardProviderTests: XCTestCase {
         // Configure a CardProvider with a mock delegate that provides a view controller
         let provider = CardProvider(
             delegate: mockDelegate,
-            session: mockSession,
-            apiClient: mockApiClient
+            context: PaymentContext(session: mockSession, hostViewController: nil, apiClient: mockApiClient)
         )
         
         // Configure mock URL protocol to return success
@@ -485,8 +477,7 @@ class CardProviderTests: XCTestCase {
         
         let provider = CardProvider(
             delegate: mockDelegate,
-            session: mockSession,
-            apiClient: mockApiClient
+            context: PaymentContext(session: mockSession, hostViewController: nil, apiClient: mockApiClient)
         )
         
         // Configure mock URL protocol to return failure
@@ -508,8 +499,7 @@ class CardProviderTests: XCTestCase {
         // Configure a CardProvider
         let provider = CardProvider(
             delegate: mockDelegate,
-            session: mockSession,
-            apiClient: mockApiClient
+            context: PaymentContext(session: mockSession, hostViewController: nil, apiClient: mockApiClient)
         )
         
         // Call the method under test with requiresCVC = true
@@ -542,8 +532,7 @@ class CardProviderTests: XCTestCase {
         // Configure a CardProvider
         let provider = CardProvider(
             delegate: mockDelegate,
-            session: mockSession,
-            apiClient: mockApiClient
+            context: PaymentContext(session: mockSession, hostViewController: nil, apiClient: mockApiClient)
         )
 
         // Test without CVC
@@ -573,8 +562,7 @@ class CardProviderTests: XCTestCase {
 
         let provider = CardProvider(
             delegate: mockDelegate,
-            session: mockSession,
-            apiClient: mockApiClient
+            context: PaymentContext(session: mockSession, hostViewController: nil, apiClient: mockApiClient)
         )
 
         // Test without CVC

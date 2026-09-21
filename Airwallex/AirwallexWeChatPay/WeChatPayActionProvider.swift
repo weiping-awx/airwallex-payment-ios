@@ -27,9 +27,9 @@ package final class WeChatPayActionProvider: NSObject, ActionProvider {
     var sendPayRequest: (PayReq) async -> Bool = { request in
         await WXApi.send(request)
     }
-    private let context: ActionContext
+    private let context: PaymentContext
 
-    package init(context: ActionContext) {
+    package init(context: PaymentContext) {
         self.context = context
         super.init()
     }

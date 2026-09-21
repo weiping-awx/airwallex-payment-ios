@@ -7,6 +7,9 @@
 //
 
 import AirwallexCore
+#if canImport(AirwallexCoreSwift)
+import AirwallexCoreSwift
+#endif
 @testable import AirwallexPayment
 import UIKit
 import XCTest
@@ -237,8 +240,7 @@ class LPMProviderTests: XCTestCase {
     private func makeProvider() -> LPMProvider {
         LPMProvider(
             delegate: mockDelegate,
-            session: mockSession,
-            apiClient: mockApiClient
+            context: PaymentContext(session: mockSession, hostViewController: nil, apiClient: mockApiClient)
         )
     }
 

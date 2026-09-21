@@ -7,6 +7,9 @@
 //
 
 import AirwallexCore
+#if canImport(AirwallexCoreSwift)
+import AirwallexCoreSwift
+#endif
 @testable import AirwallexPayment
 import UIKit
 import XCTest
@@ -50,7 +53,7 @@ class PaymentSessionHandlerTests: XCTestCase {
         
         AWXAPIClientConfiguration.shared().clientSecret = mockClientSecret
         
-        mockProvider = PaymentProvider(delegate: MockProviderDelegate(), session: mockSession)
+        mockProvider = PaymentProvider(delegate: MockProviderDelegate(), context: PaymentContext(session: mockSession, hostViewController: nil))
         mockSessionHandler = PaymentSessionHandler(
             session: mockSession,
             viewController: mockPaymentResultDelegate,
@@ -116,50 +119,36 @@ class PaymentSessionHandlerTests: XCTestCase {
         XCTAssertNil(mockPaymentResultDelegate.error)
     }
     
-    // test start apple pay check if it throws as expected
-    func testStartApplePayInvalidMethodType() {
-        mockSessionHandler.startApplePay()
-        guard let error = mockPaymentResultDelegate.error,
-              case let PaymentSessionHandler.ValidationError.invalidPayment(underlyingError: error) = error,
-              case ApplePayProvider.ValidationError.invalidMethodType = error else {
-            XCTFail("Expected ApplePayProvider.ValidationError.InvalidMethodType but got \(String(describing: mockPaymentResultDelegate.error))")
-            return
-        }
-    }
-    
-    func testStartApplePayNilApplePayOptions() {
+    func testStartApplePayNilApplePayOptions() async {
         mockMethodType.name = AWXApplePayKey
         mockSession.applePayOptions = nil
-        mockSessionHandler.startApplePay()
-        guard let error = mockPaymentResultDelegate.error,
-              case let PaymentSessionHandler.ValidationError.invalidPayment(underlyingError: error) = error,
-              case ApplePayProvider.ValidationError.invalidApplePayOptions(_) = error else {
-            XCTFail("Expected ApplePayProvider.ValidationError.invalidApplePayOptions but got \(String(describing: mockPaymentResultDelegate.error))")
+        let result = await mockSessionHandler.startApplePay()
+        guard case .failure(let error) = result,
+              case ApplePayProvider.ValidationError.invalidApplePayOptions = error else {
+            XCTFail("Expected ApplePayProvider.ValidationError.invalidApplePayOptions but got \(String(describing: result))")
             return
         }
     }
     
-    func testStartApplePayWithInvalidMerchantID() {
+    func testStartApplePayWithInvalidMerchantID() async {
         mockMethodType.name = AWXApplePayKey
         mockSession.applePayOptions = AWXApplePayOptions(merchantIdentifier: "")
-        mockSessionHandler.startApplePay()
-        guard let error = mockPaymentResultDelegate.error,
-              case let PaymentSessionHandler.ValidationError.invalidPayment(underlyingError: error) = error,
+        let result = await mockSessionHandler.startApplePay()
+        guard case .failure(let error) = result,
               case ApplePayProvider.ValidationError.invalidApplePayOptions = error else {
-            XCTFail("Expected ApplePayProvider.ValidationError.invalidApplePayOptions but got \(String(describing: mockPaymentResultDelegate.error))")
+            XCTFail("Expected ApplePayProvider.ValidationError.invalidApplePayOptions but got \(String(describing: result))")
             return
         }
     }
     
-    func testStartApplePayWithInvalidPaymentNetwork() {
+    func testStartApplePayWithInvalidPaymentNetwork() async {
         mockMethodType.name = AWXApplePayKey
         mockSession.applePayOptions = AWXApplePayOptions(merchantIdentifier: "merchant_id")
         mockSession.applePayOptions?.supportedNetworks = [PKPaymentNetwork.eftpos]
-        mockSessionHandler.startApplePay()
-        guard let error = mockPaymentResultDelegate.error,
-              case let PaymentSessionHandler.ValidationError.invalidPayment(underlyingError: error) = error,
+        let result = await mockSessionHandler.startApplePay()
+        guard case .failure(let error) = result,
               case ApplePayProvider.ValidationError.invalidApplePayOptions = error else {
-            XCTFail("Expected ApplePayProvider.ValidationError.invalidApplePayOptions but got \(String(describing: mockPaymentResultDelegate.error))")
+            XCTFail("Expected ApplePayProvider.ValidationError.invalidApplePayOptions but got \(String(describing: result))")
             return
         }
     }
@@ -752,32 +741,21 @@ class PaymentSessionHandlerTests: XCTestCase {
         
         // Create mock provider factory with a success-returning MockApplePayProvider
         let mockFactory = MockProviderFactory()
-        let mockApplePayProvider = MockApplePayProvider(
-            delegate: mockSessionHandler,
-            session: mockSession,
-            shouldSucceed: true
-        )
+        let mockApplePayProvider = MockApplePayProvider(session: mockSession,
+            shouldSucceed: true)
         mockFactory.mockApplePayProvider = mockApplePayProvider
         
         // Inject mock factory into session handler
         mockSessionHandler.providerFactory = mockFactory
         
         // Start Apple Pay payment
-        mockSessionHandler.startApplePay()
-        
-        // Add sleep to wait for async status updates
-        try? await Task.sleep(nanoseconds: 100_000_000)
-        
-        // Verify success was called on the delegate
-        await MainActor.run {
-            XCTAssertEqual(mockPaymentResultDelegate.status, .success)
-            XCTAssertNil(mockPaymentResultDelegate.error)
-        }
+        let result = await mockSessionHandler.startApplePay()
+        XCTAssertEqual(result.status, .success)
+        XCTAssertNil(result.error)
         
         // Verify the mock provider was used
         XCTAssertTrue(mockFactory.applePayProviderCalled)
         XCTAssertTrue(mockApplePayProvider.startPaymentCalled)
-        // cancelPaymentOnDismiss removed — cancel always propagates
     }
     // MARK: - Card Payment Happy Path Test
     
@@ -997,7 +975,7 @@ class PaymentSessionHandlerTests: XCTestCase {
         XCTAssertEqual(mockSessionHandler.paymentMethodName, AWXCardKey)
     }
 
-    func testPaymentMethodNameForApplePay() {
+    func testPaymentMethodNameForApplePay() async {
         mockSession.applePayOptions = AWXApplePayOptions(merchantIdentifier: "merchant.id")
         mockSession.applePayOptions?.supportedNetworks = [.visa, .masterCard]
         let handler = PaymentSessionHandler(
@@ -1007,17 +985,14 @@ class PaymentSessionHandlerTests: XCTestCase {
             methodType: nil
         )
         let mockFactory = MockProviderFactory()
-        let mockApplePayProvider = MockApplePayProvider(
-            delegate: handler,
-            session: mockSession,
-            shouldSucceed: true
-        )
+        let mockApplePayProvider = MockApplePayProvider(session: mockSession,
+            shouldSucceed: true)
         mockFactory.mockApplePayProvider = mockApplePayProvider
         handler.providerFactory = mockFactory
 
         XCTAssertEqual(handler.paymentMethodName, "unknown")
-        handler.startApplePay()
-        XCTAssertEqual(handler.paymentMethodName, AWXApplePayKey)
+        _ = await handler.startApplePay()
+        XCTAssertEqual(handler.paymentMethodName, "unknown")
     }
 
     func testPaymentMethodNameForCardPayment() {
@@ -1142,22 +1117,15 @@ class PaymentSessionHandlerTests: XCTestCase {
             methodType: nil
         )
         let mockFactory = MockProviderFactory()
-        let mockApplePayProvider = MockApplePayProvider(
-            delegate: handler,
-            session: mockSession,
+        let mockApplePayProvider = MockApplePayProvider(session: mockSession,
             shouldSucceed: false,
-            resultStatus: .cancel
-        )
+            resultStatus: .cancel)
         mockFactory.mockApplePayProvider = mockApplePayProvider
         handler.providerFactory = mockFactory
 
-        let expectation = expectation(description: "payment canceled")
-        mockPaymentResultDelegate.didCompleteExpectation = expectation
-
-        handler.startApplePay()
-        XCTAssertEqual(handler.paymentMethodName, AWXApplePayKey)
-
-        await fulfillment(of: [expectation], timeout: 1.0)
+        XCTAssertEqual(handler.paymentMethodName, "unknown")
+        let result = await handler.startApplePay()
+        XCTAssertEqual(result.status, .cancel)
         XCTAssertEqual(handler.paymentMethodName, "unknown")
     }
 

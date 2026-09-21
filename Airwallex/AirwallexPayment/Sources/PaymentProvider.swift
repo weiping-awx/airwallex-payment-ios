@@ -31,15 +31,15 @@ extension PaymentProviderDelegate {
 class PaymentProvider: NSObject {
 
     weak var delegate: (any PaymentProviderDelegate)?
-    let session: Session
-    let apiClient: AWXAPIClient
+    let context: PaymentContext
 
-    init(delegate: any PaymentProviderDelegate,
-         session: Session,
-         apiClient: AWXAPIClient = AWXAPIClient(configuration: .shared())) {
+    var session: Session { context.session as! Session }
+    var apiClient: AWXAPIClient { context.apiClient }
+
+    init(delegate: (any PaymentProviderDelegate)? = nil,
+         context: PaymentContext) {
         self.delegate = delegate
-        self.session = session
-        self.apiClient = apiClient
+        self.context = context
         super.init()
     }
 
@@ -98,6 +98,7 @@ class PaymentProvider: NSObject {
             self.delegate?.providerDidStartRequest(self)
             let response: AWXVerifyPaymentConsentResponse = try await apiClient.sendRequest(request)
             if !response.initialPaymentIntentId.isEmpty {
+                session.updateInitialPaymentIntentId(response.initialPaymentIntentId)
                 delegate?.provider(self, didInitializePaymentIntentId: response.initialPaymentIntentId)
             }
             handleRequestComplete(response, error: nil)
@@ -118,10 +119,6 @@ extension PaymentProvider {
             delegate?.providerDidStartRequest(self)
             Task { @MainActor [weak self] in
                 guard let self else { return }
-                let context = ActionContext(
-                    session: self.session,
-                    hostViewController: self.delegate?.hostViewController()
-                )
                 let handler = ActionProviderFactory.make(for: nextAction, context: context)
                 let result = await handler.handleNextAction(nextAction)
                 self.completePayment(with: result, fallbackConsentId: response?.consentId)
@@ -129,6 +126,23 @@ extension PaymentProvider {
             return
         }
         completePayment(with: .success(paymentConsentId: response?.consentId))
+    }
+
+    /// Resolves a confirm response into a terminal result without notifying `PaymentProviderDelegate`.
+    @MainActor
+    func completeRequest(_ response: (any PaymentResultResponse)?, error: Error?) async -> ActionResult {
+        if let error {
+            return .failure(error)
+        }
+        if let nextAction = response?.nextAction {
+            let handler = ActionProviderFactory.make(for: nextAction, context: context)
+            let result = await handler.handleNextAction(nextAction)
+            if case .success(let consentId) = result {
+                return .success(paymentConsentId: consentId ?? response?.consentId)
+            }
+            return result
+        }
+        return .success(paymentConsentId: response?.consentId)
     }
 
     private func completePayment(with result: ActionResult, fallbackConsentId: String? = nil) {

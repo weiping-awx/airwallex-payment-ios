@@ -36,7 +36,7 @@ import UIKit
 /// )
 ///
 /// // Handle Apple Pay
-/// handler.startApplePay()
+/// let result = await handler.startApplePay()
 /// ```
 ///
 /// This class handles:
@@ -167,14 +167,17 @@ public class PaymentSessionHandler: NSObject {
 }
 
 /// expose for low-level API integration
-@objc public extension PaymentSessionHandler {
+public extension PaymentSessionHandler {
     /// Initiates an Apple Pay transaction.
     /// This method sets up and starts the Apple Pay payment flow.
-    func startApplePay() {
+    func startApplePay() async -> AirwallexPaymentResult {
         logPaymentLaunched(AWXApplePayKey)
-        confirmApplePay()
+        return await confirmApplePay()
     }
-    
+}
+
+/// expose for low-level API integration
+@objc public extension PaymentSessionHandler {
     /// Initiates a card payment transaction.
     /// This method sets up and confirms a card-based payment, including optional billing and card-saving preferences.
     /// - Parameters:
@@ -274,24 +277,14 @@ public class PaymentSessionHandler: NSObject {
 // for internal usage
 package extension PaymentSessionHandler {
     /// Initiates an Apple Pay transaction.
-    func confirmApplePay() {
+    func confirmApplePay() async -> AirwallexPaymentResult {
         calledMethodName = AWXApplePayKey
-        do {
-            try ApplePayProvider.validate(paymentMethodType: methodType, session: session)
-        } catch {
-            handleFailure(error)
-            return
-        }
         let provider = providerFactory.applePayProvider(
-            delegate: self,
-            session: session
+            context: makePaymentContext()
         )
-        actionProvider = provider
-        do {
-            try provider.startPayment()
-        } catch {
-            handleFailure(error)
-        }
+        let result = await provider.startPayment()
+        logPaymentComplete(status: result.status, error: result.error)
+        return result
     }
     
     /// Initiates a card payment transaction.
@@ -317,7 +310,7 @@ package extension PaymentSessionHandler {
         }
         let provider = providerFactory.cardProvider(
             delegate: self,
-            session: session
+            context: makePaymentContext()
         )
         actionProvider = provider
         Task {
@@ -349,7 +342,7 @@ package extension PaymentSessionHandler {
         // Simplified consent flow
         let cardProvider = providerFactory.cardProvider(
             delegate: self,
-            session: session
+            context: makePaymentContext()
         )
         actionProvider = cardProvider
         Task {
@@ -375,7 +368,7 @@ package extension PaymentSessionHandler {
         // Simplified consent flow
         let cardProvider = providerFactory.cardProvider(
             delegate: self,
-            session: session
+            context: makePaymentContext()
         )
         actionProvider = cardProvider
         Task {
@@ -394,7 +387,7 @@ package extension PaymentSessionHandler {
         do {
             let redirectAction = try await providerFactory.redirectProvider(
                 delegate: self,
-                session: session
+                context: makePaymentContext()
             )
             try LPMProvider.validate(name: name, paymentMethodType: methodType, session: session)
             actionProvider = redirectAction
@@ -414,7 +407,7 @@ package extension PaymentSessionHandler {
         do {
             let redirectAction = try await providerFactory.redirectProvider(
                 delegate: self,
-                session: session
+                context: makePaymentContext()
             )
             try LPMProvider.validate(name: paymentMethod.type, paymentMethodType: methodType, session: session)
             actionProvider = redirectAction
@@ -459,14 +452,6 @@ extension PaymentSessionHandler: PaymentProviderDelegate {
 
     func provider(_ provider: PaymentProvider, didCompleteWith status: AirwallexPaymentStatus, error: (any Error)?) {
         debugLog("Provider: \(type(of: provider)), stauts: \(status), error: \(error?.localizedDescription ?? "N/A")")
-        if paymentUIContext.hasPaymentUI {
-            if let methodType, methodType.name == AWXApplePayKey, status == .inProgress {
-                // Remain in payment session when the Apple Pay status is .inProgress
-                // This status typically occurs when the user forcefully dismisses the PKPaymentAuthorizationController—
-                // for example, by backgrounding the app—after successfully authorizing the payment.
-                return
-            }
-        }
         viewController.stopLoading()
 
         paymentResultDelegate?.paymentViewController(viewController, didCompleteWith: status, error: error)
@@ -517,5 +502,9 @@ private extension PaymentSessionHandler {
 
         // clear session status
         calledMethodName = nil
+    }
+
+    func makePaymentContext() -> PaymentContext {
+        PaymentContext(session: session, hostViewController: viewController)
     }
 }

@@ -7,6 +7,9 @@
 //
 
 import AirwallexCore
+#if canImport(AirwallexCoreSwift)
+import AirwallexCoreSwift
+#endif
 @testable import AirwallexPayment
 import Foundation
 
@@ -22,7 +25,7 @@ class MockRedirectProvider: PaymentProvider, RedirectProviderProtocol {
          session: Session,
          shouldSucceed: Bool = true) {
         self.shouldSucceed = shouldSucceed
-        super.init(delegate: delegate, session: session)
+        super.init(delegate: delegate, context: PaymentContext(session: session, hostViewController: nil))
     }
 
     func confirmPaymentIntent(with name: String, additionalInfo: [String: String]?) async {

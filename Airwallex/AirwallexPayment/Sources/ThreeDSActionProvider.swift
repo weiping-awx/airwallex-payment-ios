@@ -17,12 +17,11 @@ import UIKit
 /// Handles the card 3DS next-action flow: presents the hosted proxy page, reads the
 /// return URL, then retrieves the finalised PaymentIntent.
 final class ThreeDSActionProvider: ActionProvider {
-    var apiClient = AWXAPIClient(configuration: .shared())
     /// Test seam so unit tests can stub intent retrieval without hitting the network.
     var retrieveIntentOverride: (() async -> ActionResult)?
-    private let context: ActionContext
+    private let context: PaymentContext
 
-    init(context: ActionContext) {
+    init(context: PaymentContext) {
         self.context = context
     }
 
@@ -110,7 +109,7 @@ final class ThreeDSActionProvider: ActionProvider {
         let request = AWXRetrievePaymentIntentRequest()
         request.intentId = context.session.paymentIntentId ?? ""
         do {
-            let response: AWXGetPaymentIntentResponse = try await apiClient.sendRequest(request)
+            let response: AWXGetPaymentIntentResponse = try await context.apiClient.sendRequest(request)
             return .success(paymentConsentId: response.consentId)
         } catch {
             return .failure(error)

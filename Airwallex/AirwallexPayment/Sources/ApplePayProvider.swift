@@ -9,9 +9,11 @@
 #if canImport(AirwallexCore)
 import AirwallexCore
 #endif
+#if canImport(AirwallexCoreSwift)
+import AirwallexCoreSwift
+#endif
 import AirwallexRisk
 import Foundation
-import ObjectiveC
 import PassKit
 import UIKit
 
@@ -37,7 +39,8 @@ struct DefaultPaymentAuthorizationControllerFactory: PaymentAuthorizationControl
 
 /// `ApplePayProvider` is a Swift implementation of the Apple Pay payment provider.
 /// It handles payment method with Apple Pay, providing a more Swift-idiomatic interface.
-class ApplePayProvider: PaymentProvider {
+@MainActor
+final class ApplePayProvider: PaymentProvider {
     
     /// Represents the current state of the Apple Pay payment flow
     enum PaymentState {
@@ -47,31 +50,27 @@ class ApplePayProvider: PaymentProvider {
         case notStarted
         /// payment authorized but payment intent not confirmed
         case pending
-        /// payment complete with success or failure
-        case complete
+        /// payment intent confirmed (success or failure)
+        case complete(AWXConfirmPaymentIntentResponse?, Error?)
     }
-    
-    /// Indicates whether a presentation failure has already been handled
-    private var didHandlePresentationFail = false
     
     /// Indicates whether the apple pay sheet dismiss in .pending status
     /// which can happen when app accidentily go to background when apple pay authorized but
     /// provider still sending request for confirming payment intent, in this case we will not receive paymentAuthorizationControllerDidFinish
-    /// callback after request complete, so we will depend on this flag to callback for payment status to delegate
+    /// callback after request complete, so we will depend on this flag to complete the async flow
     private var didDismissWhilePending = false
     
     /// The current state of the payment process
     private(set) var paymentState: PaymentState = .notPresented
     
-    /// Result of confirm intent
-    private var confirmIntentResponse: Result<AWXConfirmPaymentIntentResponse, Error>?
+    private var flowContinuation: CheckedContinuation<AirwallexPaymentResult, Never>?
     
     /// Determines if the provider can handle the given session and payment method
     /// - Parameters:
     ///   - session: The session to check
     ///   - paymentMethod: The payment method to check
     /// - Returns: True if the provider can handle the session and payment method
-    class func canHandle(_ session: Session, paymentMethod: AWXPaymentMethodType) -> Bool {
+    nonisolated static func canHandle(_ session: Session, paymentMethod: AWXPaymentMethodType) -> Bool {
         do {
             try ApplePayProvider.validate(paymentMethodType: paymentMethod, session: session)
             return true
@@ -82,7 +81,6 @@ class ApplePayProvider: PaymentProvider {
     
     private let controllerFactory: PaymentAuthorizationControllerFactory
     private var currentController: PaymentAuthorizationControlling?
-    private weak var presentationKeyWindow: UIWindow?
     private let providerId = UUID().uuidString
     private var startTime = Date()
 
@@ -90,32 +88,37 @@ class ApplePayProvider: PaymentProvider {
         [
             .providerId: providerId,
             .duration: Date().timeIntervalSince(startTime),
-            .status: "\(paymentState)",
+            .status: paymentState.statusName,
             .supportedNetworks: session.applePayOptions?.supportedNetworks ?? [],
         ]
     }
 
-    init(delegate: any PaymentProviderDelegate,
-         session: Session,
-         apiClient: AWXAPIClient = AWXAPIClient(configuration: .shared()),
+    init(context: PaymentContext,
          controllerFactory: PaymentAuthorizationControllerFactory = DefaultPaymentAuthorizationControllerFactory()) {
         self.controllerFactory = controllerFactory
-        super.init(
-            delegate: delegate,
-            session: session,
-            apiClient: apiClient
-        )
+        super.init(delegate: nil, context: context)
     }
     
     /// Launch Apple Pay sheet to confirm the payment intent
-    func startPayment() throws {
+    func startPayment() async -> AirwallexPaymentResult {
+        guard flowContinuation == nil else {
+            return .failure("startPayment should only be called once; create a new instance of ApplePayProvider for every transaction.".asError())
+        }
         startTime = Date()
-        try ApplePayProvider.validate(paymentMethodType: nil, session: session)
+        do {
+            try ApplePayProvider.validate(paymentMethodType: nil, session: session)
+        } catch {
+            return .failure(error)
+        }
         paymentState = .notPresented
-        didHandlePresentationFail = false
         didDismissWhilePending = false
 
-        let request = try session.makePaymentRequestOrError()
+        let request: PKPaymentRequest
+        do {
+            request = try session.makePaymentRequestOrError()
+        } catch {
+            return .failure(error)
+        }
 
         /// PKPaymentAuthorizationController's initializer is nonnull,
         /// so use PKPaymentAuthorizationViewController intead
@@ -126,120 +129,49 @@ class ApplePayProvider: PaymentProvider {
                 errorMessage: error.rawValue,
                 extraInfo: extraEventInfo
             )
-            delegate?.provider(self, didCompleteWith: .failure, error: error)
-            return
+            return .failure(error)
         }
         debugLog("start apple pay")
         guard currentController == nil else {
             assert(false, "startPayment should only be called once; create a new instance of ApplePayProvider every time you present Apple Pay.")
-            return
+            return .failure("startPayment should only be called once.".asError())
         }
         let controller = controllerFactory.makeController(paymentRequest: request)
         controller.delegate = self
         currentController = controller
-        objc_setAssociatedObject(
-            controller,
-            &kApplePayContextAssociatedObjectKey,
-            self,
-            .OBJC_ASSOCIATION_RETAIN_NONATOMIC
-        )
 
-        Task { @MainActor in
-            presentationKeyWindow = Self.findKeyWindow()
-            delegate?.providerDidStartRequest(self)
-            let presented = await controller.present()
-            guard presented else {
-                handlePresentationFail()
-                return
-            }
-            
-            // Log risk event
-            RiskLogger.log(.showApplePay, screen: .applePay)
-            debugLog("Show apple pay")
-            paymentState = .notStarted
-            AnalyticsLogger.log(
-                pageView: .applePaySheet,
-                extraInfo: extraEventInfo
-            )
-        }
-    }
-
-    /// Handle a failure to present the Apple Pay sheet
-    private func handlePresentationFail() {
-        if !didHandlePresentationFail {
-            didHandlePresentationFail = true
+        let presented = await controller.present()
+        guard presented else {
             let error = "Failed to present Apple Pay Controller.".asError()
             AnalyticsLogger.log(
                 errorName: "apple_pay_sheet",
                 errorMessage: error.rawValue,
                 extraInfo: extraEventInfo
             )
-            delegate?.provider(self, didCompleteWith: .failure, error: error)
-
-            if let currentController {
-                objc_setAssociatedObject(
-                    currentController as Any,
-                    &kApplePayContextAssociatedObjectKey,
-                    nil,
-                    .OBJC_ASSOCIATION_RETAIN_NONATOMIC
-                )
-                self.currentController = nil
-            }
+            return .failure(error)
         }
-    }
-    
-    func handleControllerDidFinish() {
-        Task { @MainActor in
-            await currentController?.dismiss()
-            AnalyticsLogger.log(action: .applePayFinished, extraInfo: extraEventInfo)
-            switch paymentState {
-            case .notPresented:
-                debugLog("Apple pay sheet did finished at not presented status")
-                self.delegate?.providerDidEndRequest(self)
-                handlePresentationFail()
-            case .notStarted:
-                debugLog("Apple pay sheet did finished at not started status (cancelled)")
-                self.delegate?.providerDidEndRequest(self)
-                delegate?.provider(self, didCompleteWith: .cancel, error: nil)
-            case .pending:
-                debugLog("Apple pay sheet did finished at pending status (confirming payment intent)")
-                // If UI disappears during the interaction with our API, we pass the state to the upper level
-                // so in progress UI can be handled before we get the confirmed or failed intent
-                delegate?.provider(self, didCompleteWith: .inProgress, error: nil)
-                didDismissWhilePending = true
-            case .complete:
-                debugLog("Apple pay sheet did finished at complete status")
-                guard let confirmIntentResponse else {
-                    assert(false, "should never happen")
-                    delegate?.provider(self, didCompleteWith: .failure, error: nil)
-                    return
-                }
-                switch confirmIntentResponse {
-                case .success(let response):
-                    handleRequestComplete(response, error: nil)
-                case .failure(let error):
-                    handleRequestComplete(nil, error: error)
-                }
-            }
-            if let currentController {
-                objc_setAssociatedObject(
-                    currentController as Any,
-                    &kApplePayContextAssociatedObjectKey,
-                    nil,
-                    .OBJC_ASSOCIATION_RETAIN_NONATOMIC
-                )
-                self.currentController = nil
-            }
+
+        // Log risk event
+        RiskLogger.log(.showApplePay, screen: .applePay)
+        debugLog("Show apple pay")
+        paymentState = .notStarted
+        AnalyticsLogger.log(
+            pageView: .applePaySheet,
+            extraInfo: extraEventInfo
+        )
+
+        return await withCheckedContinuation { continuation in
+            self.flowContinuation = continuation
         }
     }
 
-    @MainActor func confirmIntent(payment: PKPayment) async -> PKPaymentAuthorizationResult {
+    func handleControllerDidAuthorize(payment: PKPayment) async -> PKPaymentAuthorizationResult {
         debugLog()
         AnalyticsLogger.log(action: .applePayAuthorized, extraInfo: extraEventInfo)
         let method = AWXPaymentMethod()
         method.type = AWXApplePayKey
         method.customerId = session.customerId
-        
+
         let billingPayload = payment.billingContact?.payloadForRequest()
         do {
             let applePayParams = try payment.token.payloadForRequest(withBilling: billingPayload)
@@ -251,55 +183,83 @@ class ApplePayProvider: PaymentProvider {
                 consentOptions: session.paymentConsentOptions
             )
             let response: AWXConfirmPaymentIntentResponse = try await apiClient.sendRequest(request)
-            confirmIntentResponse = Result.success(response)
-            paymentState = .complete
+            paymentState = .complete(response, nil)
             if didDismissWhilePending {
                 AnalyticsLogger.log(action: .applePayFinished, extraInfo: extraEventInfo)
-                handleRequestComplete(response, error: nil)
+                await finishPayment()
             }
             return PKPaymentAuthorizationResult(status: .success, errors: nil)
         } catch {
-            confirmIntentResponse = Result.failure(error)
-            paymentState = .complete
+            paymentState = .complete(nil, error)
             if didDismissWhilePending {
                 AnalyticsLogger.log(action: .applePayFinished, extraInfo: extraEventInfo)
-                handleRequestComplete(nil, error: error)
+                await finishPayment()
             }
             return PKPaymentAuthorizationResult(status: .failure, errors: [error])
         }
+    }
+
+    func handleControllerDidFinish(_ controller: PaymentAuthorizationControlling) async {
+        await controller.dismiss()
+        AnalyticsLogger.log(action: .applePayFinished, extraInfo: extraEventInfo)
+        switch paymentState {
+        case .notPresented:
+            debugLog("Apple pay sheet did finished at not presented status")
+            resumeFlow(.failure("Failed to present Apple Pay Controller.".asError()))
+        case .notStarted:
+            debugLog("Apple pay sheet did finished at not started status (cancelled)")
+            resumeFlow(.cancel)
+        case .pending:
+            debugLog("Apple pay sheet did finished at pending status (confirming payment intent)")
+            didDismissWhilePending = true
+        case .complete:
+            debugLog("Apple pay sheet did finished at complete status")
+            await finishPayment()
+        }
+    }
+
+    private func finishPayment() async {
+        switch paymentState {
+        case .complete(let response, let error):
+            let result = await completeRequest(response, error: error)
+            resumeFlow(AirwallexPaymentResult(result))
+        default:
+            assert(false, "should never happen")
+            resumeFlow(.failure("Missing confirm intent response.".asError()))
+        }
+    }
+
+    private func resumeFlow(_ result: AirwallexPaymentResult) {
+        guard let continuation = flowContinuation else { return }
+        flowContinuation = nil
+        continuation.resume(returning: result)
     }
 }
 
 // MARK: - PKPaymentAuthorizationControllerDelegate
 
-extension ApplePayProvider: PKPaymentAuthorizationControllerDelegate {
+extension ApplePayProvider: @preconcurrency PKPaymentAuthorizationControllerDelegate {
 
     func presentationWindow(for controller: PKPaymentAuthorizationController) -> UIWindow? {
-        presentationKeyWindow
-    }
-
-    @MainActor static func findKeyWindow() -> UIWindow? {
-        UIApplication.shared.connectedScenes
-            .compactMap { $0 as? UIWindowScene }
-            .flatMap { $0.windows }
-            .first { $0.isKeyWindow }
+        context.hostViewController?.view.window ?? UIApplication.shared.keyWindow
     }
 
     func paymentAuthorizationController(_ controller: PKPaymentAuthorizationController,
                                         didAuthorizePayment payment: PKPayment) async -> PKPaymentAuthorizationResult {
-        await confirmIntent(payment: payment)
+        await handleControllerDidAuthorize(payment: payment)
     }
-    
-    func paymentAuthorizationControllerDidFinish(_ controller: PKPaymentAuthorizationController) {
-        assert(controller === currentController)
-        handleControllerDidFinish()
+
+    nonisolated func paymentAuthorizationControllerDidFinish(_ controller: PKPaymentAuthorizationController) {
+        Task { @MainActor in
+            await handleControllerDidFinish(controller)
+        }
     }
 }
 
 // MARK: - Validation
 
 extension ApplePayProvider {
-    enum ValidationError: CustomNSError, LocalizedError {
+    nonisolated enum ValidationError: CustomNSError, LocalizedError {
         case invalidMethodType(String)
         case invalidSession(underlyingError: Error)
         case invalidApplePayOptions(String)
@@ -329,7 +289,7 @@ extension ApplePayProvider {
         }
     }
 
-    class func validate(paymentMethodType: AWXPaymentMethodType?, session: Session) throws {
+    nonisolated static func validate(paymentMethodType: AWXPaymentMethodType?, session: Session) throws {
         if let methodType = paymentMethodType {
             guard methodType.name == AWXApplePayKey else {
                 let localizedString = "Invalid payment method name %@ for apple pay"
@@ -379,4 +339,13 @@ extension ApplePayProvider {
     }
 }
 
-private var kApplePayContextAssociatedObjectKey = 0
+private extension ApplePayProvider.PaymentState {
+    var statusName: String {
+        switch self {
+        case .notPresented: return "notPresented"
+        case .notStarted: return "notStarted"
+        case .pending: return "pending"
+        case .complete: return "complete"
+        }
+    }
+}

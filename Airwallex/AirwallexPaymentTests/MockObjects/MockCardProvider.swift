@@ -7,6 +7,9 @@
 //
 
 import AirwallexCore
+#if canImport(AirwallexCoreSwift)
+import AirwallexCoreSwift
+#endif
 @testable import AirwallexPayment
 import Foundation
 
@@ -25,7 +28,7 @@ class MockCardProvider: PaymentProvider, CardProviderProtocol {
          session: Session,
          shouldSucceed: Bool = true) {
         self.shouldSucceed = shouldSucceed
-        super.init(delegate: delegate, session: session)
+        super.init(delegate: delegate, context: PaymentContext(session: session, hostViewController: nil))
     }
 
     func confirmIntentWithCard(_ card: AWXCard, billing: AWXPlaceDetails?, saveCard: Bool) async {

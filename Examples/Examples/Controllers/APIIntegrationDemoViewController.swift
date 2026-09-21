@@ -147,7 +147,17 @@ private extension APIIntegrationDemoViewController {
             do {
                 let session = try await createPaymentSession()
                 paymentSessionHandler = PaymentSessionHandler(session: session, viewController: self)
-                paymentSessionHandler?.startApplePay()
+                let result = await paymentSessionHandler?.startApplePay()
+                switch result {
+                case .success:
+                    showAlert(message: "Your payment has been charged", title: "Payment successful")
+                case .cancel:
+                    showAlert(message: "Your payment has been cancelled", title: "Payment cancelled")
+                case .failure(let error):
+                    showAlert(message: error.localizedDescription, title: "Payment failed")
+                case .inProgress, .none:
+                    break
+                }
             } catch {
                 showAlert(message: error.localizedDescription)
             }

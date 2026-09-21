@@ -126,7 +126,25 @@ class ApplePaySectionController: PaymentSectionController {
             paymentUIContext: paymentUIContext
         )
         prepareForEmbeddedCheckout(paymentMethod: AWXApplePayKey, handler: paymentSessionHandler)
-        paymentSessionHandler?.confirmApplePay()
+        Task { @MainActor in
+            if !paymentUIContext.isEmbedded {
+                paymentUIContext.viewController?.startLoading()
+            }
+            let result = await paymentSessionHandler?.confirmApplePay()
+            if !paymentUIContext.isEmbedded {
+                paymentUIContext.viewController?.stopLoading()
+            }
+            guard let result else { return }
+            complete(with: result)
+        }
+    }
+
+    private func complete(with result: AirwallexPaymentResult) {
+        let viewController = paymentUIContext.viewController
+        if let consentId = result.paymentConsentId {
+            paymentUIContext.delegate?.paymentViewController?(viewController, didCompleteWithPaymentConsentId: consentId)
+        }
+        paymentUIContext.delegate?.paymentViewController(viewController, didCompleteWith: result.status, error: result.error)
     }
 
     func collectionView(didSelectItem sectionItem: SectionItem, at indexPath: IndexPath) {
