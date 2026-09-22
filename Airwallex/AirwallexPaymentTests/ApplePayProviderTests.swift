@@ -3,6 +3,7 @@ import AirwallexCore
 import AirwallexCoreSwift
 #endif
 @testable import AirwallexPayment
+import Foundation
 import PassKit
 import UIKit
 import XCTest
@@ -17,6 +18,7 @@ class ApplePayProviderTests: XCTestCase {
 
     override func setUp() {
         super.setUp()
+        MockURLProtocol.resetMockResponses()
         mockFactory = MockPaymentAuthorizationControllerFactory()
 
         let paymentIntent = AWXPaymentIntent()
@@ -27,13 +29,12 @@ class ApplePayProviderTests: XCTestCase {
         mockPaymentIntent = paymentIntent
 
         let applePayOptions = AWXApplePayOptions(merchantIdentifier: "merchant.com.test")
-        let session = Session(
+        mockSession = Session(
             paymentIntent: mockPaymentIntent,
             countryCode: "US",
             applePayOptions: applePayOptions,
             returnURL: "https://example.com"
         )
-        mockSession = session
 
         let sessionConfiguration = URLSessionConfiguration.ephemeral
         sessionConfiguration.protocolClasses = [MockURLProtocol.self]
@@ -43,22 +44,9 @@ class ApplePayProviderTests: XCTestCase {
     }
 
     override func tearDown() {
-        super.tearDown()
         MockURLProtocol.resetMockResponses()
+        super.tearDown()
     }
-
-    private func makeProvider() -> ApplePayProvider {
-        ApplePayProvider(
-            context: PaymentContext(
-                session: mockSession,
-                hostViewController: nil,
-                apiClient: mockApiClient
-            ),
-            controllerFactory: mockFactory
-        )
-    }
-
-    // MARK: - Initialization Tests
 
     func testInitialization() {
         let provider = makeProvider()
@@ -67,8 +55,6 @@ class ApplePayProviderTests: XCTestCase {
         XCTAssertTrue(provider.session === mockSession)
         XCTAssertTrue(provider.apiClient === mockApiClient)
     }
-
-    // MARK: - canHandle Static Method Tests
 
     func testCanHandleWithValidSession() {
         let methodType = AWXPaymentMethodType()
@@ -85,8 +71,6 @@ class ApplePayProviderTests: XCTestCase {
         XCTAssertFalse(ApplePayProvider.canHandle(sessionWithoutApplePay, paymentMethod: methodType))
     }
 
-    // MARK: - Payment status handling
-
     func testStartPaymentWithMissingApplePayOptions() async {
         mockSession.applePayOptions = nil
 
@@ -97,27 +81,13 @@ class ApplePayProviderTests: XCTestCase {
         XCTAssertTrue(result.error is ApplePayProvider.ValidationError)
     }
 
-    func testStartPaymentPresentation() async {
-        mockFactory.shouldSucceedPresentation = true
-
-        let provider = makeProvider()
-        async let paymentResult = provider.startPayment()
-        await waitUntil { if case .notStarted = provider.paymentState { return true } else { return false } }
-
-        XCTAssertNotNil(mockFactory.lastRequest)
-        XCTAssertEqual(mockFactory.lastController?.presentCalled, true)
-        guard case .notStarted = provider.paymentState else {
-            XCTFail("Expected notStarted, got \(provider.paymentState)")
-            return
+    func testStartPaymentPresentation() async throws {
+        try await withSheet { sheet in
+            XCTAssertNotNil(self.mockFactory.lastRequest)
+            XCTAssertTrue(sheet.controller.presentCalled)
+            let result = await sheet.finish()
+            XCTAssertEqual(result.status, .cancel)
         }
-
-        guard let controller = mockFactory.lastController else {
-            XCTFail("Controller not created")
-            return
-        }
-        await provider.handleControllerDidFinish(controller)
-        let result = await paymentResult
-        XCTAssertEqual(result.status, .cancel)
     }
 
     func testStartPaymentPresentationFailure() async {
@@ -130,143 +100,65 @@ class ApplePayProviderTests: XCTestCase {
         XCTAssertEqual(mockFactory.lastController?.presentCalled, true)
         XCTAssertEqual(result.status, .failure)
         XCTAssertEqual(result.error?.localizedDescription, "Failed to present Apple Pay Controller.")
-        guard case .notPresented = provider.paymentState else {
-            XCTFail("Expected notPresented, got \(provider.paymentState)")
-            return
-        }
+        XCTAssertEqual(stateName(provider.paymentState), "notPresented")
     }
 
-    func testDidAuthorizePaymentSuccess() async {
-        mockFactory.shouldSucceedPresentation = true
-
-        let provider = makeProvider()
-        guard case .notPresented = provider.paymentState else {
-            XCTFail("Expected notPresented, got \(provider.paymentState)")
-            return
-        }
-
-        async let paymentResult = provider.startPayment()
-        await waitUntil { if case .notStarted = provider.paymentState { return true } else { return false } }
-
-        guard case .notStarted = provider.paymentState else {
-            XCTFail("Expected notStarted, got \(provider.paymentState)")
-            return
-        }
-
-        guard let controller = mockFactory.lastController else {
-            XCTFail("Controller not created")
-            return
-        }
-        XCTAssertNotNil(mockFactory.lastRequest)
-        XCTAssertEqual(controller.presentCalled, true)
-
+    func testDidAuthorizePaymentSuccess() async throws {
         MockURLProtocol.mockSuccess()
-        _ = await provider.handleControllerDidAuthorize(payment: MockPKPayment())
-        await provider.handleControllerDidFinish(controller)
 
-        let result = await paymentResult
-        XCTAssertEqual(result.status, .success)
-        guard case .complete = provider.paymentState else {
-            XCTFail("Expected complete, got \(provider.paymentState)")
-            return
+        try await withSheet { sheet in
+            let authorization = await sheet.provider.handleControllerDidAuthorize(payment: MockPKPayment())
+            XCTAssertEqual(authorization.status, .success)
+            let result = await sheet.finish()
+            XCTAssertEqual(result.status, .success)
+            XCTAssertEqual(self.stateName(sheet.provider.paymentState), "complete")
         }
     }
 
-    func testDidAuthorizePaymentFailure() async {
-        mockFactory.shouldSucceedPresentation = true
-
-        let provider = makeProvider()
-        async let paymentResult = provider.startPayment()
-        await waitUntil { if case .notStarted = provider.paymentState { return true } else { return false } }
-
-        guard case .notStarted = provider.paymentState else {
-            XCTFail("Expected notStarted, got \(provider.paymentState)")
-            return
-        }
-
-        guard let controller = mockFactory.lastController else {
-            XCTFail("Controller not created")
-            return
-        }
-
-        let mockPayment = MockPKPayment(token: MockPKPaymentToken())
+    func testDidAuthorizePaymentFailure() async throws {
         MockURLProtocol.mockFailure()
-        _ = await provider.handleControllerDidAuthorize(payment: mockPayment)
-        await provider.handleControllerDidFinish(controller)
 
-        let result = await paymentResult
-        XCTAssertEqual(result.status, .failure)
-        XCTAssertNotNil(result.error)
-        guard case .complete = provider.paymentState else {
-            XCTFail("Expected complete, got \(provider.paymentState)")
-            return
+        try await withSheet { sheet in
+            let authorization = await sheet.provider.handleControllerDidAuthorize(payment: MockPKPayment())
+            XCTAssertEqual(authorization.status, .failure)
+            let result = await sheet.finish()
+            XCTAssertEqual(result.status, .failure)
+            XCTAssertNotNil(result.error)
+            XCTAssertEqual(self.stateName(sheet.provider.paymentState), "complete")
         }
     }
 
-    func testCancelledPayment() async {
-        mockFactory.shouldSucceedPresentation = true
-
-        let provider = makeProvider()
-        async let paymentResult = provider.startPayment()
-        await waitUntil { if case .notStarted = provider.paymentState { return true } else { return false } }
-
-        guard case .notStarted = provider.paymentState else {
-            XCTFail("Expected notStarted, got \(provider.paymentState)")
-            return
+    func testCancelledPayment() async throws {
+        try await withSheet { sheet in
+            XCTAssertTrue(sheet.controller.presentCalled)
+            let result = await sheet.finish()
+            XCTAssertTrue(sheet.controller.dismissCalled)
+            XCTAssertEqual(result.status, .cancel)
         }
-
-        guard let controller = mockFactory.lastController else {
-            XCTFail("Controller not created")
-            return
-        }
-        XCTAssertEqual(controller.presentCalled, true)
-
-        await provider.handleControllerDidFinish(controller)
-        let result = await paymentResult
-        XCTAssertTrue(controller.dismissCalled)
-        XCTAssertEqual(result.status, .cancel)
     }
 
-    func testPaymentSheetDismissedInPendingStatus() async {
-        mockFactory.shouldSucceedPresentation = true
+    func testPaymentSheetDismissedInPendingStatus() async throws {
+        MockURLProtocol.mockSlowResponse()
 
-        let provider = makeProvider()
-        async let paymentResult = provider.startPayment()
-        await waitUntil { if case .notStarted = provider.paymentState { return true } else { return false } }
+        try await withSheet { sheet in
+            let confirmTask = Task { await sheet.provider.handleControllerDidAuthorize(payment: MockPKPayment()) }
+            await self.waitUntilPending(sheet.provider)
+            XCTAssertEqual(self.stateName(sheet.provider.paymentState), "pending")
 
-        guard case .notStarted = provider.paymentState else {
-            XCTFail("Expected notStarted, got \(provider.paymentState)")
-            return
-        }
+            await sheet.provider.handleControllerDidFinish(sheet.controller)
+            sheet.acknowledgeDismiss()
+            XCTAssertTrue(sheet.controller.dismissCalled)
 
-        guard let controller = mockFactory.lastController else {
-            XCTFail("Controller not created")
-            return
-        }
-
-        MockURLProtocol.mockSlowResponse(delay: 1_000_000_000)
-        async let confirmResult = provider.handleControllerDidAuthorize(payment: MockPKPayment())
-
-        await waitUntil { if case .pending = provider.paymentState { return true } else { return false } }
-        guard case .pending = provider.paymentState else {
-            XCTFail("Expected pending, got \(provider.paymentState)")
-            return
-        }
-        await provider.handleControllerDidFinish(controller)
-        XCTAssertTrue(controller.dismissCalled)
-
-        _ = await confirmResult
-        let result = await paymentResult
-        XCTAssertEqual(result.status, .success)
-        guard case .complete = provider.paymentState else {
-            XCTFail("Expected complete, got \(provider.paymentState)")
-            return
+            let authorization = await confirmTask.value
+            XCTAssertEqual(authorization.status, .success)
+            let result = await sheet.finish()
+            XCTAssertEqual(result.status, .success)
+            XCTAssertEqual(self.stateName(sheet.provider.paymentState), "complete")
         }
     }
 
     func testStartPaymentFailsWhenViewControllerInitializationFails() async {
-        mockSession.applePayOptions?.supportedNetworks = []
-
+        mockFactory.shouldCreateController = false
         let provider = makeProvider()
         let result = await provider.startPayment()
 
@@ -280,14 +172,7 @@ class ApplePayProviderTests: XCTestCase {
         window.rootViewController = host
         window.makeKeyAndVisible()
 
-        let provider = ApplePayProvider(
-            context: PaymentContext(
-                session: mockSession,
-                hostViewController: host,
-                apiClient: mockApiClient
-            ),
-            controllerFactory: mockFactory
-        )
+        let provider = makeProvider(hostViewController: host)
         let dummyController = PKPaymentAuthorizationController(paymentRequest: makeDummyPaymentRequest())
         XCTAssertEqual(provider.presentationWindow(for: dummyController), window)
     }
@@ -307,6 +192,49 @@ class ApplePayProviderTests: XCTestCase {
         }
     }
 
+    private func makeProvider(
+        hostViewController: UIViewController? = nil
+    ) -> ApplePayProvider {
+        ApplePayProvider(
+            context: PaymentContext(
+                session: mockSession,
+                hostViewController: hostViewController,
+                apiClient: mockApiClient
+            ),
+            controllerFactory: mockFactory
+        )
+    }
+
+    private func withSheet(
+        _ body: (OpenApplePaySheet) async throws -> Void
+    ) async throws {
+        let provider = makeProvider()
+        let gate = SheetGate()
+        provider.onFlowSuspended = { gate.open() }
+        let task = Task { await provider.startPayment() }
+        await gate.wait()
+
+        let sheet: OpenApplePaySheet
+        do {
+            let controller = try XCTUnwrap(mockFactory.lastController)
+            sheet = OpenApplePaySheet(provider: provider, controller: controller, task: task)
+        } catch {
+            if let controller = mockFactory.lastController {
+                await provider.handleControllerDidFinish(controller)
+            }
+            _ = await task.value
+            throw error
+        }
+
+        do {
+            try await body(sheet)
+            _ = await sheet.finish()
+        } catch {
+            _ = await sheet.finish()
+            throw error
+        }
+    }
+
     private func makeDummyPaymentRequest() -> PKPaymentRequest {
         let dummyRequest = PKPaymentRequest()
         dummyRequest.merchantIdentifier = "merchant.com.test"
@@ -320,17 +248,74 @@ class ApplePayProviderTests: XCTestCase {
         return dummyRequest
     }
 
-    private func waitUntil(
-        timeout: TimeInterval = 2,
-        _ condition: @escaping () -> Bool
-    ) async {
-        let deadline = Date().addingTimeInterval(timeout)
-        while !condition(), Date() < deadline {
-            await Task.yield()
+    private func stateName(_ state: ApplePayProvider.PaymentState) -> String {
+        switch state {
+        case .notPresented: return "notPresented"
+        case .notStarted: return "notStarted"
+        case .pending: return "pending"
+        case .complete: return "complete"
+        }
+    }
+
+    private func waitUntilPending(_ provider: ApplePayProvider) async {
+        let deadline = Date().addingTimeInterval(1)
+        while Date() < deadline {
+            if case .pending = provider.paymentState { return }
             try? await Task.sleep(nanoseconds: 10_000_000)
         }
-        if !condition() {
-            XCTFail("Timed out waiting for Apple Pay provider state")
+        XCTFail("Timed out waiting for pending, got \(stateName(provider.paymentState))")
+    }
+}
+
+@MainActor
+private final class OpenApplePaySheet {
+    let provider: ApplePayProvider
+    let controller: MockPaymentAuthorizationController
+    private let task: Task<AirwallexPaymentResult, Never>
+    private var didDismiss = false
+
+    init(provider: ApplePayProvider,
+         controller: MockPaymentAuthorizationController,
+         task: Task<AirwallexPaymentResult, Never>) {
+        self.provider = provider
+        self.controller = controller
+        self.task = task
+    }
+
+    func acknowledgeDismiss() {
+        didDismiss = true
+    }
+
+    func finish() async -> AirwallexPaymentResult {
+        if !didDismiss {
+            didDismiss = true
+            await provider.handleControllerDidFinish(controller)
+        }
+        return await task.value
+    }
+}
+
+@MainActor
+private final class SheetGate {
+    private var continuation: CheckedContinuation<Void, Never>?
+    private var isOpen = false
+
+    func open() {
+        if isOpen { return }
+        isOpen = true
+        let continuation = continuation
+        self.continuation = nil
+        continuation?.resume()
+    }
+
+    func wait() async {
+        if isOpen { return }
+        await withCheckedContinuation { continuation in
+            if isOpen {
+                continuation.resume()
+            } else {
+                self.continuation = continuation
+            }
         }
     }
 }

@@ -28,12 +28,17 @@ extension PKPaymentAuthorizationController: PaymentAuthorizationControlling {}
 
 /// Factory for creating `PaymentAuthorizationControlling` instances.
 protocol PaymentAuthorizationControllerFactory {
-    func makeController(paymentRequest: PKPaymentRequest) -> PaymentAuthorizationControlling
+    func makeController(paymentRequest: PKPaymentRequest) -> PaymentAuthorizationControlling?
 }
 
 struct DefaultPaymentAuthorizationControllerFactory: PaymentAuthorizationControllerFactory {
-    func makeController(paymentRequest: PKPaymentRequest) -> PaymentAuthorizationControlling {
-        PKPaymentAuthorizationController(paymentRequest: paymentRequest)
+    func makeController(paymentRequest: PKPaymentRequest) -> PaymentAuthorizationControlling? {
+        /// PKPaymentAuthorizationController's initializer is nonnull,
+        /// so use PKPaymentAuthorizationViewController instead.
+        guard PKPaymentAuthorizationViewController(paymentRequest: paymentRequest) != nil else {
+            return nil
+        }
+        return PKPaymentAuthorizationController(paymentRequest: paymentRequest)
     }
 }
 
@@ -64,6 +69,10 @@ final class ApplePayProvider: PaymentProvider {
     private(set) var paymentState: PaymentState = .notPresented
     
     private var flowContinuation: CheckedContinuation<AirwallexPaymentResult, Never>?
+
+    /// Test-only hook invoked after `startPayment()` has stored its continuation and suspended.
+    /// Tests use it to continue the flow without polling. Production leaves this nil.
+    var onFlowSuspended: (@MainActor () -> Void)?
     
     /// Determines if the provider can handle the given session and payment method
     /// - Parameters:
@@ -120,9 +129,12 @@ final class ApplePayProvider: PaymentProvider {
             return .failure(error)
         }
 
-        /// PKPaymentAuthorizationController's initializer is nonnull,
-        /// so use PKPaymentAuthorizationViewController intead
-        guard PKPaymentAuthorizationViewController(paymentRequest: request) != nil else {
+        debugLog("start apple pay")
+        guard currentController == nil else {
+            assert(false, "startPayment should only be called once; create a new instance of ApplePayProvider every time you present Apple Pay.")
+            return .failure("startPayment should only be called once.".asError())
+        }
+        guard let controller = controllerFactory.makeController(paymentRequest: request) else {
             let error = "Failed to initialize Apple Pay Controller.".asError()
             AnalyticsLogger.log(
                 errorName: "apple_pay_sheet",
@@ -131,12 +143,6 @@ final class ApplePayProvider: PaymentProvider {
             )
             return .failure(error)
         }
-        debugLog("start apple pay")
-        guard currentController == nil else {
-            assert(false, "startPayment should only be called once; create a new instance of ApplePayProvider every time you present Apple Pay.")
-            return .failure("startPayment should only be called once.".asError())
-        }
-        let controller = controllerFactory.makeController(paymentRequest: request)
         controller.delegate = self
         currentController = controller
 
@@ -161,7 +167,11 @@ final class ApplePayProvider: PaymentProvider {
         )
 
         return await withCheckedContinuation { continuation in
-            self.flowContinuation = continuation
+            flowContinuation = continuation
+            guard let onFlowSuspended else { return }
+            Task { @MainActor in
+                onFlowSuspended()
+            }
         }
     }
 

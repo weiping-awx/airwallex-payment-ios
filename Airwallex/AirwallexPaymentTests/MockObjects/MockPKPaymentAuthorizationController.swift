@@ -20,13 +20,15 @@ class MockPaymentAuthorizationController: PaymentAuthorizationControlling {
 class MockPaymentAuthorizationControllerFactory: PaymentAuthorizationControllerFactory {
     var lastController: MockPaymentAuthorizationController?
     var shouldSucceedPresentation = true
+    var shouldCreateController = true
     var lastRequest: PKPaymentRequest?
 
-    func makeController(paymentRequest: PKPaymentRequest) -> PaymentAuthorizationControlling {
+    func makeController(paymentRequest: PKPaymentRequest) -> PaymentAuthorizationControlling? {
+        lastRequest = paymentRequest
+        guard shouldCreateController else { return nil }
         let controller = MockPaymentAuthorizationController()
         controller.shouldSucceedPresentation = shouldSucceedPresentation
         lastController = controller
-        lastRequest = paymentRequest
         return controller
     }
 }
