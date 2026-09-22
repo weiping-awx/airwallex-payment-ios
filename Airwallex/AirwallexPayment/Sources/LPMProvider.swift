@@ -9,6 +9,9 @@
 #if canImport(AirwallexCore)
 import AirwallexCore
 #endif
+#if canImport(AirwallexCoreSwift)
+import AirwallexCoreSwift
+#endif
 import Foundation
 
 class LPMProvider: PaymentProvider {
@@ -22,31 +25,35 @@ class LPMProvider: PaymentProvider {
         }
     }
 
-    func confirmPaymentIntent(with name: String, additionalInfo: [String: String]?) async {
+    init(context: PaymentContext) {
+        super.init(delegate: nil, context: context)
+    }
+
+    func confirmPaymentIntent(with name: String, additionalInfo: [String: String]?) async -> AirwallexPaymentResult {
         let method = AWXPaymentMethod()
         method.type = name
         if let additionalInfo {
             method.additionalParams = additionalInfo
         }
-        await confirmPayment(with: method)
+        return await confirmPayment(with: method)
     }
 
-    func confirmPaymentIntent(with paymentMethod: AWXPaymentMethod) async {
+    func confirmPaymentIntent(with paymentMethod: AWXPaymentMethod) async -> AirwallexPaymentResult {
         await confirmPayment(with: paymentMethod)
     }
 
     let useNewConsentFlow = false
 
-    func confirmPayment(with method: AWXPaymentMethod) async {
+    func confirmPayment(with method: AWXPaymentMethod) async -> AirwallexPaymentResult {
         do {
             try LPMProvider.validate(name: method.type, paymentMethodType: nil, session: session)
             applyFlowMetadata(to: method)
             if let consentOptions = session.paymentConsentOptions {
                 if useNewConsentFlow {
                     let request = try await createConfirmIntentRequest(method: method, consent: nil, consentOptions: consentOptions)
-                    await confirmIntent(request)
+                    return await sendConfirm(request)
                 } else {
-                    try await createAndVerifyConsent(method: method, consentOptions: consentOptions)
+                    return try await createAndVerifyConsent(method: method, consentOptions: consentOptions)
                 }
             } else {
                 let request = try await createConfirmIntentRequest(
@@ -54,21 +61,19 @@ class LPMProvider: PaymentProvider {
                     consent: nil,
                     consentOptions: nil
                 )
-                await confirmIntent(request)
+                return await sendConfirm(request)
             }
         } catch {
-            await MainActor.run {
-                delegate?.provider(self, didCompleteWith: .failure, error: error)
-            }
+            return .failure(error)
         }
     }
 
-    func createAndVerifyConsent(method: AWXPaymentMethod, consentOptions: PaymentConsentOptions) async throws {
+    func createAndVerifyConsent(method: AWXPaymentMethod, consentOptions: PaymentConsentOptions) async throws -> AirwallexPaymentResult {
         let createRequest = AWXCreatePaymentConsentRequest()
         createRequest.customerId = session.customerId
         createRequest.nextTriggerByType = consentOptions.nextTriggeredBy
         createRequest.merchantTriggerReason = consentOptions.merchantTriggerReason
-        let createResponse = try await createConsent(createRequest)
+        let createResponse: AWXCreatePaymentConsentResponse = try await apiClient.sendRequest(createRequest)
 
         let verifyRequest = AWXVerifyPaymentConsentRequest()
         verifyRequest.paymentMethod = method
@@ -76,7 +81,30 @@ class LPMProvider: PaymentProvider {
         verifyRequest.device = AWXDevice.withRiskSessionId()
         verifyRequest.currency = session.currency
         verifyRequest.returnURL = session.returnURL
-        await verifyConsent(verifyRequest)
+        return await sendVerify(verifyRequest)
+    }
+
+    private func sendConfirm(_ request: AWXConfirmPaymentIntentRequest) async -> AirwallexPaymentResult {
+        do {
+            let response: AWXConfirmPaymentIntentResponse = try await apiClient.sendRequest(request)
+            let actionResult = await completeRequest(response, error: nil)
+            return AirwallexPaymentResult(actionResult)
+        } catch {
+            return .failure(error)
+        }
+    }
+
+    private func sendVerify(_ request: AWXVerifyPaymentConsentRequest) async -> AirwallexPaymentResult {
+        do {
+            let response: AWXVerifyPaymentConsentResponse = try await apiClient.sendRequest(request)
+            if !response.initialPaymentIntentId.isEmpty {
+                session.updateInitialPaymentIntentId(response.initialPaymentIntentId)
+            }
+            let actionResult = await completeRequest(response, error: nil)
+            return AirwallexPaymentResult(actionResult)
+        } catch {
+            return .failure(error)
+        }
     }
 }
 

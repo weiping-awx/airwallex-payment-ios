@@ -221,23 +221,21 @@ public extension PaymentSessionHandler {
         logPaymentLaunched(AWXCardKey, extraInfo: [.consentId: consentId])
         return await confirmConsentPayment(withId: consentId, requiresCVC: requiresCVC)
     }
-}
 
-/// expose for low-level API integration
-@objc public extension PaymentSessionHandler {
     /// Initiates a schema-based payment transaction.
-    /// This method processes a payment with schema-based payment methods such as digital wallets or bank transfers.
+    /// The caller owns any loading UI around this await. The result is returned here, including `.inProgress` after a redirect is opened and a consent ID when one was created.
     /// You should collect all information from your user before calling this api
     /// - Parameters:
     ///   - name: The name of the payment method, as defined by the payment platform.
     ///   - additionalInfo: A dictionary containing any additional data required for processing the payment.
-    func startRedirectPayment(with name: String, additionalInfo: [String: String]?) {
+    func startRedirectPayment(with name: String, additionalInfo: [String: String]?) async -> AirwallexPaymentResult {
         logPaymentLaunched(name)
-        Task {
-            await confirmRedirectPayment(with: name, additionalInfo: additionalInfo)
-        }
+        return await confirmRedirectPayment(with: name, additionalInfo: additionalInfo)
     }
-    
+}
+
+/// expose for low-level API integration
+@objc public extension PaymentSessionHandler {
     class func canHandle(methodType: AWXPaymentMethodType, session: Session) -> Bool {
         guard session.transactionMode == methodType.transactionMode,
               !methodType.displayName.isEmpty,
@@ -324,19 +322,12 @@ package extension PaymentSessionHandler {
     /// - Parameters:
     ///   - name: The name of the payment method, as defined by the payment platform.
     ///   - additionalInfo: A dictionary containing any additional data required for processing the payment.
-    func confirmRedirectPayment(with name: String, additionalInfo: [String: String]?) async {
+    func confirmRedirectPayment(with name: String, additionalInfo: [String: String]?) async -> AirwallexPaymentResult {
         calledMethodName = name
-        do {
-            let redirectAction = try await providerFactory.redirectProvider(
-                delegate: self,
-                context: makePaymentContext()
-            )
-            try LPMProvider.validate(name: name, paymentMethodType: methodType, session: session)
-            actionProvider = redirectAction
-            await redirectAction.confirmPaymentIntent(with: name, additionalInfo: additionalInfo)
-        } catch {
-            handleFailure(error)
-        }
+        let redirectAction = providerFactory.redirectProvider(context: makePaymentContext())
+        let result = await redirectAction.confirmPaymentIntent(with: name, additionalInfo: additionalInfo)
+        logPaymentComplete(status: result.status, error: result.error)
+        return result
     }
     
     /// Initiates a schema-based payment transaction.
@@ -344,19 +335,12 @@ package extension PaymentSessionHandler {
     /// You should collect all information from your user before calling this api
     /// - Parameters:
     ///   - paymentMethod: The payment method details, pre-validated with all required information.
-    func confirmRedirectPayment(with paymentMethod: AWXPaymentMethod) async {
+    func confirmRedirectPayment(with paymentMethod: AWXPaymentMethod) async -> AirwallexPaymentResult {
         calledMethodName = paymentMethod.type
-        do {
-            let redirectAction = try await providerFactory.redirectProvider(
-                delegate: self,
-                context: makePaymentContext()
-            )
-            try LPMProvider.validate(name: paymentMethod.type, paymentMethodType: methodType, session: session)
-            actionProvider = redirectAction
-            await redirectAction.confirmPaymentIntent(with: paymentMethod)
-        } catch {
-            handleFailure(error)
-        }
+        let redirectAction = providerFactory.redirectProvider(context: makePaymentContext())
+        let result = await redirectAction.confirmPaymentIntent(with: paymentMethod)
+        logPaymentComplete(status: result.status, error: result.error)
+        return result
     }
     
     func handleFailure(_ error: Error) {

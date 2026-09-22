@@ -176,10 +176,11 @@ private extension APIIntegrationDemoViewController {
             do {
                 let session = try await createPaymentSession()
                 paymentSessionHandler = PaymentSessionHandler(session: session, viewController: self)
-                paymentSessionHandler?.startRedirectPayment(
+                let result = await paymentSessionHandler?.startRedirectPayment(
                     with: "alipayhk",
                     additionalInfo: nil
                 )
+                present(result)
             } catch {
                 showAlert(message: error.localizedDescription)
             }

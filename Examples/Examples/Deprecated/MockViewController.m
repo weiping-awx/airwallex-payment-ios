@@ -50,8 +50,7 @@
 
     PaymentSessionHandler *handler = [[PaymentSessionHandler alloc] initWithSession:session viewController:self paymentResultDelegate:self methodType:nil];
     handler = [[PaymentSessionHandler alloc] initWithSession:session viewController:self methodType:nil];
-    // startApplePay, startCardPayment, and startConsentPayment are Swift-only (async).
-    [handler startRedirectPaymentWith:@"paypal" additionalInfo:@{}];
+    // startApplePay, startCardPayment, startConsentPayment, and startRedirectPayment are Swift-only (async).
 
     do {
         Session *session = [[Session alloc] initWithPaymentIntentProvider:self

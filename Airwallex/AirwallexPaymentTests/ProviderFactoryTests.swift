@@ -102,15 +102,14 @@ class ProviderFactoryTests: XCTestCase {
     
     // MARK: - Redirect Provider Tests
     
-    func testRedirectProviderWithUnifiedSession() async throws {
+    func testRedirectProviderWithUnifiedSession() {
         // Configure for redirect payment
         mockMethodType.name = "paypal"
         mockMethodType.resources = AWXResources()
         mockMethodType.resources.hasSchema = true
         
         // Get provider
-        let provider = try await factory.redirectProvider(
-            delegate: mockDelegate,
+        let provider = factory.redirectProvider(
             context: PaymentContext(session: mockSession, hostViewController: nil)
         )
         
@@ -119,7 +118,7 @@ class ProviderFactoryTests: XCTestCase {
     
     // MARK: - Edge Cases
     
-    func testProviderFactoryWithNilMethodType() async throws {
+    func testProviderFactoryWithNilMethodType() {
         // Test with nil method type
         
         // Apple Pay Provider
@@ -135,14 +134,13 @@ class ProviderFactoryTests: XCTestCase {
         XCTAssertNotNil(cardProvider)
         
         // Redirect Provider
-        let redirectProvider = try await factory.redirectProvider(
-            delegate: mockDelegate,
+        let redirectProvider = factory.redirectProvider(
             context: PaymentContext(session: mockSession, hostViewController: nil)
         )
         XCTAssertNotNil(redirectProvider)
     }
     
-    func testProviderFactoryWithRecurringSession() async throws {
+    func testProviderFactoryWithRecurringSession() {
         // Setup recurring session
         let consentOptions = PaymentConsentOptions(nextTriggeredBy: .merchantType)
         mockSession = Session(
@@ -170,8 +168,7 @@ class ProviderFactoryTests: XCTestCase {
         
         // Redirect Provider
         mockMethodType.name = "paypal"
-        let redirectProvider = try await factory.redirectProvider(
-            delegate: mockDelegate,
+        let redirectProvider = factory.redirectProvider(
             context: PaymentContext(session: mockSession, hostViewController: nil)
         )
         XCTAssertTrue(redirectProvider is LPMProvider)

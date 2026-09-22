@@ -21,8 +21,7 @@ protocol ProviderFactoryProtocol {
 
     func cardProvider(context: PaymentContext) -> CardProviderProtocol
 
-    func redirectProvider(delegate: any PaymentProviderDelegate,
-                          context: PaymentContext) async throws -> RedirectProviderProtocol
+    func redirectProvider(context: PaymentContext) -> RedirectProviderProtocol
 }
 
 final class ProviderFactory: ProviderFactoryProtocol {
@@ -36,12 +35,8 @@ final class ProviderFactory: ProviderFactoryProtocol {
         CardProvider(context: context)
     }
 
-    func redirectProvider(delegate: any PaymentProviderDelegate,
-                          context: PaymentContext) async throws -> RedirectProviderProtocol {
-        LPMProvider(
-            delegate: delegate,
-            context: context
-        )
+    func redirectProvider(context: PaymentContext) -> RedirectProviderProtocol {
+        LPMProvider(context: context)
     }
 }
 
@@ -64,9 +59,9 @@ protocol CardProviderProtocol: PaymentProvider {
 extension CardProvider: CardProviderProtocol {}
 
 protocol RedirectProviderProtocol: PaymentProvider {
-    func confirmPaymentIntent(with name: String, additionalInfo: [String: String]?) async
+    func confirmPaymentIntent(with name: String, additionalInfo: [String: String]?) async -> AirwallexPaymentResult
 
-    func confirmPaymentIntent(with paymentMethod: AWXPaymentMethod) async
+    func confirmPaymentIntent(with paymentMethod: AWXPaymentMethod) async -> AirwallexPaymentResult
 }
 
 extension LPMProvider: RedirectProviderProtocol {}

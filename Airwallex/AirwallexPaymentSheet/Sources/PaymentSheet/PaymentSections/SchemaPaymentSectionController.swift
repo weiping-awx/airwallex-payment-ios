@@ -377,16 +377,14 @@ private extension SchemaPaymentSectionController {
     }
 
     func confirmRedirectPayment(paymentMethod: AWXPaymentMethod) {
-        paymentSessionHandler = paymentUIContext.paymentSessionHandlerFactory.createHandler(
+        let handler = paymentUIContext.paymentSessionHandlerFactory.createHandler(
             session: session,
             methodType: methodProvider.method(named: name),
             paymentUIContext: paymentUIContext
         )
-        prepareForEmbeddedCheckout(paymentMethod: name, handler: paymentSessionHandler)
-        Task { [weak self] in
-            guard let self else { return }
-            await paymentSessionHandler?.confirmRedirectPayment(with: paymentMethod)
-            debugLog("Start payment. Intent ID: \(session.paymentIntentId ?? "")")
+        paymentSessionHandler = handler
+        confirmPayment(method: name) {
+            await handler.confirmRedirectPayment(with: paymentMethod)
         }
     }
 

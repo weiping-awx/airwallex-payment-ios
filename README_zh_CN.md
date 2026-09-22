@@ -604,18 +604,27 @@ let result = await paymentSessionHandler.startApplePay()
 > [!IMPORTANT]
 > 请在 `additionalInfo` 中提供 `/api/v1/pa/config/payment_method_types/${payment method name}` 中的全部必填字段。
 ```swift
-paymentSessionHandler.startRedirectPayment(
+let result = await paymentSessionHandler.startRedirectPayment(
     with: "payment method name",
     additionalInfo: "all required information"
 )
+// .inProgress 表示已跳转，由用户继续完成支付。
+// 创建了 consent 时，result.paymentConsentId 会有值。
 ```
 
 #### 处理支付结果
 
-卡支付和 Apple Pay 直接返回 `AirwallexPaymentResult`。如果创建了 consent，从 `.success` 的 `paymentConsentId` 读取。跳转支付仍然通过 `AWXPaymentResultDelegate` 回调。
+卡支付、Apple Pay 和跳转支付都直接返回 `AirwallexPaymentResult`。如果创建了 consent，从 `.success` 的 `paymentConsentId` 读取。`.inProgress` 表示已发起跳转或钱包交接。
 ```swift
-func paymentViewController(_ controller: UIViewController?, didCompleteWith status: AirwallexPaymentStatus, error: Error?) {
-    // call back for status success/in progress/ failure / cancel
+switch result {
+case .success:
+    break
+case .inProgress:
+    break
+case .cancel:
+    break
+case .failure(let error):
+    break
 }
 ```
 

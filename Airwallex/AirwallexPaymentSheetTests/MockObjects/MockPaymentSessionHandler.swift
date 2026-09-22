@@ -35,6 +35,7 @@ class MockPaymentSessionHandler: PaymentSessionHandlerProtocol {
 
     var confirmRedirectPaymentCalled = false
     var confirmRedirectPaymentMethod: AWXPaymentMethod?
+    var redirectPaymentResult: AirwallexPaymentResult = .success(paymentConsentId: nil)
 
     // MARK: - Protocol Methods
 
@@ -57,9 +58,10 @@ class MockPaymentSessionHandler: PaymentSessionHandlerProtocol {
         return .success(paymentConsentId: nil)
     }
 
-    func confirmRedirectPayment(with paymentMethod: AWXPaymentMethod) async {
+    func confirmRedirectPayment(with paymentMethod: AWXPaymentMethod) async -> AirwallexPaymentResult {
         confirmRedirectPaymentCalled = true
         confirmRedirectPaymentMethod = paymentMethod
+        return redirectPaymentResult
     }
 
     // MARK: - Reset
@@ -77,6 +79,7 @@ class MockPaymentSessionHandler: PaymentSessionHandlerProtocol {
         confirmApplePayCalled = false
         confirmRedirectPaymentCalled = false
         confirmRedirectPaymentMethod = nil
+        redirectPaymentResult = .success(paymentConsentId: nil)
     }
 }
 

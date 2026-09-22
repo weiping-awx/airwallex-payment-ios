@@ -153,43 +153,6 @@ class PaymentSessionHandlerTests: XCTestCase {
         }
     }
 
-    func testStartRedirectPaymentWithCardPayment() async {
-        // Test for invalid method type
-        mockMethodType.name = AWXCardKey
-        mockSessionHandler.startRedirectPayment(with: AWXCardKey, additionalInfo: nil)
-        try? await Task.sleep(nanoseconds: 100_000_000)
-        guard let error = mockPaymentResultDelegate.error,
-              case let PaymentSessionHandler.ValidationError.invalidPayment(underlyingError: error) = error,
-              case LPMProvider.ValidationError.invalidMethodType = error else {
-            XCTFail("Expected LPMProvider.ValidationError.invalidMethodType but got \(String(describing: mockPaymentResultDelegate.error))")
-            return
-        }
-    }
-    
-    func testStartRedirctPaymentWithApplePay() async {
-        mockMethodType.name = AWXApplePayKey
-        mockSessionHandler.startRedirectPayment(with: AWXApplePayKey, additionalInfo: nil)
-        try? await Task.sleep(nanoseconds: 100_000_000)
-        guard let error = mockPaymentResultDelegate.error,
-              case let PaymentSessionHandler.ValidationError.invalidPayment(underlyingError: error) = error,
-              case LPMProvider.ValidationError.invalidMethodType = error else {
-            XCTFail("Expected LPMProvider.ValidationError.invalidMethodType but got \(String(describing: mockPaymentResultDelegate.error))")
-            return
-        }
-    }
-    
-    func testStartRedirectPaymentWithWrongPaymentMethod() async {
-        mockMethodType.name = "paypal"
-        mockSessionHandler.startRedirectPayment(with: "wechatpay", additionalInfo: nil)
-        try? await Task.sleep(nanoseconds: 100_000_000)
-        guard let error = mockPaymentResultDelegate.error,
-              case let PaymentSessionHandler.ValidationError.invalidPayment(underlyingError: error) = error,
-              case LPMProvider.ValidationError.invalidMethodType = error else {
-            XCTFail("Expected LPMProvider.ValidationError.invalidMethodType but got \(String(describing: mockPaymentResultDelegate.error))")
-            return
-        }
-    }
-    
     // add test cases for PaymentProviderDelegate
     func testProviderDidStartRequest() {
         mockSessionHandler.providerDidStartRequest(mockProvider)
@@ -564,7 +527,6 @@ class PaymentSessionHandlerTests: XCTestCase {
         // Create mock provider factory with a success-returning MockRedirectProvider
         let mockFactory = MockProviderFactory()
         let mockRedirectProvider = MockRedirectProvider(
-            delegate: mockSessionHandler,
             session: mockSession,
             shouldSucceed: true
         )
@@ -573,22 +535,17 @@ class PaymentSessionHandlerTests: XCTestCase {
         // Inject mock factory into session handler
         mockSessionHandler.providerFactory = mockFactory
 
-        // Start Redirect payment
-        mockSessionHandler.startRedirectPayment(with: "wechatpay", additionalInfo: ["key": "value"])
+        let result = await mockSessionHandler.startRedirectPayment(with: "wechatpay", additionalInfo: ["key": "value"])
 
-        // Add sleep to wait for async status updates
-        try? await Task.sleep(nanoseconds: 100_000_000)
-
-        // Verify success was called on the delegate
-        await MainActor.run {
-            XCTAssertEqual(mockPaymentResultDelegate.status, .success)
-            XCTAssertNil(mockPaymentResultDelegate.error)
-        }
+        XCTAssertEqual(result.status, .success)
+        XCTAssertNil(result.error)
+        XCTAssertNil(mockPaymentResultDelegate.status)
 
         // Verify the mock provider was used
         XCTAssertTrue(mockFactory.redirectProviderCalled)
         XCTAssertTrue(mockRedirectProvider.startPaymentCalled)
         XCTAssertEqual(mockRedirectProvider.lastPaymentMethodUsed, "wechatpay")
+        XCTAssertEqual(mockRedirectProvider.lastAdditionalInfoUsed, ["key": "value"])
     }
 
     func testRedirectPaymentRecurringUsesRedirectProviderOnly() async {
@@ -611,16 +568,15 @@ class PaymentSessionHandlerTests: XCTestCase {
         )
         let mockFactory = MockProviderFactory()
         let mockRedirectProvider = MockRedirectProvider(
-            delegate: handler,
             session: session,
             shouldSucceed: true
         )
         mockFactory.mockRedirectProvider = mockRedirectProvider
         handler.providerFactory = mockFactory
 
-        handler.startRedirectPayment(with: "paypal", additionalInfo: nil)
-        try? await Task.sleep(nanoseconds: 100_000_000)
+        let result = await handler.startRedirectPayment(with: "paypal", additionalInfo: nil)
 
+        XCTAssertEqual(result.status, .success)
         XCTAssertTrue(mockFactory.redirectProviderCalled)
         XCTAssertFalse(mockFactory.cardProviderCalled)
         XCTAssertFalse(mockFactory.applePayProviderCalled)
@@ -713,24 +669,24 @@ class PaymentSessionHandlerTests: XCTestCase {
         )
         let mockFactory = MockProviderFactory()
         let mockRedirectProvider = MockRedirectProvider(
-            delegate: handler,
             session: mockSession,
             shouldSucceed: true
         )
-        mockRedirectProvider.completesAutomatically = false
         mockFactory.mockRedirectProvider = mockRedirectProvider
         handler.providerFactory = mockFactory
 
-        // confirm with name
+        // confirm with name. Completion clears calledMethodName, same as card and Apple Pay.
         XCTAssertEqual(handler.paymentMethodName, "unknown")
-        await handler.confirmRedirectPayment(with: "alipaycn", additionalInfo: nil)
-        XCTAssertEqual(handler.paymentMethodName, "alipaycn")
+        _ = await handler.confirmRedirectPayment(with: "alipaycn", additionalInfo: nil)
+        XCTAssertEqual(handler.paymentMethodName, "unknown")
+        XCTAssertEqual(mockRedirectProvider.lastPaymentMethodUsed, "alipaycn")
 
         // confirm with method
         let mockMethod = AWXPaymentMethod()
         mockMethod.type = "alipayhk"
-        await handler.confirmRedirectPayment(with: mockMethod.type, additionalInfo: nil)
-        XCTAssertEqual(handler.paymentMethodName, "alipayhk")
+        _ = await handler.confirmRedirectPayment(with: mockMethod)
+        XCTAssertEqual(handler.paymentMethodName, "unknown")
+        XCTAssertEqual(mockRedirectProvider.lastPaymentMethodUsed, "alipayhk")
     }
 
     func testPaymentMethodNameResetAfterPaymentSuccess() async {

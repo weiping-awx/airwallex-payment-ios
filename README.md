@@ -603,18 +603,27 @@ let result = await paymentSessionHandler.startApplePay()
 > [!IMPORTANT]
 > Include every required field from `/api/v1/pa/config/payment_method_types/${payment method name}` in `additionalInfo`.
 ```swift
-paymentSessionHandler.startRedirectPayment(
+let result = await paymentSessionHandler.startRedirectPayment(
     with: "payment method name",
     additionalInfo: "all required information"
 )
+// .inProgress means the shopper was sent to complete the payment.
+// result.paymentConsentId is set when a consent was created.
 ```
 
 #### Handle Payment Result
 
-Card and Apple Pay return `AirwallexPaymentResult`. Read `result.paymentConsentId` on `.success` when a consent was created. Redirect payments still report through `AWXPaymentResultDelegate`:
+Card, Apple Pay, and redirect payments return `AirwallexPaymentResult`. Read `result.paymentConsentId` on `.success` when a consent was created. `.inProgress` means a redirect or wallet handoff has started.
 ```swift
-func paymentViewController(_ controller: UIViewController?, didCompleteWith status: AirwallexPaymentStatus, error: Error?) {
-    // call back for status success/in progress/ failure / cancel
+switch result {
+case .success:
+    break
+case .inProgress:
+    break
+case .cancel:
+    break
+case .failure(let error):
+    break
 }
 ```
 

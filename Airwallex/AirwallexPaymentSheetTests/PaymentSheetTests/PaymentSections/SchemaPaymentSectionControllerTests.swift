@@ -195,9 +195,11 @@ class SchemaPaymentSectionControllerTests: BasePaymentSectionControllerTests {
         XCTAssertEqual(mockFactory.mockHandler.confirmRedirectPaymentMethod?.type, "online_banking")
     }
 
-    func testCheckout_Embedded_SetsShowIndicatorFalse() async {
+    func testCheckout_ForwardsResultToDelegate() async {
         let mockFactory = mockSectionProvider.configureMockHandlerFactory()
-        mockSectionProvider.simulateEmbeddedMode()
+        mockFactory.mockHandler.redirectPaymentResult = .success(paymentConsentId: "cst_sheet")
+        let resultDelegate = MockPaymentResultDelegate()
+        mockSectionProvider.paymentUIContext.delegate = resultDelegate
         mockManager.performUpdates()
         mockViewController.view.layoutIfNeeded()
 
@@ -211,11 +213,12 @@ class SchemaPaymentSectionControllerTests: BasePaymentSectionControllerTests {
         }
 
         checkoutCell.viewModel?.checkoutAction()
+        await waitUntilTrue { resultDelegate.status == .success }
 
-        // Wait for async task to complete
-        try? await Task.sleep(nanoseconds: 100_000_000)
-
-        XCTAssertFalse(mockFactory.mockHandler.showIndicator)
+        XCTAssertEqual(resultDelegate.status, .success)
+        XCTAssertEqual(resultDelegate.consentId, "cst_sheet")
+        XCTAssertNil(resultDelegate.error)
+        XCTAssertTrue(mockFactory.mockHandler.confirmRedirectPaymentCalled)
     }
 
     func testCheckout_Embedded_InvalidInput_NotifiesDelegateOfValidationFailure() async {
@@ -246,26 +249,15 @@ class SchemaPaymentSectionControllerTests: BasePaymentSectionControllerTests {
         XCTAssertNotNil(mockDelegate.validationFailedView)
     }
 
-    func testCheckout_NonEmbedded_KeepsShowIndicatorTrue() async {
-        let mockFactory = mockSectionProvider.configureMockHandlerFactory()
-        mockManager.performUpdates()
-        mockViewController.view.layoutIfNeeded()
-
-        guard let sectionController = getSchemaPaymentSectionController() else { return }
-        try? await Task.sleep(nanoseconds: 500_000_000)
-        mockViewController.view.layoutIfNeeded()
-
-        guard let checkoutCell = sectionController.context.cellForItem(sectionController.sectionItem(.checkoutButton)) as? CheckoutButtonCell else {
-            XCTFail()
-            return
+    private func waitUntilTrue(
+        timeout: TimeInterval = 1,
+        _ condition: @escaping () -> Bool
+    ) async {
+        let deadline = Date().addingTimeInterval(timeout)
+        while !condition(), Date() < deadline {
+            await Task.yield()
+            try? await Task.sleep(nanoseconds: 10_000_000)
         }
-
-        checkoutCell.viewModel?.checkoutAction()
-
-        // Wait for async task to complete
-        try? await Task.sleep(nanoseconds: 100_000_000)
-
-        XCTAssertTrue(mockFactory.mockHandler.showIndicator)
     }
 }
 

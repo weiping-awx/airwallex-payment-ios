@@ -11,7 +11,6 @@ import AirwallexCore
 import AirwallexCoreSwift
 #endif
 @testable import AirwallexPayment
-import UIKit
 import XCTest
 
 class LPMProviderTests: XCTestCase {
@@ -19,7 +18,6 @@ class LPMProviderTests: XCTestCase {
     private var mockPaymentIntent: AWXPaymentIntent!
     private var mockSession: Session!
     private var mockApiClient: AWXAPIClient!
-    private var mockDelegate: MockProviderDelegate!
     private var mockMethodType: AWXPaymentMethodType!
 
     override func setUp() {
@@ -45,8 +43,6 @@ class LPMProviderTests: XCTestCase {
         clientConfiguration.sessionConfiguration = sessionConfiguration
         mockApiClient = AWXAPIClient(configuration: clientConfiguration)
 
-        mockDelegate = MockProviderDelegate()
-
         mockMethodType = AWXPaymentMethodType()
         mockMethodType.name = "paypal"
         mockMethodType.resources = AWXResources()
@@ -58,7 +54,6 @@ class LPMProviderTests: XCTestCase {
         mockPaymentIntent = nil
         mockSession = nil
         mockApiClient = nil
-        mockDelegate = nil
         mockMethodType = nil
         MockURLProtocol.resetMockResponses()
     }
@@ -134,14 +129,10 @@ class LPMProviderTests: XCTestCase {
         let provider = makeProvider()
         MockURLProtocol.mockSuccess()
 
-        await provider.confirmPaymentIntent(with: "paypal", additionalInfo: ["shopper_name": "John"])
+        let result = await provider.confirmPaymentIntent(with: "paypal", additionalInfo: ["shopper_name": "John"])
 
-        await MainActor.run {
-            XCTAssertEqual(mockDelegate.didStartRequest, 2)
-            XCTAssertEqual(mockDelegate.didEndRequest, 2)
-            XCTAssertEqual(mockDelegate.completionStatus, .success)
-            XCTAssertNil(mockDelegate.completionError)
-        }
+        XCTAssertEqual(result.status, .success)
+        XCTAssertNil(result.error)
         XCTAssertEqual(MockURLProtocol.lastRequest?.url?.path, "/api/v1/pa/payment_intents/test_intent_id/confirm")
     }
 
@@ -151,11 +142,9 @@ class LPMProviderTests: XCTestCase {
 
         let method = AWXPaymentMethod()
         method.type = "paypal"
-        await provider.confirmPaymentIntent(with: method)
+        let result = await provider.confirmPaymentIntent(with: method)
 
-        await MainActor.run {
-            XCTAssertEqual(mockDelegate.completionStatus, .success)
-        }
+        XCTAssertEqual(result.status, .success)
         XCTAssertEqual(MockURLProtocol.lastRequest?.url?.path, "/api/v1/pa/payment_intents/test_intent_id/confirm")
     }
 
@@ -163,12 +152,10 @@ class LPMProviderTests: XCTestCase {
         let provider = makeProvider()
         MockURLProtocol.mockFailure()
 
-        await provider.confirmPaymentIntent(with: "paypal", additionalInfo: nil)
+        let result = await provider.confirmPaymentIntent(with: "paypal", additionalInfo: nil)
 
-        await MainActor.run {
-            XCTAssertEqual(mockDelegate.completionStatus, .failure)
-            XCTAssertNotNil(mockDelegate.completionError)
-        }
+        XCTAssertEqual(result.status, .failure)
+        XCTAssertNotNil(result.error)
     }
 
     // MARK: - Recurring create-then-verify
@@ -204,14 +191,14 @@ class LPMProviderTests: XCTestCase {
             )
         ]
 
-        await provider.confirmPaymentIntent(with: "paypal", additionalInfo: nil)
+        let result = await provider.confirmPaymentIntent(with: "paypal", additionalInfo: nil)
 
-        await MainActor.run {
-            XCTAssertEqual(mockDelegate.completionStatus, .success)
-            XCTAssertEqual(mockDelegate.paymentConsentId, "cst_123")
-            XCTAssertEqual(mockDelegate.paymentIntentId, "int_verify")
-            XCTAssertNil(mockDelegate.completionError)
+        guard case .success(let consentId) = result else {
+            XCTFail("Expected success, got \(result)")
+            return
         }
+        XCTAssertEqual(consentId, "cst_123")
+        XCTAssertEqual(initialPaymentIntentId(of: provider.session), "int_verify")
         XCTAssertEqual(MockURLProtocol.lastRequest?.url?.path, "/api/v1/pa/payment_consents/cst_123/verify")
     }
 
@@ -225,13 +212,11 @@ class LPMProviderTests: XCTestCase {
         let provider = makeProvider()
         MockURLProtocol.mockFailure()
 
-        await provider.confirmPaymentIntent(with: "paypal", additionalInfo: nil)
+        let result = await provider.confirmPaymentIntent(with: "paypal", additionalInfo: nil)
 
-        await MainActor.run {
-            XCTAssertEqual(mockDelegate.completionStatus, .failure)
-            XCTAssertNotNil(mockDelegate.completionError)
-            XCTAssertNil(mockDelegate.paymentConsentId)
-        }
+        XCTAssertEqual(result.status, .failure)
+        XCTAssertNotNil(result.error)
+        XCTAssertNil(result.paymentConsentId)
         XCTAssertEqual(MockURLProtocol.lastRequest?.url?.path, "/api/v1/pa/payment_consents/create")
     }
 
@@ -239,9 +224,12 @@ class LPMProviderTests: XCTestCase {
 
     private func makeProvider() -> LPMProvider {
         LPMProvider(
-            delegate: mockDelegate,
             context: PaymentContext(session: mockSession, hostViewController: nil, apiClient: mockApiClient)
         )
+    }
+
+    private func initialPaymentIntentId(of session: Session) -> String? {
+        Mirror(reflecting: session).children.first { $0.label == "initialPaymentIntentId" }?.value as? String
     }
 
     private func jsonData(_ object: [String: Any]) -> Data {

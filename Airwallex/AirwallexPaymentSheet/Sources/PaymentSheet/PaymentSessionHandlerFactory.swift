@@ -35,7 +35,7 @@ protocol PaymentSessionHandlerProtocol: AnyObject {
 
     /// Initiates a schema-based redirect payment.
     /// - Parameter paymentMethod: The payment method with all required information.
-    func confirmRedirectPayment(with paymentMethod: AWXPaymentMethod) async
+    func confirmRedirectPayment(with paymentMethod: AWXPaymentMethod) async -> AirwallexPaymentResult
 }
 
 // MARK: - PaymentSessionHandler Conformance

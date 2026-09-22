@@ -44,18 +44,14 @@ class MockProviderFactory: ProviderFactoryProtocol {
         return MockCardProvider(session: context.session as! Session)
     }
 
-    func redirectProvider(delegate: any PaymentProviderDelegate,
-                          context: PaymentContext) async throws -> RedirectProviderProtocol {
+    func redirectProvider(context: PaymentContext) -> RedirectProviderProtocol {
         redirectProviderCalled = true
 
         if let mockProvider = mockRedirectProvider {
             return mockProvider
         }
 
-        return MockRedirectProvider(
-            delegate: delegate,
-            session: context.session as! Session
-        )
+        return MockRedirectProvider(session: context.session as! Session)
     }
 
     func reset() {
