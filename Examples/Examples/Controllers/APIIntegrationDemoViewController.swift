@@ -129,11 +129,12 @@ private extension APIIntegrationDemoViewController {
                 let card = try await confirmCardInfo(testCard)
                 let session = try await createPaymentSession(force3DS: force3DS)
                 paymentSessionHandler = PaymentSessionHandler(session: session, viewController: self)
-                paymentSessionHandler?.startCardPayment(
+                let result = await paymentSessionHandler?.startCardPayment(
                     with: card,
                     billing: DemoDataSource.shippingAddress,
                     saveCard: saveCard
                 )
+                present(result)
             } catch {
                 showAlert(message: error.localizedDescription)
             }
@@ -148,20 +149,24 @@ private extension APIIntegrationDemoViewController {
                 let session = try await createPaymentSession()
                 paymentSessionHandler = PaymentSessionHandler(session: session, viewController: self)
                 let result = await paymentSessionHandler?.startApplePay()
-                switch result {
-                case .success:
-                    showAlert(message: "Your payment has been charged", title: "Payment successful")
-                case .cancel:
-                    showAlert(message: "Your payment has been cancelled", title: "Payment cancelled")
-                case .failure(let error):
-                    showAlert(message: error.localizedDescription, title: "Payment failed")
-                case .inProgress, .none:
-                    break
-                }
+                present(result)
             } catch {
                 showAlert(message: error.localizedDescription)
             }
             stopLoading()
+        }
+    }
+
+    func present(_ result: AirwallexPaymentResult?) {
+        switch result {
+        case .success:
+            showAlert(message: "Your payment has been charged", title: "Payment successful")
+        case .cancel:
+            showAlert(message: "Your payment has been cancelled", title: "Payment cancelled")
+        case .failure(let error):
+            showAlert(message: error.localizedDescription, title: "Payment failed")
+        case .inProgress, .none:
+            break
         }
     }
 

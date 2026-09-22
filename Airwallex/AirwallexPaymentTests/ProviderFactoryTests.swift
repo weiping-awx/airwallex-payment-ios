@@ -93,7 +93,6 @@ class ProviderFactoryTests: XCTestCase {
         
         // Get provider
         let provider = factory.cardProvider(
-            delegate: mockDelegate,
             context: PaymentContext(session: mockSession, hostViewController: nil)
         )
         
@@ -131,7 +130,6 @@ class ProviderFactoryTests: XCTestCase {
         
         // Card Provider
         let cardProvider = factory.cardProvider(
-            delegate: mockDelegate,
             context: PaymentContext(session: mockSession, hostViewController: nil)
         )
         XCTAssertNotNil(cardProvider)
@@ -166,7 +164,6 @@ class ProviderFactoryTests: XCTestCase {
         // Card Provider
         mockMethodType.name = AWXCardKey
         let cardProvider = factory.cardProvider(
-            delegate: mockDelegate,
             context: PaymentContext(session: mockSession, hostViewController: nil)
         )
         XCTAssertTrue(cardProvider is CardProvider)

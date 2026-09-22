@@ -401,17 +401,19 @@ private extension NewCardPaymentSectionController {
     }
 
     func confirmCardPayment(card: AWXCard, billing: AWXPlaceDetails) {
-        paymentSessionHandler = paymentUIContext.paymentSessionHandlerFactory.createHandler(
+        let handler = paymentUIContext.paymentSessionHandlerFactory.createHandler(
             session: session,
             methodType: methodType,
             paymentUIContext: paymentUIContext
         )
-        prepareForEmbeddedCheckout(paymentMethod: AWXCardKey, handler: paymentSessionHandler)
-        paymentSessionHandler?.confirmCardPayment(
-            with: card,
-            billing: billing,
-            saveCard: shouldSaveCard
-        )
+        paymentSessionHandler = handler
+        confirmPayment(method: AWXCardKey) {
+            await handler.confirmCardPayment(
+                with: card,
+                billing: billing,
+                saveCard: self.shouldSaveCard
+            )
+        }
     }
     
     func createBillingInfo() -> AWXPlaceDetails {

@@ -48,15 +48,9 @@
     [AWXUIContext launchCardPaymentFrom:self session:session paymentResultDelegate:self supportedBrands:@[] launchStyle:LaunchStylePush];
     [AWXUIContext launchPaymentWithName:@"foo" from:self session:session paymentResultDelegate:self supportedBrands:@[] launchStyle:LaunchStylePresent];
 
-    AWXCard *card = [[AWXCard alloc] init];
-    AWXPlaceDetails *billing = [AWXPlaceDetails new];
-    AWXPaymentConsent *consent = [AWXPaymentConsent new];
     PaymentSessionHandler *handler = [[PaymentSessionHandler alloc] initWithSession:session viewController:self paymentResultDelegate:self methodType:nil];
     handler = [[PaymentSessionHandler alloc] initWithSession:session viewController:self methodType:nil];
-    // startApplePay is Swift-only (async) and is not available from Objective-C.
-    [handler startCardPaymentWith:card billing:billing saveCard:false];
-    [handler startConsentPaymentWith:consent];
-    [handler startConsentPaymentWithId:@"id"];
+    // startApplePay, startCardPayment, and startConsentPayment are Swift-only (async).
     [handler startRedirectPaymentWith:@"paypal" additionalInfo:@{}];
 
     do {

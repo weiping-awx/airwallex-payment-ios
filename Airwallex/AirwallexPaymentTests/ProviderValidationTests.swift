@@ -118,15 +118,32 @@ class ProviderValidationTests: XCTestCase {
     
     func testCardProviderValidateWithCard() {
         mockMethodType.name = AWXCardKey
-        
-        // Test valid card and billing
-        XCTAssertNoThrow(try CardProvider.validate(card: mockValidCard, billing: mockValidBilling, paymentMethodType: mockMethodType, session: mockSession))
-        
-        // Test invalid method type
+
+        XCTAssertNoThrow(try CardProvider.validate(card: mockValidCard, billing: mockValidBilling, session: mockSession))
+    }
+
+    func testCardProviderValidateMethodTypeAndSession() {
         mockMethodType.name = AWXApplePayKey
-        XCTAssertThrowsError(try CardProvider.validate(card: mockValidCard, billing: mockValidBilling, paymentMethodType: mockMethodType, session: mockSession)) { error in
+        XCTAssertThrowsError(try CardProvider.validateMethodTypeAndSession(paymentMethodType: mockMethodType, session: mockSession)) { error in
             guard case CardProvider.ValidationError.invalidMethodType(_) = error else {
                 XCTFail("Expected CardProvider.ValidationError.invalidMethodType, but got \(error)")
+                return
+            }
+        }
+
+        mockMethodType.name = AWXCardKey
+        mockMethodType.cardSchemes = []
+        XCTAssertThrowsError(try CardProvider.validateMethodTypeAndSession(paymentMethodType: mockMethodType, session: mockSession)) { error in
+            guard case CardProvider.ValidationError.invalidCardSchemes(_) = error else {
+                XCTFail("Expected CardProvider.ValidationError.invalidCardSchemes, but got \(error)")
+                return
+            }
+        }
+
+        mockMethodType.cardSchemes = [AWXCardScheme(name: "unknown")]
+        XCTAssertThrowsError(try CardProvider.validateMethodTypeAndSession(paymentMethodType: mockMethodType, session: mockSession)) { error in
+            guard case CardProvider.ValidationError.invalidCardSchemes(_) = error else {
+                XCTFail("Expected CardProvider.ValidationError.invalidCardSchemes, but got \(error)")
                 return
             }
         }
@@ -135,7 +152,7 @@ class ProviderValidationTests: XCTestCase {
     func testCardProviderValidationWithInvalidCardNubmer() {
         // Test invalid card number
         mockValidCard.number = "123"
-        XCTAssertThrowsError(try CardProvider.validate(card: mockValidCard, billing: mockValidBilling, paymentMethodType: mockMethodType, session: mockSession)) { error in
+        XCTAssertThrowsError(try CardProvider.validate(card: mockValidCard, billing: mockValidBilling, session: mockSession)) { error in
             guard case CardProvider.ValidationError.invalidCardInfo(_) = error else {
                 XCTFail("Expected CardProvider.ValidationError.invalidCardInfo, but got \(error)")
                 return
@@ -146,7 +163,7 @@ class ProviderValidationTests: XCTestCase {
     func testCardProviderValidationWithInvalidCVC() {
         // Test invalid card cvc
         mockValidCard.cvc = "1111"
-        XCTAssertThrowsError(try CardProvider.validate(card: mockValidCard, billing: mockValidBilling, paymentMethodType: mockMethodType, session: mockSession)) { error in
+        XCTAssertThrowsError(try CardProvider.validate(card: mockValidCard, billing: mockValidBilling, session: mockSession)) { error in
             guard case CardProvider.ValidationError.invalidCardInfo(_) = error else {
                 XCTFail("Expected CardProvider.ValidationError.invalidCardInfo, but got \(error)")
                 return
@@ -156,7 +173,7 @@ class ProviderValidationTests: XCTestCase {
     func testCardProviderValidationWithInvalidExpiry() {
         // Test invalid card expiry
         mockValidCard.expiryMonth = "13"
-        XCTAssertThrowsError(try CardProvider.validate(card: mockValidCard, billing: mockValidBilling, paymentMethodType: mockMethodType, session: mockSession)) { error in
+        XCTAssertThrowsError(try CardProvider.validate(card: mockValidCard, billing: mockValidBilling, session: mockSession)) { error in
             guard case CardProvider.ValidationError.invalidCardInfo(_) = error else {
                 XCTFail("Expected CardProvider.ValidationError.invalidCardInfo, but got \(error)")
                 return
@@ -164,7 +181,7 @@ class ProviderValidationTests: XCTestCase {
         }
         
         mockValidCard.expiryMonth = "0"
-        XCTAssertThrowsError(try CardProvider.validate(card: mockValidCard, billing: mockValidBilling, paymentMethodType: mockMethodType, session: mockSession)) { error in
+        XCTAssertThrowsError(try CardProvider.validate(card: mockValidCard, billing: mockValidBilling, session: mockSession)) { error in
             guard case CardProvider.ValidationError.invalidCardInfo(_) = error else {
                 XCTFail("Expected CardProvider.ValidationError.invalidCardInfo, but got \(error)")
                 return
@@ -185,7 +202,7 @@ class ProviderValidationTests: XCTestCase {
         }
         mockValidCard.expiryMonth = "\(month)"
         mockValidCard.expiryYear = "\(year)"
-        XCTAssertThrowsError(try CardProvider.validate(card: mockValidCard, billing: mockValidBilling, paymentMethodType: mockMethodType, session: mockSession)) { error in
+        XCTAssertThrowsError(try CardProvider.validate(card: mockValidCard, billing: mockValidBilling, session: mockSession)) { error in
             guard case CardProvider.ValidationError.invalidCardInfo(_) = error else {
                 XCTFail("Expected CardProvider.ValidationError.invalidCardInfo, but got \(error)")
                 return
@@ -197,7 +214,7 @@ class ProviderValidationTests: XCTestCase {
         // Test invalid card holder name
         mockSession.requiredBillingContactFields = [.name]
         mockValidCard.name = ""
-        XCTAssertThrowsError(try CardProvider.validate(card: mockValidCard, billing: mockValidBilling, paymentMethodType: mockMethodType, session: mockSession)) { error in
+        XCTAssertThrowsError(try CardProvider.validate(card: mockValidCard, billing: mockValidBilling, session: mockSession)) { error in
             guard case CardProvider.ValidationError.invalidCardInfo(_) = error else {
                 XCTFail("Expected CardProvider.ValidationError.invalidCardInfo, but got \(error)")
                 return
@@ -210,10 +227,10 @@ class ProviderValidationTests: XCTestCase {
         mockSession.requiredBillingContactFields = [.name, .email, .phone, .countryCode]
 
         // Test valid card and billing
-        XCTAssertNoThrow(try CardProvider.validate(card: mockValidCard, billing: mockValidBilling, paymentMethodType: mockMethodType, session: mockSession))
+        XCTAssertNoThrow(try CardProvider.validate(card: mockValidCard, billing: mockValidBilling, session: mockSession))
         
         // Test missing billing info
-        XCTAssertThrowsError(try CardProvider.validate(card: mockValidCard, billing: nil, paymentMethodType: mockMethodType, session: mockSession)) { error in
+        XCTAssertThrowsError(try CardProvider.validate(card: mockValidCard, billing: nil, session: mockSession)) { error in
             guard case CardProvider.ValidationError.invalidBillingInfo(_) = error else {
                 XCTFail("Expected CardProvider.ValidationError.invalidBillingInfo, but got \(error)")
                 return
@@ -223,7 +240,7 @@ class ProviderValidationTests: XCTestCase {
         // Test invalid billing name
         let invalidBillingName = mockValidBilling.copy() as! AWXPlaceDetails
         invalidBillingName.firstName = ""
-        XCTAssertThrowsError(try CardProvider.validate(card: mockValidCard, billing: invalidBillingName, paymentMethodType: mockMethodType, session: mockSession)) { error in
+        XCTAssertThrowsError(try CardProvider.validate(card: mockValidCard, billing: invalidBillingName, session: mockSession)) { error in
             guard case CardProvider.ValidationError.invalidBillingInfo(_) = error else {
                 XCTFail("Expected CardProvider.ValidationError.invalidBillingInfo, but got \(error)")
                 return
@@ -234,7 +251,7 @@ class ProviderValidationTests: XCTestCase {
         let invalidBillingEmail = mockValidBilling.copy() as! AWXPlaceDetails
         for invalidEmail in ["invalid-email", nil, ""] {
             invalidBillingEmail.email = invalidEmail
-            XCTAssertThrowsError(try CardProvider.validate(card: mockValidCard, billing: invalidBillingEmail, paymentMethodType: mockMethodType, session: mockSession)) { error in
+            XCTAssertThrowsError(try CardProvider.validate(card: mockValidCard, billing: invalidBillingEmail, session: mockSession)) { error in
                 guard case CardProvider.ValidationError.invalidBillingInfo(_) = error else {
                     XCTFail("Expected CardProvider.ValidationError.invalidBillingInfo, but got \(error)")
                     return
@@ -246,7 +263,7 @@ class ProviderValidationTests: XCTestCase {
         let invalidBillingCountryCode = mockValidBilling.copy() as! AWXPlaceDetails
         for invalidCountryCode in ["XXX", nil, ""] {
             invalidBillingCountryCode.address?.countryCode = invalidCountryCode
-            XCTAssertThrowsError(try CardProvider.validate(card: mockValidCard, billing: invalidBillingCountryCode, paymentMethodType: mockMethodType, session: mockSession)) { error in
+            XCTAssertThrowsError(try CardProvider.validate(card: mockValidCard, billing: invalidBillingCountryCode, session: mockSession)) { error in
                 guard case CardProvider.ValidationError.invalidBillingInfo(_) = error else {
                     XCTFail("Expected CardProvider.ValidationError.invalidBillingInfo, but got \(error)")
                     return
@@ -258,12 +275,12 @@ class ProviderValidationTests: XCTestCase {
     func testCardProviderValidateWithInvalidAddress() {
         mockMethodType.name = AWXCardKey
         mockSession.requiredBillingContactFields = [.address]
-        XCTAssertNoThrow(try CardProvider.validate(card: mockValidCard, billing: mockValidBilling, paymentMethodType: mockMethodType, session: mockSession))
+        XCTAssertNoThrow(try CardProvider.validate(card: mockValidCard, billing: mockValidBilling, session: mockSession))
         
         // Test missing address
         let invalidAddressNil = mockValidBilling.copy() as! AWXPlaceDetails
         invalidAddressNil.address = nil
-        XCTAssertThrowsError(try CardProvider.validate(card: mockValidCard, billing: invalidAddressNil, paymentMethodType: mockMethodType, session: mockSession)) { error in
+        XCTAssertThrowsError(try CardProvider.validate(card: mockValidCard, billing: invalidAddressNil, session: mockSession)) { error in
             guard case CardProvider.ValidationError.invalidBillingInfo(_) = error else {
                 XCTFail("Expected CardProvider.ValidationError.invalidBillingInfo, but got \(error)")
                 return
@@ -274,7 +291,7 @@ class ProviderValidationTests: XCTestCase {
         let invalidAddressCountryCode = mockValidBilling.copy() as! AWXPlaceDetails
         for countryCode in ["XXX", nil, ""] {
             invalidAddressCountryCode.address?.countryCode = countryCode
-            XCTAssertThrowsError(try CardProvider.validate(card: mockValidCard, billing: invalidAddressCountryCode, paymentMethodType: mockMethodType, session: mockSession)) { error in
+            XCTAssertThrowsError(try CardProvider.validate(card: mockValidCard, billing: invalidAddressCountryCode, session: mockSession)) { error in
                 guard case CardProvider.ValidationError.invalidBillingInfo(_) = error else {
                     XCTFail("Expected CardProvider.ValidationError.invalidBillingInfo, but got \(error)")
                     return
@@ -286,7 +303,7 @@ class ProviderValidationTests: XCTestCase {
         let invalidAddressState = mockValidBilling.copy() as! AWXPlaceDetails
         for string in ["", nil] {
             invalidAddressState.address?.state = string
-            XCTAssertThrowsError(try CardProvider.validate(card: mockValidCard, billing: invalidAddressState, paymentMethodType: mockMethodType, session: mockSession)) { error in
+            XCTAssertThrowsError(try CardProvider.validate(card: mockValidCard, billing: invalidAddressState, session: mockSession)) { error in
                 guard case CardProvider.ValidationError.invalidBillingInfo(_) = error else {
                     XCTFail("Expected CardProvider.ValidationError.invalidBillingInfo, but got \(error)")
                     return
@@ -298,7 +315,7 @@ class ProviderValidationTests: XCTestCase {
         let invalidAddressCity = mockValidBilling.copy() as! AWXPlaceDetails
         for string in ["", nil] {
             invalidAddressCity.address?.city = string
-            XCTAssertThrowsError(try CardProvider.validate(card: mockValidCard, billing: invalidAddressCity, paymentMethodType: mockMethodType, session: mockSession)) { error in
+            XCTAssertThrowsError(try CardProvider.validate(card: mockValidCard, billing: invalidAddressCity, session: mockSession)) { error in
                 guard case CardProvider.ValidationError.invalidBillingInfo(_) = error else {
                     XCTFail("Expected CardProvider.ValidationError.invalidBillingInfo, but got \(error)")
                     return
@@ -310,7 +327,7 @@ class ProviderValidationTests: XCTestCase {
         let invalidAddressStreet = mockValidBilling.copy() as! AWXPlaceDetails
         for string in ["", nil] {
             invalidAddressStreet.address?.street = string
-            XCTAssertThrowsError(try CardProvider.validate(card: mockValidCard, billing: invalidAddressStreet, paymentMethodType: mockMethodType, session: mockSession)) { error in
+            XCTAssertThrowsError(try CardProvider.validate(card: mockValidCard, billing: invalidAddressStreet, session: mockSession)) { error in
                 guard case CardProvider.ValidationError.invalidBillingInfo(_) = error else {
                     XCTFail("Expected CardProvider.ValidationError.invalidBillingInfo, but got \(error)")
                     return
@@ -322,7 +339,7 @@ class ProviderValidationTests: XCTestCase {
         let invalidAddressPostcode = mockValidBilling.copy() as! AWXPlaceDetails
         for string in ["", nil] {
             invalidAddressPostcode.address?.postcode = string
-            XCTAssertThrowsError(try CardProvider.validate(card: mockValidCard, billing: invalidAddressPostcode, paymentMethodType: mockMethodType, session: mockSession)) { error in
+            XCTAssertThrowsError(try CardProvider.validate(card: mockValidCard, billing: invalidAddressPostcode, session: mockSession)) { error in
                 guard case CardProvider.ValidationError.invalidBillingInfo(_) = error else {
                     XCTFail("Expected CardProvider.ValidationError.invalidBillingInfo, but got \(error)")
                     return
@@ -344,12 +361,12 @@ class ProviderValidationTests: XCTestCase {
         address.city = "Tsim Sha Tsui"
         address.street = "1 Salisbury Rd"
         hk.address = address
-        XCTAssertNoThrow(try CardProvider.validate(card: mockValidCard, billing: hk, paymentMethodType: mockMethodType, session: mockSession),
+        XCTAssertNoThrow(try CardProvider.validate(card: mockValidCard, billing: hk, session: mockSession),
                          "HK has no postcode in fmt — missing postcode is fine")
 
         // City IS in HK's fmt — clear it and expect a city-required error.
         hk.address?.city = ""
-        XCTAssertThrowsError(try CardProvider.validate(card: mockValidCard, billing: hk, paymentMethodType: mockMethodType, session: mockSession)) { error in
+        XCTAssertThrowsError(try CardProvider.validate(card: mockValidCard, billing: hk, session: mockSession)) { error in
             guard case CardProvider.ValidationError.invalidBillingInfo = error else {
                 XCTFail("Expected invalidBillingInfo, got \(error)")
                 return
@@ -368,12 +385,12 @@ class ProviderValidationTests: XCTestCase {
         address.street = "10 Downing Street"
         address.postcode = "SW1A 2AA"
         gb.address = address
-        XCTAssertNoThrow(try CardProvider.validate(card: mockValidCard, billing: gb, paymentMethodType: mockMethodType, session: mockSession),
+        XCTAssertNoThrow(try CardProvider.validate(card: mockValidCard, billing: gb, session: mockSession),
                          "GB has no state in fmt — state can be empty")
 
         // Postcode IS in GB's fmt — clear it and expect a postcode-required error.
         gb.address?.postcode = ""
-        XCTAssertThrowsError(try CardProvider.validate(card: mockValidCard, billing: gb, paymentMethodType: mockMethodType, session: mockSession)) { error in
+        XCTAssertThrowsError(try CardProvider.validate(card: mockValidCard, billing: gb, session: mockSession)) { error in
             guard case CardProvider.ValidationError.invalidBillingInfo = error else {
                 XCTFail("Expected invalidBillingInfo, got \(error)")
                 return
@@ -391,7 +408,7 @@ class ProviderValidationTests: XCTestCase {
         address.street = "1 Sheikh Zayed Rd"
         address.state = "Dubai"
         ae.address = address
-        XCTAssertNoThrow(try CardProvider.validate(card: mockValidCard, billing: ae, paymentMethodType: mockMethodType, session: mockSession),
+        XCTAssertNoThrow(try CardProvider.validate(card: mockValidCard, billing: ae, session: mockSession),
                          "AE rule has only %A and %S — city/postcode aren't required")
     }
 
@@ -401,22 +418,7 @@ class ProviderValidationTests: XCTestCase {
         // Test valid consent for one-off session (no consent options)
         let validConsent = AWXPaymentConsent()
         validConsent.id = "cst_validConsentId"
-        XCTAssertNoThrow(try CardProvider.validate(consent: validConsent, paymentMethodType: mockMethodType, session: mockSession))
-    }
-    
-    func testCardProviderValidateConsentWithInvalidMethodType() {
-        let validConsent = AWXPaymentConsent()
-        validConsent.id = "cst_validConsentId"
-        
-        // Test invalid method type
-        mockMethodType.name = AWXApplePayKey
-        
-        XCTAssertThrowsError(try CardProvider.validate(consent: validConsent, paymentMethodType: mockMethodType, session: mockSession)) { error in
-            guard case CardProvider.ValidationError.invalidMethodType(_) = error else {
-                XCTFail("Expected CardProvider.ValidationError.invalidMethodType, but got \(error)")
-                return
-            }
-        }
+        XCTAssertNoThrow(try CardProvider.validate(consent: validConsent, session: mockSession))
     }
     
     func testCardProviderValidateConsentWithEmptyId() {
@@ -425,7 +427,7 @@ class ProviderValidationTests: XCTestCase {
         // Test empty consent ID
         let invalidConsent = AWXPaymentConsent()
         invalidConsent.id = ""
-        XCTAssertThrowsError(try CardProvider.validate(consent: invalidConsent, paymentMethodType: mockMethodType, session: mockSession)) { error in
+        XCTAssertThrowsError(try CardProvider.validate(consent: invalidConsent, session: mockSession)) { error in
             guard case CardProvider.ValidationError.invalidConsent(_) = error else {
                 XCTFail("Expected CardProvider.ValidationError.invalidConsent, but got \(error)")
                 return
@@ -450,7 +452,7 @@ class ProviderValidationTests: XCTestCase {
         consentWithoutMethodId.paymentMethod = AWXPaymentMethod()
         // paymentMethod.id is nil
         
-        XCTAssertThrowsError(try CardProvider.validate(consent: consentWithoutMethodId, paymentMethodType: mockMethodType, session: sessionWithConsent)) { error in
+        XCTAssertThrowsError(try CardProvider.validate(consent: consentWithoutMethodId, session: sessionWithConsent)) { error in
             guard case CardProvider.ValidationError.invalidConsent(let message) = error else {
                 XCTFail("Expected CardProvider.ValidationError.invalidConsent, but got \(error)")
                 return
@@ -464,48 +466,33 @@ class ProviderValidationTests: XCTestCase {
         consentWithMethodId.paymentMethod = AWXPaymentMethod()
         consentWithMethodId.paymentMethod?.id = "pm_validMethodId"
         
-        XCTAssertNoThrow(try CardProvider.validate(consent: consentWithMethodId, paymentMethodType: mockMethodType, session: sessionWithConsent))
+        XCTAssertNoThrow(try CardProvider.validate(consent: consentWithMethodId, session: sessionWithConsent))
     }
     
     func testCardProviderValidateConsentIdClassMethod() {
         mockMethodType.name = AWXCardKey
         
         // Test valid consent ID with one-off session
-        XCTAssertNoThrow(try CardProvider.validate(consentId: "cst_validConsentId", paymentMethodType: mockMethodType, session: mockSession))
+        XCTAssertNoThrow(try CardProvider.validate(consentId: "cst_validConsentId", session: mockSession))
         
         // Test empty consent ID
-        XCTAssertThrowsError(try CardProvider.validate(consentId: "", paymentMethodType: mockMethodType, session: mockSession)) { error in
+        XCTAssertThrowsError(try CardProvider.validate(consentId: "", session: mockSession)) { error in
             guard case CardProvider.ValidationError.invalidConsent(_) = error else {
                 XCTFail("Expected CardProvider.ValidationError.invalidConsent, but got \(error)")
                 return
             }
         }
-        
-        // Test invalid method type
-        mockMethodType.name = AWXApplePayKey
-        XCTAssertThrowsError(try CardProvider.validate(consentId: "cst_validConsentId", paymentMethodType: mockMethodType, session: mockSession)) { error in
-            guard case CardProvider.ValidationError.invalidMethodType(_) = error else {
-                XCTFail("Expected CardProvider.ValidationError.invalidMethodType, but got \(error)")
-                return
-            }
-        }
-        
-        // Reset method type
-        mockMethodType.name = AWXCardKey
-        
+
         // Test with recurring session (should fail because consent ID is only for one-off)
         let recurringSession = TestSessionFactory.recurringSession(
             amount: NSDecimalNumber(string: "99"),
             nextTriggeredBy: .merchantType
         )
         
-        XCTAssertThrowsError(try CardProvider.validate(consentId: "cst_validConsentId", paymentMethodType: mockMethodType, session: recurringSession)) { error in
+        XCTAssertThrowsError(try CardProvider.validate(consentId: "cst_validConsentId", session: recurringSession)) { error in
             // Should throw an error because consent payment with ID is only for one-off transactions
             XCTAssertTrue(error.localizedDescription.contains("transaction mode should be one-off"))
         }
-        
-        // Test with nil payment method type (low-level API integration)
-        XCTAssertNoThrow(try CardProvider.validate(consentId: "cst_validConsentId", paymentMethodType: nil, session: mockSession))
     }
 
     // MARK: - Additional tests for ApplePayProvider.validate()

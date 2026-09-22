@@ -28,6 +28,9 @@ class MockPaymentSessionHandler: PaymentSessionHandlerProtocol {
     var confirmConsentPaymentCalled = false
     var confirmConsentPaymentConsent: AWXPaymentConsent?
 
+    var cardPaymentResult: AirwallexPaymentResult = .success(paymentConsentId: nil)
+    var consentPaymentResult: AirwallexPaymentResult = .success(paymentConsentId: nil)
+
     var confirmApplePayCalled = false
 
     var confirmRedirectPaymentCalled = false
@@ -35,16 +38,18 @@ class MockPaymentSessionHandler: PaymentSessionHandlerProtocol {
 
     // MARK: - Protocol Methods
 
-    func confirmCardPayment(with card: AWXCard, billing: AWXPlaceDetails?, saveCard: Bool) {
+    func confirmCardPayment(with card: AWXCard, billing: AWXPlaceDetails?, saveCard: Bool) async -> AirwallexPaymentResult {
         confirmCardPaymentCalled = true
         confirmCardPaymentCard = card
         confirmCardPaymentBilling = billing
         confirmCardPaymentSaveCard = saveCard
+        return cardPaymentResult
     }
 
-    func confirmConsentPayment(with consent: AWXPaymentConsent) {
+    func confirmConsentPayment(with consent: AWXPaymentConsent) async -> AirwallexPaymentResult {
         confirmConsentPaymentCalled = true
         confirmConsentPaymentConsent = consent
+        return consentPaymentResult
     }
 
     func confirmApplePay() async -> AirwallexPaymentResult {
@@ -67,6 +72,8 @@ class MockPaymentSessionHandler: PaymentSessionHandlerProtocol {
         confirmCardPaymentSaveCard = nil
         confirmConsentPaymentCalled = false
         confirmConsentPaymentConsent = nil
+        cardPaymentResult = .success(paymentConsentId: nil)
+        consentPaymentResult = .success(paymentConsentId: nil)
         confirmApplePayCalled = false
         confirmRedirectPaymentCalled = false
         confirmRedirectPaymentMethod = nil

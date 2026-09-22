@@ -131,4 +131,33 @@ extension PaymentSectionController {
             context.startLoading(for: section)
         }
     }
+
+    func confirmPayment(method: String, _ payment: @escaping () async -> AirwallexPaymentResult) {
+        Task { @MainActor in
+            if paymentUIContext.isEmbedded {
+                paymentUIContext.currentPaymentMethod = method
+                if let element = paymentUIContext.paymentElement,
+                   !element.notifyProcessingStateChanged(for: method, isProcessing: true) {
+                    // Delegate didn't handle it, use default loading indicator
+                    context.startLoading(for: section)
+                }
+                let result = await payment()
+                complete(with: result)
+            } else {
+                paymentUIContext.viewController?.startLoading()
+                let result = await payment()
+                paymentUIContext.viewController?.stopLoading()
+                complete(with: result)
+            }
+        }
+    }
+
+    /// Forwards a terminal payment result to the sheet's result delegate.
+    func complete(with result: AirwallexPaymentResult) {
+        let viewController = paymentUIContext.viewController
+        if let consentId = result.paymentConsentId {
+            paymentUIContext.delegate?.paymentViewController?(viewController, didCompleteWithPaymentConsentId: consentId)
+        }
+        paymentUIContext.delegate?.paymentViewController(viewController, didCompleteWith: result.status, error: result.error)
+    }
 }

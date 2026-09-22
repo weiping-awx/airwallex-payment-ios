@@ -272,9 +272,25 @@ class GetPaymentConsentsViewController: UITableViewController {
             do {
                 let paymentIntent = try await ensurePaymentIntent()
                 let session = Session(paymentIntent: paymentIntent, countryCode: ExamplesKeys.countryCode)
-                let handler = PaymentSessionHandler(session: session, viewController: self)
+                let handler = PaymentSessionHandler(
+                    session: session,
+                    viewController: self,
+                    paymentResultDelegate: nil
+                )
                 self.handler = handler
-                handler.startConsentPayment(withId: consent.id, requiresCVC: true)
+                let result = await handler.startConsentPayment(withId: consent.id, requiresCVC: true)
+                switch result {
+                case .success:
+                    self.paymentIntent = nil
+                    AWXAPIClientConfiguration.shared().clientSecret = nil
+                    showAlert(message: "Your payment has been charged", title: "Payment successful")
+                case .inProgress:
+                    showAlert(message: "Your payment is still in progress", title: "Payment in progress")
+                case .failure(let error):
+                    showAlert(message: error.localizedDescription, title: "Payment failed")
+                case .cancel:
+                    showAlert(message: "Your payment has been cancelled", title: "Payment cancelled")
+                }
             } catch {
                 showAlert(message: error.localizedDescription)
             }
@@ -296,24 +312,6 @@ class GetPaymentConsentsViewController: UITableViewController {
         return result
     }
     
-}
-
-extension GetPaymentConsentsViewController: AWXPaymentResultDelegate {
-
-    func paymentViewController(_ controller: UIViewController?, didCompleteWith status: AirwallexPaymentStatus, error: (any Error)?) {
-        switch status {
-        case .success:
-            paymentIntent = nil
-            AWXAPIClientConfiguration.shared().clientSecret = nil
-            showAlert(message: "Your payment has been charged", title: "Payment successful")
-        case .inProgress:
-            showAlert(message: "Your payment is still in progress", title: "Payment in progress")
-        case .failure:
-            showAlert(message: error?.localizedDescription ?? "There was an error while processing your payment. Please try again.", title: "Payment failed")
-        case .cancel:
-            showAlert(message: "Your payment has been cancelled", title: "Payment cancelled")
-        }
-    }
 }
 
 private final class PayConsentCell: UITableViewCell {

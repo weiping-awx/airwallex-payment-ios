@@ -9,12 +9,15 @@
 #if canImport(AirwallexCore)
 import AirwallexCore
 #endif
+#if canImport(AirwallexCoreSwift)
+import AirwallexCoreSwift
+#endif
 import Foundation
 import UIKit
 
-class CardProvider: PaymentProvider {
+final class CardProvider: PaymentProvider {
 
-    class func canHandle(_ session: Session, paymentMethod: AWXPaymentMethodType) -> Bool {
+    static func canHandle(_ session: Session, paymentMethod: AWXPaymentMethodType) -> Bool {
         do {
             try CardProvider.validateMethodTypeAndSession(paymentMethodType: paymentMethod, session: session)
             return true
@@ -23,10 +26,15 @@ class CardProvider: PaymentProvider {
         }
     }
 
+    init(context: PaymentContext) {
+        super.init(delegate: nil, context: context)
+    }
+
     func confirmIntentWithCard(_ card: AWXCard,
                                billing: AWXPlaceDetails? = nil,
-                               saveCard: Bool) async {
+                               saveCard: Bool) async -> AirwallexPaymentResult {
         do {
+            try CardProvider.validate(card: card, billing: billing, session: session)
             debugLog("Start payment confirm. Type: Card")
             let method = AWXPaymentMethod()
             method.type = AWXCardKey
@@ -45,19 +53,17 @@ class CardProvider: PaymentProvider {
                 consent: nil,
                 consentOptions: consentOptions
             )
-            await confirmIntent(request)
+            return await sendConfirm(request)
         } catch {
-            await MainActor.run {
-                delegate?.provider(self, didCompleteWith: .failure, error: error)
-            }
+            return .failure(error)
         }
     }
-    
+
     /// Confirms a payment intent using an existing payment consent
     /// - Parameter consent: The payment consent to use for confirmation
-    func confirmIntentWithConsent(_ consent: AWXPaymentConsent) async {
-        
+    func confirmIntentWithConsent(_ consent: AWXPaymentConsent) async -> AirwallexPaymentResult {
         do {
+            try CardProvider.validate(consent: consent, session: session)
             let methodId = consent.paymentMethod?.id
             var cvc = consent.paymentMethod?.card?.cvc
             // Collect CVC if needed for PAN cards
@@ -65,60 +71,63 @@ class CardProvider: PaymentProvider {
                card.numberType == "PAN" && (cvc ?? "").isEmpty {
                 cvc = try await collectCVC(for: consent)
             }
+            let request: AWXConfirmPaymentIntentRequest
             if let methodId {
                 if let options = session.paymentConsentOptions {
                     // Create consent & confirm payment with existing payment method
-                    let request = try await createPaymentRequestWithConsentCreation(
+                    request = try await createPaymentRequestWithConsentCreation(
                         methodId: methodId,
                         cvc: cvc,
                         consentOptions: options
                     )
-                    await confirmIntent(request)
                 } else if consent.isMITConsent {
                     // one-off transaction with MIT consent
-                    let request = try await createPaymentRequestWithConsentCreation(
+                    request = try await createPaymentRequestWithConsentCreation(
                         methodId: methodId,
                         cvc: cvc,
                         consentOptions: PaymentConsentOptions(nextTriggeredBy: .customerType)
                     )
-                    await confirmIntent(request)
                 } else {
                     // one-off transaction with CIT consent
-                    let request = try await createPaymentRequestWithExistingConsent(consentId: consent.id, cvc: cvc)
-                    await confirmIntent(request)
+                    request = try await createPaymentRequestWithExistingConsent(consentId: consent.id, cvc: cvc)
                 }
             } else {
                 // treated as one-off transaction like before, and payment consent options will be ignored
-                let request = try await createPaymentRequestWithExistingConsent(consentId: consent.id, cvc: cvc)
-                await confirmIntent(request)
+                request = try await createPaymentRequestWithExistingConsent(consentId: consent.id, cvc: cvc)
             }
+            return await sendConfirm(request)
         } catch {
-            await MainActor.run {
-                if error is CancellationError {
-                    delegate?.provider(self, didCompleteWith: .cancel, error: nil)
-                } else {
-                    delegate?.provider(self, didCompleteWith: .failure, error: error)
-                }
+            if error is CancellationError {
+                return .cancel
             }
+            return .failure(error)
         }
     }
-    
-    func confirmIntentWithConsent(_ consentId: String, requiresCVC: Bool = false) async {
+
+    func confirmIntentWithConsent(_ consentId: String, requiresCVC: Bool = false) async -> AirwallexPaymentResult {
         do {
+            try CardProvider.validate(consentId: consentId, session: session)
             var cvc: String?
             if requiresCVC {
                 cvc = try await collectCVC()
             }
             let request = try await createPaymentRequestWithExistingConsent(consentId: consentId, cvc: cvc)
-            await confirmIntent(request)
+            return await sendConfirm(request)
         } catch {
-            await MainActor.run {
-                if error is CancellationError {
-                    delegate?.provider(self, didCompleteWith: .cancel, error: nil)
-                } else {
-                    delegate?.provider(self, didCompleteWith: .failure, error: error)
-                }
+            if error is CancellationError {
+                return .cancel
             }
+            return .failure(error)
+        }
+    }
+
+    private func sendConfirm(_ request: AWXConfirmPaymentIntentRequest) async -> AirwallexPaymentResult {
+        do {
+            let response: AWXConfirmPaymentIntentResponse = try await apiClient.sendRequest(request)
+            let actionResult = await completeRequest(response, error: nil)
+            return AirwallexPaymentResult(actionResult)
+        } catch {
+            return .failure(error)
         }
     }
     
@@ -127,7 +136,7 @@ class CardProvider: PaymentProvider {
     ///   - card: The card to collect CVC for
     ///   - consent: The associated payment consent
     @MainActor private func collectCVC(for consent: AWXPaymentConsent? = nil) async throws -> String {
-        guard let hostVC = delegate?.hostViewController() else {
+        guard let hostVC = context.hostViewController else {
             throw "Host view controller not found".asError()
         }
         
@@ -219,16 +228,15 @@ extension CardProvider {
         }
     }
 
-    class func validate(card: AWXCard, billing: AWXPlaceDetails?, paymentMethodType: AWXPaymentMethodType?, session: Session) throws {
-        try validateMethodTypeAndSession(paymentMethodType: paymentMethodType, session: session)
+    static func validate(card: AWXCard, billing: AWXPlaceDetails?, session: Session) throws {
+        try validateMethodTypeAndSession(paymentMethodType: nil, session: session)
         do {
-            // if paymentMethodType is nil, means it's comes from low level API integration
-            let cardSchemes = paymentMethodType?.cardSchemes ?? AWXCardScheme.allAvailable
-
+            // Merchant card schemes are enforced by the payment sheet. Low-level API
+            // integration has no method type; an unsupported scheme fails on the server.
             try AWXCardValidator.validate(
                 card: card,
                 nameRequired: session.requiredBillingContactFields.contains(.name),
-                supportedSchemes: cardSchemes,
+                supportedSchemes: AWXCardScheme.allAvailable,
                 language: session.resolvedPaymentLanguage
             )
         } catch {
@@ -300,8 +308,8 @@ extension CardProvider {
         }
     }
 
-    class func validate(consent: AWXPaymentConsent, paymentMethodType: AWXPaymentMethodType?, session: Session) throws {
-        try validateMethodTypeAndSession(paymentMethodType: paymentMethodType, session: session)
+    static func validate(consent: AWXPaymentConsent, session: Session) throws {
+        try validateMethodTypeAndSession(paymentMethodType: nil, session: session)
         guard !consent.id.isEmpty else {
             throw ValidationError.invalidConsent(
                 "Consent ID required"
@@ -314,8 +322,8 @@ extension CardProvider {
         }
     }
 
-    class func validate(consentId: String, paymentMethodType: AWXPaymentMethodType?, session: Session) throws {
-        try validateMethodTypeAndSession(paymentMethodType: paymentMethodType, session: session)
+    static func validate(consentId: String, session: Session) throws {
+        try validateMethodTypeAndSession(paymentMethodType: nil, session: session)
         guard session.transactionMode == AWXPaymentTransactionModeOneOff else {
             throw ValidationError.invalidSession(
                 underlyingError: "transaction mode should be one-off for consent payment with consent Id".asError()
@@ -328,7 +336,7 @@ extension CardProvider {
         }
     }
 
-    class func validateMethodTypeAndSession(paymentMethodType: AWXPaymentMethodType?, session: Session) throws {
+    static func validateMethodTypeAndSession(paymentMethodType: AWXPaymentMethodType?, session: Session) throws {
         if let methodType = paymentMethodType {
             guard methodType.name == AWXCardKey else {
                 let localizedString = "Invalid payment method name %@ for card payment"

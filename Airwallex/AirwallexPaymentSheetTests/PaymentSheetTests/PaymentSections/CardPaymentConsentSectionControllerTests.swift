@@ -151,7 +151,7 @@ class CardPaymentConsentSectionControllerTests: BasePaymentSectionControllerTest
 
     // MARK: - Checkout Tests
 
-    func testCheckout_ValidCVC_CallsConfirmConsentPayment() {
+    func testCheckout_ValidCVC_CallsConfirmConsentPayment() async {
         let mockFactory = mockSectionProvider.configureMockHandlerFactory()
         mockMethodProvider.consents.removeLast()
         mockManager.performUpdates()
@@ -175,15 +175,19 @@ class CardPaymentConsentSectionControllerTests: BasePaymentSectionControllerTest
         }
 
         checkoutCell.viewModel?.checkoutAction()
+        await waitUntilTrue { mockFactory.mockHandler.confirmConsentPaymentCalled }
 
         XCTAssertTrue(mockFactory.createHandlerCalled)
         XCTAssertTrue(mockFactory.mockHandler.confirmConsentPaymentCalled)
         XCTAssertNotNil(mockFactory.mockHandler.confirmConsentPaymentConsent)
     }
 
-    func testCheckout_Embedded_SetsShowIndicatorFalse() {
+    func testCheckout_ValidCVC_ForwardsResultToDelegate() async {
         let mockFactory = mockSectionProvider.configureMockHandlerFactory()
-        mockSectionProvider.simulateEmbeddedMode()
+        let error = NSError(domain: "CardPaymentConsentSectionControllerTests", code: -1, userInfo: [NSLocalizedDescriptionKey: "consent failed"])
+        mockFactory.mockHandler.consentPaymentResult = .failure(error)
+        let resultDelegate = MockPaymentResultDelegate()
+        mockSectionProvider.paymentUIContext.delegate = resultDelegate
         mockMethodProvider.consents.removeLast()
         mockManager.performUpdates()
         mockViewController.view.layoutIfNeeded()
@@ -193,49 +197,31 @@ class CardPaymentConsentSectionControllerTests: BasePaymentSectionControllerTest
             XCTFail()
             return
         }
-
         guard let cvcCell = sectionController.context.cellForItem(sectionController.sectionItem(.cvcField)) as? InfoCollectorCell else {
             XCTFail()
             return
         }
         cvcCell.viewModel?.text = "123"
-
         guard let checkoutCell = sectionController.context.cellForItem(sectionController.sectionItem(.checkoutButton)) as? CheckoutButtonCell else {
             XCTFail()
             return
         }
-
         checkoutCell.viewModel?.checkoutAction()
+        await waitUntilTrue { resultDelegate.status == .failure }
 
-        XCTAssertFalse(mockFactory.mockHandler.showIndicator)
+        XCTAssertEqual(resultDelegate.status, .failure)
+        XCTAssertEqual(resultDelegate.error?.localizedDescription, "consent failed")
     }
 
-    func testCheckout_NonEmbedded_KeepsShowIndicatorTrue() {
-        let mockFactory = mockSectionProvider.configureMockHandlerFactory()
-        mockMethodProvider.consents.removeLast()
-        mockManager.performUpdates()
-        mockViewController.view.layoutIfNeeded()
-
-        guard let anySectionController = mockManager.sectionControllers[PaymentSectionType.cardPaymentConsent],
-              let sectionController = anySectionController.embededSectionController as? CardPaymentConsentSectionController else {
-            XCTFail()
-            return
+    private func waitUntilTrue(
+        timeout: TimeInterval = 1,
+        _ condition: @escaping () -> Bool
+    ) async {
+        let deadline = Date().addingTimeInterval(timeout)
+        while !condition(), Date() < deadline {
+            await Task.yield()
+            try? await Task.sleep(nanoseconds: 10_000_000)
         }
-
-        guard let cvcCell = sectionController.context.cellForItem(sectionController.sectionItem(.cvcField)) as? InfoCollectorCell else {
-            XCTFail()
-            return
-        }
-        cvcCell.viewModel?.text = "123"
-
-        guard let checkoutCell = sectionController.context.cellForItem(sectionController.sectionItem(.checkoutButton)) as? CheckoutButtonCell else {
-            XCTFail()
-            return
-        }
-
-        checkoutCell.viewModel?.checkoutAction()
-
-        XCTAssertTrue(mockFactory.mockHandler.showIndicator)
     }
 }
 

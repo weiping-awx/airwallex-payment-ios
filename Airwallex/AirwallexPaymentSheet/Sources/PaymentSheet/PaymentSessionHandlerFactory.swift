@@ -24,11 +24,11 @@ protocol PaymentSessionHandlerProtocol: AnyObject {
     ///   - card: The card details required for processing the payment.
     ///   - billing: Billing information for the transaction.
     ///   - saveCard: Whether to save the card for future transactions.
-    func confirmCardPayment(with card: AWXCard, billing: AWXPlaceDetails?, saveCard: Bool)
+    func confirmCardPayment(with card: AWXCard, billing: AWXPlaceDetails?, saveCard: Bool) async -> AirwallexPaymentResult
 
     /// Initiates a consent-based payment.
     /// - Parameter consent: The payment consent authorizing this transaction.
-    func confirmConsentPayment(with consent: AWXPaymentConsent)
+    func confirmConsentPayment(with consent: AWXPaymentConsent) async -> AirwallexPaymentResult
 
     /// Initiates an Apple Pay transaction.
     func confirmApplePay() async -> AirwallexPaymentResult

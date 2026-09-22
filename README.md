@@ -570,23 +570,24 @@ self.paymentSessionHandler = paymentSessionHandler
 
 #### Pay with Card
 ```swift
-// Confirm intent with card and billing
-paymentSessionHandler.startCardPayment(
+// Confirm intent with card and billing. Show your own loading UI around the await.
+let result = await paymentSessionHandler.startCardPayment(
     with: "The AWXCard object collected by your custom UI",
     billing: "The AWXPlaceDetails object collected by your custom UI"
 )
+// result.paymentConsentId is set when a consent was created
 ```
 
 #### Pay with Saved Card (Consent)
 
 - Pay with a consent object (`AWXPaymentConsent`):
 ```swift
-paymentSessionHandler.startConsentPayment(with: "payment consent")
+let result = await paymentSessionHandler.startConsentPayment(with: "payment consent")
 ```
 
 - Pay with a consent ID — only when the card is saved as a **network token**:
 ```swift
-paymentSessionHandler.startConsentPayment(withId: "consent ID")
+let result = await paymentSessionHandler.startConsentPayment(withId: "consent ID")
 ```
 
 #### Pay with Apple Pay
@@ -594,7 +595,7 @@ paymentSessionHandler.startConsentPayment(withId: "consent ID")
 > [!IMPORTANT]
 > Complete [Apple Pay setup](#apple-pay) first.
 ```swift
-paymentSessionHandler.startApplePay()
+let result = await paymentSessionHandler.startApplePay()
 ```
 
 #### Pay with Redirect
@@ -610,18 +611,10 @@ paymentSessionHandler.startRedirectPayment(
 
 #### Handle Payment Result
 
-Handle the result in `AWXPaymentResultDelegate`:
+Card and Apple Pay return `AirwallexPaymentResult`. Read `result.paymentConsentId` on `.success` when a consent was created. Redirect payments still report through `AWXPaymentResultDelegate`:
 ```swift
 func paymentViewController(_ controller: UIViewController?, didCompleteWith status: AirwallexPaymentStatus, error: Error?) {
     // call back for status success/in progress/ failure / cancel
-}
-```
-
-> [!TIP]
-> If a payment consent is created during payment, implement this optional method to receive its ID.
-```swift
-func paymentViewController(_ controller: UIViewController?, didCompleteWithPaymentConsentId paymentConsentId: String) {
-    // To do anything with this ID.
 }
 ```
 

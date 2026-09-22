@@ -323,7 +323,7 @@ class NewCardPaymentSectionControllerTests: BasePaymentSectionControllerTests {
 
     // MARK: - Checkout Tests
 
-    func testCheckout_ValidCard_CallsConfirmCardPayment() {
+    func testCheckout_ValidCard_CallsConfirmCardPayment() async {
         let mockFactory = mockSectionProvider.configureMockHandlerFactory()
         mockMethodProvider.session.requiredBillingContactFields = []
         mockManager.performUpdates()
@@ -346,13 +346,44 @@ class NewCardPaymentSectionControllerTests: BasePaymentSectionControllerTests {
         }
 
         checkoutButtonCell.viewModel?.checkoutAction()
+        await waitUntilTrue { mockFactory.mockHandler.confirmCardPaymentCalled }
 
         XCTAssertTrue(mockFactory.createHandlerCalled)
         XCTAssertTrue(mockFactory.mockHandler.confirmCardPaymentCalled)
         XCTAssertEqual(mockFactory.mockHandler.confirmCardPaymentCard?.number, mockCard.number)
     }
 
-    func testCheckout_ValidCard_PassesCorrectSaveCardFlag() {
+    func testCheckout_ValidCard_ForwardsResultToDelegate() async {
+        let mockFactory = mockSectionProvider.configureMockHandlerFactory()
+        mockFactory.mockHandler.cardPaymentResult = .success(paymentConsentId: "cst_sheet")
+        let resultDelegate = MockPaymentResultDelegate()
+        mockSectionProvider.paymentUIContext.delegate = resultDelegate
+        mockMethodProvider.session.requiredBillingContactFields = []
+        mockManager.performUpdates()
+        mockViewController.view.layoutIfNeeded()
+
+        guard let sectionController = getCardSectionController() else { XCTFail(); return }
+        guard let cardInfoCell = sectionController.context.cellForItem(sectionController.sectionItem(.cardInfo)) as? CardInfoCollectorCell else {
+            XCTFail()
+            return
+        }
+        cardInfoCell.viewModel?.cardNumberConfigurer.text = mockCard.number
+        cardInfoCell.viewModel?.expireDataConfigurer.text = "\(mockCard.expiryMonth)/\(mockCard.expiryYear.suffix(2))"
+        cardInfoCell.viewModel?.cvcConfigurer.text = mockCard.cvc
+
+        guard let checkoutButtonCell = sectionController.context.cellForItem(sectionController.sectionItem(.checkoutButton)) as? CheckoutButtonCell else {
+            XCTFail()
+            return
+        }
+        checkoutButtonCell.viewModel?.checkoutAction()
+        await waitUntilTrue { resultDelegate.status == .success }
+
+        XCTAssertEqual(resultDelegate.status, .success)
+        XCTAssertEqual(resultDelegate.consentId, "cst_sheet")
+        XCTAssertNil(resultDelegate.error)
+    }
+
+    func testCheckout_ValidCard_PassesCorrectSaveCardFlag() async {
         let mockFactory = mockSectionProvider.configureMockHandlerFactory()
 
         let session = TestSessionFactory.session(autoSaveCardForFuturePayments: true)
@@ -379,37 +410,10 @@ class NewCardPaymentSectionControllerTests: BasePaymentSectionControllerTests {
         }
 
         checkoutButtonCell.viewModel?.checkoutAction()
+        await waitUntilTrue { mockFactory.mockHandler.confirmCardPaymentCalled }
 
         XCTAssertTrue(mockFactory.mockHandler.confirmCardPaymentCalled)
         XCTAssertEqual(mockFactory.mockHandler.confirmCardPaymentSaveCard, true)
-    }
-
-    func testCheckout_Embedded_SetsShowIndicatorFalse() {
-        let mockFactory = mockSectionProvider.configureMockHandlerFactory()
-        mockSectionProvider.simulateEmbeddedMode()
-        mockMethodProvider.session.requiredBillingContactFields = []
-        mockManager.performUpdates()
-        mockViewController.view.layoutIfNeeded()
-
-        guard let sectionController = getCardSectionController() else { XCTFail(); return }
-        guard let cardInfoCell = sectionController.context.cellForItem(sectionController.sectionItem(.cardInfo)) as? CardInfoCollectorCell else {
-            XCTFail()
-            return
-        }
-
-        // Set valid card info
-        cardInfoCell.viewModel?.cardNumberConfigurer.text = mockCard.number
-        cardInfoCell.viewModel?.expireDataConfigurer.text = "\(mockCard.expiryMonth)/\(mockCard.expiryYear.suffix(2))"
-        cardInfoCell.viewModel?.cvcConfigurer.text = mockCard.cvc
-
-        guard let checkoutButtonCell = sectionController.context.cellForItem(sectionController.sectionItem(.checkoutButton)) as? CheckoutButtonCell else {
-            XCTFail()
-            return
-        }
-
-        checkoutButtonCell.viewModel?.checkoutAction()
-
-        XCTAssertFalse(mockFactory.mockHandler.showIndicator)
     }
 
     func testCheckout_Embedded_InvalidCard_NotifiesDelegateOfValidationFailure() {
@@ -441,31 +445,15 @@ class NewCardPaymentSectionControllerTests: BasePaymentSectionControllerTests {
         XCTAssertNotNil(mockDelegate.validationFailedView)
     }
 
-    func testCheckout_NonEmbedded_KeepsShowIndicatorTrue() {
-        let mockFactory = mockSectionProvider.configureMockHandlerFactory()
-        mockMethodProvider.session.requiredBillingContactFields = []
-        mockManager.performUpdates()
-        mockViewController.view.layoutIfNeeded()
-
-        guard let sectionController = getCardSectionController() else { XCTFail(); return }
-        guard let cardInfoCell = sectionController.context.cellForItem(sectionController.sectionItem(.cardInfo)) as? CardInfoCollectorCell else {
-            XCTFail()
-            return
+    private func waitUntilTrue(
+        timeout: TimeInterval = 1,
+        _ condition: @escaping () -> Bool
+    ) async {
+        let deadline = Date().addingTimeInterval(timeout)
+        while !condition(), Date() < deadline {
+            await Task.yield()
+            try? await Task.sleep(nanoseconds: 10_000_000)
         }
-
-        // Set valid card info
-        cardInfoCell.viewModel?.cardNumberConfigurer.text = mockCard.number
-        cardInfoCell.viewModel?.expireDataConfigurer.text = "\(mockCard.expiryMonth)/\(mockCard.expiryYear.suffix(2))"
-        cardInfoCell.viewModel?.cvcConfigurer.text = mockCard.cvc
-
-        guard let checkoutButtonCell = sectionController.context.cellForItem(sectionController.sectionItem(.checkoutButton)) as? CheckoutButtonCell else {
-            XCTFail()
-            return
-        }
-
-        checkoutButtonCell.viewModel?.checkoutAction()
-
-        XCTAssertTrue(mockFactory.mockHandler.showIndicator)
     }
 }
 

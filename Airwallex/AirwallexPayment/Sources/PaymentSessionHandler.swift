@@ -29,8 +29,8 @@ import UIKit
 /// )
 /// 
 /// // Handle card payment
-/// handler.startCardPayment(
-///     card: card,
+/// let result = await handler.startCardPayment(
+///     with: card,
 ///     billing: billing,
 ///     saveCard: true
 /// )
@@ -174,23 +174,20 @@ public extension PaymentSessionHandler {
         logPaymentLaunched(AWXApplePayKey)
         return await confirmApplePay()
     }
-}
 
-/// expose for low-level API integration
-@objc public extension PaymentSessionHandler {
     /// Initiates a card payment transaction.
-    /// This method sets up and confirms a card-based payment, including optional billing and card-saving preferences.
+    /// The caller owns any loading UI around this await. The result is returned here, including a consent ID when one was created.
     /// - Parameters:
     ///   - card: The card details required for processing the payment.
     ///   - billing: Billing information for the transaction (optional).
     ///   - saveCard: A boolean indicating whether to save the card for future transactions (default is `false`).
     func startCardPayment(with card: AWXCard,
                           billing: AWXPlaceDetails?,
-                          saveCard: Bool = false) {
+                          saveCard: Bool = false) async -> AirwallexPaymentResult {
         logPaymentLaunched(AWXCardKey)
-        confirmCardPayment(with: card, billing: billing, saveCard: saveCard)
+        return await confirmCardPayment(with: card, billing: billing, saveCard: saveCard)
     }
-    
+
     /// Initiates a consent-based payment using a previously obtained payment consent object.
     ///
     /// This method processes payments with different behaviors based on the session type and consent configuration:
@@ -203,11 +200,11 @@ public extension PaymentSessionHandler {
     ///
     /// - Parameter consent: The payment consent object retrieved from the server that authorizes this transaction.
     ///                     This consent must be valid and not expired.
-    func startConsentPayment(with consent: AWXPaymentConsent) {
+    func startConsentPayment(with consent: AWXPaymentConsent) async -> AirwallexPaymentResult {
         logPaymentLaunched(AWXCardKey, extraInfo: [.consentId: consent.id])
-        confirmConsentPayment(with: consent)
+        return await confirmConsentPayment(with: consent)
     }
-    
+
     /// Initiates a consent-based subsequent one-off payment using a consent identifier with optional CVC requirement.
     ///
     /// Use this method when you have stored the consent ID and want to control whether CVC input is required.
@@ -220,24 +217,14 @@ public extension PaymentSessionHandler {
     ///   - consentId: The unique identifier of the previously created payment consent.
     ///   - requiresCVC: Whether to prompt the user for CVC input. Defaults to `false`.
     ///                  Set to `true` for PAN-type consents that require CVC validation.
-    func startConsentPayment(withId consentId: String, requiresCVC: Bool = false) {
+    func startConsentPayment(withId consentId: String, requiresCVC: Bool = false) async -> AirwallexPaymentResult {
         logPaymentLaunched(AWXCardKey, extraInfo: [.consentId: consentId])
-        confirmConsentPayment(withId: consentId, requiresCVC: requiresCVC)
+        return await confirmConsentPayment(withId: consentId, requiresCVC: requiresCVC)
     }
-    
-    /// Initiates a consent-based  subsequent one-off payment using a consent identifier without CVC requirement.
-    ///
-    /// This is a convenience method that calls `startConsentPayment(withId:requiresCVC:)` with `requiresCVC` set to `false`.
-    /// Use this method when you're confident that the consent doesn't require CVC input, typically for tokenized payment methods.
-    ///
-    /// **Note**: If the consent actually requires CVC (e.g., PAN-type consents), the payment may fail.
-    /// Consider using `startConsentPayment(withId:requiresCVC:)` with `requiresCVC: true` for such cases.
-    ///
-    /// - Parameter consentId: The unique identifier of the previously created payment consent.
-    func startConsentPayment(withId consentId: String) {
-        startConsentPayment(withId: consentId, requiresCVC: false)
-    }
-    
+}
+
+/// expose for low-level API integration
+@objc public extension PaymentSessionHandler {
     /// Initiates a schema-based payment transaction.
     /// This method processes a payment with schema-based payment methods such as digital wallets or bank transfers.
     /// You should collect all information from your user before calling this api
@@ -295,31 +282,16 @@ package extension PaymentSessionHandler {
     ///   - saveCard: A boolean indicating whether to save the card for future transactions (default is `false`).
     func confirmCardPayment(with card: AWXCard,
                             billing: AWXPlaceDetails?,
-                            saveCard: Bool = false) {
+                            saveCard: Bool = false) async -> AirwallexPaymentResult {
         calledMethodName = AWXCardKey
-        do {
-            try CardProvider.validate(
-                card: card,
-                billing: billing,
-                paymentMethodType: methodType,
-                session: session
-            )
-        } catch {
-            handleFailure(error)
-            return
-        }
-        let provider = providerFactory.cardProvider(
-            delegate: self,
-            context: makePaymentContext()
+        let provider = providerFactory.cardProvider(context: makePaymentContext())
+        let result = await provider.confirmIntentWithCard(
+            card,
+            billing: billing,
+            saveCard: saveCard
         )
-        actionProvider = provider
-        Task {
-            await provider.confirmIntentWithCard(
-                card,
-                billing: billing,
-                saveCard: saveCard
-            )
-        }
+        logPaymentComplete(status: result.status, error: result.error)
+        return result
     }
     
     /// Initiates a payment using AWXPaymentConsent
@@ -327,53 +299,23 @@ package extension PaymentSessionHandler {
     /// - Parameters:
     ///   - consent: The payment consent retrieved from the server, authorizing this transaction.
     ///   If The payment method details, which may require additional input such as a CVC for validation.
-    func confirmConsentPayment(with consent: AWXPaymentConsent) {
+    func confirmConsentPayment(with consent: AWXPaymentConsent) async -> AirwallexPaymentResult {
         calledMethodName = AWXCardKey
-        do {
-            try CardProvider.validate(
-                consent: consent,
-                paymentMethodType: methodType,
-                session: session
-            )
-        } catch {
-            handleFailure(error)
-            return
-        }
-        // Simplified consent flow
-        let cardProvider = providerFactory.cardProvider(
-            delegate: self,
-            context: makePaymentContext()
-        )
-        actionProvider = cardProvider
-        Task {
-            await cardProvider.confirmIntentWithConsent(consent)
-        }
+        let cardProvider = providerFactory.cardProvider(context: makePaymentContext())
+        let result = await cardProvider.confirmIntentWithConsent(consent)
+        logPaymentComplete(status: result.status, error: result.error)
+        return result
     }
     
     /// Initiates a payment using a consent ID.
     /// - Parameter consentId: The previously generated consent identifier.
-    func confirmConsentPayment(withId consentId: String, requiresCVC: Bool = false) {
+    func confirmConsentPayment(withId consentId: String, requiresCVC: Bool = false) async -> AirwallexPaymentResult {
         calledMethodName = AWXCardKey
         assert(session.paymentConsentOptions == nil, "If you want to generate a new consent from an existing one, confirm using the payment consent object instead of just the consent ID.")
-        do {
-            try CardProvider.validate(
-                consentId: consentId,
-                paymentMethodType: methodType,
-                session: session
-            )
-        } catch {
-            handleFailure(error)
-            return
-        }
-        // Simplified consent flow
-        let cardProvider = providerFactory.cardProvider(
-            delegate: self,
-            context: makePaymentContext()
-        )
-        actionProvider = cardProvider
-        Task {
-            await cardProvider.confirmIntentWithConsent(consentId, requiresCVC: requiresCVC)
-        }
+        let cardProvider = providerFactory.cardProvider(context: makePaymentContext())
+        let result = await cardProvider.confirmIntentWithConsent(consentId, requiresCVC: requiresCVC)
+        logPaymentComplete(status: result.status, error: result.error)
+        return result
     }
     
     /// Initiates a schema-based payment transaction.

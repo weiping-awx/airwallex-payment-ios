@@ -264,39 +264,6 @@ import XCTest
         XCTAssertTrue(mockFactory.mockHandler.confirmApplePayCalled)
     }
 
-    func testCheckout_Embedded_SetsShowIndicatorFalse() {
-        let mockFactory = mockSectionProvider.configureMockHandlerFactory()
-        mockSectionProvider.simulateEmbeddedMode()
-        mockManager.performUpdates()
-        mockViewController.view.layoutIfNeeded()
-
-        guard let controller = mockManager.sectionControllers[PaymentSectionType.applePay],
-              let applePayController = controller.embededSectionController as? ApplePaySectionController else {
-            XCTFail("apple pay section controller not initialized")
-            return
-        }
-
-        applePayController.checkout()
-
-        XCTAssertFalse(mockFactory.mockHandler.showIndicator)
-    }
-
-    func testCheckout_NonEmbedded_KeepsShowIndicatorTrue() {
-        let mockFactory = mockSectionProvider.configureMockHandlerFactory()
-        mockManager.performUpdates()
-        mockViewController.view.layoutIfNeeded()
-
-        guard let controller = mockManager.sectionControllers[PaymentSectionType.applePay],
-              let applePayController = controller.embededSectionController as? ApplePaySectionController else {
-            XCTFail("apple pay section controller not initialized")
-            return
-        }
-
-        applePayController.checkout()
-
-        XCTAssertTrue(mockFactory.mockHandler.showIndicator)
-    }
-
     private func waitUntilTrue(
         timeout: TimeInterval = 1,
         _ condition: @escaping () -> Bool

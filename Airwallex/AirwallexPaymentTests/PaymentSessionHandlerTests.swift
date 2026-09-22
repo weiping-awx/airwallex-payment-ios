@@ -153,322 +153,6 @@ class PaymentSessionHandlerTests: XCTestCase {
         }
     }
 
-    // test startCardPayment similar to testStartApplePay
-    func testStartCardPaymentWithInvalidPaymentMethod() {
-        let card = AWXCard(name: "", cardNumber: "123", expiryMonth: "12", expiryYear: "33", cvc: "333")
-        
-        // test invalid method type
-        mockMethodType.name = AWXApplePayKey
-        mockSessionHandler.startCardPayment(with: card, billing: nil)
-        guard let error = mockPaymentResultDelegate.error,
-              case let PaymentSessionHandler.ValidationError.invalidPayment(underlyingError: error) = error,
-              case CardProvider.ValidationError.invalidMethodType = error else {
-            XCTFail("Expected CardProvider.ValidationError.invalidMethodType but got \(String(describing: mockPaymentResultDelegate.error))")
-            return
-        }
-    }
-
-    func testStartCardPaymentWithEmptyCardScheme() {
-        // test empty card scheme
-        let card = AWXCard(name: "John Doe", cardNumber: "4111111111111111", expiryMonth: "12", expiryYear: "33", cvc: "123")
-        mockMethodType.name = AWXCardKey
-        mockMethodType.cardSchemes = []
-        
-        mockSessionHandler.startCardPayment(with: card, billing: nil)
-        guard let error = mockPaymentResultDelegate.error,
-              case let PaymentSessionHandler.ValidationError.invalidPayment(underlyingError: error) = error,
-              case CardProvider.ValidationError.invalidCardSchemes = error else {
-            XCTFail("Expected CardProvider.ValidationError.invalidCardSchemes but got \(String(describing: mockPaymentResultDelegate.error))")
-            return
-        }
-    }
-
-    func testStartCardPaymentWithUnknownCardScheme() {
-        // test invalid card scheme with "unknown"
-        let card = AWXCard(name: "John Doe", cardNumber: "4111111111111111", expiryMonth: "12", expiryYear: "33", cvc: "123")
-        mockMethodType.name = AWXCardKey
-        mockMethodType.cardSchemes = [AWXCardScheme(name: "unknown")]
-        
-        mockSessionHandler.startCardPayment(with: card, billing: nil)
-        guard let error = mockPaymentResultDelegate.error,
-              case let PaymentSessionHandler.ValidationError.invalidPayment(underlyingError: error) = error,
-              case CardProvider.ValidationError.invalidCardSchemes = error else {
-            XCTFail("Expected CardProvider.ValidationError.invalidCardSchemes but got \(String(describing: mockPaymentResultDelegate.error))")
-            return
-        }
-    }
-
-    func testStartCardPaymentWithInvalidCardNumber() {
-        // Test for invalid card number
-        let card = AWXCard(name: "John Doe", cardNumber: "123", expiryMonth: "12", expiryYear: "33", cvc: "123")
-        mockMethodType.cardSchemes = AWXCardScheme.allAvailable
-        mockSessionHandler.startCardPayment(with: card, billing: nil)
-        guard let error = mockPaymentResultDelegate.error,
-              case let PaymentSessionHandler.ValidationError.invalidPayment(underlyingError: error) = error,
-              case CardProvider.ValidationError.invalidCardInfo = error else {
-            XCTFail("Expected CardProvider.ValidationError.invalidCardInfo but got \(String(describing: mockPaymentResultDelegate.error))")
-            return
-        }
-    }
-
-    func testStartCardPaymentWithInvalidExpiry() {
-        // Test for invalid expiry date
-        let card = AWXCard(name: "John Doe", cardNumber: "4111111111111111", expiryMonth: "12", expiryYear: "00", cvc: "123")
-        mockMethodType.name = AWXCardKey
-        mockSessionHandler.startCardPayment(with: card, billing: nil)
-        guard let error = mockPaymentResultDelegate.error,
-              case let PaymentSessionHandler.ValidationError.invalidPayment(underlyingError: error) = error,
-              case CardProvider.ValidationError.invalidCardInfo = error else {
-            XCTFail("Expected CardProvider.ValidationError.invalidCardInfo")
-            return
-        }
-        
-        card.expiryMonth = "13"
-        mockPaymentResultDelegate.error = nil
-        mockSessionHandler.startCardPayment(with: card, billing: nil)
-        guard let error = mockPaymentResultDelegate.error,
-              case let PaymentSessionHandler.ValidationError.invalidPayment(underlyingError: error) = error,
-              case CardProvider.ValidationError.invalidCardInfo = error else {
-            XCTFail("Expected CardProvider.ValidationError.invalidCardInfo")
-            return
-        }
-        
-    }
-
-    func testStartCardPaymentWithInvalidCVC() {
-        // Test for invalid CVC
-        let card = AWXCard(name: "John Doe", cardNumber: "4111111111111111", expiryMonth: "12", expiryYear: "33", cvc: "")
-        mockSessionHandler.startCardPayment(with: card, billing: nil)
-        guard let error = mockPaymentResultDelegate.error,
-              case let PaymentSessionHandler.ValidationError.invalidPayment(underlyingError: error) = error,
-              case CardProvider.ValidationError.invalidCardInfo = error else {
-            XCTFail("Expected CardProvider.ValidationError.invalidCardInfo but got \(String(describing: mockPaymentResultDelegate.error))")
-            return
-        }
-        
-        card.cvc = "999999"
-        mockPaymentResultDelegate.error = nil
-        mockSessionHandler.startCardPayment(with: card, billing: nil)
-        guard let error = mockPaymentResultDelegate.error,
-              case let PaymentSessionHandler.ValidationError.invalidPayment(underlyingError: error) = error,
-              case CardProvider.ValidationError.invalidCardInfo = error else {
-            XCTFail("Expected CardProvider.ValidationError.invalidCardInfo but got \(String(describing: mockPaymentResultDelegate.error))")
-            return
-        }
-    }
-
-    func testStartCardPaymentWithInvalidName() {
-        // Test for invalid name
-        let card = AWXCard(name: "", cardNumber: "4111111111111111", expiryMonth: "12", expiryYear: "33", cvc: "123")
-        mockSessionHandler.startCardPayment(with: card, billing: nil)
-        guard let error = mockPaymentResultDelegate.error,
-              case let PaymentSessionHandler.ValidationError.invalidPayment(underlyingError: error) = error,
-              case CardProvider.ValidationError.invalidCardInfo = error else {
-            XCTFail("Expected CardProvider.ValidationError.invalidCardInfo but got \(String(describing: mockPaymentResultDelegate.error))")
-            return
-        }
-    }
-    
-    func testStartCardPaymentWithNoBillingInfo() {
-        // Test for missing billing information
-        let card = AWXCard(name: "John Doe", cardNumber: "4111111111111111", expiryMonth: "12", expiryYear: "33", cvc: "123")
-        mockMethodType.cardSchemes = AWXCardScheme.allAvailable
-        
-        mockSessionHandler.startCardPayment(with: card, billing: nil)
-        guard let error = mockPaymentResultDelegate.error,
-              case let PaymentSessionHandler.ValidationError.invalidPayment(underlyingError: error) = error,
-              case CardProvider.ValidationError.invalidBillingInfo = error else {
-            XCTFail("Expected CardProvider.ValidationError.invalidBillingInfo but got \(String(describing: mockPaymentResultDelegate.error))")
-            return
-        }
-    }
-
-    func testStartCardPaymentWithInvalidNameInBillingInfo() {
-        // Test for invalid name in billing information
-        let card = AWXCard(name: "John Doe", cardNumber: "4111111111111111", expiryMonth: "12", expiryYear: "33", cvc: "123")
-        let billing = AWXPlaceDetails()
-        billing.firstName = ""
-        billing.lastName = ""
-        
-        mockSessionHandler.startCardPayment(with: card, billing: billing)
-        guard let error = mockPaymentResultDelegate.error,
-              case let PaymentSessionHandler.ValidationError.invalidPayment(underlyingError: error) = error,
-              case CardProvider.ValidationError.invalidBillingInfo = error else {
-            XCTFail("Expected CardProvider.ValidationError.invalidBillingInfo but got \(String(describing: mockPaymentResultDelegate.error))")
-            return
-        }
-    }
-
-    func testStartCardPaymentWithAddressRequiredInBillingInfo() {
-        // Test for missing address in billing information
-        let card = AWXCard(name: "John Doe", cardNumber: "4111111111111111", expiryMonth: "12", expiryYear: "33", cvc: "123")
-        mockSession.requiredBillingContactFields = [.name, .address]
-        let billing = AWXPlaceDetails()
-        billing.firstName = "John"
-        billing.lastName = "Doe"
-        billing.address = nil
-        
-        mockSessionHandler.startCardPayment(with: card, billing: billing)
-        guard let error = mockPaymentResultDelegate.error,
-              case let PaymentSessionHandler.ValidationError.invalidPayment(underlyingError: error) = error,
-              case CardProvider.ValidationError.invalidBillingInfo = error else {
-            XCTFail("Expected CardProvider.ValidationError.invalidBillingInfo but got \(String(describing: mockPaymentResultDelegate.error))")
-            return
-        }
-    }
-
-    func testStartCardPaymentWithNoStateInBillingInfo() {
-        // Test for missing state in billing information
-        let card = AWXCard(name: "John Doe", cardNumber: "4111111111111111", expiryMonth: "12", expiryYear: "33", cvc: "123")
-        mockSession.requiredBillingContactFields = [.name, .address]
-        let billing = AWXPlaceDetails()
-        billing.firstName = "John"
-        billing.lastName = "Doe"
-        mockAddress.state = nil
-        billing.address = mockAddress
-        
-        mockSessionHandler.startCardPayment(with: card, billing: billing)
-        guard let error = mockPaymentResultDelegate.error,
-              case let PaymentSessionHandler.ValidationError.invalidPayment(underlyingError: error) = error,
-              case CardProvider.ValidationError.invalidBillingInfo = error else {
-            XCTFail("Expected CardProvider.ValidationError.invalidBillingInfo but got \(String(describing: mockPaymentResultDelegate.error))")
-            return
-        }
-    }
-    
-    func testStartCardPaymentWithNoCountryInBillingInfo() {
-        // Test for missing country in billing information
-        let card = AWXCard(name: "John Doe", cardNumber: "4111111111111111", expiryMonth: "12", expiryYear: "33", cvc: "123")
-        mockSession.requiredBillingContactFields = [.name, .address]
-        let billing = AWXPlaceDetails()
-        billing.firstName = "John"
-        billing.lastName = "Doe"
-        mockAddress.countryCode = nil
-        billing.address = mockAddress
-        
-        mockSessionHandler.startCardPayment(with: card, billing: billing)
-        guard let error = mockPaymentResultDelegate.error,
-              case let PaymentSessionHandler.ValidationError.invalidPayment(underlyingError: error) = error,
-              case CardProvider.ValidationError.invalidBillingInfo = error else {
-            XCTFail("Expected CardProvider.ValidationError.invalidBillingInfo but got \(String(describing: mockPaymentResultDelegate.error))")
-            return
-        }
-    }
-
-    func testStartCardPaymentWithNoStreetInBillingInfo() {
-        // Test for missing street in billing information
-        let card = AWXCard(name: "John Doe", cardNumber: "4111111111111111", expiryMonth: "12", expiryYear: "33", cvc: "123")
-        mockSession.requiredBillingContactFields = [.name, .address]
-        let billing = AWXPlaceDetails()
-        billing.firstName = "John"
-        billing.lastName = "Doe"
-        mockAddress.street = nil
-        billing.address = mockAddress
-        
-        mockSessionHandler.startCardPayment(with: card, billing: billing)
-        guard let error = mockPaymentResultDelegate.error,
-              case let PaymentSessionHandler.ValidationError.invalidPayment(underlyingError: error) = error,
-              case CardProvider.ValidationError.invalidBillingInfo = error else {
-            XCTFail("Expected CardProvider.ValidationError.invalidBillingInfo but got \(String(describing: mockPaymentResultDelegate.error))")
-            return
-        }
-    }
-
-    func testStartCardPaymentWithNoPostcodeInBillingInfo() {
-        // Test for missing postcode in billing information
-        let card = AWXCard(name: "John Doe", cardNumber: "4111111111111111", expiryMonth: "12", expiryYear: "33", cvc: "123")
-        mockSession.requiredBillingContactFields = [.name, .address]
-        let billing = AWXPlaceDetails()
-        billing.firstName = "John"
-        billing.lastName = "Doe"
-        mockAddress.postcode = nil
-        billing.address = mockAddress
-        
-        mockSessionHandler.startCardPayment(with: card, billing: billing)
-        guard let error = mockPaymentResultDelegate.error,
-              case let PaymentSessionHandler.ValidationError.invalidPayment(underlyingError: error) = error,
-              case CardProvider.ValidationError.invalidBillingInfo = error else {
-            XCTFail("Expected CardProvider.ValidationError.invalidBillingInfo but got \(String(describing: mockPaymentResultDelegate.error))")
-            return
-        }
-    }
-
-    func testStartCardPaymentWithNoPhoneNumberInBillingInfo() {
-        // Test for missing phone number in billing information
-        let card = AWXCard(name: "John Doe", cardNumber: "4111111111111111", expiryMonth: "12", expiryYear: "33", cvc: "123")
-        mockSession.requiredBillingContactFields = [.name, .address, .phone]
-        let billing = AWXPlaceDetails()
-        billing.firstName = "John"
-        billing.lastName = "Doe"
-        billing.phoneNumber = nil
-        billing.address = mockAddress
-        
-        mockSessionHandler.startCardPayment(with: card, billing: billing)
-        guard let error = mockPaymentResultDelegate.error,
-              case let PaymentSessionHandler.ValidationError.invalidPayment(underlyingError: error) = error,
-              case CardProvider.ValidationError.invalidBillingInfo = error else {
-            XCTFail("Expected CardProvider.ValidationError.invalidBillingInfo but got \(String(describing: mockPaymentResultDelegate.error))")
-            return
-        }
-    }
-
-    func testStartCardPaymentWithNoEmailInBillingInfo() {
-        // Test for missing email in billing information
-        let card = AWXCard(name: "John Doe", cardNumber: "4111111111111111", expiryMonth: "12", expiryYear: "33", cvc: "123")
-        mockSession.requiredBillingContactFields = [.name, .address, .email]
-        let billing = AWXPlaceDetails()
-        billing.firstName = "John"
-        billing.lastName = "Doe"
-        billing.email = nil
-        billing.address = mockAddress
-        
-        mockSessionHandler.startCardPayment(with: card, billing: billing)
-        guard let error = mockPaymentResultDelegate.error,
-              case let PaymentSessionHandler.ValidationError.invalidPayment(underlyingError: error) = error,
-              case CardProvider.ValidationError.invalidBillingInfo = error else {
-            XCTFail("Expected CardProvider.ValidationError.invalidBillingInfo but got \(String(describing: mockPaymentResultDelegate.error))")
-            return
-        }
-    }
-
-    func testStartConsentPaymentWithInvalidConsent() {
-        let consent = AWXPaymentConsent()
-        // Test for invalid consent
-        consent.id = ""
-        mockSessionHandler.startConsentPayment(with: consent)
-        guard let error = mockPaymentResultDelegate.error,
-              case let PaymentSessionHandler.ValidationError.invalidPayment(underlyingError: error) = error,
-              case CardProvider.ValidationError.invalidConsent = error else {
-            XCTFail("Expected CardProvider.ValidationError.invalidConsent but got \(String(describing: mockPaymentResultDelegate.error))")
-            return
-        }
-    }
-
-    func testStartConsentPaymentWithInvalidMethodType() {
-        // Test for invalid method type
-        let consent = AWXPaymentConsent()
-        consent.id = "cst_123"
-        mockMethodType.name = AWXApplePayKey
-        mockSessionHandler.startConsentPayment(with: consent)
-        guard let error = mockPaymentResultDelegate.error,
-              case let PaymentSessionHandler.ValidationError.invalidPayment(underlyingError: error) = error,
-              case CardProvider.ValidationError.invalidMethodType = error else {
-            XCTFail("Expected CardProvider.ValidationError.invalidMethodType but got \(String(describing: mockPaymentResultDelegate.error))")
-            return
-        }
-    }
-
-    func testStartConsentPaymentWithInvalidID() {
-        // Test for invalid consent ID
-        mockSessionHandler.startConsentPayment(withId: "")
-        guard let error = mockPaymentResultDelegate.error,
-              case let PaymentSessionHandler.ValidationError.invalidPayment(underlyingError: error) = error,
-              case CardProvider.ValidationError.invalidConsent = error else {
-            XCTFail("Expected CardProvider.ValidationError.invalidConsent but got \(String(describing: mockPaymentResultDelegate.error))")
-            return
-        }
-    }
-
     func testStartRedirectPaymentWithCardPayment() async {
         // Test for invalid method type
         mockMethodType.name = AWXCardKey
@@ -782,7 +466,6 @@ class PaymentSessionHandlerTests: XCTestCase {
         // Create mock provider factory with a success-returning MockCardProvider
         let mockFactory = MockProviderFactory()
         let mockCardProvider = MockCardProvider(
-            delegate: mockSessionHandler,
             session: mockSession,
             shouldSucceed: true
         )
@@ -791,17 +474,10 @@ class PaymentSessionHandlerTests: XCTestCase {
         // Inject mock factory into session handler
         mockSessionHandler.providerFactory = mockFactory
         
-        // Start Card payment
-        mockSessionHandler.startCardPayment(with: card, billing: billing)
-        
-        // Add sleep to wait for async status updates
-        try? await Task.sleep(nanoseconds: 100_000_000)
-        
-        // Verify success was called on the delegate
-        await MainActor.run {
-            XCTAssertEqual(mockPaymentResultDelegate.status, .success)
-            XCTAssertNil(mockPaymentResultDelegate.error)
-        }
+        let result = await mockSessionHandler.startCardPayment(with: card, billing: billing)
+        XCTAssertEqual(result.status, .success)
+        XCTAssertNil(result.error)
+        XCTAssertNil(mockPaymentResultDelegate.status)
         
         // Verify the mock provider was used
         XCTAssertTrue(mockFactory.cardProviderCalled)
@@ -825,7 +501,6 @@ class PaymentSessionHandlerTests: XCTestCase {
         // Create mock provider factory with a success-returning MockCardProvider
         let mockFactory = MockProviderFactory()
         let mockCardProvider = MockCardProvider(
-            delegate: mockSessionHandler,
             session: mockSession,
             shouldSucceed: true
         )
@@ -834,17 +509,10 @@ class PaymentSessionHandlerTests: XCTestCase {
         // Inject mock factory into session handler
         mockSessionHandler.providerFactory = mockFactory
         
-        // Start Consent payment
-        mockSessionHandler.startConsentPayment(with: consent)
-        
-        // Add sleep to wait for async status updates
-        try? await Task.sleep(nanoseconds: 100_000_000)
-        
-        // Verify success was called on the delegate
-        await MainActor.run {
-            XCTAssertEqual(mockPaymentResultDelegate.status, .success)
-            XCTAssertNil(mockPaymentResultDelegate.error)
-        }
+        let result = await mockSessionHandler.startConsentPayment(with: consent)
+        XCTAssertEqual(result.status, .success)
+        XCTAssertNil(result.error)
+        XCTAssertNil(mockPaymentResultDelegate.status)
         
         // Verify the mock provider was used
         XCTAssertTrue(mockFactory.cardProviderCalled)
@@ -865,7 +533,6 @@ class PaymentSessionHandlerTests: XCTestCase {
         // Create mock provider factory with a success-returning MockCardProvider
         let mockFactory = MockProviderFactory()
         let mockCardProvider = MockCardProvider(
-            delegate: mockSessionHandler,
             session: mockSession,
             shouldSucceed: true
         )
@@ -874,17 +541,10 @@ class PaymentSessionHandlerTests: XCTestCase {
         // Inject mock factory into session handler
         mockSessionHandler.providerFactory = mockFactory
         
-        // Start Consent payment
-        mockSessionHandler.startConsentPayment(withId: consent.id)
-        
-        // Add sleep to wait for async status updates
-        try? await Task.sleep(nanoseconds: 100_000_000)
-        
-        // Verify success was called on the delegate
-        await MainActor.run {
-            XCTAssertEqual(mockPaymentResultDelegate.status, .success)
-            XCTAssertNil(mockPaymentResultDelegate.error)
-        }
+        let result = await mockSessionHandler.startConsentPayment(withId: consent.id)
+        XCTAssertEqual(result.status, .success)
+        XCTAssertNil(result.error)
+        XCTAssertNil(mockPaymentResultDelegate.status)
         
         // Verify the mock provider was used
         XCTAssertTrue(mockFactory.cardProviderCalled)
@@ -995,7 +655,7 @@ class PaymentSessionHandlerTests: XCTestCase {
         XCTAssertEqual(handler.paymentMethodName, "unknown")
     }
 
-    func testPaymentMethodNameForCardPayment() {
+    func testPaymentMethodNameForCardPayment() async {
         let handler = PaymentSessionHandler(
             session: mockSession,
             viewController: mockPaymentResultDelegate,
@@ -1004,7 +664,6 @@ class PaymentSessionHandlerTests: XCTestCase {
         )
         let mockFactory = MockProviderFactory()
         let mockCardProvider = MockCardProvider(
-            delegate: handler,
             session: mockSession,
             shouldSucceed: true
         )
@@ -1018,11 +677,11 @@ class PaymentSessionHandlerTests: XCTestCase {
         billing.address = mockAddress
 
         XCTAssertEqual(handler.paymentMethodName, "unknown")
-        handler.startCardPayment(with: card, billing: billing)
-        XCTAssertEqual(handler.paymentMethodName, AWXCardKey)
+        _ = await handler.startCardPayment(with: card, billing: billing)
+        XCTAssertEqual(handler.paymentMethodName, "unknown")
     }
 
-    func testPaymentMethodNameForConsentPayment() {
+    func testPaymentMethodNameForConsentPayment() async {
         let handler = PaymentSessionHandler(
             session: mockSession,
             viewController: mockPaymentResultDelegate,
@@ -1031,7 +690,6 @@ class PaymentSessionHandlerTests: XCTestCase {
         )
         let mockFactory = MockProviderFactory()
         let mockCardProvider = MockCardProvider(
-            delegate: handler,
             session: mockSession,
             shouldSucceed: true
         )
@@ -1042,8 +700,8 @@ class PaymentSessionHandlerTests: XCTestCase {
         consent.id = "cst_123"
 
         XCTAssertEqual(handler.paymentMethodName, "unknown")
-        handler.startConsentPayment(with: consent)
-        XCTAssertEqual(handler.paymentMethodName, AWXCardKey)
+        _ = await handler.startConsentPayment(with: consent)
+        XCTAssertEqual(handler.paymentMethodName, "unknown")
     }
 
     func testPaymentMethodNameForRedirectPayment() async {
@@ -1084,7 +742,6 @@ class PaymentSessionHandlerTests: XCTestCase {
         )
         let mockFactory = MockProviderFactory()
         let mockCardProvider = MockCardProvider(
-            delegate: handler,
             session: mockSession,
             shouldSucceed: true
         )
@@ -1097,13 +754,8 @@ class PaymentSessionHandlerTests: XCTestCase {
         billing.lastName = "Doe"
         billing.address = mockAddress
 
-        let expectation = expectation(description: "payment completed")
-        mockPaymentResultDelegate.didCompleteExpectation = expectation
-
-        handler.startCardPayment(with: card, billing: billing)
-        XCTAssertEqual(handler.paymentMethodName, AWXCardKey)
-
-        await fulfillment(of: [expectation], timeout: 1.0)
+        let result = await handler.startCardPayment(with: card, billing: billing)
+        XCTAssertEqual(result.status, .success)
         XCTAssertEqual(handler.paymentMethodName, "unknown")
     }
 
@@ -1138,7 +790,6 @@ class PaymentSessionHandlerTests: XCTestCase {
         )
         let mockFactory = MockProviderFactory()
         let mockCardProvider = MockCardProvider(
-            delegate: handler,
             session: mockSession,
             shouldSucceed: false
         )
@@ -1152,14 +803,8 @@ class PaymentSessionHandlerTests: XCTestCase {
         billing.address = mockAddress
 
         XCTAssertEqual(handler.paymentMethodName, "unknown")
-
-        let expectation = expectation(description: "payment completed")
-        mockPaymentResultDelegate.didCompleteExpectation = expectation
-
-        handler.startCardPayment(with: card, billing: billing)
-        XCTAssertEqual(handler.paymentMethodName, AWXCardKey)
-
-        await fulfillment(of: [expectation], timeout: 1.0)
+        let result = await handler.startCardPayment(with: card, billing: billing)
+        XCTAssertEqual(result.status, .failure)
         XCTAssertEqual(handler.paymentMethodName, "unknown")
     }
 }

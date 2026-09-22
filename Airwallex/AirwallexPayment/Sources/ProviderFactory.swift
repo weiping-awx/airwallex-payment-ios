@@ -19,8 +19,7 @@ protocol ProviderFactoryProtocol {
     @MainActor
     func applePayProvider(context: PaymentContext) -> ApplePayProviderProtocol
 
-    func cardProvider(delegate: any PaymentProviderDelegate,
-                      context: PaymentContext) -> CardProviderProtocol
+    func cardProvider(context: PaymentContext) -> CardProviderProtocol
 
     func redirectProvider(delegate: any PaymentProviderDelegate,
                           context: PaymentContext) async throws -> RedirectProviderProtocol
@@ -33,12 +32,8 @@ final class ProviderFactory: ProviderFactoryProtocol {
         ApplePayProvider(context: context)
     }
 
-    func cardProvider(delegate: any PaymentProviderDelegate,
-                      context: PaymentContext) -> CardProviderProtocol {
-        CardProvider(
-            delegate: delegate,
-            context: context
-        )
+    func cardProvider(context: PaymentContext) -> CardProviderProtocol {
+        CardProvider(context: context)
     }
 
     func redirectProvider(delegate: any PaymentProviderDelegate,
@@ -59,11 +54,11 @@ extension ApplePayProvider: ApplePayProviderProtocol {}
 
 protocol CardProviderProtocol: PaymentProvider {
 
-    func confirmIntentWithCard(_ card: AWXCard, billing: AWXPlaceDetails?, saveCard: Bool) async
+    func confirmIntentWithCard(_ card: AWXCard, billing: AWXPlaceDetails?, saveCard: Bool) async -> AirwallexPaymentResult
 
-    func confirmIntentWithConsent(_ consent: AWXPaymentConsent) async
+    func confirmIntentWithConsent(_ consent: AWXPaymentConsent) async -> AirwallexPaymentResult
 
-    func confirmIntentWithConsent(_ consentId: String, requiresCVC: Bool) async
+    func confirmIntentWithConsent(_ consentId: String, requiresCVC: Bool) async -> AirwallexPaymentResult
 }
 
 extension CardProvider: CardProviderProtocol {}

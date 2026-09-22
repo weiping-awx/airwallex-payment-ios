@@ -34,18 +34,14 @@ class MockProviderFactory: ProviderFactoryProtocol {
         return MockApplePayProvider(session: context.session as! Session)
     }
 
-    func cardProvider(delegate: any PaymentProviderDelegate,
-                      context: PaymentContext) -> CardProviderProtocol {
+    func cardProvider(context: PaymentContext) -> CardProviderProtocol {
         cardProviderCalled = true
 
         if let mockProvider = mockCardProvider {
             return mockProvider
         }
 
-        return MockCardProvider(
-            delegate: delegate,
-            session: context.session as! Session
-        )
+        return MockCardProvider(session: context.session as! Session)
     }
 
     func redirectProvider(delegate: any PaymentProviderDelegate,

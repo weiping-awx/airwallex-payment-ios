@@ -571,23 +571,24 @@ self.paymentSessionHandler = paymentSessionHandler
 
 #### 使用卡支付
 ```swift
-// Confirm intent with card and billing
-paymentSessionHandler.startCardPayment(
+// Confirm intent with card and billing. Show your own loading UI around the await.
+let result = await paymentSessionHandler.startCardPayment(
     with: "The AWXCard object collected by your custom UI",
     billing: "The AWXPlaceDetails object collected by your custom UI"
 )
+// result.paymentConsentId is set when a consent was created
 ```
 
 #### 使用保存的卡支付
 
 - 使用 `AWXPaymentConsent` 支付： 
 ```swift
-paymentSessionHandler.startConsentPayment(with: "payment consent")
+let result = await paymentSessionHandler.startConsentPayment(with: "payment consent")
 ```
 
 - 使用 consent ID 支付 — 仅当卡以**网络令牌**形式保存时：
 ```swift
-paymentSessionHandler.startConsentPayment(withId: "consent ID")
+let result = await paymentSessionHandler.startConsentPayment(withId: "consent ID")
 ```
 
 #### 使用 Apple Pay 支付
@@ -595,7 +596,7 @@ paymentSessionHandler.startConsentPayment(withId: "consent ID")
 > [!IMPORTANT]
 > 请先完成 [Apple Pay 设置](#apple-pay)。 
 ```swift
-paymentSessionHandler.startApplePay()
+let result = await paymentSessionHandler.startApplePay()
 ```
 
 #### 使用跳转支付
@@ -611,18 +612,10 @@ paymentSessionHandler.startRedirectPayment(
 
 #### 处理支付结果
 
-在 `AWXPaymentResultDelegate` 的回调中处理支付结果。
+卡支付和 Apple Pay 直接返回 `AirwallexPaymentResult`。如果创建了 consent，从 `.success` 的 `paymentConsentId` 读取。跳转支付仍然通过 `AWXPaymentResultDelegate` 回调。
 ```swift
 func paymentViewController(_ controller: UIViewController?, didCompleteWith status: AirwallexPaymentStatus, error: Error?) {
     // call back for status success/in progress/ failure / cancel
-}
-```
-
-> [!TIP]
-> 如果在支付过程中创建了 consent，您可以通过此可选函数以获取 consent ID 以供后续使用。
-```swift
-func paymentViewController(_ controller: UIViewController?, didCompleteWithPaymentConsentId paymentConsentId: String) {
-    // To do anything with this ID.
 }
 ```
 

@@ -516,12 +516,14 @@ private extension CardPaymentConsentSectionController {
     func confirmConsentPayment(consent: AWXPaymentConsent) {
         RiskLogger.log(.clickPaymentButton, screen: .consent)
 
-        paymentSessionHandler = paymentUIContext.paymentSessionHandlerFactory.createHandler(
+        let handler = paymentUIContext.paymentSessionHandlerFactory.createHandler(
             session: session,
             methodType: nil,
             paymentUIContext: paymentUIContext
         )
-        prepareForEmbeddedCheckout(paymentMethod: AWXCardKey, handler: paymentSessionHandler)
-        paymentSessionHandler?.confirmConsentPayment(with: consent)
+        paymentSessionHandler = handler
+        confirmPayment(method: AWXCardKey) {
+            await handler.confirmConsentPayment(with: consent)
+        }
     }
 }

@@ -42,6 +42,7 @@ class CardProviderTests: XCTestCase {
             countryCode: "US",
             returnURL: "https://example.com"
         )
+        session.requiredBillingContactFields = []
         mockSession = session
         
         // Create mock API client
@@ -77,6 +78,16 @@ class CardProviderTests: XCTestCase {
         mockDelegate = nil
         MockURLProtocol.resetMockResponses()
     }
+
+    private func makeProvider(session: Session? = nil, host: UIViewController? = nil) -> CardProvider {
+        CardProvider(
+            context: PaymentContext(
+                session: session ?? mockSession,
+                hostViewController: host,
+                apiClient: mockApiClient
+            )
+        )
+    }
     
     // MARK: - canHandle Tests
     
@@ -97,10 +108,7 @@ class CardProviderTests: XCTestCase {
     
     func testConfirmIntentWithCard() async {
         // Configure a CardProvider
-        let provider = CardProvider(
-            delegate: mockDelegate,
-            context: PaymentContext(session: mockSession, hostViewController: nil, apiClient: mockApiClient)
-        )
+        let provider = makeProvider()
         
         // Configure mock URL protocol to return success
         MockURLProtocol.mockSuccess()
@@ -117,15 +125,11 @@ class CardProviderTests: XCTestCase {
         billing.lastName = "User"
         
         // Call the method under test
-        await provider.confirmIntentWithCard(card, billing: billing, saveCard: false)
+        let result = await provider.confirmIntentWithCard(card, billing: billing, saveCard: false)
         
         // Verify the API client was called correctly
-        await MainActor.run {
-            XCTAssertEqual(mockDelegate.didStartRequest, 2)
-            XCTAssertEqual(mockDelegate.didEndRequest, 2)
-            XCTAssertEqual(mockDelegate.completionStatus, AirwallexPaymentStatus.success)
-            XCTAssertNil(mockDelegate.completionError)
-        }
+        XCTAssertEqual(result.status, .success)
+        XCTAssertNil(result.error)
     }
     
     func testConfirmIntentWithCardAndSave() async {
@@ -133,10 +137,7 @@ class CardProviderTests: XCTestCase {
         // Set customer ID for card saving
         mockPaymentIntent.customerId = "customer_123"
         
-        let provider = CardProvider(
-            delegate: mockDelegate,
-            context: PaymentContext(session: mockSession, hostViewController: nil, apiClient: mockApiClient)
-        )
+        let provider = makeProvider()
         
         // Configure mock URL protocol to return success
         MockURLProtocol.mockSuccess()
@@ -149,23 +150,16 @@ class CardProviderTests: XCTestCase {
         card.cvc = "123"
         
         // Call the method under test with saveCard = true
-        await provider.confirmIntentWithCard(card, saveCard: true)
+        let result = await provider.confirmIntentWithCard(card, saveCard: true)
         
         // Verify the API client was called correctly
-        await MainActor.run {
-            XCTAssertEqual(mockDelegate.didStartRequest, 2)
-            XCTAssertEqual(mockDelegate.didEndRequest, 2)
-            XCTAssertEqual(mockDelegate.completionStatus, AirwallexPaymentStatus.success)
-            XCTAssertNil(mockDelegate.completionError)
-        }
+        XCTAssertEqual(result.status, .success)
+        XCTAssertNil(result.error)
     }
     
     func testConfirmIntentWithCardFailure() async {
         // Configure a CardProvider
-        let provider = CardProvider(
-            delegate: mockDelegate,
-            context: PaymentContext(session: mockSession, hostViewController: nil, apiClient: mockApiClient)
-        )
+        let provider = makeProvider()
         
         // Configure mock URL protocol to return failure
         MockURLProtocol.mockFailure()
@@ -178,45 +172,44 @@ class CardProviderTests: XCTestCase {
         card.cvc = "123"
         
         // Call the method under test
-        await provider.confirmIntentWithCard(card, saveCard: false)
+        let result = await provider.confirmIntentWithCard(card, saveCard: false)
         
         // Verify the API client was called correctly
-        await MainActor.run {
-            XCTAssertEqual(mockDelegate.didStartRequest, 2)
-            XCTAssertEqual(mockDelegate.didEndRequest, 2)
-            XCTAssertEqual(mockDelegate.completionStatus, AirwallexPaymentStatus.failure)
-            XCTAssertNotNil(mockDelegate.completionError)
+        guard case .failure = result else {
+            XCTFail("Expected failure, got \(result)")
+            return
         }
     }
     
     func testConfirmIntentWithCardThrowsErrorInCreateRequest() async {
         
-        mockSession = Session(
-            paymentIntentProvider: MockPaymentIntentProviderWithError(),
+        let intentProvider = MockPaymentIntentProviderWithError()
+        let session = Session(
+            paymentIntentProvider: intentProvider,
             countryCode: "AU"
         )
-        
-        let provider = CardProvider(
-            delegate: mockDelegate,
-            context: PaymentContext(session: mockSession, hostViewController: nil, apiClient: mockApiClient)
-        )
+        session.requiredBillingContactFields = []
+        mockSession = session
 
-        // Call the method under test
-        await provider.confirmIntentWithCard(AWXCard(), saveCard: false)
+        let provider = makeProvider()
+        let card = AWXCard()
+        card.number = "4242424242424242"
+        card.expiryMonth = "12"
+        card.expiryYear = "2030"
+        card.cvc = "123"
 
-        // Verify error was handled correctly (line 52-54)
-        await MainActor.run {
-            XCTAssertEqual(mockDelegate.completionStatus, AirwallexPaymentStatus.failure)
-            XCTAssertNotNil(mockDelegate.completionError, "Error should be passed to delegate")
-            // No API requests should be made since the error occurred before confirmIntent
-            XCTAssertEqual(mockDelegate.didStartRequest, 1)
-            XCTAssertEqual(mockDelegate.didEndRequest, 1)
+        let result = await provider.confirmIntentWithCard(card, saveCard: false)
+        guard case .failure(let error) = result else {
+            XCTFail("Expected failure, got \(result)")
+            return
         }
+        XCTAssertEqual(error.localizedDescription, "Mock provider error")
     }
     
     // MARK: - confirmIntentWithConsent (PaymentConsent object) Tests
     
     func testConfirmIntentWithConsentForRecurringPayment() async {
+        mockPaymentIntent.customerId = "customer_123"
         // Set up recurring options
         mockSession = Session(
             paymentIntent: mockPaymentIntent,
@@ -226,10 +219,7 @@ class CardProviderTests: XCTestCase {
         )
         
         // Configure a CardProvider
-        let provider = CardProvider(
-            delegate: mockDelegate,
-            context: PaymentContext(session: mockSession, hostViewController: nil, apiClient: mockApiClient)
-        )
+        let provider = makeProvider()
         
         // Configure mock URL protocol to return success
         MockURLProtocol.mockSuccess()
@@ -251,23 +241,16 @@ class CardProviderTests: XCTestCase {
         consent.paymentMethod = method
         
         // Call the method under test
-        await provider.confirmIntentWithConsent(consent)
+        let result = await provider.confirmIntentWithConsent(consent)
         
         // Verify the API client was called correctly
-        await MainActor.run {
-            XCTAssertEqual(mockDelegate.didStartRequest, 2)
-            XCTAssertEqual(mockDelegate.didEndRequest, 2)
-            XCTAssertEqual(mockDelegate.completionStatus, AirwallexPaymentStatus.success)
-            XCTAssertNil(mockDelegate.completionError)
-        }
+        XCTAssertEqual(result.status, .success)
+        XCTAssertNil(result.error)
     }
     
     func testConfirmSubsequentPaymentWithMITConsent() async {
         // Configure a CardProvider
-        let provider = CardProvider(
-            delegate: mockDelegate,
-            context: PaymentContext(session: mockSession, hostViewController: nil, apiClient: mockApiClient)
-        )
+        let provider = makeProvider()
         
         // Configure mock URL protocol to return success
         MockURLProtocol.mockSuccess()
@@ -284,23 +267,16 @@ class CardProviderTests: XCTestCase {
         consent.paymentMethod = method
         
         // Call the method under test
-        await provider.confirmIntentWithConsent(consent)
+        let result = await provider.confirmIntentWithConsent(consent)
         
         // Verify the API client was called correctly
-        await MainActor.run {
-            XCTAssertEqual(mockDelegate.didStartRequest, 2)
-            XCTAssertEqual(mockDelegate.didEndRequest, 2)
-            XCTAssertEqual(mockDelegate.completionStatus, AirwallexPaymentStatus.success)
-            XCTAssertNil(mockDelegate.completionError)
-        }
+        XCTAssertEqual(result.status, .success)
+        XCTAssertNil(result.error)
     }
     
     func testConfirmSubsequentPaymentWithCITConsent() async {
         // Configure a CardProvider
-        let provider = CardProvider(
-            delegate: mockDelegate,
-            context: PaymentContext(session: mockSession, hostViewController: nil, apiClient: mockApiClient)
-        )
+        let provider = makeProvider()
         
         // Configure mock URL protocol to return success
         MockURLProtocol.mockSuccess()
@@ -311,23 +287,16 @@ class CardProviderTests: XCTestCase {
         consent.nextTriggeredBy = FormatNextTriggerByType(.customerType) // This makes it a CIT consent
         
         // Call the method under test
-        await provider.confirmIntentWithConsent(consent)
+        let result = await provider.confirmIntentWithConsent(consent)
         
         // Verify the API client was called correctly
-        await MainActor.run {
-            XCTAssertEqual(mockDelegate.didStartRequest, 2)
-            XCTAssertEqual(mockDelegate.didEndRequest, 2)
-            XCTAssertEqual(mockDelegate.completionStatus, AirwallexPaymentStatus.success)
-            XCTAssertNil(mockDelegate.completionError)
-        }
+        XCTAssertEqual(result.status, .success)
+        XCTAssertNil(result.error)
     }
     
     func testConfirmIntentWithConsentObjectAndCVCInput() async throws {
         // Configure a CardProvider with a mock delegate that provides a view controller
-        let provider = CardProvider(
-            delegate: mockDelegate,
-            context: PaymentContext(session: mockSession, hostViewController: nil, apiClient: mockApiClient)
-        )
+        let provider = makeProvider(host: mockDelegate)
         
         let consent = AWXPaymentConsent()
         consent.id = "consent_123"
@@ -346,8 +315,7 @@ class CardProviderTests: XCTestCase {
         // Configure mock URL protocol to return success
         MockURLProtocol.mockSuccess()
         
-        // Call the method under test with requiresCVC = true
-        async let task: () = provider.confirmIntentWithConsent(consent)
+        async let result = provider.confirmIntentWithConsent(consent)
         
         try? await Task.sleep(nanoseconds: 100_000_000)
         try await MainActor.run {
@@ -358,24 +326,15 @@ class CardProviderTests: XCTestCase {
             mockDelegate.dismiss(animated: false)
             cvcController.onComplete("123", false)
         }
-        await task
-        
-        // Verify the API client was called correctly
-        await MainActor.run {
-            XCTAssertNil(mockDelegate.presentedViewControllerSpy)
-            XCTAssertEqual(mockDelegate.didStartRequest, 2)
-            XCTAssertEqual(mockDelegate.didEndRequest, 2)
-            XCTAssertEqual(mockDelegate.completionStatus, AirwallexPaymentStatus.success)
-            XCTAssertNil(mockDelegate.completionError)
-        }
+        let paymentResult = await result
+        XCTAssertNil(mockDelegate.presentedViewControllerSpy)
+        XCTAssertEqual(paymentResult.status, .success)
+        XCTAssertNil(paymentResult.error)
     }
     
     func testConfirmIntentWithConsentObjectAndCVCInputButCancelled() async throws {
         // Configure a CardProvider with a mock delegate that provides a view controller
-        let provider = CardProvider(
-            delegate: mockDelegate,
-            context: PaymentContext(session: mockSession, hostViewController: nil, apiClient: mockApiClient)
-        )
+        let provider = makeProvider(host: mockDelegate)
         
         let consent = AWXPaymentConsent()
         consent.id = "consent_123"
@@ -391,8 +350,7 @@ class CardProviderTests: XCTestCase {
         
         consent.paymentMethod = method
         
-        // Call the method under test with requiresCVC = true
-        async let task: () = provider.confirmIntentWithConsent(consent)
+        async let result = provider.confirmIntentWithConsent(consent)
         
         try? await Task.sleep(nanoseconds: 100_000_000)
         try await MainActor.run {
@@ -403,53 +361,39 @@ class CardProviderTests: XCTestCase {
             mockDelegate.dismiss(animated: false)
             cvcController.onComplete("123", true)
         }
-        await task
-        
-        // Verify the API client was called correctly
-        await MainActor.run {
-            XCTAssertEqual(mockDelegate.completionStatus, AirwallexPaymentStatus.cancel)
-            XCTAssertNil(mockDelegate.presentedViewControllerSpy)
-            XCTAssertEqual(mockDelegate.didStartRequest, 0)
-            XCTAssertEqual(mockDelegate.didEndRequest, 0)
+        let paymentResult = await result
+        guard case .cancel = paymentResult else {
+            XCTFail("Expected cancel, got \(paymentResult)")
+            return
         }
+        XCTAssertNil(mockDelegate.presentedViewControllerSpy)
     }
     
     // MARK: - confirmIntentWithConsent (consentId string) Tests
     
     func testConfirmIntentWithConsentId() async {
         // Configure a CardProvider
-        let provider = CardProvider(
-            delegate: mockDelegate,
-            context: PaymentContext(session: mockSession, hostViewController: nil, apiClient: mockApiClient)
-        )
+        let provider = makeProvider()
         
         // Configure mock URL protocol to return success
         MockURLProtocol.mockSuccess()
         
         // Call the method under test
-        await provider.confirmIntentWithConsent("consent_123", requiresCVC: false)
+        let result = await provider.confirmIntentWithConsent("consent_123", requiresCVC: false)
         
         // Verify the API client was called correctly
-        await MainActor.run {
-            XCTAssertEqual(mockDelegate.didStartRequest, 2)
-            XCTAssertEqual(mockDelegate.didEndRequest, 2)
-            XCTAssertEqual(mockDelegate.completionStatus, AirwallexPaymentStatus.success)
-            XCTAssertNil(mockDelegate.completionError)
-        }
+        XCTAssertEqual(result.status, .success)
+        XCTAssertNil(result.error)
     }
     
     func testConfirmIntentWithConsentIdAndCVC() async throws {
         // Configure a CardProvider with a mock delegate that provides a view controller
-        let provider = CardProvider(
-            delegate: mockDelegate,
-            context: PaymentContext(session: mockSession, hostViewController: nil, apiClient: mockApiClient)
-        )
+        let provider = makeProvider(host: mockDelegate)
         
         // Configure mock URL protocol to return success
         MockURLProtocol.mockSuccess()
         
-        // Call the method under test with requiresCVC = true
-        async let task: () = provider.confirmIntentWithConsent("consent_123", requiresCVC: true)
+        async let result = provider.confirmIntentWithConsent("consent_123", requiresCVC: true)
         
         try? await Task.sleep(nanoseconds: 100_000_000)
         try await MainActor.run {
@@ -460,50 +404,35 @@ class CardProviderTests: XCTestCase {
             mockDelegate.dismiss(animated: false)
             cvcController.onComplete("123", false)
         }
-        await task
-        
-        // Verify the API client was called correctly
-        await MainActor.run {
-            XCTAssertNil(mockDelegate.presentedViewControllerSpy)
-            XCTAssertEqual(mockDelegate.didStartRequest, 2)
-            XCTAssertEqual(mockDelegate.didEndRequest, 2)
-            XCTAssertEqual(mockDelegate.completionStatus, AirwallexPaymentStatus.success)
-            XCTAssertNil(mockDelegate.completionError)
-        }
+        let paymentResult = await result
+        XCTAssertNil(mockDelegate.presentedViewControllerSpy)
+        XCTAssertEqual(paymentResult.status, .success)
+        XCTAssertNil(paymentResult.error)
     }
     
     func testConfirmIntentWithConsentIdFailure() async {
         // Configure a CardProvider
         
-        let provider = CardProvider(
-            delegate: mockDelegate,
-            context: PaymentContext(session: mockSession, hostViewController: nil, apiClient: mockApiClient)
-        )
+        let provider = makeProvider()
         
         // Configure mock URL protocol to return failure
         MockURLProtocol.mockFailure()
         
         // Call the method under test
-        await provider.confirmIntentWithConsent("consent_123", requiresCVC: false)
+        let result = await provider.confirmIntentWithConsent("consent_123", requiresCVC: false)
         
         // Verify the API client was called correctly
-        await MainActor.run {
-            XCTAssertEqual(mockDelegate.didStartRequest, 2)
-            XCTAssertEqual(mockDelegate.didEndRequest, 2)
-            XCTAssertEqual(mockDelegate.completionStatus, AirwallexPaymentStatus.failure)
-            XCTAssertNotNil(mockDelegate.completionError)
+        guard case .failure = result else {
+            XCTFail("Expected failure, got \(result)")
+            return
         }
     }
     
     func testConfirmIntentWithConsentIdCancelled() async throws {
         // Configure a CardProvider
-        let provider = CardProvider(
-            delegate: mockDelegate,
-            context: PaymentContext(session: mockSession, hostViewController: nil, apiClient: mockApiClient)
-        )
+        let provider = makeProvider(host: mockDelegate)
         
-        // Call the method under test with requiresCVC = true
-        async let task: () = provider.confirmIntentWithConsent("consent_123", requiresCVC: true)
+        async let result = provider.confirmIntentWithConsent("consent_123", requiresCVC: true)
         
         try? await Task.sleep(nanoseconds: 100_000_000)
         try await MainActor.run {
@@ -514,26 +443,71 @@ class CardProviderTests: XCTestCase {
             mockDelegate.dismiss(animated: false)
             cvcController.onComplete("123", true)
         }
-        await task
-        
-        // Verify the completion status
-        await MainActor.run {
-            XCTAssertEqual(mockDelegate.completionStatus, AirwallexPaymentStatus.cancel)
-            XCTAssertNil(mockDelegate.completionError)
-            XCTAssertNil(mockDelegate.presentedViewControllerSpy)
-            XCTAssertEqual(mockDelegate.didStartRequest, 0)
-            XCTAssertEqual(mockDelegate.didEndRequest, 0)
+        let paymentResult = await result
+        guard case .cancel = paymentResult else {
+            XCTFail("Expected cancel, got \(paymentResult)")
+            return
         }
+        XCTAssertNil(paymentResult.error)
+        XCTAssertNil(mockDelegate.presentedViewControllerSpy)
     }
     
+    func testConfirmIntentWithCardReturnsConsentId() async throws {
+        let provider = makeProvider()
+        MockURLProtocol.mockSuccess(
+            data: try JSONSerialization.data(withJSONObject: [
+                "status": "SUCCEEDED",
+                "payment_consent_id": "cst_from_confirm"
+            ])
+        )
+        let card = AWXCard()
+        card.number = "4242424242424242"
+        card.expiryMonth = "12"
+        card.expiryYear = "2030"
+        card.cvc = "123"
+
+        let result = await provider.confirmIntentWithCard(card, saveCard: false)
+        XCTAssertEqual(result.paymentConsentId, "cst_from_confirm")
+    }
+
+    func testConfirmIntentWithCardUnknownNextActionFails() async throws {
+        let provider = makeProvider()
+        MockURLProtocol.mockSuccess(
+            data: try JSONSerialization.data(withJSONObject: [
+                "status": "REQUIRES_CUSTOMER_ACTION",
+                "payment_consent_id": "cst_from_confirm",
+                "next_action": ["type": "unknown_action"]
+            ])
+        )
+        let card = AWXCard()
+        card.number = "4242424242424242"
+        card.expiryMonth = "12"
+        card.expiryYear = "2030"
+        card.cvc = "123"
+
+        let result = await provider.confirmIntentWithCard(card, saveCard: false)
+        guard case .failure(let error) = result else {
+            XCTFail("Expected failure, got \(result)")
+            return
+        }
+        XCTAssertEqual(error.localizedDescription, "Unknown next action type.")
+        XCTAssertNil(result.paymentConsentId)
+    }
+
+    func testConfirmIntentWithInvalidCardReturnsFailure() async {
+        let result = await makeProvider().confirmIntentWithCard(AWXCard(), saveCard: false)
+        guard case .failure(let error) = result,
+              case CardProvider.ValidationError.invalidCardInfo = error else {
+            XCTFail("Expected invalid card info, got \(result)")
+            return
+        }
+    }
+
     // MARK: - Helper Method Tests
     
     func testCreateRequestForSubsequentTransaction() async throws {
         // Configure a CardProvider
-        let provider = CardProvider(
-            delegate: mockDelegate,
-            context: PaymentContext(session: mockSession, hostViewController: nil, apiClient: mockApiClient)
-        )
+        let provider = makeProvider()
 
         // Test without CVC
         let request1 = try await provider.createPaymentRequestWithExistingConsent(consentId: "consent_123", cvc: nil)
@@ -560,10 +534,7 @@ class CardProviderTests: XCTestCase {
         let methodType = AWXPaymentMethodType()
         methodType.name = AWXCardKey
 
-        let provider = CardProvider(
-            delegate: mockDelegate,
-            context: PaymentContext(session: mockSession, hostViewController: nil, apiClient: mockApiClient)
-        )
+        let provider = makeProvider()
 
         // Test without CVC
         let request1 = try await provider.createPaymentRequestWithConsentCreation(

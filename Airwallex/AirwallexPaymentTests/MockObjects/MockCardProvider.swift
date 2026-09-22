@@ -16,74 +16,52 @@ import Foundation
 class MockCardProvider: PaymentProvider, CardProviderProtocol {
     var startPaymentCalled = false
     var startConsentPaymentCalled = false
-    var shouldSucceed = true
+    var result: AirwallexPaymentResult
 
     var lastCardUsed: AWXCard?
     var lastBillingUsed: AWXPlaceDetails?
     var lastSaveCardValue = false
     var lastConsentUsed: AWXPaymentConsent?
     var lastConsentIdUsed: String?
+    var lastRequiresCVC = false
 
-    init(delegate: any PaymentProviderDelegate,
-         session: Session,
-         shouldSucceed: Bool = true) {
-        self.shouldSucceed = shouldSucceed
-        super.init(delegate: delegate, context: PaymentContext(session: session, hostViewController: nil))
+    init(session: Session,
+         result: AirwallexPaymentResult = .success(paymentConsentId: nil)) {
+        self.result = result
+        super.init(delegate: nil, context: PaymentContext(session: session, hostViewController: nil))
     }
 
-    func confirmIntentWithCard(_ card: AWXCard, billing: AWXPlaceDetails?, saveCard: Bool) async {
+    convenience init(session: Session, shouldSucceed: Bool) {
+        if shouldSucceed {
+            self.init(session: session, result: .success(paymentConsentId: nil))
+        } else {
+            let error = NSError(
+                domain: "MockCardProvider",
+                code: -1,
+                userInfo: [NSLocalizedDescriptionKey: "Mock card payment failure"]
+            )
+            self.init(session: session, result: .failure(error))
+        }
+    }
+
+    func confirmIntentWithCard(_ card: AWXCard, billing: AWXPlaceDetails?, saveCard: Bool) async -> AirwallexPaymentResult {
         startPaymentCalled = true
         lastCardUsed = card
         lastBillingUsed = billing
         lastSaveCardValue = saveCard
-
-        await MainActor.run {
-            delegate?.providerDidStartRequest(self)
-
-            if shouldSucceed {
-                delegate?.provider(self, didCompleteWith: .success, error: nil)
-            } else {
-                let error = NSError(domain: "MockCardProvider", code: -1, userInfo: [NSLocalizedDescriptionKey: "Mock card payment failure"])
-                delegate?.provider(self, didCompleteWith: .failure, error: error)
-            }
-
-            delegate?.providerDidEndRequest(self)
-        }
+        return result
     }
 
-    func confirmIntentWithConsent(_ consent: AWXPaymentConsent) async {
+    func confirmIntentWithConsent(_ consent: AWXPaymentConsent) async -> AirwallexPaymentResult {
         startConsentPaymentCalled = true
         lastConsentUsed = consent
-
-        await MainActor.run {
-            delegate?.providerDidStartRequest(self)
-
-            if shouldSucceed {
-                delegate?.provider(self, didCompleteWith: .success, error: nil)
-            } else {
-                let error = NSError(domain: "MockCardProvider", code: -1, userInfo: [NSLocalizedDescriptionKey: "Mock consent payment failure"])
-                delegate?.provider(self, didCompleteWith: .failure, error: error)
-            }
-
-            delegate?.providerDidEndRequest(self)
-        }
+        return result
     }
 
-    func confirmIntentWithConsent(_ consentId: String, requiresCVC: Bool) async {
+    func confirmIntentWithConsent(_ consentId: String, requiresCVC: Bool) async -> AirwallexPaymentResult {
         startConsentPaymentCalled = true
         lastConsentIdUsed = consentId
-
-        await MainActor.run {
-            delegate?.providerDidStartRequest(self)
-
-            if shouldSucceed {
-                delegate?.provider(self, didCompleteWith: .success, error: nil)
-            } else {
-                let error = NSError(domain: "MockCardProvider", code: -1, userInfo: [NSLocalizedDescriptionKey: "Mock consent payment failure"])
-                delegate?.provider(self, didCompleteWith: .failure, error: error)
-            }
-
-            delegate?.providerDidEndRequest(self)
-        }
+        lastRequiresCVC = requiresCVC
+        return result
     }
 }
