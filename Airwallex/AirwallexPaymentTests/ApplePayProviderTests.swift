@@ -102,8 +102,7 @@ class ApplePayProviderTests: XCTestCase {
 
         let provider = makeProvider()
         async let paymentResult = provider.startPayment()
-
-        try? await Task.sleep(nanoseconds: 200_000_000)
+        await waitUntil { if case .notStarted = provider.paymentState { return true } else { return false } }
 
         XCTAssertNotNil(mockFactory.lastRequest)
         XCTAssertEqual(mockFactory.lastController?.presentCalled, true)
@@ -147,7 +146,7 @@ class ApplePayProviderTests: XCTestCase {
         }
 
         async let paymentResult = provider.startPayment()
-        try? await Task.sleep(nanoseconds: 200_000_000)
+        await waitUntil { if case .notStarted = provider.paymentState { return true } else { return false } }
 
         guard case .notStarted = provider.paymentState else {
             XCTFail("Expected notStarted, got \(provider.paymentState)")
@@ -178,7 +177,7 @@ class ApplePayProviderTests: XCTestCase {
 
         let provider = makeProvider()
         async let paymentResult = provider.startPayment()
-        try? await Task.sleep(nanoseconds: 200_000_000)
+        await waitUntil { if case .notStarted = provider.paymentState { return true } else { return false } }
 
         guard case .notStarted = provider.paymentState else {
             XCTFail("Expected notStarted, got \(provider.paymentState)")
@@ -209,7 +208,7 @@ class ApplePayProviderTests: XCTestCase {
 
         let provider = makeProvider()
         async let paymentResult = provider.startPayment()
-        try? await Task.sleep(nanoseconds: 200_000_000)
+        await waitUntil { if case .notStarted = provider.paymentState { return true } else { return false } }
 
         guard case .notStarted = provider.paymentState else {
             XCTFail("Expected notStarted, got \(provider.paymentState)")
@@ -233,7 +232,7 @@ class ApplePayProviderTests: XCTestCase {
 
         let provider = makeProvider()
         async let paymentResult = provider.startPayment()
-        try? await Task.sleep(nanoseconds: 200_000_000)
+        await waitUntil { if case .notStarted = provider.paymentState { return true } else { return false } }
 
         guard case .notStarted = provider.paymentState else {
             XCTFail("Expected notStarted, got \(provider.paymentState)")
@@ -248,7 +247,7 @@ class ApplePayProviderTests: XCTestCase {
         MockURLProtocol.mockSlowResponse(delay: 1_000_000_000)
         async let confirmResult = provider.handleControllerDidAuthorize(payment: MockPKPayment())
 
-        try? await Task.sleep(nanoseconds: 100_000_000)
+        await waitUntil { if case .pending = provider.paymentState { return true } else { return false } }
         guard case .pending = provider.paymentState else {
             XCTFail("Expected pending, got \(provider.paymentState)")
             return
@@ -319,5 +318,19 @@ class ApplePayProviderTests: XCTestCase {
             PKPaymentSummaryItem(label: "Test", amount: NSDecimalNumber(string: "10.00"))
         ]
         return dummyRequest
+    }
+
+    private func waitUntil(
+        timeout: TimeInterval = 2,
+        _ condition: @escaping () -> Bool
+    ) async {
+        let deadline = Date().addingTimeInterval(timeout)
+        while !condition(), Date() < deadline {
+            await Task.yield()
+            try? await Task.sleep(nanoseconds: 10_000_000)
+        }
+        if !condition() {
+            XCTFail("Timed out waiting for Apple Pay provider state")
+        }
     }
 }
