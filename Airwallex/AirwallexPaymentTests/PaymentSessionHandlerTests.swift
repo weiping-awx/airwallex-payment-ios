@@ -25,17 +25,12 @@ class PaymentSessionHandlerTests: XCTestCase {
     private var mockPaymentIntent: AWXPaymentIntent!
     private var mockAddress: AWXAddress!
     
-    private var mockMethodType: AWXPaymentMethodType!
     private var mockSessionHandler: PaymentSessionHandler!
-    private var mockProvider: PaymentProvider!
     
     override func setUp() {
         super.setUp()
         // Put setup code here. This method is called before the invocation of each test method in the class.
         mockPaymentResultDelegate = MockPaymentResultDelegate()
-        mockMethodType = AWXPaymentMethodType()
-        mockMethodType.name = AWXCardKey
-        mockMethodType.cardSchemes = AWXCardScheme.allAvailable
         
         mockPaymentIntent = AWXPaymentIntent()
         mockPaymentIntent.id = mockIntentId
@@ -53,11 +48,9 @@ class PaymentSessionHandlerTests: XCTestCase {
         
         AWXAPIClientConfiguration.shared().clientSecret = mockClientSecret
         
-        mockProvider = PaymentProvider(delegate: MockProviderDelegate(), context: PaymentContext(session: mockSession, hostViewController: nil))
         mockSessionHandler = PaymentSessionHandler(
             session: mockSession,
-            viewController: mockPaymentResultDelegate,
-            methodType: mockMethodType
+            viewController: mockPaymentResultDelegate
         )
     }
     
@@ -83,13 +76,9 @@ class PaymentSessionHandlerTests: XCTestCase {
         let viewController = UIViewController()
         let handler = PaymentSessionHandler(
             session: mockSession,
-            viewController: viewController,
-            paymentResultDelegate: mockPaymentResultDelegate,
-            methodType: mockMethodType)
-        XCTAssertTrue(handler.paymentResultDelegate === mockPaymentResultDelegate)
+            viewController: viewController)
         XCTAssertFalse(handler.viewController === mockPaymentResultDelegate)
         XCTAssertTrue(handler.viewController === viewController)
-        XCTAssertEqual(handler.methodType, mockMethodType)
         XCTAssertEqual(handler.session, mockSession)
     }
 
@@ -98,9 +87,7 @@ class PaymentSessionHandlerTests: XCTestCase {
             session: self.mockSession,
             viewController: self.mockPaymentResultDelegate
         )
-        XCTAssertTrue(handler.paymentResultDelegate === self.mockPaymentResultDelegate)
         XCTAssertTrue(handler.viewController === self.mockPaymentResultDelegate)
-        XCTAssertNil(handler.methodType)
         XCTAssertTrue(handler.session === self.mockSession)
         XCTAssertNil(mockPaymentResultDelegate.error)
     }
@@ -109,18 +96,14 @@ class PaymentSessionHandlerTests: XCTestCase {
         let viewController = UIViewController()
         let handler = PaymentSessionHandler(
             session: mockSession,
-            viewController: viewController,
-            paymentResultDelegate: mockPaymentResultDelegate
+            viewController: viewController
         )
-        XCTAssertTrue(handler.paymentResultDelegate === self.mockPaymentResultDelegate)
         XCTAssertTrue(handler.viewController === viewController)
-        XCTAssertNil(handler.methodType)
         XCTAssertTrue(handler.session === self.mockSession)
         XCTAssertNil(mockPaymentResultDelegate.error)
     }
     
     func testStartApplePayNilApplePayOptions() async {
-        mockMethodType.name = AWXApplePayKey
         mockSession.applePayOptions = nil
         let result = await mockSessionHandler.startApplePay()
         guard case .failure(let error) = result,
@@ -131,7 +114,6 @@ class PaymentSessionHandlerTests: XCTestCase {
     }
     
     func testStartApplePayWithInvalidMerchantID() async {
-        mockMethodType.name = AWXApplePayKey
         mockSession.applePayOptions = AWXApplePayOptions(merchantIdentifier: "")
         let result = await mockSessionHandler.startApplePay()
         guard case .failure(let error) = result,
@@ -142,7 +124,6 @@ class PaymentSessionHandlerTests: XCTestCase {
     }
     
     func testStartApplePayWithInvalidPaymentNetwork() async {
-        mockMethodType.name = AWXApplePayKey
         mockSession.applePayOptions = AWXApplePayOptions(merchantIdentifier: "merchant_id")
         mockSession.applePayOptions?.supportedNetworks = [PKPaymentNetwork.eftpos]
         let result = await mockSessionHandler.startApplePay()
@@ -153,84 +134,6 @@ class PaymentSessionHandlerTests: XCTestCase {
         }
     }
 
-    // add test cases for PaymentProviderDelegate
-    func testProviderDidStartRequest() {
-        mockSessionHandler.providerDidStartRequest(mockProvider)
-        XCTAssert(mockPaymentResultDelegate.isLoading)
-    }
-
-    func testProviderDidEndRequest() {
-        mockSessionHandler.providerDidEndRequest(mockProvider)
-        XCTAssert(!mockPaymentResultDelegate.isLoading)
-    }
-
-    // MARK: - Tests for showIndicator property
-
-    func testShowIndicatorDefaultValue() {
-        XCTAssertTrue(mockSessionHandler.showIndicator)
-    }
-
-    func testProviderDidStartRequestWithShowIndicatorFalse() {
-        mockSessionHandler.showIndicator = false
-        mockSessionHandler.providerDidStartRequest(mockProvider)
-        XCTAssertFalse(mockPaymentResultDelegate.isLoading)
-    }
-
-    func testProviderDidEndRequestWithShowIndicatorFalse() {
-        mockSessionHandler.showIndicator = false
-        mockSessionHandler.providerDidStartRequest(mockProvider)
-        XCTAssertFalse(mockPaymentResultDelegate.isLoading)
-        mockSessionHandler.providerDidEndRequest(mockProvider)
-        XCTAssertFalse(mockPaymentResultDelegate.isLoading)
-    }
-
-    func testShowIndicatorDidSetStopsLoading() {
-        mockSessionHandler.providerDidStartRequest(mockProvider)
-        XCTAssertTrue(mockPaymentResultDelegate.isLoading)
-        mockSessionHandler.showIndicator = false
-        XCTAssertFalse(mockPaymentResultDelegate.isLoading)
-    }
-
-    func testProviderDidInitializePaymentIntentId() {
-        let mockIntentId = "mock_intent_id"
-        let session = TestSessionFactory.recurringSession()
-        XCTAssertNoThrow {
-            let handler = PaymentSessionHandler(session: session, viewController: self.mockPaymentResultDelegate)
-            handler.provider(self.mockProvider, didInitializePaymentIntentId: mockIntentId)
-            XCTAssertEqual(session.paymentIntentId, mockIntentId)
-        }
-    }
-
-    func testProviderDidCompleteWithPaymentConsentId() {
-        let paymentConsentId = "cst_123"
-        mockSessionHandler.provider(mockProvider, didCompleteWithPaymentConsentId: paymentConsentId)
-        XCTAssertEqual(mockPaymentResultDelegate.consentId, paymentConsentId)
-    }
-
-    func testProviderDidCompleteWithStatus() async {
-        let allCases: [AirwallexPaymentStatus] = [.cancel, .failure, .inProgress, .success]
-        for status in allCases {
-            mockSessionHandler.provider(mockProvider, didCompleteWith: status, error: nil)
-            await Task.yield()
-            await Task.yield()
-            XCTAssertEqual(mockPaymentResultDelegate.status, status)
-        }
-        for status in allCases {
-            mockSessionHandler.provider(mockProvider, didCompleteWith: status, error: nil)
-            await Task.yield()
-            await Task.yield()
-            XCTAssertEqual(mockPaymentResultDelegate.status, status)
-        }
-    }
-
-    func testProviderDidCompleteWithApplePayInProgress() async {
-        mockMethodType.name = AWXApplePayKey
-        mockSessionHandler.provider(mockProvider, didCompleteWith: .inProgress, error: nil)
-        await Task.yield()
-        await Task.yield()
-        XCTAssertEqual(mockPaymentResultDelegate.status, .inProgress)
-    }
-    
     // MARK: - Tests for canHandle method
     func testCanHandleWithInvalidTransactionMode() {
         // Setup method type with different transaction mode than session
@@ -378,10 +281,6 @@ class PaymentSessionHandlerTests: XCTestCase {
     // MARK: - Apple Pay Happy Path Test
     
     func testApplePayHappyPath() async {
-        // Setup Apple Pay method type
-        mockMethodType.name = AWXApplePayKey
-        mockMethodType.displayName = "Apple Pay"
-        
         // Setup Apple Pay options
         mockSession.applePayOptions = AWXApplePayOptions(merchantIdentifier: "merchant.id")
         mockSession.applePayOptions?.supportedNetworks = [.visa, .masterCard]
@@ -407,11 +306,6 @@ class PaymentSessionHandlerTests: XCTestCase {
     // MARK: - Card Payment Happy Path Test
     
     func testCardPaymentHappyPath() async {
-        // Setup Card method type
-        mockMethodType.name = AWXCardKey
-        mockMethodType.displayName = "Card"
-        mockMethodType.cardSchemes = AWXCardScheme.allAvailable
-        
         // Create valid card and billing info
         let card = AWXCard(
             name: "John Doe",
@@ -452,11 +346,6 @@ class PaymentSessionHandlerTests: XCTestCase {
     // MARK: - Consent Payment Happy Path Test
     
     func testConsentPaymentHappyPath() async {
-        // Setup Card method type for consent payment
-        mockMethodType.name = AWXCardKey
-        mockMethodType.displayName = "Card"
-        mockMethodType.cardSchemes = AWXCardScheme.allAvailable
-        
         // Create valid consent
         let consent = AWXPaymentConsent()
         consent.id = "cst_123456789"
@@ -484,11 +373,6 @@ class PaymentSessionHandlerTests: XCTestCase {
     }
     
     func testConsentPaymentHappyPathWithID() async {
-        // Setup Card method type for consent payment
-        mockMethodType.name = AWXCardKey
-        mockMethodType.displayName = "Card"
-        mockMethodType.cardSchemes = AWXCardScheme.allAvailable
-        
         // Create valid consent
         let consent = AWXPaymentConsent()
         consent.id = "cst_123456789"
@@ -518,12 +402,6 @@ class PaymentSessionHandlerTests: XCTestCase {
     // MARK: - Redirect Payment Happy Path Test
     
     func testRedirectPaymentHappyPath() async {
-        // Setup Redirect method type
-        mockMethodType.name = "wechatpay" // Example redirect payment method
-        mockMethodType.displayName = "WeChat Pay"
-        mockMethodType.resources = AWXResources()
-        mockMethodType.resources.hasSchema = true
-
         // Create mock provider factory with a success-returning MockRedirectProvider
         let mockFactory = MockProviderFactory()
         let mockRedirectProvider = MockRedirectProvider(
@@ -556,15 +434,9 @@ class PaymentSessionHandlerTests: XCTestCase {
             paymentConsentOptions: PaymentConsentOptions(nextTriggeredBy: .merchantType),
             returnURL: "https://example.com"
         )
-        mockMethodType.name = "paypal"
-        mockMethodType.resources = AWXResources()
-        mockMethodType.resources.hasSchema = true
-
         let handler = PaymentSessionHandler(
             session: session,
-            viewController: mockPaymentResultDelegate,
-            paymentResultDelegate: mockPaymentResultDelegate,
-            methodType: mockMethodType
+            viewController: mockPaymentResultDelegate
         )
         let mockFactory = MockProviderFactory()
         let mockRedirectProvider = MockRedirectProvider(
@@ -582,185 +454,5 @@ class PaymentSessionHandlerTests: XCTestCase {
         XCTAssertFalse(mockFactory.applePayProviderCalled)
         XCTAssertTrue(mockRedirectProvider.startPaymentCalled)
         XCTAssertEqual(mockRedirectProvider.lastPaymentMethodUsed, "paypal")
-    }
-
-    // MARK: - Tests for paymentMethodName
-
-    func testPaymentMethodNameWithMethodType() {
-        // Handler initialized WITH methodType - paymentMethodName falls back to methodType.name
-        XCTAssertEqual(mockSessionHandler.paymentMethodName, AWXCardKey)
-    }
-
-    func testPaymentMethodNameForApplePay() async {
-        mockSession.applePayOptions = AWXApplePayOptions(merchantIdentifier: "merchant.id")
-        mockSession.applePayOptions?.supportedNetworks = [.visa, .masterCard]
-        let handler = PaymentSessionHandler(
-            session: mockSession,
-            viewController: mockPaymentResultDelegate,
-            paymentResultDelegate: mockPaymentResultDelegate,
-            methodType: nil
-        )
-        let mockFactory = MockProviderFactory()
-        let mockApplePayProvider = MockApplePayProvider(session: mockSession,
-            shouldSucceed: true)
-        mockFactory.mockApplePayProvider = mockApplePayProvider
-        handler.providerFactory = mockFactory
-
-        XCTAssertEqual(handler.paymentMethodName, "unknown")
-        _ = await handler.startApplePay()
-        XCTAssertEqual(handler.paymentMethodName, "unknown")
-    }
-
-    func testPaymentMethodNameForCardPayment() async {
-        let handler = PaymentSessionHandler(
-            session: mockSession,
-            viewController: mockPaymentResultDelegate,
-            paymentResultDelegate: mockPaymentResultDelegate,
-            methodType: nil
-        )
-        let mockFactory = MockProviderFactory()
-        let mockCardProvider = MockCardProvider(
-            session: mockSession,
-            shouldSucceed: true
-        )
-        mockFactory.mockCardProvider = mockCardProvider
-        handler.providerFactory = mockFactory
-
-        let card = AWXCard(name: "John", cardNumber: "4111111111111111", expiryMonth: "12", expiryYear: "33", cvc: "123")
-        let billing = AWXPlaceDetails()
-        billing.firstName = "John"
-        billing.lastName = "Doe"
-        billing.address = mockAddress
-
-        XCTAssertEqual(handler.paymentMethodName, "unknown")
-        _ = await handler.startCardPayment(with: card, billing: billing)
-        XCTAssertEqual(handler.paymentMethodName, "unknown")
-    }
-
-    func testPaymentMethodNameForConsentPayment() async {
-        let handler = PaymentSessionHandler(
-            session: mockSession,
-            viewController: mockPaymentResultDelegate,
-            paymentResultDelegate: mockPaymentResultDelegate,
-            methodType: nil
-        )
-        let mockFactory = MockProviderFactory()
-        let mockCardProvider = MockCardProvider(
-            session: mockSession,
-            shouldSucceed: true
-        )
-        mockFactory.mockCardProvider = mockCardProvider
-        handler.providerFactory = mockFactory
-
-        let consent = AWXPaymentConsent()
-        consent.id = "cst_123"
-
-        XCTAssertEqual(handler.paymentMethodName, "unknown")
-        _ = await handler.startConsentPayment(with: consent)
-        XCTAssertEqual(handler.paymentMethodName, "unknown")
-    }
-
-    func testPaymentMethodNameForRedirectPayment() async {
-        let handler = PaymentSessionHandler(
-            session: mockSession,
-            viewController: mockPaymentResultDelegate,
-            paymentResultDelegate: mockPaymentResultDelegate,
-            methodType: nil
-        )
-        let mockFactory = MockProviderFactory()
-        let mockRedirectProvider = MockRedirectProvider(
-            session: mockSession,
-            shouldSucceed: true
-        )
-        mockFactory.mockRedirectProvider = mockRedirectProvider
-        handler.providerFactory = mockFactory
-
-        // confirm with name. Completion clears calledMethodName, same as card and Apple Pay.
-        XCTAssertEqual(handler.paymentMethodName, "unknown")
-        _ = await handler.confirmRedirectPayment(with: "alipaycn", additionalInfo: nil)
-        XCTAssertEqual(handler.paymentMethodName, "unknown")
-        XCTAssertEqual(mockRedirectProvider.lastPaymentMethodUsed, "alipaycn")
-
-        // confirm with method
-        let mockMethod = AWXPaymentMethod()
-        mockMethod.type = "alipayhk"
-        _ = await handler.confirmRedirectPayment(with: mockMethod)
-        XCTAssertEqual(handler.paymentMethodName, "unknown")
-        XCTAssertEqual(mockRedirectProvider.lastPaymentMethodUsed, "alipayhk")
-    }
-
-    func testPaymentMethodNameResetAfterPaymentSuccess() async {
-        let handler = PaymentSessionHandler(
-            session: mockSession,
-            viewController: mockPaymentResultDelegate,
-            paymentResultDelegate: mockPaymentResultDelegate,
-            methodType: nil
-        )
-        let mockFactory = MockProviderFactory()
-        let mockCardProvider = MockCardProvider(
-            session: mockSession,
-            shouldSucceed: true
-        )
-        mockFactory.mockCardProvider = mockCardProvider
-        handler.providerFactory = mockFactory
-
-        let card = AWXCard(name: "John", cardNumber: "4111111111111111", expiryMonth: "12", expiryYear: "33", cvc: "123")
-        let billing = AWXPlaceDetails()
-        billing.firstName = "John"
-        billing.lastName = "Doe"
-        billing.address = mockAddress
-
-        let result = await handler.startCardPayment(with: card, billing: billing)
-        XCTAssertEqual(result.status, .success)
-        XCTAssertEqual(handler.paymentMethodName, "unknown")
-    }
-
-    func testPaymentMethodNameResetAfterPaymentCanceled() async {
-        mockSession.applePayOptions = AWXApplePayOptions(merchantIdentifier: "merchant.id")
-        mockSession.applePayOptions?.supportedNetworks = [.visa, .masterCard]
-        let handler = PaymentSessionHandler(
-            session: mockSession,
-            viewController: mockPaymentResultDelegate,
-            paymentResultDelegate: mockPaymentResultDelegate,
-            methodType: nil
-        )
-        let mockFactory = MockProviderFactory()
-        let mockApplePayProvider = MockApplePayProvider(session: mockSession,
-            shouldSucceed: false,
-            resultStatus: .cancel)
-        mockFactory.mockApplePayProvider = mockApplePayProvider
-        handler.providerFactory = mockFactory
-
-        XCTAssertEqual(handler.paymentMethodName, "unknown")
-        let result = await handler.startApplePay()
-        XCTAssertEqual(result.status, .cancel)
-        XCTAssertEqual(handler.paymentMethodName, "unknown")
-    }
-
-    func testPaymentMethodNameResetAfterPaymentFailed() async {
-        let handler = PaymentSessionHandler(
-            session: mockSession,
-            viewController: mockPaymentResultDelegate,
-            paymentResultDelegate: mockPaymentResultDelegate,
-            methodType: nil
-        )
-        let mockFactory = MockProviderFactory()
-        let mockCardProvider = MockCardProvider(
-            session: mockSession,
-            shouldSucceed: false
-        )
-        mockFactory.mockCardProvider = mockCardProvider
-        handler.providerFactory = mockFactory
-
-        let card = AWXCard(name: "John", cardNumber: "4111111111111111", expiryMonth: "12", expiryYear: "33", cvc: "123")
-        let billing = AWXPlaceDetails()
-        billing.firstName = "John"
-        billing.lastName = "Doe"
-        billing.address = mockAddress
-
-        XCTAssertEqual(handler.paymentMethodName, "unknown")
-        let result = await handler.startCardPayment(with: card, billing: billing)
-        XCTAssertEqual(result.status, .failure)
-        XCTAssertEqual(handler.paymentMethodName, "unknown")
     }
 }

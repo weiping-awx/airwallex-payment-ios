@@ -13,17 +13,16 @@ import AirwallexCoreSwift
 @testable import AirwallexPayment
 import Foundation
 
-class MockRedirectProvider: PaymentProvider, RedirectProviderProtocol {
+class MockRedirectProvider: RedirectProviderProtocol {
     var startPaymentCalled = false
     var result: AirwallexPaymentResult
 
     var lastPaymentMethodUsed: String?
     var lastAdditionalInfoUsed: [String: String]?
 
-    init(session: Session,
+    init(session _: Session,
          result: AirwallexPaymentResult = .success(paymentConsentId: nil)) {
         self.result = result
-        super.init(delegate: nil, context: PaymentContext(session: session, hostViewController: nil))
     }
 
     convenience init(session: Session, shouldSucceed: Bool) {

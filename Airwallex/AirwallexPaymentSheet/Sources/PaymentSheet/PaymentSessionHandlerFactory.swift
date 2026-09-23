@@ -8,6 +8,7 @@
 
 #if canImport(AirwallexPayment)
 import AirwallexCore
+import AirwallexCoreSwift
 import AirwallexPayment
 #endif
 
@@ -15,10 +16,6 @@ import AirwallexPayment
 /// This allows for easier unit testing by enabling mock implementations.
 @MainActor
 protocol PaymentSessionHandlerProtocol: AnyObject {
-    /// Whether to display the default loading indicator.
-    /// Set to false if you prefer to display your own indicator.
-    var showIndicator: Bool { get set }
-
     /// Initiates a card payment transaction.
     /// - Parameters:
     ///   - card: The card details required for processing the payment.
@@ -51,13 +48,13 @@ protocol PaymentSessionHandlerFactory {
     /// Creates a new payment session handler.
     /// - Parameters:
     ///   - session: The payment session.
-    ///   - methodType: The payment method type (optional).
-    ///   - paymentUIContext: The UI context for the payment flow.
+    ///   - paymentUIContext: The UI context whose view controller hosts the payment.
+    ///   - apiClient: The API client used by the payment method provider.
     /// - Returns: A new payment session handler instance.
     func createHandler(
         session: Session,
-        methodType: AWXPaymentMethodType?,
-        paymentUIContext: any PaymentUIContextProviding
+        paymentUIContext: PaymentSheetUIContext,
+        apiClient: AWXAPIClient
     ) -> PaymentSessionHandlerProtocol
 }
 
@@ -68,13 +65,15 @@ protocol PaymentSessionHandlerFactory {
 final class DefaultPaymentSessionHandlerFactory: PaymentSessionHandlerFactory {
     func createHandler(
         session: Session,
-        methodType: AWXPaymentMethodType?,
-        paymentUIContext: any PaymentUIContextProviding
+        paymentUIContext: PaymentSheetUIContext,
+        apiClient: AWXAPIClient
     ) -> PaymentSessionHandlerProtocol {
         PaymentSessionHandler(
-            session: session,
-            methodType: methodType,
-            paymentUIContext: paymentUIContext
+            context: PaymentContext(
+                session: session,
+                hostViewController: paymentUIContext.viewController ?? UIViewController.topMost,
+                apiClient: apiClient
+            )
         )
     }
 }

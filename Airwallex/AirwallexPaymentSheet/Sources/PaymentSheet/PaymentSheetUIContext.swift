@@ -16,21 +16,15 @@ import AirwallexPayment
 ///
 
 @MainActor
-class PaymentSheetUIContext: PaymentUIContextProviding {
-
-    // MARK: - PaymentUIContextProviding
+class PaymentSheetUIContext {
 
     weak var viewController: UIViewController?
     weak var delegate: AWXPaymentResultDelegate?
 
-    /// Conforms to `PaymentUIContextProviding` and adds layout configuration
-    /// and other payment sheet-specific settings.
     /// A block type for dismissing the payment UI.
     /// The block takes a completion handler that should be called after dismissal is complete.
     typealias DismissActionBlock = (@escaping () -> Void) -> Void
     var dismissAction: DismissActionBlock?
-
-    var hasPaymentUI: Bool { true }
 
     init(language: AWXPaymentLanguage = .english,
          delegate: AWXPaymentResultDelegate? = nil) {
@@ -91,7 +85,6 @@ class PaymentSheetUIContext: PaymentUIContextProviding {
 // MARK: - PaymentSectionController Protocol
 
 /// Protocol for section controllers that handle payment checkout.
-/// Provides a helper method to prepare for embedded checkout with proper loading indicator handling.
 @MainActor
 protocol PaymentSectionController: SectionController where SectionType == PaymentSectionType, ItemType == String {
     var paymentUIContext: PaymentSheetUIContext { get }
@@ -99,17 +92,6 @@ protocol PaymentSectionController: SectionController where SectionType == Paymen
 }
 
 extension PaymentSectionController {
-    /// Prepares the UI context for embedded checkout and handles loading indicator display.
-    ///
-    /// Call this method at the start of checkout when in embedded mode. It:
-    /// - Sets the current payment method name for delegate callbacks
-    /// - Disables the handler's built-in loading indicator
-    /// - Notifies the delegate of processing state change
-    /// - Falls back to section-level loading indicator if delegate doesn't handle it
-    ///
-    /// - Parameters:
-    ///   - paymentMethod: The name of the payment method being processed.
-    ///   - handler: The payment session handler (to disable its loading indicator).
     /// The checkout button title, using the custom title from configuration if set,
     /// or falling back to the session-based default ("Pay" or "Confirm").
     var checkoutButtonTitle: String {
@@ -117,19 +99,6 @@ extension PaymentSectionController {
             ?? (session.shouldShowPayAsCta
                 ? NSLocalizedString("Pay", bundle: .paymentSheet.language(paymentUIContext.language), comment: "checkout button title for one-off payment")
                 : NSLocalizedString("Confirm", bundle: .paymentSheet.language(paymentUIContext.language), comment: "checkout button title for recurring payment"))
-    }
-
-    func prepareForEmbeddedCheckout(paymentMethod: String, handler: PaymentSessionHandlerProtocol?) {
-        guard paymentUIContext.isEmbedded else { return }
-
-        paymentUIContext.currentPaymentMethod = paymentMethod
-        handler?.showIndicator = false
-
-        if let element = paymentUIContext.paymentElement,
-           !element.notifyProcessingStateChanged(for: paymentMethod, isProcessing: true) {
-            // Delegate didn't handle it, use default loading indicator
-            context.startLoading(for: section)
-        }
     }
 
     func confirmPayment(method: String, _ payment: @escaping () async -> AirwallexPaymentResult) {

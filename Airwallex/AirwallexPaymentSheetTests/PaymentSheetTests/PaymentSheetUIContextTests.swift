@@ -34,7 +34,6 @@ class PaymentSheetUIContextTests: XCTestCase {
         XCTAssertNil(sut.viewController)
         XCTAssertNil(sut.delegate)
         XCTAssertNil(sut.dismissAction)
-        XCTAssertTrue(sut.hasPaymentUI)
         XCTAssertEqual(sut.layout, .tab)
         XCTAssertTrue(sut.showsApplePayAsPrimaryButton)
         XCTAssertNil(sut.currentPaymentMethod)
@@ -208,12 +207,6 @@ class PaymentSheetUIContextTests: XCTestCase {
         await sut.completePaymentSession()
         XCTAssertTrue(completionCalled)
     }
-
-    // MARK: - hasPaymentUI
-
-    func testHasPaymentUI_AlwaysTrue() {
-        XCTAssertTrue(sut.hasPaymentUI)
-    }
 }
 
 // MARK: - PaymentSectionController Protocol Tests
@@ -229,96 +222,6 @@ class PaymentSectionControllerProtocolTests: BasePaymentSectionControllerTests {
         mockMethodProvider.methods = [methodType]
         mockMethodProvider.selectedMethod = methodType
         mockSectionProvider.preferConsentPayment = false
-    }
-
-    func testPrepareForEmbeddedCheckout_NonEmbedded_DoesNothing() {
-        let mockFactory = mockSectionProvider.configureMockHandlerFactory()
-        mockMethodProvider.session.requiredBillingContactFields = []
-        mockManager.performUpdates()
-        mockViewController.view.layoutIfNeeded()
-
-        guard let anySectionController = mockManager.sectionControllers[.cardPaymentNew],
-              let sectionController = anySectionController.embededSectionController as? NewCardPaymentSectionController else {
-            XCTFail()
-            return
-        }
-
-        sectionController.prepareForEmbeddedCheckout(
-            paymentMethod: "card",
-            handler: mockFactory.mockHandler
-        )
-
-        // Non-embedded: should not modify handler or set currentPaymentMethod
-        XCTAssertTrue(mockFactory.mockHandler.showIndicator)
-        XCTAssertNil(mockSectionProvider.paymentUIContext.currentPaymentMethod)
-    }
-
-    func testPrepareForEmbeddedCheckout_Embedded_SetsPaymentMethodAndDisablesIndicator() {
-        let mockFactory = mockSectionProvider.configureMockHandlerFactory()
-        mockSectionProvider.simulateEmbeddedMode()
-        mockMethodProvider.session.requiredBillingContactFields = []
-        mockManager.performUpdates()
-        mockViewController.view.layoutIfNeeded()
-
-        guard let anySectionController = mockManager.sectionControllers[.cardPaymentNew],
-              let sectionController = anySectionController.embededSectionController as? NewCardPaymentSectionController else {
-            XCTFail()
-            return
-        }
-
-        sectionController.prepareForEmbeddedCheckout(
-            paymentMethod: "card",
-            handler: mockFactory.mockHandler
-        )
-
-        XCTAssertEqual(mockSectionProvider.paymentUIContext.currentPaymentMethod, "card")
-        XCTAssertFalse(mockFactory.mockHandler.showIndicator)
-    }
-
-    func testPrepareForEmbeddedCheckout_Embedded_NilHandler() {
-        mockSectionProvider.simulateEmbeddedMode()
-        mockMethodProvider.session.requiredBillingContactFields = []
-        mockManager.performUpdates()
-        mockViewController.view.layoutIfNeeded()
-
-        guard let anySectionController = mockManager.sectionControllers[.cardPaymentNew],
-              let sectionController = anySectionController.embededSectionController as? NewCardPaymentSectionController else {
-            XCTFail()
-            return
-        }
-
-        // Should not crash when handler is nil
-        sectionController.prepareForEmbeddedCheckout(
-            paymentMethod: "card",
-            handler: nil
-        )
-
-        XCTAssertEqual(mockSectionProvider.paymentUIContext.currentPaymentMethod, "card")
-    }
-
-    func testPrepareForEmbeddedCheckout_Embedded_WithProcessingStateDelegate() {
-        let mockFactory = mockSectionProvider.configureMockHandlerFactory()
-        let processingDelegate = MockProcessingStateDelegate()
-        mockSectionProvider.simulateEmbeddedMode(delegate: processingDelegate)
-        mockMethodProvider.session.requiredBillingContactFields = []
-        mockManager.performUpdates()
-        mockViewController.view.layoutIfNeeded()
-
-        guard let anySectionController = mockManager.sectionControllers[.cardPaymentNew],
-              let sectionController = anySectionController.embededSectionController as? NewCardPaymentSectionController else {
-            XCTFail()
-            return
-        }
-
-        sectionController.prepareForEmbeddedCheckout(
-            paymentMethod: "card",
-            handler: mockFactory.mockHandler
-        )
-
-        // Delegate implements processing state callback, so it should be called
-        XCTAssertTrue(processingDelegate.processingStateChangedCalled)
-        XCTAssertEqual(processingDelegate.processingStatePaymentMethod, "card")
-        XCTAssertEqual(processingDelegate.processingStateIsProcessing, true)
     }
 
     // MARK: - checkoutButtonTitle

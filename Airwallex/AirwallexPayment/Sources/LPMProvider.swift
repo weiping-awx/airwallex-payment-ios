@@ -16,6 +16,12 @@ import Foundation
 
 class LPMProvider: PaymentProvider {
 
+    let context: PaymentContext
+
+    init(context: PaymentContext) {
+        self.context = context
+    }
+
     class func canHandle(_ session: Session, paymentMethod: AWXPaymentMethodType) -> Bool {
         do {
             try validate(name: paymentMethod.name, paymentMethodType: paymentMethod, session: session)
@@ -23,10 +29,6 @@ class LPMProvider: PaymentProvider {
         } catch {
             return false
         }
-    }
-
-    init(context: PaymentContext) {
-        super.init(delegate: nil, context: context)
     }
 
     func confirmPaymentIntent(with name: String, additionalInfo: [String: String]?) async -> AirwallexPaymentResult {
@@ -87,7 +89,7 @@ class LPMProvider: PaymentProvider {
     private func sendConfirm(_ request: AWXConfirmPaymentIntentRequest) async -> AirwallexPaymentResult {
         do {
             let response: AWXConfirmPaymentIntentResponse = try await apiClient.sendRequest(request)
-            let actionResult = await completeRequest(response, error: nil)
+            let actionResult = await handlePaymentResponse(response, error: nil)
             return AirwallexPaymentResult(actionResult)
         } catch {
             return .failure(error)
@@ -100,7 +102,7 @@ class LPMProvider: PaymentProvider {
             if !response.initialPaymentIntentId.isEmpty {
                 session.updateInitialPaymentIntentId(response.initialPaymentIntentId)
             }
-            let actionResult = await completeRequest(response, error: nil)
+            let actionResult = await handlePaymentResponse(response, error: nil)
             return AirwallexPaymentResult(actionResult)
         } catch {
             return .failure(error)

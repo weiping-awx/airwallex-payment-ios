@@ -48,8 +48,8 @@
     [AWXUIContext launchCardPaymentFrom:self session:session paymentResultDelegate:self supportedBrands:@[] launchStyle:LaunchStylePush];
     [AWXUIContext launchPaymentWithName:@"foo" from:self session:session paymentResultDelegate:self supportedBrands:@[] launchStyle:LaunchStylePresent];
 
-    PaymentSessionHandler *handler = [[PaymentSessionHandler alloc] initWithSession:session viewController:self paymentResultDelegate:self methodType:nil];
-    handler = [[PaymentSessionHandler alloc] initWithSession:session viewController:self methodType:nil];
+    PaymentSessionHandler *handler = [[PaymentSessionHandler alloc] initWithSession:session viewController:self];
+    handler = [[PaymentSessionHandler alloc] initWithSession:session viewController:self];
     // startApplePay, startCardPayment, startConsentPayment, and startRedirectPayment are Swift-only (async).
 
     do {
@@ -66,8 +66,7 @@
                                              requiredBillingContactFields:AWXRequiredBillingContactFieldName
                                                                 returnURL:@""];
 
-        PaymentSessionHandler *handler = [[PaymentSessionHandler alloc] initWithSession:session viewController:self methodType:nil];
-        handler.showIndicator = false;
+        PaymentSessionHandler *handler = [[PaymentSessionHandler alloc] initWithSession:session viewController:self];
     } while (0);
 
     AWXPaymentElementConfiguration *config = [[AWXPaymentElementConfiguration alloc] init];

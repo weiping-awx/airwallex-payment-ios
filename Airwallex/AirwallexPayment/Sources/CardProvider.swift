@@ -17,6 +17,12 @@ import UIKit
 
 final class CardProvider: PaymentProvider {
 
+    let context: PaymentContext
+
+    init(context: PaymentContext) {
+        self.context = context
+    }
+
     static func canHandle(_ session: Session, paymentMethod: AWXPaymentMethodType) -> Bool {
         do {
             try CardProvider.validateMethodTypeAndSession(paymentMethodType: paymentMethod, session: session)
@@ -24,10 +30,6 @@ final class CardProvider: PaymentProvider {
         } catch {
             return false
         }
-    }
-
-    init(context: PaymentContext) {
-        super.init(delegate: nil, context: context)
     }
 
     func confirmIntentWithCard(_ card: AWXCard,
@@ -124,7 +126,7 @@ final class CardProvider: PaymentProvider {
     private func sendConfirm(_ request: AWXConfirmPaymentIntentRequest) async -> AirwallexPaymentResult {
         do {
             let response: AWXConfirmPaymentIntentResponse = try await apiClient.sendRequest(request)
-            let actionResult = await completeRequest(response, error: nil)
+            let actionResult = await handlePaymentResponse(response, error: nil)
             return AirwallexPaymentResult(actionResult)
         } catch {
             return .failure(error)

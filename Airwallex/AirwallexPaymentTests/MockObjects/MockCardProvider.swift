@@ -13,7 +13,7 @@ import AirwallexCoreSwift
 @testable import AirwallexPayment
 import Foundation
 
-class MockCardProvider: PaymentProvider, CardProviderProtocol {
+class MockCardProvider: CardProviderProtocol {
     var startPaymentCalled = false
     var startConsentPaymentCalled = false
     var result: AirwallexPaymentResult
@@ -25,10 +25,9 @@ class MockCardProvider: PaymentProvider, CardProviderProtocol {
     var lastConsentIdUsed: String?
     var lastRequiresCVC = false
 
-    init(session: Session,
+    init(session _: Session,
          result: AirwallexPaymentResult = .success(paymentConsentId: nil)) {
         self.result = result
-        super.init(delegate: nil, context: PaymentContext(session: session, hostViewController: nil))
     }
 
     convenience init(session: Session, shouldSucceed: Bool) {

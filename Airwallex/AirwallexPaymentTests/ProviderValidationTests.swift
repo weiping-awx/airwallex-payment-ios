@@ -14,7 +14,6 @@ import XCTest
 class ProviderValidationTests: XCTestCase {
     
     private var mockPaymentResultDelegate: MockPaymentResultDelegate!
-    private var mockProviderDelegate: MockProviderDelegate!
     private var mockSession: Session!
     private var mockCustomerId = "customer_id"
     private var mockClientSecret = "client_secret"
@@ -33,7 +32,6 @@ class ProviderValidationTests: XCTestCase {
         mockMethodType = AWXPaymentMethodType()
         mockMethodType.name = AWXCardKey
         mockMethodType.cardSchemes = AWXCardScheme.allAvailable
-        mockProviderDelegate = MockProviderDelegate()
         
         mockPaymentIntent = AWXPaymentIntent()
         mockPaymentIntent.id = mockIntentId

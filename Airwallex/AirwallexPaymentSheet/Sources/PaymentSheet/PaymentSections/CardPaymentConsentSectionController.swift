@@ -518,8 +518,8 @@ private extension CardPaymentConsentSectionController {
 
         let handler = paymentUIContext.paymentSessionHandlerFactory.createHandler(
             session: session,
-            methodType: nil,
-            paymentUIContext: paymentUIContext
+            paymentUIContext: paymentUIContext,
+            apiClient: methodProvider.apiClient
         )
         paymentSessionHandler = handler
         confirmPayment(method: AWXCardKey) {

@@ -45,7 +45,7 @@ struct DefaultPaymentAuthorizationControllerFactory: PaymentAuthorizationControl
 /// `ApplePayProvider` is a Swift implementation of the Apple Pay payment provider.
 /// It handles payment method with Apple Pay, providing a more Swift-idiomatic interface.
 @MainActor
-final class ApplePayProvider: PaymentProvider {
+final class ApplePayProvider: NSObject, PaymentProvider {
     
     /// Represents the current state of the Apple Pay payment flow
     enum PaymentState {
@@ -88,6 +88,7 @@ final class ApplePayProvider: PaymentProvider {
         }
     }
     
+    let context: PaymentContext
     private let controllerFactory: PaymentAuthorizationControllerFactory
     private var currentController: PaymentAuthorizationControlling?
     private let providerId = UUID().uuidString
@@ -104,8 +105,9 @@ final class ApplePayProvider: PaymentProvider {
 
     init(context: PaymentContext,
          controllerFactory: PaymentAuthorizationControllerFactory = DefaultPaymentAuthorizationControllerFactory()) {
+        self.context = context
         self.controllerFactory = controllerFactory
-        super.init(delegate: nil, context: context)
+        super.init()
     }
     
     /// Launch Apple Pay sheet to confirm the payment intent
@@ -231,7 +233,7 @@ final class ApplePayProvider: PaymentProvider {
     private func finishPayment() async {
         switch paymentState {
         case .complete(let response, let error):
-            let result = await completeRequest(response, error: error)
+            let result = await handlePaymentResponse(response, error: error)
             resumeFlow(AirwallexPaymentResult(result))
         default:
             assert(false, "should never happen")

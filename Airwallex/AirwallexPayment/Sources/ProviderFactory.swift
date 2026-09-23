@@ -40,14 +40,14 @@ final class ProviderFactory: ProviderFactoryProtocol {
     }
 }
 
-protocol ApplePayProviderProtocol: PaymentProvider {
+protocol ApplePayProviderProtocol: AnyObject {
     @MainActor
     func startPayment() async -> AirwallexPaymentResult
 }
 
 extension ApplePayProvider: ApplePayProviderProtocol {}
 
-protocol CardProviderProtocol: PaymentProvider {
+protocol CardProviderProtocol: AnyObject {
 
     func confirmIntentWithCard(_ card: AWXCard, billing: AWXPlaceDetails?, saveCard: Bool) async -> AirwallexPaymentResult
 
@@ -58,7 +58,7 @@ protocol CardProviderProtocol: PaymentProvider {
 
 extension CardProvider: CardProviderProtocol {}
 
-protocol RedirectProviderProtocol: PaymentProvider {
+protocol RedirectProviderProtocol: AnyObject {
     func confirmPaymentIntent(with name: String, additionalInfo: [String: String]?) async -> AirwallexPaymentResult
 
     func confirmPaymentIntent(with paymentMethod: AWXPaymentMethod) async -> AirwallexPaymentResult

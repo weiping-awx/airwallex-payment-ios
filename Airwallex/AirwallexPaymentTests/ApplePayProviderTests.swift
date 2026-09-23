@@ -51,7 +51,6 @@ class ApplePayProviderTests: XCTestCase {
     func testInitialization() {
         let provider = makeProvider()
 
-        XCTAssertNil(provider.delegate)
         XCTAssertTrue(provider.session === mockSession)
         XCTAssertTrue(provider.apiClient === mockApiClient)
     }

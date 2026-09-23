@@ -13,17 +13,16 @@ import AirwallexCoreSwift
 @testable import AirwallexPayment
 import Foundation
 
-class MockApplePayProvider: PaymentProvider, ApplePayProviderProtocol {
+class MockApplePayProvider: ApplePayProviderProtocol {
     var startPaymentCalled = false
     var shouldSucceed = true
     var resultStatus: AirwallexPaymentStatus = .failure
 
-    init(session: Session,
+    init(session _: Session,
          shouldSucceed: Bool = true,
          resultStatus: AirwallexPaymentStatus = .failure) {
         self.shouldSucceed = shouldSucceed
         self.resultStatus = resultStatus
-        super.init(context: PaymentContext(session: session, hostViewController: nil))
     }
 
     @MainActor

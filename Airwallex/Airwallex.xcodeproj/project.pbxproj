@@ -111,7 +111,6 @@
 		D8269FB62DB7701300E179EB /* PKPaymentMethodRequestTest.m in Sources */ = {isa = PBXBuildFile; fileRef = 3C5A37F127ED4EB600CFC2EF /* PKPaymentMethodRequestTest.m */; };
 		D8269FB72DB7701300E179EB /* AWXPlaceDetailsPKContactTest.m in Sources */ = {isa = PBXBuildFile; fileRef = 3CE9BA2F2806E02F005B70C3 /* AWXPlaceDetailsPKContactTest.m */; };
 		D8269FB82DB7701300E179EB /* PKPaymentTokenRequestTest.m in Sources */ = {isa = PBXBuildFile; fileRef = 3C5A37F327ED53F400CFC2EF /* PKPaymentTokenRequestTest.m */; };
-		D829FE0A2F0D11380056EE6E /* PaymentUIContext.swift in Sources */ = {isa = PBXBuildFile; fileRef = D829FE092F0D11380056EE6E /* PaymentUIContext.swift */; };
 		D829FE142F0D11450056EE6E /* AWXPaymentElement.swift in Sources */ = {isa = PBXBuildFile; fileRef = D829FE102F0D11450056EE6E /* AWXPaymentElement.swift */; };
 		D829FE162F0D11450056EE6E /* EmbeddedPaymentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D829FE122F0D11450056EE6E /* EmbeddedPaymentView.swift */; };
 		D8316DC22E6AF16D002A42BA /* SchemaFieldValidator.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8316DC12E6AF16D002A42BA /* SchemaFieldValidator.swift */; };
@@ -119,7 +118,6 @@
 		D83449202F58445D0087BF54 /* BottomSheetAnimator.swift in Sources */ = {isa = PBXBuildFile; fileRef = D834491F2F58445D0087BF54 /* BottomSheetAnimator.swift */; };
 		D83449222F58446D0087BF54 /* BottomSheetInteractiveDismissTransition.swift in Sources */ = {isa = PBXBuildFile; fileRef = D83449212F58446D0087BF54 /* BottomSheetInteractiveDismissTransition.swift */; };
 		D83449242F5844750087BF54 /* BottomSheetTransitioningDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = D83449232F5844750087BF54 /* BottomSheetTransitioningDelegate.swift */; };
-		D8344E052F5979BF0087BF54 /* PaymentUIContextProviding.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8344E042F5979BF0087BF54 /* PaymentUIContextProviding.swift */; };
 		D83AD9C82EF544A600649996 /* CompoundItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = D83AD9C72EF544A600649996 /* CompoundItem.swift */; };
 		D84E94D52D68324600CDC04C /* WechatOpenSDKDynamic.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = D84E94D42D68324600CDC04C /* WechatOpenSDKDynamic.xcframework */; };
 		D85041C82DA7957A0074BA7F /* AirwallexPaymentSheet.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D850407B2DA795470074BA7F /* AirwallexPaymentSheet.framework */; };
@@ -545,7 +543,6 @@
 		D81983412D6F120B008008A3 /* AirwallexPayment.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = AirwallexPayment.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		D81983482D6F120B008008A3 /* AirwallexPaymentTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AirwallexPaymentTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		D81983EA2D6F1C70008008A3 /* UIKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UIKit.framework; path = System/Library/Frameworks/UIKit.framework; sourceTree = SDKROOT; };
-		D829FE092F0D11380056EE6E /* PaymentUIContext.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaymentUIContext.swift; sourceTree = "<group>"; };
 		D829FE102F0D11450056EE6E /* AWXPaymentElement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AWXPaymentElement.swift; sourceTree = "<group>"; };
 		D829FE122F0D11450056EE6E /* EmbeddedPaymentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmbeddedPaymentView.swift; sourceTree = "<group>"; };
 		D8316DC12E6AF16D002A42BA /* SchemaFieldValidator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SchemaFieldValidator.swift; sourceTree = "<group>"; };
@@ -553,7 +550,6 @@
 		D834491F2F58445D0087BF54 /* BottomSheetAnimator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BottomSheetAnimator.swift; sourceTree = "<group>"; };
 		D83449212F58446D0087BF54 /* BottomSheetInteractiveDismissTransition.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BottomSheetInteractiveDismissTransition.swift; sourceTree = "<group>"; };
 		D83449232F5844750087BF54 /* BottomSheetTransitioningDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BottomSheetTransitioningDelegate.swift; sourceTree = "<group>"; };
-		D8344E042F5979BF0087BF54 /* PaymentUIContextProviding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaymentUIContextProviding.swift; sourceTree = "<group>"; };
 		D8352B4D2DA640B10025BE9E /* WebKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WebKit.framework; path = System/Library/Frameworks/WebKit.framework; sourceTree = SDKROOT; };
 		D83AD9C72EF544A600649996 /* CompoundItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompoundItem.swift; sourceTree = "<group>"; };
 		D84E94D42D68324600CDC04C /* WechatOpenSDKDynamic.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = WechatOpenSDKDynamic.xcframework; path = ../Frameworks/WechatOpenSDKDynamic.xcframework; sourceTree = "<group>"; };
@@ -1327,13 +1323,11 @@
 				D8F974D12F80000300000001 /* RedirectActionProvider.swift */,
 				D8F974A12F80000100000001 /* ThreeDSActionProvider.swift */,
 				D8D36E5E2E5C5CAC005618D4 /* PaymentProvider.swift */,
-				D8344E042F5979BF0087BF54 /* PaymentUIContextProviding.swift */,
 				D8D36E6D2E5C5CAC005618D4 /* ErrorMessage.swift */,
 				A1FA77401000000000000003 /* AirwallexPaymentResult.swift */,
 				D8AF975530594665001D8141 /* ActionProviderFactory.swift */,
 				D8D36E6E2E5C5CAC005618D4 /* Events.swift */,
 				D8D36E6F2E5C5CAC005618D4 /* PaymentSessionHandler.swift */,
-				D829FE092F0D11380056EE6E /* PaymentUIContext.swift */,
 				D8D3726C2E617332005618D4 /* ProviderFactory.swift */,
 			);
 			path = Sources;
@@ -2292,7 +2286,6 @@
 				D8AF975630594665001D8141 /* ActionProviderFactory.swift in Sources */,
 				D8D3726D2E617332005618D4 /* ProviderFactory.swift in Sources */,
 				D8D36E7C2E5C5CAC005618D4 /* AWXPaymentConsent+Extensions.swift in Sources */,
-				D8344E052F5979BF0087BF54 /* PaymentUIContextProviding.swift in Sources */,
 				D8D370542E5D8D73005618D4 /* AirwallexPaymentStatus+Extension.swift in Sources */,
 				D8D36E7D2E5C5CAC005618D4 /* AWXPlaceDetails+Extensions.swift in Sources */,
 				D8D36E7E2E5C5CAC005618D4 /* AWXSession+Extensions.swift in Sources */,
@@ -2312,7 +2305,6 @@
 				D8D36E882E5C5CAC005618D4 /* Events.swift in Sources */,
 				D8D36E892E5C5CAC005618D4 /* PaymentSessionHandler.swift in Sources */,
 				A1FA77400500000000000002 /* AddressRule.swift in Sources */,
-				D829FE0A2F0D11380056EE6E /* PaymentUIContext.swift in Sources */,
 				D87FFFD62E70304F0008784D /* TermsOfUse.swift in Sources */,
 				D8D36E812E5C5CAC005618D4 /* PaymentConsentOptions.swift in Sources */,
 				D8D36E822E5C5CAC005618D4 /* Session.swift in Sources */,

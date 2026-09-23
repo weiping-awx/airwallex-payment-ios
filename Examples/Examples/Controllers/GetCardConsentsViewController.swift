@@ -274,8 +274,7 @@ class GetPaymentConsentsViewController: UITableViewController {
                 let session = Session(paymentIntent: paymentIntent, countryCode: ExamplesKeys.countryCode)
                 let handler = PaymentSessionHandler(
                     session: session,
-                    viewController: self,
-                    paymentResultDelegate: nil
+                    viewController: self
                 )
                 self.handler = handler
                 let result = await handler.startConsentPayment(withId: consent.id, requiresCVC: true)

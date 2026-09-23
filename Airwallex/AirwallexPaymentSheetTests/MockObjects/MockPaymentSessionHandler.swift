@@ -14,10 +14,6 @@ import AirwallexCore
 @MainActor
 class MockPaymentSessionHandler: PaymentSessionHandlerProtocol {
 
-    // MARK: - Protocol Properties
-
-    var showIndicator: Bool = true
-
     // MARK: - Call Tracking
 
     var confirmCardPaymentCalled = false
@@ -67,7 +63,6 @@ class MockPaymentSessionHandler: PaymentSessionHandlerProtocol {
     // MARK: - Reset
 
     func reset() {
-        showIndicator = true
         confirmCardPaymentCalled = false
         confirmCardPaymentCard = nil
         confirmCardPaymentBilling = nil
@@ -90,7 +85,6 @@ class MockPaymentSessionHandlerFactory: PaymentSessionHandlerFactory {
     var mockHandler: MockPaymentSessionHandler
     var createHandlerCalled = false
     var lastSession: Session?
-    var lastMethodType: AWXPaymentMethodType?
 
     init(mockHandler: MockPaymentSessionHandler? = nil) {
         self.mockHandler = mockHandler ?? MockPaymentSessionHandler()
@@ -98,19 +92,17 @@ class MockPaymentSessionHandlerFactory: PaymentSessionHandlerFactory {
 
     func createHandler(
         session: Session,
-        methodType: AWXPaymentMethodType?,
-        paymentUIContext: any PaymentUIContextProviding
+        paymentUIContext: PaymentSheetUIContext,
+        apiClient: AWXAPIClient
     ) -> PaymentSessionHandlerProtocol {
         createHandlerCalled = true
         lastSession = session
-        lastMethodType = methodType
         return mockHandler
     }
 
     func reset() {
         createHandlerCalled = false
         lastSession = nil
-        lastMethodType = nil
         mockHandler.reset()
     }
 }

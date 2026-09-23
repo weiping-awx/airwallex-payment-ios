@@ -403,8 +403,8 @@ private extension NewCardPaymentSectionController {
     func confirmCardPayment(card: AWXCard, billing: AWXPlaceDetails) {
         let handler = paymentUIContext.paymentSessionHandlerFactory.createHandler(
             session: session,
-            methodType: methodType,
-            paymentUIContext: paymentUIContext
+            paymentUIContext: paymentUIContext,
+            apiClient: methodProvider.apiClient
         )
         paymentSessionHandler = handler
         confirmPayment(method: AWXCardKey) {

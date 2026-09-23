@@ -12,36 +12,15 @@ import AirwallexCore
 #if canImport(AirwallexCoreSwift)
 import AirwallexCoreSwift
 #endif
-import UIKit
 
-protocol PaymentProviderDelegate: AnyObject {
-    func providerDidStartRequest(_ provider: PaymentProvider)
-    func providerDidEndRequest(_ provider: PaymentProvider)
-    func provider(_ provider: PaymentProvider, didInitializePaymentIntentId paymentIntentId: String)
-    func provider(_ provider: PaymentProvider, didCompleteWith status: AirwallexPaymentStatus, error: Error?)
-    func hostViewController() -> UIViewController?
-    func provider(_ provider: PaymentProvider, didCompleteWithPaymentConsentId paymentConsentId: String)
+protocol PaymentProvider: AnyObject {
+    var context: PaymentContext { get }
 }
 
-extension PaymentProviderDelegate {
-    func hostViewController() -> UIViewController? { nil }
-    func provider(_ provider: PaymentProvider, didCompleteWithPaymentConsentId paymentConsentId: String) {}
-}
-
-class PaymentProvider: NSObject {
-
-    weak var delegate: (any PaymentProviderDelegate)?
-    let context: PaymentContext
+extension PaymentProvider {
 
     var session: Session { context.session as! Session }
     var apiClient: AWXAPIClient { context.apiClient }
-
-    init(delegate: (any PaymentProviderDelegate)? = nil,
-         context: PaymentContext) {
-        self.delegate = delegate
-        self.context = context
-        super.init()
-    }
 
     /// Confirms a payment intent by sending a request with the provided payment method and consent information.
     /// - Parameters:
@@ -53,10 +32,6 @@ class PaymentProvider: NSObject {
     @MainActor func createConfirmIntentRequest(method: AWXPaymentMethod,
                                                consent: AWXPaymentConsent?,
                                                consentOptions: PaymentConsentOptions?) async throws -> AWXConfirmPaymentIntentRequest {
-        defer {
-            self.delegate?.providerDidEndRequest(self)
-        }
-        self.delegate?.providerDidStartRequest(self)
         // Ensure payment intent exists
         let intent = try await session.ensurePaymentIntent()
         let request = AWXConfirmPaymentIntentRequest()
@@ -75,62 +50,9 @@ class PaymentProvider: NSObject {
         return request
     }
 
-    @MainActor func confirmIntent(_ request: AWXConfirmPaymentIntentRequest) async {
-        do {
-            self.delegate?.providerDidStartRequest(self)
-            let response: AWXConfirmPaymentIntentResponse = try await apiClient.sendRequest(request)
-            handleRequestComplete(response, error: nil)
-        } catch {
-            handleRequestComplete(nil, error: error)
-        }
-    }
-
-    @MainActor func createConsent(_ request: AWXCreatePaymentConsentRequest) async throws -> AWXCreatePaymentConsentResponse {
-        defer {
-            self.delegate?.providerDidEndRequest(self)
-        }
-        self.delegate?.providerDidStartRequest(self)
-        return try await apiClient.sendRequest(request)
-    }
-
-    @MainActor func verifyConsent(_ request: AWXVerifyPaymentConsentRequest) async {
-        do {
-            self.delegate?.providerDidStartRequest(self)
-            let response: AWXVerifyPaymentConsentResponse = try await apiClient.sendRequest(request)
-            if !response.initialPaymentIntentId.isEmpty {
-                session.updateInitialPaymentIntentId(response.initialPaymentIntentId)
-                delegate?.provider(self, didInitializePaymentIntentId: response.initialPaymentIntentId)
-            }
-            handleRequestComplete(response, error: nil)
-        } catch {
-            handleRequestComplete(nil, error: error)
-        }
-    }
-}
-
-extension PaymentProvider {
-    func handleRequestComplete(_ response: (any PaymentResultResponse)?, error: Error?) {
-        delegate?.providerDidEndRequest(self)
-        if let error {
-            delegate?.provider(self, didCompleteWith: .failure, error: error)
-            return
-        }
-        if let nextAction = response?.nextAction {
-            delegate?.providerDidStartRequest(self)
-            Task { @MainActor [weak self] in
-                guard let self else { return }
-                let handler = ActionProviderFactory.make(for: nextAction, context: context)
-                let result = await handler.handleNextAction(nextAction)
-                self.completePayment(with: result, fallbackConsentId: response?.consentId)
-            }
-            return
-        }
-        completePayment(with: .success(paymentConsentId: response?.consentId))
-    }
-
-    /// Resolves a confirm response into a terminal result without notifying `PaymentProviderDelegate`.
+    /// Resolves a confirm or verify response into a terminal result, including any next action.
     @MainActor
-    func completeRequest(_ response: (any PaymentResultResponse)?, error: Error?) async -> ActionResult {
+    func handlePaymentResponse(_ response: (any PaymentResultResponse)?, error: Error?) async -> ActionResult {
         if let error {
             return .failure(error)
         }
@@ -143,13 +65,6 @@ extension PaymentProvider {
             return result
         }
         return .success(paymentConsentId: response?.consentId)
-    }
-
-    private func completePayment(with result: ActionResult, fallbackConsentId: String? = nil) {
-        if result.status == .success, let consentId = result.paymentConsentId ?? fallbackConsentId {
-            delegate?.provider(self, didCompleteWithPaymentConsentId: consentId)
-        }
-        delegate?.provider(self, didCompleteWith: result.status, error: result.error)
     }
 
     func createPaymentMethodOptions(_ paymentMethod: AWXPaymentMethod) -> AWXPaymentMethodOptions? {
