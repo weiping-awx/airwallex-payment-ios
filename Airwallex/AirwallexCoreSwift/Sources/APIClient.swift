@@ -73,10 +73,25 @@ package enum ClientSecret {
     }
 
     static func update(_ clientSecret: String?) {
+        // TODO: Checkout sessions are org-level. The checkout token payload has org_id,
+        // not account_id. AirwallexRisk and AirTracker still take an account id, so do
+        // not bind them from checkoutToken until those SDKs support org-level identity.
         let accountID = accountID(from: clientSecret)
         Risk.set(accountID: accountID)
         AnalyticsLogger.shared().setAccountID(accountID)
     }
+}
+
+/// Which session secret a request sends in the `client-secret` header.
+public enum APICredential: Sendable {
+    case clientSecret
+    case checkoutToken
+}
+
+/// Declares which session secret an `AWXRequest` sends.
+/// Requests that do not conform use `.clientSecret`.
+public protocol APICredentialProviding: AWXRequest {
+    var credential: APICredential { get }
 }
 
 /// Payment API used by `PaymentContext`. Each method sends one `AWXRequest` type.
@@ -92,7 +107,7 @@ package protocol APIClientProtocol: AnyObject {
     func getAvailableBanks(_ request: AWXGetAvailableBanksRequest) async throws -> AWXGetAvailableBanksResponse
 }
 
-/// Sends `AWXRequest` values using the host and payment-intent client secret on a `Session`.
+/// Sends `AWXRequest` values using the host on a `Session` and the secret selected for each request.
 public final class APIClient {
     private let session: Session?
     private let standaloneMode: AirwallexSDKMode
@@ -142,6 +157,7 @@ public final class APIClient {
     }
 
     /// Sends `request` and decodes the success body with `responseClass.parse`.
+    /// The `client-secret` value comes from `request.credential` when `request` conforms to `APICredentialProviding`, and from the payment-intent client secret otherwise.
     public func send(_ request: AWXRequest) async throws -> AWXResponse {
         let urlRequest = try makeURLRequest(for: request)
         let requestURL = urlRequest.url
@@ -170,11 +186,20 @@ public final class APIClient {
         return standaloneMode.defaultBaseURL
     }
 
-    private var resolvedClientSecret: String? {
-        if let secret = session?.paymentIntent?.clientSecret {
-            return secret
+    private func credential(for request: AWXRequest) -> APICredential {
+        (request as? any APICredentialProviding)?.credential ?? .clientSecret
+    }
+
+    private func secret(for credential: APICredential) -> String? {
+        switch credential {
+        case .clientSecret:
+            if let secret = session?.paymentIntent?.clientSecret {
+                return secret
+            }
+            return clientSecret
+        case .checkoutToken:
+            return session?.checkoutToken
         }
-        return clientSecret
     }
 
     private static func makeSession(configuration: URLSessionConfiguration?) -> URLSession {
@@ -196,10 +221,16 @@ public final class APIClient {
             guard let field = key as? String else { continue }
             urlRequest.setValue("\(value)", forHTTPHeaderField: field)
         }
-        if let resolvedClientSecret {
-            urlRequest.setValue(resolvedClientSecret, forHTTPHeaderField: "client-secret")
+        let credential = credential(for: request)
+        if let secret = secret(for: credential) {
+            urlRequest.setValue(secret, forHTTPHeaderField: "client-secret")
         } else {
-            NSObject.logMesage("Client secret is not set!")
+            switch credential {
+            case .clientSecret:
+                NSObject.logMesage("Client secret is not set!")
+            case .checkoutToken:
+                NSObject.logMesage("Checkout token is not set!")
+            }
         }
         urlRequest.setValue("Airwallex-iOS-SDK", forHTTPHeaderField: "User-Agent")
         if request.method() == AWXHTTPMethodPOST,

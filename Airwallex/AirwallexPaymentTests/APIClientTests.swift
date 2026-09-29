@@ -57,4 +57,70 @@ final class APIClientTests: XCTestCase {
         XCTAssertEqual(urlRequest.value(forHTTPHeaderField: "client-secret"), "secret-value")
         XCTAssertEqual(urlRequest.url?.host, "api-demo.airwallex.com")
     }
+
+    func testCredentialSelectsIntentSecretOrCheckoutToken() throws {
+        let intent = AWXPaymentIntent()
+        intent.clientSecret = "intent-secret"
+        let session = Session(paymentIntent: intent, countryCode: "AU", mode: .demoMode)
+        session.checkoutToken = "checkout-token"
+        let client = APIClient(session: session)
+        let intentRequest = try client.makeURLRequest(for: AWXGetPaymentMethodTypesRequest())
+        let checkoutRequest = try client.makeURLRequest(for: CheckoutTokenPaymentMethodTypesRequest())
+
+        XCTAssertEqual(intentRequest.value(forHTTPHeaderField: "client-secret"), "intent-secret")
+        XCTAssertEqual(checkoutRequest.value(forHTTPHeaderField: "client-secret"), "checkout-token")
+    }
+
+    func testEnsurePaymentIntentUpdatesOnlyClientSecret() async throws {
+        let provider = FixedSecretIntentProvider(clientSecret: "replaced-intent-secret")
+        let session = Session(paymentIntentProvider: provider, countryCode: "AU", mode: .demoMode)
+        session.checkoutToken = "checkout-token"
+        let client = APIClient(session: session)
+
+        let checkoutRequest = try client.makeURLRequest(for: CheckoutTokenPaymentMethodTypesRequest())
+        XCTAssertEqual(checkoutRequest.value(forHTTPHeaderField: "client-secret"), "checkout-token")
+
+        _ = try await session.ensurePaymentIntent()
+
+        let intentRequest = try client.makeURLRequest(for: AWXGetPaymentMethodTypesRequest())
+        let checkoutRequestAfter = try client.makeURLRequest(for: CheckoutTokenPaymentMethodTypesRequest())
+        XCTAssertEqual(intentRequest.value(forHTTPHeaderField: "client-secret"), "replaced-intent-secret")
+        XCTAssertEqual(checkoutRequestAfter.value(forHTTPHeaderField: "client-secret"), "checkout-token")
+    }
+
+    func testMissingCheckoutTokenOmitsClientSecretHeader() throws {
+        let intent = AWXPaymentIntent()
+        intent.clientSecret = "intent-secret"
+        let session = Session(paymentIntent: intent, countryCode: "AU", mode: .demoMode)
+        let client = APIClient(session: session)
+
+        let urlRequest = try client.makeURLRequest(for: CheckoutTokenPaymentMethodTypesRequest())
+
+        XCTAssertNil(urlRequest.value(forHTTPHeaderField: "client-secret"))
+    }
+}
+
+private final class CheckoutTokenPaymentMethodTypesRequest: AWXGetPaymentMethodTypesRequest, APICredentialProviding {
+    var credential: APICredential { .checkoutToken }
+}
+
+private final class FixedSecretIntentProvider: NSObject, PaymentIntentProvider {
+    let customerId: String? = "customer"
+    let currency = "AUD"
+    let amount = NSDecimalNumber(value: 1)
+    let clientSecret: String
+
+    init(clientSecret: String) {
+        self.clientSecret = clientSecret
+    }
+
+    func createPaymentIntent() async throws -> AWXPaymentIntent {
+        let intent = AWXPaymentIntent()
+        intent.customerId = customerId
+        intent.currency = currency
+        intent.amount = amount
+        intent.id = "intent_id"
+        intent.clientSecret = clientSecret
+        return intent
+    }
 }

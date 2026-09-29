@@ -97,6 +97,11 @@ import Foundation
     /// Optional API host. When nil, `resolvedBaseURL` uses the host for `mode`.
     @objc public var baseURL: URL?
 
+    /// Checkout token for checkout-session requests.
+    /// Nil when this session only authenticates with the payment-intent client secret.
+    /// A session may hold both this token and `paymentIntent.clientSecret`; each request chooses which one to send.
+    public var checkoutToken: String?
+
     /// Host for API requests. Uses `baseURL` when set, otherwise the host for `mode`.
     public var resolvedBaseURL: URL {
         if let baseURL {
@@ -177,6 +182,7 @@ import Foundation
         self.hidePaymentConsents = hidePaymentConsents
         self.mode = mode
         self.baseURL = baseURL
+        self.checkoutToken = nil
         super.init()
     }
 
@@ -231,6 +237,60 @@ import Foundation
         self.hidePaymentConsents = hidePaymentConsents
         self.mode = mode
         self.baseURL = baseURL
+        self.checkoutToken = nil
+        super.init()
+    }
+
+    /// Creates a checkout session authenticated with `checkoutToken`.
+    ///
+    /// This session has no payment intent and no payment intent provider.
+    /// The other parameters match the payment-intent initializer.
+    ///
+    /// - Parameters:
+    ///   - checkoutToken: Token for checkout-session requests.
+    ///   - countryCode: The ISO 3166-1 alpha-2 country code (e.g., "US", "AU", "GB").
+    ///   - applePayOptions: Configuration for Apple Pay integration. Default: nil.
+    ///   - autoCapture: Whether to automatically capture the payment after successful authorization. Default: true.
+    ///   - autoSaveCardForFuturePayments: Whether to automatically save card details for future payments. Default: true.
+    ///   - billing: Pre-filled billing address information. Default: nil.
+    ///   - hidePaymentConsents: Whether to hide previously saved payment methods. Default: false.
+    ///   - lang: Preferred BCP-47 language identifier for SDK UI.
+    ///   - paymentMethods: Array of payment method identifiers to limit display. Default: nil.
+    ///   - paymentConsentOptions: Configuration for recurring payments. Default: nil.
+    ///   - requiredBillingContactFields: Which billing contact fields are mandatory. Default: .name.
+    ///   - returnURL: The URL to redirect users after payment completion for redirect payments.
+    ///   - mode: Airwallex environment. Defaults to production.
+    ///   - baseURL: Optional API host. When nil, the host for `mode` is used.
+    public init(checkoutToken: String,
+                countryCode: String,
+                applePayOptions: AWXApplePayOptions? = nil,
+                autoCapture: Bool = true,
+                autoSaveCardForFuturePayments: Bool = true,
+                billing: AWXPlaceDetails? = nil,
+                hidePaymentConsents: Bool = false,
+                lang: String? = nil,
+                paymentMethods: [String]? = nil,
+                paymentConsentOptions: PaymentConsentOptions? = nil,
+                requiredBillingContactFields: RequiredBillingContactFields = .name,
+                returnURL: String? = nil,
+                mode: AirwallexSDKMode = .productionMode,
+                baseURL: URL? = nil) {
+        self.paymentIntent = nil
+        self.paymentIntentProvider = nil
+        self.paymentConsentOptions = paymentConsentOptions
+        self.autoCapture = autoCapture
+        self.autoSaveCardForFuturePayments = autoSaveCardForFuturePayments
+        self.countryCode = countryCode
+        self.lang = lang
+        self.billing = billing
+        self.requiredBillingContactFields = requiredBillingContactFields
+        self.applePayOptions = applePayOptions
+        self.paymentMethods = paymentMethods
+        self.returnURL = returnURL
+        self.hidePaymentConsents = hidePaymentConsents
+        self.mode = mode
+        self.baseURL = baseURL
+        self.checkoutToken = checkoutToken
         super.init()
     }
 

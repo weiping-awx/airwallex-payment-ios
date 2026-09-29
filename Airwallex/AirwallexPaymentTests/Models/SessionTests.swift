@@ -61,6 +61,20 @@ final class SessionTests: XCTestCase {
         XCTAssertNil(session.paymentMethods)
     }
     
+    func testInit_withCheckoutToken() {
+        let session = Session(
+            checkoutToken: "checkout-token",
+            countryCode: mockCountryCode,
+            returnURL: mockReturnURL
+        )
+
+        XCTAssertEqual(session.checkoutToken, "checkout-token")
+        XCTAssertNil(session.paymentIntent)
+        XCTAssertNil(session.paymentIntentProvider)
+        XCTAssertEqual(session.countryCode, mockCountryCode)
+        XCTAssertEqual(session.returnURL, mockReturnURL)
+    }
+
     func testInit_withCustomParameters() {
         // Test initializing with custom parameters
         let consentOptions = PaymentConsentOptions(nextTriggeredBy: .merchantType, merchantTriggerReason: .scheduled)
