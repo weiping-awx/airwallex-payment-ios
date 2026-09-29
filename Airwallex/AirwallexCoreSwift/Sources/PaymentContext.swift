@@ -14,17 +14,18 @@ import UIKit
 package struct PaymentContext {
     package let session: Session
     package let hostViewController: UIViewController?
-    package let apiClient: APIClient
+    package let apiClient: any APIClientProtocol
 
     package init(
         session: Session,
-        hostViewController: UIViewController?
+        hostViewController: UIViewController?,
+        apiClient: (any APIClientProtocol)? = nil
     ) {
         self.session = session
         self.hostViewController = hostViewController
         RiskLauncher.startIfNeeded(mode: session.mode, clientSecret: session.paymentIntent?.clientSecret)
         AnalyticsLogger.shared().initializeTracker(forMode: session.mode)
-        self.apiClient = APIClient(session: session)
+        self.apiClient = apiClient ?? APIClient(session: session)
     }
 
     @MainActor

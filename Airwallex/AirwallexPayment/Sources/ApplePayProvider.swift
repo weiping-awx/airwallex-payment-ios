@@ -194,7 +194,7 @@ final class ApplePayProvider: NSObject, PaymentProvider {
                 consent: nil,
                 consentOptions: session.paymentConsentOptions
             )
-            let response: AWXConfirmPaymentIntentResponse = try await apiClient.sendRequest(request)
+            let response = try await apiClient.confirmPaymentIntent(request)
             paymentState = .complete(response, nil)
             if didDismissWhilePending {
                 AnalyticsLogger.log(action: .applePayFinished, extraInfo: extraEventInfo)

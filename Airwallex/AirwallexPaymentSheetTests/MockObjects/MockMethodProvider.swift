@@ -17,7 +17,10 @@ class MockMethodProvider: PaymentMethodProvider {
         consents.removeAll(where: { $0.id == consent.id })
     }
 
-    var context: PaymentContext = {
+    var apiClient: MockAPIClient
+    var context: PaymentContext
+
+    init(methods: [AWXPaymentMethodType], consents: [AWXPaymentConsent]) {
         let intent = AWXPaymentIntent()
         intent.clientSecret = "client_secret"
         intent.id = "intent_id"
@@ -25,15 +28,23 @@ class MockMethodProvider: PaymentMethodProvider {
         intent.amount = NSDecimalNumber(value: 1)
         intent.currency = "AUD"
         let session = Session(paymentIntent: intent, countryCode: "AU")
-        let configuration = URLSessionConfiguration.ephemeral
-        configuration.protocolClasses = [MockURLProtocol.self]
-        session.urlSessionConfiguration = configuration
-        return PaymentContext(session: session, hostViewController: nil)
-    }()
+        let apiClient = MockAPIClient()
+        self.apiClient = apiClient
+        self.context = PaymentContext(session: session, hostViewController: nil, apiClient: apiClient)
+        self.methods = methods
+        self.consents = consents
+        self.selectedMethod = methods.first
+    }
 
     var session: Session {
         get { context.session }
-        set { context = PaymentContext(session: newValue, hostViewController: context.hostViewController) }
+        set {
+            context = PaymentContext(
+                session: newValue,
+                hostViewController: context.hostViewController,
+                apiClient: apiClient
+            )
+        }
     }
     
     var updatePublisher = PassthroughSubject<PaymentMethodProviderUpdateType, Never>()
@@ -47,11 +58,6 @@ class MockMethodProvider: PaymentMethodProvider {
     var isApplePaySelectable: Bool = false
 
     var mockSchemaDetails: AWXGetPaymentMethodTypeResponse?
-    init(methods: [AWXPaymentMethodType], consents: [AWXPaymentConsent]) {
-        self.methods = methods
-        self.consents = consents
-        self.selectedMethod = methods.first
-    }
     
     var getPaymentMethodTypesError: Error?
 

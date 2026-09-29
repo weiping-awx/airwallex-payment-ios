@@ -18,10 +18,11 @@ class LPMProviderTests: XCTestCase {
     private var mockPaymentIntent: AWXPaymentIntent!
     private var mockSession: Session!
     private var mockMethodType: AWXPaymentMethodType!
+    private var apiClient: MockAPIClient!
 
     override func setUp() {
         super.setUp()
-        MockURLProtocol.resetMockResponses()
+        apiClient = MockAPIClient()
 
         mockPaymentIntent = AWXPaymentIntent()
         mockPaymentIntent.id = "test_intent_id"
@@ -36,10 +37,6 @@ class LPMProviderTests: XCTestCase {
             returnURL: "https://example.com/return"
         )
 
-        let sessionConfiguration = URLSessionConfiguration.ephemeral
-        sessionConfiguration.protocolClasses = [MockURLProtocol.self]
-        mockSession.urlSessionConfiguration = sessionConfiguration
-
         mockMethodType = AWXPaymentMethodType()
         mockMethodType.name = "paypal"
         mockMethodType.resources = AWXResources()
@@ -51,7 +48,7 @@ class LPMProviderTests: XCTestCase {
         mockPaymentIntent = nil
         mockSession = nil
         mockMethodType = nil
-        MockURLProtocol.resetMockResponses()
+        apiClient = nil
     }
 
     // MARK: - canHandle
@@ -123,30 +120,29 @@ class LPMProviderTests: XCTestCase {
 
     func testOneOffConfirmSucceeds() async {
         let provider = makeProvider()
-        MockURLProtocol.mockSuccess()
+        apiClient.confirmPaymentIntent.handler = { _ in AWXConfirmPaymentIntentResponse() }
 
         let result = await provider.confirmPaymentIntent(with: "paypal", additionalInfo: ["shopper_name": "John"])
 
         XCTAssertEqual(result.status, .success)
         XCTAssertNil(result.error)
-        XCTAssertEqual(MockURLProtocol.lastRequest?.url?.path, "/api/v1/pa/payment_intents/test_intent_id/confirm")
+        XCTAssertEqual(apiClient.confirmPaymentIntent.requests.last?.path(), "/api/v1/pa/payment_intents/test_intent_id/confirm")
     }
 
     func testOneOffConfirmWithPaymentMethod() async {
         let provider = makeProvider()
-        MockURLProtocol.mockSuccess()
+        apiClient.confirmPaymentIntent.handler = { _ in AWXConfirmPaymentIntentResponse() }
 
         let method = AWXPaymentMethod()
         method.type = "paypal"
         let result = await provider.confirmPaymentIntent(with: method)
 
         XCTAssertEqual(result.status, .success)
-        XCTAssertEqual(MockURLProtocol.lastRequest?.url?.path, "/api/v1/pa/payment_intents/test_intent_id/confirm")
+        XCTAssertEqual(apiClient.confirmPaymentIntent.requests.last?.path(), "/api/v1/pa/payment_intents/test_intent_id/confirm")
     }
 
     func testOneOffConfirmFailure() async {
         let provider = makeProvider()
-        MockURLProtocol.mockFailure()
 
         let result = await provider.confirmPaymentIntent(with: "paypal", additionalInfo: nil)
 
@@ -167,25 +163,12 @@ class LPMProviderTests: XCTestCase {
             returnURL: "https://example.com/return"
         )
         let provider = makeProvider()
-
-        let successResponse = HTTPURLResponse(
-            url: URL(string: "https://www.example.com")!,
-            statusCode: 200,
-            httpVersion: nil,
-            headerFields: nil
-        )
-        MockURLProtocol.mockResponseMap = [
-            "/api/v1/pa/payment_consents/create": (
-                jsonData(["id": "cst_123", "customer_id": "customer_123", "status": "PENDING"]),
-                successResponse,
-                nil
-            ),
-            "/api/v1/pa/payment_consents/cst_123/verify": (
-                jsonData(["id": "cst_123", "status": "VERIFIED", "initial_payment_intent_id": "int_verify"]),
-                successResponse,
-                nil
-            )
-        ]
+        apiClient.createPaymentConsent.handler = { _ in
+            AWXCreatePaymentConsentResponse.parse(self.jsonData(["id": "cst_123", "customer_id": "customer_123", "status": "PENDING"])) as! AWXCreatePaymentConsentResponse
+        }
+        apiClient.verifyPaymentConsent.handler = { _ in
+            AWXVerifyPaymentConsentResponse.parse(self.jsonData(["id": "cst_123", "status": "VERIFIED", "initial_payment_intent_id": "int_verify"])) as! AWXVerifyPaymentConsentResponse
+        }
 
         let result = await provider.confirmPaymentIntent(with: "paypal", additionalInfo: nil)
 
@@ -195,7 +178,7 @@ class LPMProviderTests: XCTestCase {
         }
         XCTAssertEqual(consentId, "cst_123")
         XCTAssertEqual(initialPaymentIntentId(of: provider.session), "int_verify")
-        XCTAssertEqual(MockURLProtocol.lastRequest?.url?.path, "/api/v1/pa/payment_consents/cst_123/verify")
+        XCTAssertEqual(apiClient.verifyPaymentConsent.requests.last?.path(), "/api/v1/pa/payment_consents/cst_123/verify")
     }
 
     func testRecurringCreateFailureDoesNotVerify() async {
@@ -206,26 +189,21 @@ class LPMProviderTests: XCTestCase {
             returnURL: "https://example.com/return"
         )
         let provider = makeProvider()
-        MockURLProtocol.mockFailure()
 
         let result = await provider.confirmPaymentIntent(with: "paypal", additionalInfo: nil)
 
         XCTAssertEqual(result.status, .failure)
         XCTAssertNotNil(result.error)
         XCTAssertNil(result.paymentConsentId)
-        XCTAssertEqual(MockURLProtocol.lastRequest?.url?.path, "/api/v1/pa/payment_consents/create")
+        XCTAssertEqual(apiClient.createPaymentConsent.requests.last?.path(), "/api/v1/pa/payment_consents/create")
+        XCTAssertTrue(apiClient.verifyPaymentConsent.requests.isEmpty)
     }
 
     // MARK: - Helpers
 
     private func makeProvider() -> LPMProvider {
-        if mockSession.urlSessionConfiguration == nil {
-            let configuration = URLSessionConfiguration.ephemeral
-            configuration.protocolClasses = [MockURLProtocol.self]
-            mockSession.urlSessionConfiguration = configuration
-        }
-        return LPMProvider(
-            context: PaymentContext(session: mockSession, hostViewController: nil)
+        LPMProvider(
+            context: PaymentContext(session: mockSession, hostViewController: nil, apiClient: apiClient)
         )
     }
 

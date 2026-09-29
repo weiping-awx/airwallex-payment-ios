@@ -125,7 +125,7 @@ final class CardProvider: PaymentProvider {
 
     private func sendConfirm(_ request: AWXConfirmPaymentIntentRequest) async -> AirwallexPaymentResult {
         do {
-            let response: AWXConfirmPaymentIntentResponse = try await apiClient.sendRequest(request)
+            let response = try await apiClient.confirmPaymentIntent(request)
             let actionResult = await handlePaymentResponse(response, error: nil)
             return AirwallexPaymentResult(actionResult)
         } catch {

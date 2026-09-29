@@ -79,6 +79,19 @@ package enum ClientSecret {
     }
 }
 
+/// Payment API used by `PaymentContext`. Each method sends one `AWXRequest` type.
+package protocol APIClientProtocol: AnyObject {
+    func confirmPaymentIntent(_ request: AWXConfirmPaymentIntentRequest) async throws -> AWXConfirmPaymentIntentResponse
+    func retrievePaymentIntent(_ request: AWXRetrievePaymentIntentRequest) async throws -> AWXGetPaymentIntentResponse
+    func createPaymentConsent(_ request: AWXCreatePaymentConsentRequest) async throws -> AWXCreatePaymentConsentResponse
+    func verifyPaymentConsent(_ request: AWXVerifyPaymentConsentRequest) async throws -> AWXVerifyPaymentConsentResponse
+    func getPaymentMethodTypes(_ request: AWXGetPaymentMethodTypesRequest) async throws -> AWXGetPaymentMethodTypesResponse
+    func getPaymentMethodSchema(_ request: AWXGetPaymentMethodTypeRequest) async throws -> AWXGetPaymentMethodTypeResponse
+    func getPaymentConsents(_ request: AWXGetPaymentConsentsRequest) async throws -> AWXGetPaymentConsentsResponse
+    func disablePaymentConsent(_ request: AWXDisablePaymentConsentRequest) async throws
+    func getAvailableBanks(_ request: AWXGetAvailableBanksRequest) async throws -> AWXGetAvailableBanksResponse
+}
+
 /// Sends `AWXRequest` values using the host and payment-intent client secret on a `Session`.
 public final class APIClient {
     private let session: Session?
@@ -95,13 +108,13 @@ public final class APIClient {
         }
     }
 
-    /// Creates a client that reads the host, URL session configuration, and payment-intent secret from `session`.
+    /// Creates a client that reads the host and payment-intent secret from `session`.
     public init(session: Session) {
         self.session = session
         self.standaloneMode = session.mode
         self.standaloneBaseURL = nil
         self.clientSecret = nil
-        self.urlSession = Self.makeSession(configuration: session.urlSessionConfiguration)
+        self.urlSession = URLSession(configuration: .default)
         NSObject.logMesage("Current connected domain:\(resolvedBaseURL)")
         if session.paymentIntent?.clientSecret != nil {
             ClientSecret.update(session.paymentIntent?.clientSecret)
@@ -168,7 +181,7 @@ public final class APIClient {
         URLSession(configuration: configuration ?? .default)
     }
 
-    private func makeURLRequest(for request: AWXRequest) throws -> URLRequest {
+    func makeURLRequest(for request: AWXRequest) throws -> URLRequest {
         guard let url = makeURL(for: request) else {
             throw NSError(
                 domain: AWXSDKErrorDomain,
@@ -286,6 +299,57 @@ public final class APIClient {
             code: -1,
             userInfo: [NSLocalizedDescriptionKey: "Empty response."]
         )
+    }
+}
+
+extension APIClient: APIClientProtocol {
+    package func confirmPaymentIntent(_ request: AWXConfirmPaymentIntentRequest) async throws -> AWXConfirmPaymentIntentResponse {
+        try await send(request, as: AWXConfirmPaymentIntentResponse.self)
+    }
+
+    package func retrievePaymentIntent(_ request: AWXRetrievePaymentIntentRequest) async throws -> AWXGetPaymentIntentResponse {
+        try await send(request, as: AWXGetPaymentIntentResponse.self)
+    }
+
+    package func createPaymentConsent(_ request: AWXCreatePaymentConsentRequest) async throws -> AWXCreatePaymentConsentResponse {
+        try await send(request, as: AWXCreatePaymentConsentResponse.self)
+    }
+
+    package func verifyPaymentConsent(_ request: AWXVerifyPaymentConsentRequest) async throws -> AWXVerifyPaymentConsentResponse {
+        try await send(request, as: AWXVerifyPaymentConsentResponse.self)
+    }
+
+    package func getPaymentMethodTypes(_ request: AWXGetPaymentMethodTypesRequest) async throws -> AWXGetPaymentMethodTypesResponse {
+        try await send(request, as: AWXGetPaymentMethodTypesResponse.self)
+    }
+
+    package func getPaymentMethodSchema(_ request: AWXGetPaymentMethodTypeRequest) async throws -> AWXGetPaymentMethodTypeResponse {
+        try await send(request, as: AWXGetPaymentMethodTypeResponse.self)
+    }
+
+    package func getPaymentConsents(_ request: AWXGetPaymentConsentsRequest) async throws -> AWXGetPaymentConsentsResponse {
+        try await send(request, as: AWXGetPaymentConsentsResponse.self)
+    }
+
+    package func disablePaymentConsent(_ request: AWXDisablePaymentConsentRequest) async throws {
+        _ = try await send(request)
+    }
+
+    package func getAvailableBanks(_ request: AWXGetAvailableBanksRequest) async throws -> AWXGetAvailableBanksResponse {
+        try await send(request, as: AWXGetAvailableBanksResponse.self)
+    }
+
+    private func send<Response: AWXResponse>(_ request: AWXRequest, as _: Response.Type) async throws -> Response {
+        guard let response = try await send(request) as? Response else {
+            throw NSError(
+                domain: AWXSDKErrorDomain,
+                code: -1,
+                userInfo: [
+                    NSLocalizedDescriptionKey: "failed to parse response for \(request.path())"
+                ]
+            )
+        }
+        return response
     }
 }
 

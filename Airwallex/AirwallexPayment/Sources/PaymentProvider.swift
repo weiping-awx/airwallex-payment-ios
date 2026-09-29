@@ -20,7 +20,7 @@ protocol PaymentProvider: AnyObject {
 extension PaymentProvider {
 
     var session: Session { context.session }
-    var apiClient: APIClient { context.apiClient }
+    var apiClient: any APIClientProtocol { context.apiClient }
 
     /// Confirms a payment intent by sending a request with the provided payment method and consent information.
     /// - Parameters:

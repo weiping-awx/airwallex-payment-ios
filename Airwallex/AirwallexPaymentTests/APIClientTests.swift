@@ -8,15 +8,9 @@
 
 import AirwallexCore
 @testable import AirwallexCoreSwift
-@testable import AirwallexPayment
 import XCTest
 
 final class APIClientTests: XCTestCase {
-    override func tearDown() {
-        MockURLProtocol.resetMockResponses()
-        super.tearDown()
-    }
-
     func testResolvedBaseURLUsesMode() {
         let intent = AWXPaymentIntent()
         let session = Session(paymentIntent: intent, countryCode: "AU", mode: .demoMode)
@@ -53,19 +47,14 @@ final class APIClientTests: XCTestCase {
         XCTAssertEqual(ClientSecret.accountID(from: secret), "5a1d6022-2fbb-4a5e-a428-d3ae8a26a123")
     }
 
-    func testSendUsesSessionHostAndIntentSecret() async {
+    func testSendUsesSessionHostAndIntentSecret() throws {
         let intent = AWXPaymentIntent()
         intent.clientSecret = "secret-value"
         let session = Session(paymentIntent: intent, countryCode: "AU", mode: .demoMode)
-        let configuration = URLSessionConfiguration.ephemeral
-        configuration.protocolClasses = [MockURLProtocol.self]
-        session.urlSessionConfiguration = configuration
-        MockURLProtocol.mockFailure(delay: 0)
-
         let client = APIClient(session: session)
-        _ = try? await client.send(AWXGetPaymentMethodTypesRequest())
+        let urlRequest = try client.makeURLRequest(for: AWXGetPaymentMethodTypesRequest())
 
-        XCTAssertEqual(MockURLProtocol.lastRequest?.value(forHTTPHeaderField: "client-secret"), "secret-value")
-        XCTAssertTrue(MockURLProtocol.lastRequest?.url?.host == "api-demo.airwallex.com")
+        XCTAssertEqual(urlRequest.value(forHTTPHeaderField: "client-secret"), "secret-value")
+        XCTAssertEqual(urlRequest.url?.host, "api-demo.airwallex.com")
     }
 }

@@ -27,25 +27,11 @@ class SchemaPaymentSectionControllerTests: BasePaymentSectionControllerTests {
         let mockOnlineBankingData = Bundle.dataOfFile("method_type_online_banking")!
         let mockSchemaDetails = AWXGetPaymentMethodTypeResponse.parse(mockOnlineBankingData) as! AWXGetPaymentMethodTypeResponse
         mockMethodProvider.mockSchemaDetails = mockSchemaDetails
-        
-        MockURLProtocol.mockResponse = (
-            Bundle.dataOfFile("bank_list")!,
-            HTTPURLResponse(
-                url: URL(string: "https://api-demo.airwallex.com")!,
-                statusCode: 200,
-                httpVersion: nil,
-                headerFields: nil
-            ),
-            nil
-        )
+        let banks = AWXGetAvailableBanksResponse.parse(Bundle.dataOfFile("bank_list")!) as! AWXGetAvailableBanksResponse
+        mockMethodProvider.apiClient.getAvailableBanks.handler = { _ in banks }
         
         mockMethodProvider.methods = [mockSchemaMethod]
         mockMethodProvider.selectedMethod = mockSchemaMethod
-    }
-    
-    override func tearDown() {
-        super.tearDown()
-        MockURLProtocol.resetMockResponses()
     }
     
     private func getSchemaPaymentSectionController() -> SchemaPaymentSectionController? {

@@ -97,10 +97,6 @@ import Foundation
     /// Optional API host. When nil, `resolvedBaseURL` uses the host for `mode`.
     @objc public var baseURL: URL?
 
-    /// URL session configuration used by the API client created for this session.
-    /// Tests set an ephemeral configuration that registers `MockURLProtocol`.
-    package var urlSessionConfiguration: URLSessionConfiguration?
-
     /// Host for API requests. Uses `baseURL` when set, otherwise the host for `mode`.
     public var resolvedBaseURL: URL {
         if let baseURL {

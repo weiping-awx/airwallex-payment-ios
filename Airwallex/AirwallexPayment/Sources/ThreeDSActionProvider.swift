@@ -109,7 +109,7 @@ final class ThreeDSActionProvider: ActionProvider {
         let request = AWXRetrievePaymentIntentRequest()
         request.intentId = context.session.paymentIntentId ?? ""
         do {
-            let response: AWXGetPaymentIntentResponse = try await context.apiClient.sendRequest(request)
+            let response = try await context.apiClient.retrievePaymentIntent(request)
             return .success(paymentConsentId: response.consentId)
         } catch {
             return .failure(error)

@@ -75,13 +75,13 @@ final class PaymentSheetMethodProvider: PaymentMethodProvider {
         request.name = name
         request.transactionMode = session.transactionMode
         request.lang = language.rawValue
-        return try await apiClient.send(request) as! AWXGetPaymentMethodTypeResponse
+        return try await apiClient.getPaymentMethodSchema(request)
     }
     
     func disable(consent: AWXPaymentConsent) async throws {
         let request = AWXDisablePaymentConsentRequest()
         request.id = consent.id
-        try await apiClient.send(request)
+        try await apiClient.disablePaymentConsent(request)
         let result = removeConsent(consentId: consent.id)
         assert(result, "consent should exist until it is removed")
     }
@@ -98,7 +98,7 @@ private extension PaymentSheetMethodProvider {
         request.lang = language.rawValue
         request.pageNum = 0
         request.pageSize = 1000
-        let response = try await apiClient.send(request) as! AWXGetPaymentMethodTypesResponse
+        let response = try await apiClient.getPaymentMethodTypes(request)
         return response.items
     }
     
@@ -119,7 +119,7 @@ private extension PaymentSheetMethodProvider {
         request.status = "VERIFIED"
         request.pageNum = 0
         request.pageSize = 1000
-        let response = try await apiClient.send(request) as! AWXGetPaymentConsentsResponse
+        let response = try await apiClient.getPaymentConsents(request)
         return response.items
     }
     

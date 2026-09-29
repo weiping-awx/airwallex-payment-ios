@@ -305,7 +305,6 @@
 		D8D36F4A2E5C5CB0005618D4 /* AirwallexPaymentSheet.h in Sources */ = {isa = PBXBuildFile; fileRef = D8D36EF22E5C5CB0005618D4 /* AirwallexPaymentSheet.h */; };
 		D8D370542E5D8D73005618D4 /* AirwallexPaymentStatus+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8D370532E5D8D73005618D4 /* AirwallexPaymentStatus+Extension.swift */; };
 		D8D370A22E5EDD8F005618D4 /* MockURLProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8EC87D72D9E335D00D082EC /* MockURLProtocol.swift */; };
-		D8D3712B2E604F5A005618D4 /* AWXAPIClient+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8D3712A2E604F5A005618D4 /* AWXAPIClient+Extension.swift */; };
 		D8D3726D2E617332005618D4 /* ProviderFactory.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8D3726C2E617332005618D4 /* ProviderFactory.swift */; };
 		D8E1100130594680001D8141 /* AirwallexCoreSwift.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D8C5000530594680001D8141 /* AirwallexCoreSwift.framework */; };
 		D8E1100230594680001D8141 /* AirwallexCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 085BD3C823CC62B4002E8F27 /* AirwallexCore.framework */; };
@@ -317,6 +316,8 @@
 		D8F974D12F80000300000002 /* RedirectActionProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8F974D12F80000300000001 /* RedirectActionProvider.swift */; };
 		D8F985A22F5D6CAC005618D4 /* TestSessionFactory.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8F985A12F5D6CAC005618D4 /* TestSessionFactory.swift */; };
 		D8F985A32F5D6CAC005618D4 /* TestSessionFactory.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8F985A12F5D6CAC005618D4 /* TestSessionFactory.swift */; };
+		D8FA10A12F90000100000002 /* MockAPIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8FA10A12F90000100000001 /* MockAPIClient.swift */; };
+		D8FA10A12F90000100000003 /* MockAPIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8FA10A12F90000100000001 /* MockAPIClient.swift */; };
 		D8FA4FC62EFA48D70010E912 /* Palette.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8D36EEC2E5C5CB0005618D4 /* Palette.swift */; };
 		D8FA52882EFA64240010E912 /* UIColor+Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8D36EED2E5C5CB0005618D4 /* UIColor+Extensions.swift */; };
 		F579CE46A96A165446DA319D /* AWXCountry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D286613A4A84F77B8CEED36 /* AWXCountry.swift */; };
@@ -699,7 +700,6 @@
 		D8D36EF32E5C5CB0005618D4 /* AWXUIContext.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AWXUIContext.swift; sourceTree = "<group>"; };
 		D8D36EF52E5C5CB0005618D4 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		D8D370532E5D8D73005618D4 /* AirwallexPaymentStatus+Extension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AirwallexPaymentStatus+Extension.swift"; sourceTree = "<group>"; };
-		D8D3712A2E604F5A005618D4 /* AWXAPIClient+Extension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AWXAPIClient+Extension.swift"; sourceTree = "<group>"; };
 		D8D3726C2E617332005618D4 /* ProviderFactory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProviderFactory.swift; sourceTree = "<group>"; };
 		D8EC87D12D9E335D00D082EC /* Bundle+Extensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Bundle+Extensions.swift"; sourceTree = "<group>"; };
 		D8EC87D32D9E335D00D082EC /* MockPaymentResultDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockPaymentResultDelegate.swift; sourceTree = "<group>"; };
@@ -712,6 +712,7 @@
 		D8F974C12F80000200000001 /* LPMProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LPMProvider.swift; sourceTree = "<group>"; };
 		D8F974D12F80000300000001 /* RedirectActionProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RedirectActionProvider.swift; sourceTree = "<group>"; };
 		D8F985A12F5D6CAC005618D4 /* TestSessionFactory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestSessionFactory.swift; sourceTree = "<group>"; };
+		D8FA10A12F90000100000001 /* MockAPIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockAPIClient.swift; sourceTree = "<group>"; };
 		EE2CC5A246D6BB2D92970009 /* Pods-AirwallexCoreTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-AirwallexCoreTests.debug.xcconfig"; path = "Target Support Files/Pods-AirwallexCoreTests/Pods-AirwallexCoreTests.debug.xcconfig"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -1005,6 +1006,7 @@
 				D8EC87D42D9E335D00D082EC /* MockProviderDelegate.swift */,
 				D8F985A12F5D6CAC005618D4 /* TestSessionFactory.swift */,
 				D8EC87D72D9E335D00D082EC /* MockURLProtocol.swift */,
+				D8FA10A12F90000100000001 /* MockAPIClient.swift */,
 				D8EC87D32D9E335D00D082EC /* MockPaymentResultDelegate.swift */,
 				D8EC87D12D9E335D00D082EC /* Bundle+Extensions.swift */,
 			);
@@ -1257,7 +1259,6 @@
 				D8D370532E5D8D73005618D4 /* AirwallexPaymentStatus+Extension.swift */,
 				D8D36E622E5C5CAC005618D4 /* Bundle+Extensions.swift */,
 				D8D36E632E5C5CAC005618D4 /* String+Extensions.swift */,
-				D8D3712A2E604F5A005618D4 /* AWXAPIClient+Extension.swift */,
 			);
 			path = Extensions;
 			sourceTree = "<group>";
@@ -2116,6 +2117,7 @@
 				D88045942DA7B6C5008308C7 /* Bundle+Extensions.swift in Sources */,
 				D88045922DA7B663008308C7 /* MockPaymentResultDelegate.swift in Sources */,
 				D8D370A22E5EDD8F005618D4 /* MockURLProtocol.swift in Sources */,
+				D8FA10A12F90000100000002 /* MockAPIClient.swift in Sources */,
 				D88045932DA7B663008308C7 /* MockProviderDelegate.swift in Sources */,
 				D8F985A32F5D6CAC005618D4 /* TestSessionFactory.swift in Sources */,
 			);
@@ -2229,6 +2231,7 @@
 				D880456B2DA7B281008308C7 /* Bundle+Extensions.swift in Sources */,
 				D880456E2DA7B281008308C7 /* MockPaymentResultDelegate.swift in Sources */,
 				D88045702DA7B281008308C7 /* MockURLProtocol.swift in Sources */,
+				D8FA10A12F90000100000003 /* MockAPIClient.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -2260,7 +2263,6 @@
 				D8D36EA22E5C5CAC005618D4 /* AWXSession+ApplePay.swift in Sources */,
 				D8D36E7F2E5C5CAC005618D4 /* Bundle+Extensions.swift in Sources */,
 				D8D36E802E5C5CAC005618D4 /* String+Extensions.swift in Sources */,
-				D8D3712B2E604F5A005618D4 /* AWXAPIClient+Extension.swift in Sources */,
 				A1FA77400800000000000001 /* AWXPaymentLanguage.swift in Sources */,
 				A1FA77401000000000000004 /* AirwallexPaymentResult.swift in Sources */,
 				D8D36E832E5C5CAC005618D4 /* LoadingSpinnerView.swift in Sources */,

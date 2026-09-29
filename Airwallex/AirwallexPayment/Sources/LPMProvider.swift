@@ -75,7 +75,7 @@ class LPMProvider: PaymentProvider {
         createRequest.customerId = session.customerId
         createRequest.nextTriggerByType = consentOptions.nextTriggeredBy
         createRequest.merchantTriggerReason = consentOptions.merchantTriggerReason
-        let createResponse: AWXCreatePaymentConsentResponse = try await apiClient.sendRequest(createRequest)
+        let createResponse = try await apiClient.createPaymentConsent(createRequest)
 
         let verifyRequest = AWXVerifyPaymentConsentRequest()
         verifyRequest.paymentMethod = method
@@ -88,7 +88,7 @@ class LPMProvider: PaymentProvider {
 
     private func sendConfirm(_ request: AWXConfirmPaymentIntentRequest) async -> AirwallexPaymentResult {
         do {
-            let response: AWXConfirmPaymentIntentResponse = try await apiClient.sendRequest(request)
+            let response = try await apiClient.confirmPaymentIntent(request)
             let actionResult = await handlePaymentResponse(response, error: nil)
             return AirwallexPaymentResult(actionResult)
         } catch {
@@ -98,7 +98,7 @@ class LPMProvider: PaymentProvider {
 
     private func sendVerify(_ request: AWXVerifyPaymentConsentRequest) async -> AirwallexPaymentResult {
         do {
-            let response: AWXVerifyPaymentConsentResponse = try await apiClient.sendRequest(request)
+            let response = try await apiClient.verifyPaymentConsent(request)
             if !response.initialPaymentIntentId.isEmpty {
                 session.updateInitialPaymentIntentId(response.initialPaymentIntentId)
             }

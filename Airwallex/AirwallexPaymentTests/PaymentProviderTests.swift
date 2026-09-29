@@ -25,9 +25,6 @@ class PaymentProviderTests: XCTestCase {
     override func setUp() {
         super.setUp()
         
-        // Set up mock URL protocol for network testing
-        MockURLProtocol.resetMockResponses()
-        
         // Create mock payment intent
         mockPaymentIntent = AWXPaymentIntent()
         mockPaymentIntent.id = "test_intent_id"
@@ -42,19 +39,11 @@ class PaymentProviderTests: XCTestCase {
             countryCode: "US",
             returnURL: "https://example.com"
         )
-        mockSession.urlSessionConfiguration = Self.mockURLSessionConfiguration()
     }
 
-    private static func mockURLSessionConfiguration() -> URLSessionConfiguration {
-        let configuration = URLSessionConfiguration.ephemeral
-        configuration.protocolClasses = [MockURLProtocol.self]
-        return configuration
-    }
-    
     override func tearDown() {
         mockSession = nil
         mockPaymentIntent = nil
-        MockURLProtocol.resetMockResponses()
         super.tearDown()
     }
     

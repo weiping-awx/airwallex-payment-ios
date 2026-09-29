@@ -88,7 +88,7 @@ class SinglePaymentMethodProvider: PaymentMethodProvider {
             request.lang = language.rawValue
             let task = Task {
                 try await session.ensurePaymentIntent()
-                return try await apiClient.send(request) as! AWXGetPaymentMethodTypeResponse
+                return try await apiClient.getPaymentMethodSchema(request)
             }
             self.task = task
             let response = try await task.value

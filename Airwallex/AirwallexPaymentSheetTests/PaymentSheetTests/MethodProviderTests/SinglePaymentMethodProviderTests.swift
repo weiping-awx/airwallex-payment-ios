@@ -15,11 +15,10 @@ import XCTest
 
 @MainActor class SinglePaymentMethodProviderTests: XCTestCase {
 
-    var mockSuccessResponse: URLResponse!
-    var mockFailureResponse: URLResponse!
     var provider: SinglePaymentMethodProvider!
     var mockData: Data!
     var mockSession: Session!
+    var apiClient: MockAPIClient!
     var updates: [PaymentMethodProviderUpdateType]!
     var cancellable: AnyCancellable?
     
@@ -27,47 +26,36 @@ import XCTest
         super.setUp()
         
         mockSession = TestSessionFactory.session()
-        let sessionConfiguration = URLSessionConfiguration.ephemeral
-        sessionConfiguration.protocolClasses = [MockURLProtocol.self]
-        mockSession.urlSessionConfiguration = sessionConfiguration
-        
-        let mockURL = URL(string: "https://api-demo.airwallex.com/api/v1/pa/config/payment_method_types/card?flow=mobile_app&transaction_mode=oneoff")!
-        mockSuccessResponse = HTTPURLResponse(
-            url: mockURL,
-            statusCode: 200,
-            httpVersion: nil,
-            headerFields: nil
-        )
-        mockFailureResponse = HTTPURLResponse(
-            url: mockURL,
-            statusCode: 404,
-            httpVersion: nil,
-            headerFields: nil
-        )
-        
         mockData = Bundle.dataOfFile("method_type_card")!
-        provider = SinglePaymentMethodProvider(
-            context: PaymentContext(session: mockSession, hostViewController: nil),
-            name: AWXCardKey,
-            supportedCardBrands: AWXCardBrand.allAvailable
-        )
+        apiClient = MockAPIClient()
+        stubMethodType(mockData)
+        provider = makeProvider(supportedCardBrands: AWXCardBrand.allAvailable)
         updates = [PaymentMethodProviderUpdateType]()
         cancellable = provider.updatePublisher.sink { [weak self] update in
             self?.updates.append(update)
         }
     }
-    
-    override class func tearDown() {
-        super.tearDown()
-        MockURLProtocol.resetMockResponses()
+
+    private func makeProvider(
+        session: Session? = nil,
+        name: String = AWXCardKey,
+        supportedCardBrands: [AWXCardBrand]? = nil
+    ) -> SinglePaymentMethodProvider {
+        SinglePaymentMethodProvider(
+            context: PaymentContext(session: session ?? mockSession, hostViewController: nil, apiClient: apiClient),
+            name: name,
+            supportedCardBrands: supportedCardBrands
+        )
+    }
+
+    private func stubMethodType(_ data: Data) {
+        apiClient.getPaymentMethodSchema.handler = { _ in
+            AWXGetPaymentMethodTypeResponse.parse(data) as! AWXGetPaymentMethodTypeResponse
+        }
     }
     
     func testNilForSupportedCardBrand() async {
-        MockURLProtocol.mockResponse = (mockData, mockSuccessResponse, nil)
-        provider = SinglePaymentMethodProvider(
-            context: PaymentContext(session: mockSession, hostViewController: nil),
-            name: AWXCardKey
-        )
+        provider = makeProvider()
         do {
             try await provider.getPaymentMethodTypes()
         } catch {
@@ -83,10 +71,7 @@ import XCTest
             countryCode: "AU",
             lang: "ja-JP"
         )
-        provider = SinglePaymentMethodProvider(
-            context: PaymentContext(session: session, hostViewController: nil),
-            name: AWXCardKey
-        )
+        provider = makeProvider(session: session)
         try await provider.getPaymentMethodTypes()
         XCTAssertEqual(provider.methods.first?.displayName, "カード")
         XCTAssertEqual(provider.language, .japanese)
@@ -95,12 +80,7 @@ import XCTest
     }
     
     func testSupportedCardBrands() async {
-        MockURLProtocol.mockResponse = (mockData, mockSuccessResponse, nil)
-        provider = SinglePaymentMethodProvider(
-            context: PaymentContext(session: mockSession, hostViewController: nil),
-            name: AWXCardKey,
-            supportedCardBrands: [.amex, .visa, .mastercard]
-        )
+        provider = makeProvider(supportedCardBrands: [.amex, .visa, .mastercard])
         do {
             try await provider.getPaymentMethodTypes()
         } catch {
@@ -112,12 +92,7 @@ import XCTest
     }
 
     func testMaestroNotAddedWithoutMastercard() async {
-        MockURLProtocol.mockResponse = (mockData, mockSuccessResponse, nil)
-        provider = SinglePaymentMethodProvider(
-            context: PaymentContext(session: mockSession, hostViewController: nil),
-            name: AWXCardKey,
-            supportedCardBrands: [.visa, .unionPay]
-        )
+        provider = makeProvider(supportedCardBrands: [.visa, .unionPay])
         do {
             try await provider.getPaymentMethodTypes()
         } catch {
@@ -128,7 +103,6 @@ import XCTest
     }
 
     func testFetchPaymentMethod() async {
-        MockURLProtocol.mockResponse = (mockData, mockSuccessResponse, nil)
         do {
             try await provider.getPaymentMethodTypes()
         } catch {
@@ -155,7 +129,6 @@ import XCTest
     }
 
     func testfetchPaymentMethodDetailsMultipleTimes() async {
-        MockURLProtocol.mockResponse = (mockData, mockSuccessResponse, nil)
         do {
             async let methodDetail1 = provider.getPaymentMethodTypeDetails(name: provider.name)
             async let methodDetail2 = provider.getPaymentMethodTypeDetails(name: provider.name)
@@ -166,22 +139,10 @@ import XCTest
     }
 
     func testFetchOnlineBankingPaymentMethod() async {
-        let onlineBankingData = Bundle.dataOfFile("method_type_online_banking")!
-        let mockURL = URL(string: "https://api-demo.airwallex.com/api/v1/pa/config/payment_method_types/online_banking?flow=mobile_app&transaction_mode=oneoff")!
-        let onlineBankingSuccessResponse = HTTPURLResponse(
-            url: mockURL,
-            statusCode: 200,
-            httpVersion: nil,
-            headerFields: nil
-        )
-
-        MockURLProtocol.mockResponse = (onlineBankingData, onlineBankingSuccessResponse, nil)
+        stubMethodType(Bundle.dataOfFile("method_type_online_banking")!)
 
         mockSession.lang = "ja-JP"
-        provider = SinglePaymentMethodProvider(
-            context: PaymentContext(session: mockSession, hostViewController: nil),
-            name: "online_banking"
-        )
+        provider = makeProvider(name: "online_banking")
         updates = [PaymentMethodProviderUpdateType]()
         cancellable = provider.updatePublisher.sink { [weak self] update in
             self?.updates.append(update)
@@ -209,14 +170,7 @@ import XCTest
 
         XCTAssertEqual(provider.session, mockSession)
         XCTAssertEqual(provider.language, .japanese)
-        XCTAssertEqual(
-            MockURLProtocol.lastRequest?.url
-                .flatMap { URLComponents(url: $0, resolvingAgainstBaseURL: false) }?
-                .queryItems?
-                .first { $0.name == "lang" }?
-                .value,
-            "ja"
-        )
+        XCTAssertEqual(apiClient.getPaymentMethodSchema.requests.last?.lang, "ja")
         XCTAssertEqual(provider.selectedMethod?.transactionMode, mockSession.transactionMode)
         XCTAssertFalse(provider.isApplePayAvailable)
         XCTAssertNil(provider.applePayMethodType)

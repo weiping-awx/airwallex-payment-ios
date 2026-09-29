@@ -14,10 +14,11 @@ class ApplePayProviderTests: XCTestCase {
     private var mockPaymentIntent: AWXPaymentIntent!
     private var mockSession: Session!
     private var mockFactory: MockPaymentAuthorizationControllerFactory!
+    private var apiClient: MockAPIClient!
 
     override func setUp() {
         super.setUp()
-        MockURLProtocol.resetMockResponses()
+        apiClient = MockAPIClient()
         mockFactory = MockPaymentAuthorizationControllerFactory()
 
         let paymentIntent = AWXPaymentIntent()
@@ -34,14 +35,10 @@ class ApplePayProviderTests: XCTestCase {
             applePayOptions: applePayOptions,
             returnURL: "https://example.com"
         )
-
-        let sessionConfiguration = URLSessionConfiguration.ephemeral
-        sessionConfiguration.protocolClasses = [MockURLProtocol.self]
-        mockSession.urlSessionConfiguration = sessionConfiguration
     }
 
     override func tearDown() {
-        MockURLProtocol.resetMockResponses()
+        apiClient = nil
         super.tearDown()
     }
 
@@ -100,7 +97,7 @@ class ApplePayProviderTests: XCTestCase {
     }
 
     func testDidAuthorizePaymentSuccess() async throws {
-        MockURLProtocol.mockSuccess()
+        apiClient.confirmPaymentIntent.handler = { _ in AWXConfirmPaymentIntentResponse() }
 
         try await withSheet { sheet in
             let authorization = await sheet.provider.handleControllerDidAuthorize(payment: MockPKPayment())
@@ -112,8 +109,6 @@ class ApplePayProviderTests: XCTestCase {
     }
 
     func testDidAuthorizePaymentFailure() async throws {
-        MockURLProtocol.mockFailure()
-
         try await withSheet { sheet in
             let authorization = await sheet.provider.handleControllerDidAuthorize(payment: MockPKPayment())
             XCTAssertEqual(authorization.status, .failure)
@@ -134,7 +129,10 @@ class ApplePayProviderTests: XCTestCase {
     }
 
     func testPaymentSheetDismissedInPendingStatus() async throws {
-        MockURLProtocol.mockSlowResponse()
+        apiClient.confirmPaymentIntent.handler = { _ in
+            try await Task.sleep(nanoseconds: 2_000_000_000)
+            return AWXConfirmPaymentIntentResponse()
+        }
 
         try await withSheet { sheet in
             let confirmTask = Task { await sheet.provider.handleControllerDidAuthorize(payment: MockPKPayment()) }
@@ -194,7 +192,8 @@ class ApplePayProviderTests: XCTestCase {
         ApplePayProvider(
             context: PaymentContext(
                 session: mockSession,
-                hostViewController: hostViewController
+                hostViewController: hostViewController,
+                apiClient: apiClient
             ),
             controllerFactory: mockFactory
         )

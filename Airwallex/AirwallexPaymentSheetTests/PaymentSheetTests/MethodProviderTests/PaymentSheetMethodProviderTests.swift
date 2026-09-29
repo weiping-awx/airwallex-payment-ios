@@ -15,32 +15,17 @@ import XCTest
 
 @MainActor class PaymentSheetMethodProviderTests: XCTestCase {
 
-    var mockSuccessResponse: URLResponse!
-    var mockFailureResponse: URLResponse!
     var provider: PaymentSheetMethodProvider!
     var mockMethodTypesData: Data!
     var mockConsentsData: Data!
     var mockOneOffSession: Session!
     var mockPaymentIntent: AWXPaymentIntent!
+    var apiClient: MockAPIClient!
     var updates: [PaymentMethodProviderUpdateType]!
     var cancellable: AnyCancellable?
     
     override func setUp() {
         super.setUp()
-        
-        let mockURL = URL(string: "https://api-demo.airwallex.com/api/v1/pa/config/payment_method_types/card?flow=mobile_app&transaction_mode=oneoff")!
-        mockSuccessResponse = HTTPURLResponse(
-            url: mockURL,
-            statusCode: 200,
-            httpVersion: nil,
-            headerFields: nil
-        )
-        mockFailureResponse = HTTPURLResponse(
-            url: mockURL,
-            statusCode: 404,
-            httpVersion: nil,
-            headerFields: nil
-        )
         
         mockMethodTypesData = Bundle.dataOfFile("method_types")!
         mockConsentsData = Bundle.dataOfFile("payment_consents")!
@@ -52,12 +37,11 @@ import XCTest
         mockPaymentIntent.amount = NSDecimalNumber(value: 1)
         mockPaymentIntent.currency = "AUD"
         mockOneOffSession = Session(paymentIntent: mockPaymentIntent, countryCode: "AU")
-        let sessionConfiguration = URLSessionConfiguration.ephemeral
-        sessionConfiguration.protocolClasses = [MockURLProtocol.self]
-        mockOneOffSession.urlSessionConfiguration = sessionConfiguration
-        provider = PaymentSheetMethodProvider(
-            context: PaymentContext(session: mockOneOffSession, hostViewController: nil)
-        )
+        apiClient = MockAPIClient()
+        stubMethodTypes(mockMethodTypesData)
+        stubConsents(mockConsentsData)
+        apiClient.disablePaymentConsent.handler = { _ in }
+        provider = makeProvider()
         updates = [PaymentMethodProviderUpdateType]()
         cancellable = provider.updatePublisher.sink { [weak self] update in
             self?.updates.append(update)
@@ -66,15 +50,29 @@ import XCTest
     
     override func tearDown() {
         super.tearDown()
-        MockURLProtocol.resetMockResponses()
         updates = nil
+    }
+
+    private func makeProvider(isApplePaySelectable: Bool = false) -> PaymentSheetMethodProvider {
+        PaymentSheetMethodProvider(
+            context: PaymentContext(session: mockOneOffSession, hostViewController: nil, apiClient: apiClient),
+            isApplePaySelectable: isApplePaySelectable
+        )
+    }
+
+    private func stubMethodTypes(_ data: Data) {
+        apiClient.getPaymentMethodTypes.handler = { _ in
+            AWXGetPaymentMethodTypesResponse.parse(data) as! AWXGetPaymentMethodTypesResponse
+        }
+    }
+
+    private func stubConsents(_ data: Data) {
+        apiClient.getPaymentConsents.handler = { _ in
+            AWXGetPaymentConsentsResponse.parse(data) as! AWXGetPaymentConsentsResponse
+        }
     }
     
     func testFetchPaymentMethod() async {
-        MockURLProtocol.mockResponseMap = [
-            AWXGetPaymentMethodTypesRequest().path(): (mockMethodTypesData, mockSuccessResponse, nil),
-            AWXGetPaymentConsentsRequest().path(): (mockConsentsData, mockSuccessResponse, nil)
-        ]
         do {
             try await provider.getPaymentMethodTypes()
         } catch {
@@ -106,11 +104,7 @@ import XCTest
     
     func testFetchPaymentConsents() async throws {
         mockPaymentIntent.customerId = "customer_id"
-        let mockConsentsData = Bundle.dataOfFile("payment_consents_mix")!
-        MockURLProtocol.mockResponseMap = [
-            AWXGetPaymentMethodTypesRequest().path(): (mockMethodTypesData, mockSuccessResponse, nil),
-            AWXGetPaymentConsentsRequest().path(): (mockConsentsData, mockSuccessResponse, nil)
-        ]
+        stubConsents(Bundle.dataOfFile("payment_consents_mix")!)
         do {
             try await provider.getPaymentMethodTypes()
         } catch {
@@ -135,7 +129,6 @@ import XCTest
         XCTAssertEqual(consent.nextTriggeredBy, FormatNextTriggerByType(.customerType))
         // check fallback to MIT consenty
         let count  = provider.consents.count
-        MockURLProtocol.mockSuccess()
         try await provider.disable(consent: consent)
         guard let consent = provider.consents.first(where: { $0.paymentMethod?.card?.fingerprint == fingerprint }) else {
             XCTFail("MIT consent not found")
@@ -159,10 +152,6 @@ import XCTest
     func testMethodFilterOnSession() async {
         mockPaymentIntent.customerId = "customer_id"
         mockOneOffSession.paymentMethods = ["alipaycn", "alipayhk", "card"]
-        MockURLProtocol.mockResponseMap = [
-            AWXGetPaymentMethodTypesRequest().path(): (mockMethodTypesData, mockSuccessResponse, nil),
-            AWXGetPaymentConsentsRequest().path(): (mockConsentsData, mockSuccessResponse, nil)
-        ]
         do {
             try await provider.getPaymentMethodTypes()
         } catch {
@@ -177,10 +166,6 @@ import XCTest
     
     func testMethodFilterOnSession_withoutNoCard() async {
         mockOneOffSession.paymentMethods = ["alipayhk", "atome", "alipaycn"]
-        MockURLProtocol.mockResponseMap = [
-            AWXGetPaymentMethodTypesRequest().path(): (mockMethodTypesData, mockSuccessResponse, nil),
-            AWXGetPaymentConsentsRequest().path(): (mockConsentsData, mockSuccessResponse, nil)
-        ]
         do {
             try await provider.getPaymentMethodTypes()
         } catch {
@@ -194,10 +179,6 @@ import XCTest
     }
     
     func testFetchPaymentMethodWithApplePayOptions() async {
-        MockURLProtocol.mockResponseMap = [
-            AWXGetPaymentMethodTypesRequest().path(): (mockMethodTypesData, mockSuccessResponse, nil),
-            AWXGetPaymentConsentsRequest().path(): (mockConsentsData, mockSuccessResponse, nil)
-        ]
         mockOneOffSession.applePayOptions = AWXApplePayOptions(merchantIdentifier: "123")
         do {
             try await provider.getPaymentMethodTypes()
@@ -223,10 +204,6 @@ import XCTest
     
     func testFetchPaymentMethodWithApplePayOptionsAndCustomerId() async {
         mockPaymentIntent.customerId = "customer_id"
-        MockURLProtocol.mockResponseMap = [
-            AWXGetPaymentMethodTypesRequest().path(): (mockMethodTypesData, mockSuccessResponse, nil),
-            AWXGetPaymentConsentsRequest().path(): (mockConsentsData, mockSuccessResponse, nil)
-        ]
         mockOneOffSession.applePayOptions = AWXApplePayOptions(merchantIdentifier: "123")
         do {
             try await provider.getPaymentMethodTypes()
@@ -251,10 +228,6 @@ import XCTest
     }
 
     func testChangeSelectedMethod() async {
-        MockURLProtocol.mockResponseMap = [
-            AWXGetPaymentMethodTypesRequest().path(): (mockMethodTypesData, mockSuccessResponse, nil),
-            AWXGetPaymentConsentsRequest().path(): (mockConsentsData, mockSuccessResponse, nil)
-        ]
         do {
             try await provider.getPaymentMethodTypes()
         } catch {
@@ -290,14 +263,7 @@ import XCTest
 
         mockOneOffSession.paymentMethods = [AWXApplePayKey, AWXCardKey]
 
-        let testProvider = PaymentSheetMethodProvider(
-            context: PaymentContext(session: mockOneOffSession, hostViewController: nil),
-            isApplePaySelectable: false
-        )
-        MockURLProtocol.mockResponseMap = [
-            AWXGetPaymentMethodTypesRequest().path(): (mockMethodTypesData, mockSuccessResponse, nil)
-        ]
-
+        let testProvider = makeProvider(isApplePaySelectable: false)
         do {
             try await testProvider.getPaymentMethodTypes()
         } catch {
@@ -313,14 +279,7 @@ import XCTest
         mockOneOffSession.applePayOptions = AWXApplePayOptions(merchantIdentifier: "123")
         mockOneOffSession.paymentMethods = [AWXApplePayKey, AWXCardKey]
 
-        let testProvider = PaymentSheetMethodProvider(
-            context: PaymentContext(session: mockOneOffSession, hostViewController: nil),
-            isApplePaySelectable: true
-        )
-        MockURLProtocol.mockResponseMap = [
-            AWXGetPaymentMethodTypesRequest().path(): (mockMethodTypesData, mockSuccessResponse, nil)
-        ]
-
+        let testProvider = makeProvider(isApplePaySelectable: true)
         do {
             try await testProvider.getPaymentMethodTypes()
         } catch {
@@ -335,9 +294,7 @@ import XCTest
 
     func testIsApplePaySelectable_DefaultValue_IsFalse() {
         // The default value of isApplePaySelectable should be false
-        let testProvider = PaymentSheetMethodProvider(
-            context: PaymentContext(session: mockOneOffSession, hostViewController: nil)
-        )
+        let testProvider = makeProvider()
 
         XCTAssertFalse(testProvider.isApplePaySelectable)
     }

@@ -55,7 +55,7 @@ extension PaymentMethodProvider {
 
     var session: Session { context.session }
 
-    var apiClient: APIClient { context.apiClient }
+    var apiClient: any APIClientProtocol { context.apiClient }
 
     var language: AWXPaymentLanguage { session.resolvedPaymentLanguage }
 
@@ -83,8 +83,7 @@ extension PaymentMethodProvider {
         request.paymentMethodType = name
         request.countryCode = session.countryCode
         request.lang = language.rawValue
-        let response = try await apiClient.send(request)
-        return response as! AWXGetAvailableBanksResponse
+        return try await apiClient.getAvailableBanks(request)
     }
     
     /// Select payment method by name

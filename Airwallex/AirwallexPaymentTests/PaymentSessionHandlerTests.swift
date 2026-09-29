@@ -46,19 +46,10 @@ class PaymentSessionHandlerTests: XCTestCase {
         mockAddress.street = "123 Main St"
         mockAddress.postcode = "2000"
         
-        let sessionConfiguration = URLSessionConfiguration.ephemeral
-        sessionConfiguration.protocolClasses = [MockURLProtocol.self]
-        mockSession.urlSessionConfiguration = sessionConfiguration
-        
         mockSessionHandler = PaymentSessionHandler(
             session: mockSession,
             viewController: mockPaymentResultDelegate
         )
-    }
-    
-    override func tearDown() {
-        MockURLProtocol.resetMockResponses()
-        super.tearDown()
     }
 
     func testInit() {
