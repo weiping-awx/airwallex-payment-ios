@@ -19,8 +19,11 @@ class WeChatPayActionProviderTests: XCTestCase {
 
     override func setUp() {
         super.setUp()
-        let session = FakeSession()
-        session.returnURL = "https://example.com/return"
+        let session = Session(
+            paymentIntent: AWXPaymentIntent(),
+            countryCode: "AU",
+            returnURL: "https://example.com/return"
+        )
         provider = WeChatPayActionProvider(
             context: PaymentContext(
                 session: session,
@@ -130,25 +133,4 @@ private func nextAction(prepayId: String = "wx_prepay") -> AWXConfirmPaymentNext
             "sign": "ABCD"
         ]
     ]) as! AWXConfirmPaymentNextAction
-}
-
-private final class FakeSession: NSObject, AWXSession {
-    var countryCode = "AU"
-    var lang: String?
-    var billing: AWXPlaceDetails?
-    var requiredBillingContactFields: RequiredBillingContactFields = .name
-    var applePayOptions: AWXApplePayOptions?
-    var paymentMethods: [String]?
-    var returnURL: String?
-    var hidePaymentConsents = false
-    var paymentIntent: AWXPaymentIntent?
-    var autoCapture = true
-    var nextTriggerByType: AirwallexNextTriggerByType = .customerType
-    var merchantTriggerReason: AirwallexMerchantTriggerReason = .undefined
-    var transactionMode: String { AWXPaymentTransactionModeOneOff }
-    var customerId: String? { nil }
-    var currency: String { "AUD" }
-    var amount: NSDecimalNumber { 1 }
-    var paymentIntentId: String? { "int_test" }
-    func updateInitialPaymentIntentId(_ initialPaymentIntentId: String) {}
 }

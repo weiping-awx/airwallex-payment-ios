@@ -1,0 +1,34 @@
+//
+//  PaymentContext.swift
+//  AirwallexCoreSwift
+//
+//  Created by Weiping Li on 29/9/26.
+//  Copyright © 2026 Airwallex. All rights reserved.
+//
+
+#if canImport(AirwallexCore)
+import AirwallexCore
+#endif
+import UIKit
+
+package struct PaymentContext {
+    package let session: Session
+    package let hostViewController: UIViewController?
+    package let apiClient: APIClient
+
+    package init(
+        session: Session,
+        hostViewController: UIViewController?
+    ) {
+        self.session = session
+        self.hostViewController = hostViewController
+        RiskLauncher.startIfNeeded(mode: session.mode, clientSecret: session.paymentIntent?.clientSecret)
+        AnalyticsLogger.shared().initializeTracker(forMode: session.mode)
+        self.apiClient = APIClient(session: session)
+    }
+
+    @MainActor
+    package func dismissPresented(animated: Bool = true) {
+        hostViewController?.presentedViewController?.dismiss(animated: animated)
+    }
+}

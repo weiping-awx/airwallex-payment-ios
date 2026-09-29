@@ -13,7 +13,6 @@ class ApplePayProviderTests: XCTestCase {
 
     private var mockPaymentIntent: AWXPaymentIntent!
     private var mockSession: Session!
-    private var mockApiClient: AWXAPIClient!
     private var mockFactory: MockPaymentAuthorizationControllerFactory!
 
     override func setUp() {
@@ -38,9 +37,7 @@ class ApplePayProviderTests: XCTestCase {
 
         let sessionConfiguration = URLSessionConfiguration.ephemeral
         sessionConfiguration.protocolClasses = [MockURLProtocol.self]
-        let clientConfiguration = AWXAPIClientConfiguration()
-        clientConfiguration.sessionConfiguration = sessionConfiguration
-        mockApiClient = AWXAPIClient(configuration: clientConfiguration)
+        mockSession.urlSessionConfiguration = sessionConfiguration
     }
 
     override func tearDown() {
@@ -52,7 +49,7 @@ class ApplePayProviderTests: XCTestCase {
         let provider = makeProvider()
 
         XCTAssertTrue(provider.session === mockSession)
-        XCTAssertTrue(provider.apiClient === mockApiClient)
+        XCTAssertTrue(provider.apiClient === provider.context.apiClient)
     }
 
     func testCanHandleWithValidSession() {
@@ -197,8 +194,7 @@ class ApplePayProviderTests: XCTestCase {
         ApplePayProvider(
             context: PaymentContext(
                 session: mockSession,
-                hostViewController: hostViewController,
-                apiClient: mockApiClient
+                hostViewController: hostViewController
             ),
             controllerFactory: mockFactory
         )

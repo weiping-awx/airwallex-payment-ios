@@ -95,11 +95,13 @@ private extension UIIntegrationDemoViewController {
             startLoading()
             do {
                 let session = try await createPaymentSession()
+                let configuration = AWXUIContext.Configuration()
+                configuration.layout = ExamplesKeys.paymentLayout
+                configuration.launchStyle = launchStyle
                 AWXUIContext.launchPayment(
                     from: self,
                     session: session,
-                    launchStyle: launchStyle,
-                    layout: ExamplesKeys.paymentLayout
+                    configuration: configuration
                 )
             } catch {
                 showAlert(message: error.localizedDescription)
@@ -113,12 +115,13 @@ private extension UIIntegrationDemoViewController {
             startLoading()
             do {
                 let session = try await createPaymentSession()
-                //  custom payment methods by an array of payment method name
+                session.paymentMethods = [AWXApplePayKey, AWXCardKey]
+                let configuration = AWXUIContext.Configuration()
+                configuration.layout = ExamplesKeys.paymentLayout
                 AWXUIContext.launchPayment(
                     from: self,
                     session: session,
-                    filterBy: [AWXApplePayKey, AWXCardKey],
-                    layout: ExamplesKeys.paymentLayout
+                    configuration: configuration
                 )
             } catch {
                 showAlert(message: error.localizedDescription)
@@ -132,11 +135,14 @@ private extension UIIntegrationDemoViewController {
             startLoading()
             do {
                 let session = try await createPaymentSession()
-                AWXUIContext.launchCardPayment(
+                let configuration = AWXUIContext.Configuration()
+                configuration.elementType = .addCard
+                configuration.supportedCardBrands = AWXCardBrand.allAvailable
+                configuration.launchStyle = launchStyle
+                AWXUIContext.launchPayment(
                     from: self,
                     session: session,
-                    supportedBrands: AWXCardBrand.allAvailable,
-                    launchStyle: launchStyle
+                    configuration: configuration
                 )
             } catch {
                 showAlert(message: error.localizedDescription)

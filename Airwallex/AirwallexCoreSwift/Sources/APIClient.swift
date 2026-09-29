@@ -1,0 +1,304 @@
+//
+//  APIClient.swift
+//  AirwallexCoreSwift
+//
+//  Created by Weiping Li on 2026/9/28.
+//  Copyright © 2026 Airwallex. All rights reserved.
+//
+
+#if canImport(AirwallexCore)
+@preconcurrency import AirwallexCore
+#endif
+#if canImport(AirwallexRisk)
+import AirwallexRisk
+#endif
+import Foundation
+
+extension AirwallexSDKMode {
+    /// Default PA API host for this environment.
+    public var defaultBaseURL: URL {
+        switch self {
+        case .demoMode:
+            return URL(string: "https://api-demo.airwallex.com/")!
+        case .stagingMode:
+            return URL(string: "https://api-staging.airwallex.com/")!
+        case .productionMode:
+            return URL(string: "https://api.airwallex.com/")!
+        case .previewMode:
+            return URL(string: "https://api.sandbox.airwallex.com/")!
+        }
+    }
+
+    var riskEnvironment: AirwallexRiskEnvironment {
+        switch self {
+        case .demoMode:
+            return .demo
+        case .stagingMode:
+            return .staging
+        case .productionMode:
+            return .production
+        case .previewMode:
+            return .preview
+        }
+    }
+}
+
+package enum RiskLauncher {
+    private static var didStart = false
+
+    static func startIfNeeded(mode: AirwallexSDKMode, clientSecret: String?) {
+        guard !didStart else { return }
+        didStart = true
+        Risk.start(
+            accountID: ClientSecret.accountID(from: clientSecret),
+            with: AirwallexRiskConfiguration(
+                environment: mode.riskEnvironment,
+                tenant: .pa,
+                bufferTimeInterval: 5
+            )
+        )
+    }
+}
+
+package enum ClientSecret {
+    static func accountID(from clientSecret: String?) -> String? {
+        guard let clientSecret else { return nil }
+        let segments = clientSecret.components(separatedBy: ".")
+        guard segments.count > 1 else { return nil }
+        guard let data = Data(base64NoPadding: segments[1]),
+              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+            return nil
+        }
+        return json["account_id"] as? String
+    }
+
+    static func update(_ clientSecret: String?) {
+        let accountID = accountID(from: clientSecret)
+        Risk.set(accountID: accountID)
+        AnalyticsLogger.shared().setAccountID(accountID)
+    }
+}
+
+/// Sends `AWXRequest` values using the host and payment-intent client secret on a `Session`.
+public final class APIClient {
+    private let session: Session?
+    private let standaloneMode: AirwallexSDKMode
+    private let standaloneBaseURL: URL?
+    private let urlSession: URLSession
+
+    /// Client secret used when this client was not created from a `Session`.
+    /// Session-backed clients read `session.paymentIntent.clientSecret` at send time.
+    public var clientSecret: String? {
+        didSet {
+            guard session == nil else { return }
+            ClientSecret.update(clientSecret)
+        }
+    }
+
+    /// Creates a client that reads the host, URL session configuration, and payment-intent secret from `session`.
+    public init(session: Session) {
+        self.session = session
+        self.standaloneMode = session.mode
+        self.standaloneBaseURL = nil
+        self.clientSecret = nil
+        self.urlSession = Self.makeSession(configuration: session.urlSessionConfiguration)
+        NSObject.logMesage("Current connected domain:\(resolvedBaseURL)")
+        if session.paymentIntent?.clientSecret != nil {
+            ClientSecret.update(session.paymentIntent?.clientSecret)
+        }
+    }
+
+    /// Creates a client for calls that are not tied to a payment session, such as a customer client secret.
+    public init(
+        mode: AirwallexSDKMode,
+        baseURL: URL? = nil,
+        clientSecret: String? = nil,
+        urlSessionConfiguration: URLSessionConfiguration? = nil
+    ) {
+        self.session = nil
+        self.standaloneMode = mode
+        self.standaloneBaseURL = baseURL
+        self.clientSecret = clientSecret
+        self.urlSession = Self.makeSession(configuration: urlSessionConfiguration)
+        RiskLauncher.startIfNeeded(mode: mode, clientSecret: clientSecret)
+        AnalyticsLogger.shared().initializeTracker(forMode: mode)
+        NSObject.logMesage("Current connected domain:\(resolvedBaseURL)")
+        if clientSecret != nil {
+            ClientSecret.update(clientSecret)
+        }
+    }
+
+    /// Sends `request` and decodes the success body with `responseClass.parse`.
+    public func send(_ request: AWXRequest) async throws -> AWXResponse {
+        let urlRequest = try makeURLRequest(for: request)
+        let requestURL = urlRequest.url
+        return try await withCheckedThrowingContinuation { continuation in
+            let task = urlSession.dataTask(with: urlRequest) { data, response, error in
+                let result = Self.parse(
+                    request: request,
+                    data: data,
+                    response: response,
+                    networkError: error,
+                    requestURL: requestURL
+                )
+                continuation.resume(with: result)
+            }
+            task.resume()
+        }
+    }
+
+    private var resolvedBaseURL: URL {
+        if let session {
+            return session.resolvedBaseURL
+        }
+        if let standaloneBaseURL {
+            return standaloneBaseURL.appendingPathComponent("")
+        }
+        return standaloneMode.defaultBaseURL
+    }
+
+    private var resolvedClientSecret: String? {
+        if let secret = session?.paymentIntent?.clientSecret {
+            return secret
+        }
+        return clientSecret
+    }
+
+    private static func makeSession(configuration: URLSessionConfiguration?) -> URLSession {
+        URLSession(configuration: configuration ?? .default)
+    }
+
+    private func makeURLRequest(for request: AWXRequest) throws -> URLRequest {
+        guard let url = makeURL(for: request) else {
+            throw NSError(
+                domain: AWXSDKErrorDomain,
+                code: -1,
+                userInfo: [NSLocalizedDescriptionKey: "Invalid request URL."]
+            )
+        }
+        NSObject.logMesage("URL request: \(url.absoluteString)   Class:\(type(of: request))")
+        var urlRequest = URLRequest(url: url)
+        urlRequest.httpMethod = request.method() == AWXHTTPMethodGET ? "GET" : "POST"
+        for (key, value) in request.headers() {
+            guard let field = key as? String else { continue }
+            urlRequest.setValue("\(value)", forHTTPHeaderField: field)
+        }
+        if let resolvedClientSecret {
+            urlRequest.setValue(resolvedClientSecret, forHTTPHeaderField: "client-secret")
+        } else {
+            NSObject.logMesage("Client secret is not set!")
+        }
+        urlRequest.setValue("Airwallex-iOS-SDK", forHTTPHeaderField: "User-Agent")
+        if request.method() == AWXHTTPMethodPOST,
+           let parameters = request.parameters(),
+           JSONSerialization.isValidJSONObject(parameters) {
+            urlRequest.httpBody = try? JSONSerialization.data(withJSONObject: parameters, options: .prettyPrinted)
+        }
+        if let postData = request.postData() {
+            urlRequest.httpBody = postData
+        }
+        return urlRequest
+    }
+
+    private func makeURL(for request: AWXRequest) -> URL? {
+        guard let url = URL(string: request.path(), relativeTo: resolvedBaseURL)?.absoluteURL else {
+            return nil
+        }
+        guard request.method() == AWXHTTPMethodGET,
+              let parameters = request.parameters(),
+              !parameters.isEmpty,
+              var components = URLComponents(url: url, resolvingAgainstBaseURL: false) else {
+            return url
+        }
+        components.queryItems = parameters.map { key, value in
+            URLQueryItem(name: "\(key)", value: "\(value)")
+        }
+        return components.url
+    }
+
+    private static func parse(
+        request: AWXRequest,
+        data: Data?,
+        response: URLResponse?,
+        networkError: Error?,
+        requestURL: URL?
+    ) -> Result<AWXResponse, Error> {
+        guard let data, let responseType = request.responseClass() as? AWXResponse.Type else {
+            return .failure(networkError ?? emptyError)
+        }
+        let statusCode = (response as? HTTPURLResponse)?.statusCode ?? -1
+        if (200..<300).contains(statusCode) {
+            let parsed = responseType.parse(data)
+            if let networkError {
+                return .failure(networkError)
+            }
+            return .success(parsed)
+        }
+        if let errorResponse = responseType.parseError(data) as? AWXAPIErrorResponse {
+            AnalyticsLogger.shared().logError(
+                withName: request.eventName(),
+                additionalInfo: analyticsInfo(
+                    for: errorResponse,
+                    requestID: request.requestId,
+                    url: requestURL,
+                    statusCode: statusCode,
+                    networkError: networkError
+                )
+            )
+            return .failure(errorResponse.error)
+        }
+        return .failure(
+            NSError(
+                domain: AWXSDKErrorDomain,
+                code: statusCode,
+                userInfo: [NSLocalizedDescriptionKey: "Couldn't parse response."]
+            )
+        )
+    }
+
+    /// Fields `logErrorWithName:url:response:additionalInfo:` adds before calling `logErrorWithName:additionalInfo:`.
+    private static func analyticsInfo(
+        for errorResponse: AWXAPIErrorResponse,
+        requestID: String,
+        url: URL?,
+        statusCode: Int,
+        networkError: Error?
+    ) -> [String: Any] {
+        let code = errorResponse.code.isEmpty ? String(statusCode) : errorResponse.code
+        let message = errorResponse.message.isEmpty ? networkError?.localizedDescription : errorResponse.message
+        var info: [String: Any] = [
+            "request_id": requestID,
+            "eventType": "pa_api_request",
+            "code": code,
+        ]
+        if let absoluteString = url?.absoluteString, !absoluteString.isEmpty {
+            info["url"] = absoluteString
+        }
+        if let message, !message.isEmpty {
+            info["message"] = message
+        }
+        return info
+    }
+
+    private static var emptyError: NSError {
+        NSError(
+            domain: AWXSDKErrorDomain,
+            code: -1,
+            userInfo: [NSLocalizedDescriptionKey: "Empty response."]
+        )
+    }
+}
+
+private extension Data {
+    init?(base64NoPadding string: String) {
+        var encoded = string
+        let remainder = encoded.count % 4
+        if remainder > 0 {
+            encoded += String(repeating: "=", count: 4 - remainder)
+        }
+        guard !encoded.isEmpty, let data = Data(base64Encoded: encoded) else {
+            return nil
+        }
+        self = data
+    }
+}

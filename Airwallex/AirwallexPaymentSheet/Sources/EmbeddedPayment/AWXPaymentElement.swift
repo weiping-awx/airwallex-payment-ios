@@ -90,7 +90,8 @@ public class AWXPaymentElement: NSObject {
         delegate: AWXPaymentElementDelegate,
         configuration: Configuration = Configuration()
     ) async throws -> AWXPaymentElement {
-        let methodProvider = try makeMethodProvider(session: session, configuration: configuration)
+        let context = PaymentContext(session: session, hostViewController: nil)
+        let methodProvider = try makeMethodProvider(context: context, configuration: configuration)
 
         return try await create(
             session: session,
@@ -101,13 +102,13 @@ public class AWXPaymentElement: NSObject {
     }
 
     static func makeMethodProvider(
-        session: Session,
+        context: PaymentContext,
         configuration: Configuration
     ) throws -> PaymentMethodProvider {
         switch configuration.elementType {
         case .paymentSheet:
             return PaymentSheetMethodProvider(
-                session: session,
+                context: context,
                 isApplePaySelectable: !configuration.applePayButton.showsAsPrimaryButton
             )
         case .addCard:
@@ -118,7 +119,7 @@ public class AWXPaymentElement: NSObject {
                 throw AWXUIContext.LaunchError.invalidCardBrand("make sure you only include card brands defined in AWXCardBrand")
             }
             return SinglePaymentMethodProvider(
-                session: session,
+                context: context,
                 name: AWXCardKey,
                 supportedCardBrands: configuration.supportedCardBrands
             )

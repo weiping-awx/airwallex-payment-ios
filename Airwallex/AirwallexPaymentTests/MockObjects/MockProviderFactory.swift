@@ -31,7 +31,7 @@ class MockProviderFactory: ProviderFactoryProtocol {
             return mockProvider
         }
 
-        return MockApplePayProvider(session: context.session as! Session)
+        return MockApplePayProvider(session: context.session)
     }
 
     func cardProvider(context: PaymentContext) -> CardProviderProtocol {
@@ -41,7 +41,7 @@ class MockProviderFactory: ProviderFactoryProtocol {
             return mockProvider
         }
 
-        return MockCardProvider(session: context.session as! Session)
+        return MockCardProvider(session: context.session)
     }
 
     func redirectProvider(context: PaymentContext) -> RedirectProviderProtocol {
@@ -51,7 +51,7 @@ class MockProviderFactory: ProviderFactoryProtocol {
             return mockProvider
         }
 
-        return MockRedirectProvider(session: context.session as! Session)
+        return MockRedirectProvider(session: context.session)
     }
 
     func reset() {

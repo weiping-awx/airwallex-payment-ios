@@ -10,7 +10,7 @@
 import AirwallexCore
 #endif
 #if canImport(AirwallexCoreSwift)
-import AirwallexCoreSwift
+@_exported import AirwallexCoreSwift
 #endif
 
 protocol PaymentProvider: AnyObject {
@@ -19,8 +19,8 @@ protocol PaymentProvider: AnyObject {
 
 extension PaymentProvider {
 
-    var session: Session { context.session as! Session }
-    var apiClient: AWXAPIClient { context.apiClient }
+    var session: Session { context.session }
+    var apiClient: APIClient { context.apiClient }
 
     /// Confirms a payment intent by sending a request with the provided payment method and consent information.
     /// - Parameters:

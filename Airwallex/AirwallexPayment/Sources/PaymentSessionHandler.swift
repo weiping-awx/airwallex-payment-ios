@@ -77,7 +77,7 @@ public class PaymentSessionHandler: NSObject {
     let context: PaymentContext
 
     var session: Session {
-        context.session as! Session
+        context.session
     }
 
     var viewController: UIViewController {
@@ -85,7 +85,7 @@ public class PaymentSessionHandler: NSObject {
     }
 
     /// Initializes a `PaymentSessionHandler` with a payment session and an optional view controller from which the payment is initiated.
-    /// The API client uses the shared configuration.
+    /// The API client is created from `session.mode` and `session.baseURL`.
     /// - Parameters:
     ///   - session: The payment session containing relevant transaction details.
     ///   - viewController: The view controller that initiates the payment process. If `nil`, the topmost visible view controller is captured now.
@@ -94,8 +94,7 @@ public class PaymentSessionHandler: NSObject {
         self.init(
             context: PaymentContext(
                 session: session,
-                hostViewController: viewController ?? UIViewController.topMost,
-                apiClient: AWXAPIClient(configuration: .shared())
+                hostViewController: viewController ?? UIViewController.topMost
             )
         )
     }

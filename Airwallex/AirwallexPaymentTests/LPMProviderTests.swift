@@ -17,7 +17,6 @@ class LPMProviderTests: XCTestCase {
 
     private var mockPaymentIntent: AWXPaymentIntent!
     private var mockSession: Session!
-    private var mockApiClient: AWXAPIClient!
     private var mockMethodType: AWXPaymentMethodType!
 
     override func setUp() {
@@ -39,9 +38,7 @@ class LPMProviderTests: XCTestCase {
 
         let sessionConfiguration = URLSessionConfiguration.ephemeral
         sessionConfiguration.protocolClasses = [MockURLProtocol.self]
-        let clientConfiguration = AWXAPIClientConfiguration()
-        clientConfiguration.sessionConfiguration = sessionConfiguration
-        mockApiClient = AWXAPIClient(configuration: clientConfiguration)
+        mockSession.urlSessionConfiguration = sessionConfiguration
 
         mockMethodType = AWXPaymentMethodType()
         mockMethodType.name = "paypal"
@@ -53,7 +50,6 @@ class LPMProviderTests: XCTestCase {
         super.tearDown()
         mockPaymentIntent = nil
         mockSession = nil
-        mockApiClient = nil
         mockMethodType = nil
         MockURLProtocol.resetMockResponses()
     }
@@ -223,8 +219,13 @@ class LPMProviderTests: XCTestCase {
     // MARK: - Helpers
 
     private func makeProvider() -> LPMProvider {
-        LPMProvider(
-            context: PaymentContext(session: mockSession, hostViewController: nil, apiClient: mockApiClient)
+        if mockSession.urlSessionConfiguration == nil {
+            let configuration = URLSessionConfiguration.ephemeral
+            configuration.protocolClasses = [MockURLProtocol.self]
+            mockSession.urlSessionConfiguration = configuration
+        }
+        return LPMProvider(
+            context: PaymentContext(session: mockSession, hostViewController: nil)
         )
     }
 

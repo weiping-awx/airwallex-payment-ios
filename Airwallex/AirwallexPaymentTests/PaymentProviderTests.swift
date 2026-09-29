@@ -19,7 +19,6 @@ class PaymentProviderTests: XCTestCase {
     
     private var mockSession: Session!
     private var mockPaymentIntent: AWXPaymentIntent!
-    private var mockApiClient: AWXAPIClient!
     
     // MARK: - Setup and Teardown
     
@@ -43,19 +42,18 @@ class PaymentProviderTests: XCTestCase {
             countryCode: "US",
             returnURL: "https://example.com"
         )
-        
-        // Create mock API client with MockURLProtocol
-        let sessionConfiguration = URLSessionConfiguration.ephemeral
-        sessionConfiguration.protocolClasses = [MockURLProtocol.self]
-        let clientConfiguration = AWXAPIClientConfiguration()
-        clientConfiguration.sessionConfiguration = sessionConfiguration
-        mockApiClient = AWXAPIClient(configuration: clientConfiguration)
+        mockSession.urlSessionConfiguration = Self.mockURLSessionConfiguration()
+    }
+
+    private static func mockURLSessionConfiguration() -> URLSessionConfiguration {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [MockURLProtocol.self]
+        return configuration
     }
     
     override func tearDown() {
         mockSession = nil
         mockPaymentIntent = nil
-        mockApiClient = nil
         MockURLProtocol.resetMockResponses()
         super.tearDown()
     }
@@ -64,13 +62,12 @@ class PaymentProviderTests: XCTestCase {
     
     func testInitWithValidParameters() {
         // Test initialization with valid parameters
-        let provider = PaymentProviderStub(
-            context: PaymentContext(session: mockSession, hostViewController: nil, apiClient: mockApiClient)
-        )
+        let context = PaymentContext(session: mockSession, hostViewController: nil)
+        let provider = PaymentProviderStub(context: context)
 
         // Verify properties are correctly initialized
         XCTAssertTrue(provider.session === mockSession)
-        XCTAssertTrue(provider.apiClient === mockApiClient)
+        XCTAssertTrue(provider.apiClient === context.apiClient)
     }
     
     // MARK: - Helper Method Tests
@@ -311,7 +308,7 @@ class PaymentProviderTests: XCTestCase {
 
     private func makeProvider() -> PaymentProviderStub {
         PaymentProviderStub(
-            context: PaymentContext(session: mockSession, hostViewController: nil, apiClient: mockApiClient)
+            context: PaymentContext(session: mockSession, hostViewController: nil)
         )
     }
 

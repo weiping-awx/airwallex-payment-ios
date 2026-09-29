@@ -9,7 +9,6 @@
 #if canImport(AirwallexCore)
 import AirwallexCore
 #endif
-import UIKit
 
 /// Handles a PaymentIntent `next_action` and returns the terminal result.
 @MainActor
@@ -49,27 +48,6 @@ package enum ActionResult {
             return paymentConsentId.nilIfEmpty
         }
         return nil
-    }
-}
-
-package struct PaymentContext {
-    package let session: any AWXSession
-    package let hostViewController: UIViewController?
-    package let apiClient: AWXAPIClient
-
-    package init(
-        session: any AWXSession,
-        hostViewController: UIViewController?,
-        apiClient: AWXAPIClient = AWXAPIClient(configuration: .shared())
-    ) {
-        self.session = session
-        self.hostViewController = hostViewController
-        self.apiClient = apiClient
-    }
-
-    @MainActor
-    package func dismissPresented(animated: Bool = true) {
-        hostViewController?.presentedViewController?.dismiss(animated: animated)
     }
 }
 

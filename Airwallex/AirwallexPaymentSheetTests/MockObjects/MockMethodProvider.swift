@@ -16,27 +16,25 @@ class MockMethodProvider: PaymentMethodProvider {
     func disable(consent: AWXPaymentConsent) async throws {
         consents.removeAll(where: { $0.id == consent.id })
     }
-    
-    var apiClient: AWXAPIClient = {
-        let sessionConfiguration = URLSessionConfiguration.ephemeral
-        sessionConfiguration.protocolClasses = [MockURLProtocol.self]
-        let clientConfiguration = AWXAPIClientConfiguration()
-        clientConfiguration.sessionConfiguration = sessionConfiguration
-        let client = AWXAPIClient(configuration: clientConfiguration)
-        return client
-    }()
-    
-    var session: Session = {
+
+    var context: PaymentContext = {
         let intent = AWXPaymentIntent()
         intent.clientSecret = "client_secret"
         intent.id = "intent_id"
         intent.customerId = "customer_id"
         intent.amount = NSDecimalNumber(value: 1)
         intent.currency = "AUD"
-        return Session(paymentIntent: intent, countryCode: "AU")
+        let session = Session(paymentIntent: intent, countryCode: "AU")
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [MockURLProtocol.self]
+        session.urlSessionConfiguration = configuration
+        return PaymentContext(session: session, hostViewController: nil)
     }()
 
-    var language: AWXPaymentLanguage = .english
+    var session: Session {
+        get { context.session }
+        set { context = PaymentContext(session: newValue, hostViewController: context.hostViewController) }
+    }
     
     var updatePublisher = PassthroughSubject<PaymentMethodProviderUpdateType, Never>()
     

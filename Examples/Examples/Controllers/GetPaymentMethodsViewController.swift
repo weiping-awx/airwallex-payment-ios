@@ -47,7 +47,7 @@ class GetPaymentMethodsViewController: UITableViewController {
     }
     
     private lazy var storeAPIClient = Airwallex.apiClient
-    private lazy var awxClient = AWXAPIClient(configuration: .shared())
+    private lazy var awxClient = APIClient(mode: ExamplesKeys.environment)
     private lazy var items = [AWXPaymentMethodType]()
     
     private let reuseIdentifier = "reuseIdentifier"
@@ -116,12 +116,12 @@ class GetPaymentMethodsViewController: UITableViewController {
     private func requestPaymentMethods() async throws -> AWXGetPaymentMethodTypesResponse {
         
         // we need client secret to generate this API
-        if AWXAPIClientConfiguration.shared().clientSecret == nil {
+        if awxClient.clientSecret == nil {
             let checkoutMode = ExamplesKeys.checkoutMode
             switch checkoutMode {
             case .oneOff, .recurringWithIntent:
                 let intent = try await storeAPIClient.createPaymentIntent()
-                AWXAPIClientConfiguration.shared().clientSecret = intent.clientSecret
+                awxClient.clientSecret = intent.clientSecret
             case .recurring:
                 guard let customerId = ExamplesKeys.customerId else {
                     throw NSError.airwallexError(localizedMessage: "Customer ID is required")
@@ -135,7 +135,7 @@ class GetPaymentMethodsViewController: UITableViewController {
                         continuation.resume(with: result)
                     }
                 }
-                AWXAPIClientConfiguration.shared().clientSecret = clientSecret
+                awxClient.clientSecret = clientSecret
             }
         }
         

@@ -216,7 +216,8 @@ extension IntegrationDemoListViewController {
             lang: ExamplesKeys.sdkLang,
             paymentConsentOptions: consentOptions,
             requiredBillingContactFields: getRequiredBillingContactFields(),
-            returnURL: ExamplesKeys.returnUrl
+            returnURL: ExamplesKeys.returnUrl,
+            mode: ExamplesKeys.environment
         )
         return session
     }
@@ -232,7 +233,8 @@ extension IntegrationDemoListViewController {
             lang: ExamplesKeys.sdkLang,
             paymentConsentOptions: consentOptions,
             requiredBillingContactFields: getRequiredBillingContactFields(),
-            returnURL: ExamplesKeys.returnUrl
+            returnURL: ExamplesKeys.returnUrl,
+            mode: ExamplesKeys.environment
         )
         return session
     }
@@ -286,9 +288,10 @@ extension IntegrationDemoListViewController: AWXPaymentResultDelegate {
             print("Payment in progress, you should check payment status from time to time from backend and show result to the payer")
             // Extract intent ID and start polling using paymentIntentId
             if let intentId = session?.paymentIntentId {
+                let clientSecret = session?.paymentIntent?.clientSecret
                 Task {
                     startLoading()
-                    await startPollingForPaymentIntent(intentId)
+                    await startPollingForPaymentIntent(intentId, clientSecret: clientSecret)
                     stopLoading()
                 }
             }
@@ -308,12 +311,17 @@ extension IntegrationDemoListViewController: AWXPaymentResultDelegate {
 
 // MARK: - Payment Status Polling
 extension IntegrationDemoListViewController {
-    func startPollingForPaymentIntent(_ intentId: String, onComplete: (() -> Void)? = nil) async {
+    func startPollingForPaymentIntent(
+        _ intentId: String,
+        clientSecret: String? = nil,
+        onComplete: (() -> Void)? = nil
+    ) async {
         paymentStatusPoller?.stop()
 
         let poller = PaymentStatusPoller(
             intentId: intentId,
-            apiClient: Airwallex.apiClient
+            apiClient: Airwallex.apiClient,
+            clientSecret: clientSecret ?? session?.paymentIntent?.clientSecret
         )
         paymentStatusPoller = poller
 

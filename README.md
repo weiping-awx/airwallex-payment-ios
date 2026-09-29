@@ -161,10 +161,14 @@ pod install
 
 ### Required Setup
 
-When your app starts, configure the SDK mode:
+Set the SDK mode on the payment session:
 
 ```swift
-Airwallex.setMode(.demoMode) // .demoMode, .previewMode, .stagingMode, .productionMode
+let session = Session(
+    paymentIntent: paymentIntent,
+    countryCode: "AU",
+    mode: .demoMode // .demoMode, .previewMode, .stagingMode, .productionMode
+)
 ```
 
 #### Customer ID

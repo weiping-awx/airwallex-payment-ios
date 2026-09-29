@@ -21,7 +21,8 @@ class PaymentStatusPoller {
     }
 
     private let intentId: String
-    private let apiClient: APIClient
+    private let apiClient: MerchantAPIClient
+    private let clientSecret: String?
     private let maxPollingDuration: TimeInterval
     private let baseInterval: TimeInterval
     private let maxInterval: TimeInterval
@@ -31,13 +32,15 @@ class PaymentStatusPoller {
 
     init(
         intentId: String,
-        apiClient: APIClient,
+        apiClient: MerchantAPIClient,
+        clientSecret: String?,
         maxPollingDuration: TimeInterval = 300,
         baseInterval: TimeInterval = 2.0,
         maxInterval: TimeInterval = 16.0
     ) {
         self.intentId = intentId
         self.apiClient = apiClient
+        self.clientSecret = clientSecret
         self.maxPollingDuration = maxPollingDuration
         self.baseInterval = baseInterval
         self.maxInterval = maxInterval
@@ -79,7 +82,7 @@ class PaymentStatusPoller {
                 debugLog("Poll attempt #\(attempts + 1)")
                 let intent: PaymentIntent
                 do {
-                    intent = try await apiClient.retrievePaymentIntent(intentId)
+                    intent = try await apiClient.retrievePaymentIntent(intentId, clientSecret: clientSecret)
                 } catch {
                     // If app went to background during request, retry instead of failing
                     if wentToBackgroundDuringRequest {

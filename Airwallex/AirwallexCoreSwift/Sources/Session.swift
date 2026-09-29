@@ -90,6 +90,25 @@ import Foundation
     /// Updated payment intent id.
     private var initialPaymentIntentId: String?
 
+    /// Airwallex environment used to resolve the API host.
+    /// Defaults to production.
+    @objc public var mode: AirwallexSDKMode
+
+    /// Optional API host. When nil, `resolvedBaseURL` uses the host for `mode`.
+    @objc public var baseURL: URL?
+
+    /// URL session configuration used by the API client created for this session.
+    /// Tests set an ephemeral configuration that registers `MockURLProtocol`.
+    package var urlSessionConfiguration: URLSessionConfiguration?
+
+    /// Host for API requests. Uses `baseURL` when set, otherwise the host for `mode`.
+    public var resolvedBaseURL: URL {
+        if let baseURL {
+            return baseURL.appendingPathComponent("")
+        }
+        return mode.defaultBaseURL
+    }
+
     /// Creates a new unified Session for payment processing.
     ///
     /// This initializer supports both one-off and recurring payment scenarios through a single API.
@@ -131,6 +150,8 @@ import Foundation
     ///   - returnURL: The URL to redirect users after payment completion or cancellation when user
     ///               choose a redirect payment, for example: wechatpay.
     ///               Should be a valid URL that your app can handle (e.g., "yourapp://payment/return").
+    ///   - mode: Airwallex environment. Defaults to production.
+    ///   - baseURL: Optional API host. When nil, the host for `mode` is used.
     @objc public init(paymentIntent: AWXPaymentIntent,
                       countryCode: String,
                       applePayOptions: AWXApplePayOptions? = nil,
@@ -142,7 +163,9 @@ import Foundation
                       paymentMethods: [String]? = nil,
                       paymentConsentOptions: PaymentConsentOptions? = nil,
                       requiredBillingContactFields: RequiredBillingContactFields = .name,
-                      returnURL: String? = nil) {
+                      returnURL: String? = nil,
+                      mode: AirwallexSDKMode = .productionMode,
+                      baseURL: URL? = nil) {
         self.paymentIntent = paymentIntent
         self.paymentIntentProvider = nil
         self.paymentConsentOptions = paymentConsentOptions
@@ -156,6 +179,8 @@ import Foundation
         self.paymentMethods = paymentMethods
         self.returnURL = returnURL
         self.hidePaymentConsents = hidePaymentConsents
+        self.mode = mode
+        self.baseURL = baseURL
         super.init()
     }
 
@@ -179,6 +204,8 @@ import Foundation
     ///   - paymentConsentOptions: Configuration for recurring payments. Default: nil.
     ///   - requiredBillingContactFields: Which billing contact fields are mandatory. Default: .name.
     ///   - returnURL: The URL to redirect users after payment completion for redirect payments.
+    ///   - mode: Airwallex environment. Defaults to production.
+    ///   - baseURL: Optional API host. When nil, the host for `mode` is used.
     @objc public init(paymentIntentProvider: PaymentIntentProvider,
                       countryCode: String,
                       applePayOptions: AWXApplePayOptions? = nil,
@@ -190,7 +217,9 @@ import Foundation
                       paymentMethods: [String]? = nil,
                       paymentConsentOptions: PaymentConsentOptions? = nil,
                       requiredBillingContactFields: RequiredBillingContactFields = .name,
-                      returnURL: String? = nil) {
+                      returnURL: String? = nil,
+                      mode: AirwallexSDKMode = .productionMode,
+                      baseURL: URL? = nil) {
         self.paymentIntent = nil
         self.paymentIntentProvider = paymentIntentProvider
         self.paymentConsentOptions = paymentConsentOptions
@@ -204,6 +233,8 @@ import Foundation
         self.paymentMethods = paymentMethods
         self.returnURL = returnURL
         self.hidePaymentConsents = hidePaymentConsents
+        self.mode = mode
+        self.baseURL = baseURL
         super.init()
     }
 
@@ -257,7 +288,7 @@ import Foundation
     package func ensurePaymentIntent() async throws -> AWXPaymentIntent {
         // Return existing intent if available
         if let paymentIntent {
-            AWXAPIClientConfiguration.shared().clientSecret = paymentIntent.clientSecret
+            ClientSecret.update(paymentIntent.clientSecret)
             return paymentIntent
         }
 
@@ -275,10 +306,12 @@ import Foundation
         do {
             intent = try await provider.createPaymentIntent()
         } catch {
-            AnalyticsLogger.log(
-                errorName: "ensure_intent",
-                errorMessage: error.localizedDescription
-            )
+            if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil {
+                AnalyticsLogger.shared().logError(
+                    withName: "ensure_intent",
+                    additionalInfo: ["message": error.localizedDescription]
+                )
+            }
             throw error
         }
 
@@ -292,7 +325,7 @@ import Foundation
 
         // Cache the created intent
         paymentIntent = intent
-        AWXAPIClientConfiguration.shared().clientSecret = intent.clientSecret
+        ClientSecret.update(intent.clientSecret)
 
         return intent
     }

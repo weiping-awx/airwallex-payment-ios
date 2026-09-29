@@ -21,16 +21,10 @@ enum PaymentMethodProviderUpdateType {
 
 /// A protocol that defines a provider responsible for managing payment methods.
 @MainActor protocol PaymentMethodProvider: AnyObject {
-    
-    /// The API client used for making network requests.
-    var apiClient: AWXAPIClient { get }
-    
-    /// The current payment session containing transaction details.
-    var session: Session { get }
 
-    /// The language resolved when this provider was created.
-    var language: AWXPaymentLanguage { get }
-    
+    /// The payment context shared with confirm for this UI flow.
+    var context: PaymentContext { get }
+
     /// A publisher that sends updates related to payment methods and consents.
     var updatePublisher: PassthroughSubject<PaymentMethodProviderUpdateType, Never> { get }
     
@@ -58,7 +52,13 @@ enum PaymentMethodProviderUpdateType {
 }
 
 extension PaymentMethodProvider {
-    
+
+    var session: Session { context.session }
+
+    var apiClient: APIClient { context.apiClient }
+
+    var language: AWXPaymentLanguage { session.resolvedPaymentLanguage }
+
     var isApplePayAvailable: Bool {
         return methods.contains { $0.name == AWXApplePayKey }
     }

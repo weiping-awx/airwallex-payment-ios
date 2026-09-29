@@ -18,11 +18,10 @@ class SinglePaymentMethodProvider: PaymentMethodProvider {
     let name: String
     private var supportedCardBrands: [AWXCardBrand]?
     
-    init(session: Session,
+    init(context: PaymentContext,
          name: String,
          supportedCardBrands: [AWXCardBrand]? = nil) {
-        self.session = session
-        self.language = session.resolvedPaymentLanguage
+        self.context = context
         self.name = name
         self.supportedCardBrands = supportedCardBrands
     }
@@ -41,13 +40,9 @@ class SinglePaymentMethodProvider: PaymentMethodProvider {
     var methods = [AWXPaymentMethodType]()
     
     var consents = [AWXPaymentConsent]()
-    
-    let session: Session
 
-    let language: AWXPaymentLanguage
-    
-    var apiClient = AWXAPIClient(configuration: .shared())
-    
+    let context: PaymentContext
+
     private var methodTypeDetails: AWXGetPaymentMethodTypeResponse?
     private var task: Task<AWXGetPaymentMethodTypeResponse, Error>?
     

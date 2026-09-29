@@ -25,7 +25,6 @@ enum PaymentSectionType: Hashable {
 
 class PaymentViewController: UIViewController {
 
-    let methodProvider: PaymentMethodProvider
     /// The originally configured layout, before any fallback logic is applied.
     private(set) var layout: AWXUIContext.PaymentLayout
 
@@ -34,15 +33,19 @@ class PaymentViewController: UIViewController {
     /// The merchant's result delegate, stored separately because paymentUIContext.delegate is set to self.
     private weak var paymentResultDelegate: AWXPaymentResultDelegate?
 
-    init(methodProvider: PaymentMethodProvider,
-         paymentUIContext: PaymentSheetUIContext) {
-        self.methodProvider = methodProvider
+    private(set) var methodProvider: PaymentMethodProvider!
+
+    init(paymentUIContext: PaymentSheetUIContext) {
         self.paymentUIContext = paymentUIContext
         self.paymentResultDelegate = paymentUIContext.delegate
         self.layout = paymentUIContext.layout
         super.init(nibName: nil, bundle: nil)
         self.paymentUIContext.viewController = self
         self.paymentUIContext.delegate = self
+    }
+
+    func bind(methodProvider: PaymentMethodProvider) {
+        self.methodProvider = methodProvider
     }
 
     required init?(coder: NSCoder) {

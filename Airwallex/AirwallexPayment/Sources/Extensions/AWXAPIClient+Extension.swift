@@ -11,7 +11,7 @@ import AirwallexCore
 #endif
 import Foundation
 
-extension AWXAPIClient {
+extension APIClient {
     /// Generic function to send request
     /// - Parameter request: Request object
     /// - Returns: Response object

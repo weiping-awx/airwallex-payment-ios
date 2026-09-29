@@ -73,7 +73,8 @@ let package = Package(
         .target(
             name: "AirwallexCoreSwift",
             dependencies: [
-                .target(name: "AirwallexCore")
+                .target(name: "AirwallexCore"),
+                .target(name: "AirwallexRisk")
             ],
             path: "Airwallex/AirwallexCoreSwift",
             sources: [ "Sources" ]
@@ -90,7 +91,6 @@ let package = Package(
                 .headerSearchPath("Sources/ApplePay/Internal"),
                 .headerSearchPath("Sources/Logging/Internal"),
                 .headerSearchPath("Sources/Model/Internal"),
-                .headerSearchPath("Sources/Network/Internal"),
                 .headerSearchPath("Sources/UI/Internal"),
             ]
         ),

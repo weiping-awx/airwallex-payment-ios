@@ -450,7 +450,7 @@ private extension CardPaymentConsentSectionController {
     
     func showAlertForDeleteMITConsent(_ consent: AWXPaymentConsent) {
         do {
-            guard let token = AWXAPIClientConfiguration.shared().clientSecret else {
+            guard let token = session.paymentIntent?.clientSecret else {
                 throw "clientSecret not found".asError()
             }
             let payload = try token.payloadOfJWT()
@@ -517,9 +517,7 @@ private extension CardPaymentConsentSectionController {
         RiskLogger.log(.clickPaymentButton, screen: .consent)
 
         let handler = paymentUIContext.paymentSessionHandlerFactory.createHandler(
-            session: session,
-            paymentUIContext: paymentUIContext,
-            apiClient: methodProvider.apiClient
+            context: methodProvider.context
         )
         paymentSessionHandler = handler
         confirmPayment(method: AWXCardKey) {

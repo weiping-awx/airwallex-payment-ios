@@ -19,7 +19,6 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         //  initialize
         ExamplesKeys.loadDefaultKeysIfNilOrEmpty()
-        Airwallex.setMode(ExamplesKeys.environment)
 
 #if canImport(WechatOpenSDKDynamic)
         WXApi.registerApp("wx4c86d73fe4f82431", universalLink: "https://airwallex.com/")

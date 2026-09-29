@@ -33,12 +33,9 @@ import XCTest
         mockPaymentIntent.currency = "AUD"
         mockPaymentIntent.amount = NSDecimalNumber(value: 1)
         mockOneoffSession = Session(paymentIntent: mockPaymentIntent, countryCode: "AU")
-        
-        AWXAPIClientConfiguration.shared().clientSecret = mockClientSecret
     }
     
     override func tearDown() {
-        AWXAPIClientConfiguration.shared().clientSecret = nil
         Palette.tintColor = nil
         super.tearDown()
     }
@@ -47,7 +44,7 @@ import XCTest
         AWXUIContext.launchPayment(
             from: mockViewController,
             session: mockOneoffSession,
-            launchStyle: .push
+            configuration: configuration(launchStyle: .push)
         )
         
         guard let error = mockViewController.error,
@@ -62,7 +59,7 @@ import XCTest
         AWXUIContext.launchPayment(
             from: mockViewController,
             session: mockOneoffSession,
-            launchStyle: .push
+            configuration: configuration(launchStyle: .push)
         )
         
         guard let error = mockViewController.error else {
@@ -87,7 +84,7 @@ import XCTest
         AWXUIContext.launchPayment(
             from: mockViewController,
             session: session,
-            launchStyle: .push
+            configuration: configuration(launchStyle: .push)
         )
         
         guard let error = mockViewController.error else {
@@ -112,7 +109,7 @@ import XCTest
         AWXUIContext.launchPayment(
             from: mockViewController,
             session: session,
-            launchStyle: .push
+            configuration: configuration(launchStyle: .push)
         )
         
         guard let error = mockViewController.error else {
@@ -137,7 +134,7 @@ import XCTest
         AWXUIContext.launchPayment(
             from: mockViewController,
             session: recurringWithIntentSession,
-            launchStyle: .push
+            configuration: configuration(launchStyle: .push)
         )
         
         guard let error = mockViewController.error else {
@@ -153,11 +150,14 @@ import XCTest
     }
     
     func testLaunchPaymentInvalidCardBrandAssertion() {
-        AWXUIContext.launchCardPayment(
+        AWXUIContext.launchPayment(
             from: mockViewController,
             session: mockOneoffSession,
-            supportedBrands: [],
-            launchStyle: .present
+            configuration: configuration(
+                launchStyle: .present,
+                elementType: .addCard,
+                supportedCardBrands: []
+            )
         )
         
         guard let error = mockViewController.error else {
@@ -171,31 +171,12 @@ import XCTest
         }
     }
     
-    func testLaunchPaymentInvalidMethodFilterAssertion() {
-        AWXUIContext.launchPayment(
-            from: mockViewController,
-            session: mockOneoffSession,
-            filterBy: [],
-            launchStyle: .present
-        )
-        
-        guard let error = mockViewController.error else {
-            XCTFail("error not validated")
-            return
-        }
-        
-        guard case AWXUIContext.LaunchError.invalidMethodFilter = error else {
-            XCTFail("Expected AWXUIContext.LaunchError.invalidMethodFilter, but get \(error)")
-            return
-        }
-    }
-    
     func testLaunchPayment() {
+        mockOneoffSession.paymentMethods = [AWXApplePayKey]
         AWXUIContext.launchPayment(
             from: mockViewController,
             session: mockOneoffSession,
-            filterBy: [AWXApplePayKey],
-            launchStyle: .present
+            configuration: configuration(launchStyle: .present)
         )
         
         guard mockViewController.error == nil else {
@@ -203,14 +184,14 @@ import XCTest
             return
         }
 
-        XCTAssert(mockOneoffSession.paymentMethods?.count == 1 && mockOneoffSession.paymentMethods?.first == AWXApplePayKey)
+        XCTAssertEqual(mockOneoffSession.paymentMethods, [AWXApplePayKey])
     }
     
     func testLaunchCardPayment() {
-        AWXUIContext.launchCardPayment(
+        AWXUIContext.launchPayment(
             from: mockViewController,
             session: mockOneoffSession,
-            launchStyle: .present
+            configuration: configuration(launchStyle: .present, elementType: .addCard)
         )
         
         guard mockViewController.error == nil else {
@@ -360,5 +341,17 @@ import XCTest
 
         XCTAssertNil(mockViewController.error, "unexpected error: \(String(describing: mockViewController.error))")
         XCTAssertEqual(Palette.tintColor, customColor)
+    }
+
+    private func configuration(
+        launchStyle: AWXUIContext.LaunchStyle = .push,
+        elementType: AWXUIContext.ElementType = .paymentSheet,
+        supportedCardBrands: [AWXCardBrand] = AWXCardBrand.allAvailable
+    ) -> AWXUIContext.Configuration {
+        let configuration = AWXUIContext.Configuration()
+        configuration.launchStyle = launchStyle
+        configuration.elementType = elementType
+        configuration.supportedCardBrands = supportedCardBrands
+        return configuration
     }
 }

@@ -18,7 +18,6 @@ class CardProviderTests: XCTestCase {
     
     private var mockPaymentIntent: AWXPaymentIntent!
     private var mockSession: Session!
-    private var mockApiClient: AWXAPIClient!
     private var mockDelegate: MockProviderDelegate!
     private var mockMethodType: AWXPaymentMethodType!
     
@@ -45,12 +44,9 @@ class CardProviderTests: XCTestCase {
         session.requiredBillingContactFields = []
         mockSession = session
         
-        // Create mock API client
         let sessionConfiguration = URLSessionConfiguration.ephemeral
         sessionConfiguration.protocolClasses = [MockURLProtocol.self]
-        let clientConfiguration = AWXAPIClientConfiguration()
-        clientConfiguration.sessionConfiguration = sessionConfiguration
-        mockApiClient = AWXAPIClient(configuration: clientConfiguration)
+        mockSession.urlSessionConfiguration = sessionConfiguration
         
         // Create mock delegate
         mockDelegate = MockProviderDelegate()
@@ -74,17 +70,21 @@ class CardProviderTests: XCTestCase {
         super.tearDown()
         mockPaymentIntent = nil
         mockSession = nil
-        mockApiClient = nil
         mockDelegate = nil
         MockURLProtocol.resetMockResponses()
     }
 
     private func makeProvider(session: Session? = nil, host: UIViewController? = nil) -> CardProvider {
-        CardProvider(
+        let resolvedSession = session ?? mockSession!
+        if resolvedSession.urlSessionConfiguration == nil {
+            let configuration = URLSessionConfiguration.ephemeral
+            configuration.protocolClasses = [MockURLProtocol.self]
+            resolvedSession.urlSessionConfiguration = configuration
+        }
+        return CardProvider(
             context: PaymentContext(
-                session: session ?? mockSession,
-                hostViewController: host,
-                apiClient: mockApiClient
+                session: resolvedSession,
+                hostViewController: host
             )
         )
     }

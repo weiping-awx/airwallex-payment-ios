@@ -76,7 +76,7 @@ class GetPaymentConsentsViewController: UITableViewController {
     }
     
     private lazy var storeAPIClient = Airwallex.apiClient
-    private lazy var awxClient = AWXAPIClient(configuration: .shared())
+    private lazy var awxClient = APIClient(mode: ExamplesKeys.environment)
     private var paymentIntent: AWXPaymentIntent?
     private var handler: PaymentSessionHandler?
 
@@ -258,12 +258,12 @@ class GetPaymentConsentsViewController: UITableViewController {
 
     private func ensurePaymentIntent() async throws -> AWXPaymentIntent {
         if let paymentIntent {
-            AWXAPIClientConfiguration.shared().clientSecret = paymentIntent.clientSecret
+            awxClient.clientSecret = paymentIntent.clientSecret
             return paymentIntent
         }
         let intent = try await storeAPIClient.createPaymentIntent()
         paymentIntent = intent
-        AWXAPIClientConfiguration.shared().clientSecret = intent.clientSecret
+        awxClient.clientSecret = intent.clientSecret
         return intent
     }
 
@@ -271,7 +271,11 @@ class GetPaymentConsentsViewController: UITableViewController {
         Task {
             do {
                 let paymentIntent = try await ensurePaymentIntent()
-                let session = Session(paymentIntent: paymentIntent, countryCode: ExamplesKeys.countryCode)
+                let session = Session(
+                    paymentIntent: paymentIntent,
+                    countryCode: ExamplesKeys.countryCode,
+                    mode: ExamplesKeys.environment
+                )
                 let handler = PaymentSessionHandler(
                     session: session,
                     viewController: self
@@ -281,7 +285,7 @@ class GetPaymentConsentsViewController: UITableViewController {
                 switch result {
                 case .success:
                     self.paymentIntent = nil
-                    AWXAPIClientConfiguration.shared().clientSecret = nil
+                    awxClient.clientSecret = nil
                     showAlert(message: "Your payment has been charged", title: "Payment successful")
                 case .inProgress:
                     showAlert(message: "Your payment is still in progress", title: "Payment in progress")

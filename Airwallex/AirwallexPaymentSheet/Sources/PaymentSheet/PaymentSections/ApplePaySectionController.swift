@@ -121,9 +121,7 @@ class ApplePaySectionController: PaymentSectionController {
         AnalyticsLogger.log(action: .tapPayButton, extraInfo: [.paymentMethod: methodType.name])
 
         let handler = paymentUIContext.paymentSessionHandlerFactory.createHandler(
-            session: session,
-            paymentUIContext: paymentUIContext,
-            apiClient: methodProvider.apiClient
+            context: methodProvider.context
         )
         paymentSessionHandler = handler
         confirmPayment(method: AWXApplePayKey) {

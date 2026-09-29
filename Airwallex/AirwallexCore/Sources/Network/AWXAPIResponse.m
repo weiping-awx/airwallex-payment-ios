@@ -14,8 +14,8 @@
 - (instancetype)initWithMessage:(NSString *)message
                            code:(NSString *)code {
     if (self = [super init]) {
-        _message = [message copy];
-        _code = [code copy];
+        _message = message ? [message copy] : @"";
+        _code = code ? [code copy] : @"";
     }
     return self;
 }

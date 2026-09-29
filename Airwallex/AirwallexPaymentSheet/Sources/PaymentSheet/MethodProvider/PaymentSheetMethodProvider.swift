@@ -14,9 +14,8 @@ import Combine
 import Foundation
 
 final class PaymentSheetMethodProvider: PaymentMethodProvider {
-    
-    let session: Session
-    let language: AWXPaymentLanguage
+
+    let context: PaymentContext
     let updatePublisher = PassthroughSubject<PaymentMethodProviderUpdateType, Never>()
     var selectedMethod: AWXPaymentMethodType? {
         didSet {
@@ -31,18 +30,14 @@ final class PaymentSheetMethodProvider: PaymentMethodProvider {
     
     var methods = [AWXPaymentMethodType]()
     var consents = [AWXPaymentConsent]()
-    let apiClient: AWXAPIClient
     let isApplePaySelectable: Bool
 
     /// fingerprint -> MIT consent object
     private var mitConsents = [String: AWXPaymentConsent]()
 
-    init(session: Session,
-         apiClient: AWXAPIClient = AWXAPIClient.init(configuration: .shared()),
+    init(context: PaymentContext,
          isApplePaySelectable: Bool = false) {
-        self.session = session
-        self.language = session.resolvedPaymentLanguage
-        self.apiClient = apiClient
+        self.context = context
         self.isApplePaySelectable = isApplePaySelectable
     }
     

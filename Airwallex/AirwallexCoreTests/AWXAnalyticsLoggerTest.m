@@ -29,16 +29,16 @@
 @implementation AWXAnalyticsLoggerTest
 
 - (void)setUp {
-    NSString *clientSecret = @"a.eyJ0eXBlIjoiY2xpZW50LXNlY3JldCIsInBhZGMiOiJISyIsImFjY291bnRfaWQiOiI1YTFkNjAyMi0yZmJiLTRhNWUtYTQyOC1kM2FlOGEyNmExMjMiLCJidXNpbmVzc19uYW1lIjoiRGVtbyBmb3IifQ";
-    id mockConfig = OCMClassMock([AWXAPIClientConfiguration class]);
-    OCMStub([mockConfig clientSecret]).andReturn(clientSecret);
-    OCMStub([mockConfig sharedConfiguration]).andReturn(mockConfig);
-    OCMStub([mockConfig accountID]).andReturn(@"5a1d6022-2fbb-4a5e-a428-d3ae8a26a123");
-
     id mockTracker = OCMClassMock([Tracker class]);
     self.tracker = mockTracker;
     OCMStub([mockTracker alloc]).andReturn(mockTracker);
     OCMStub([mockTracker initWithConfig:[OCMArg any]]).andReturn(mockTracker);
+}
+
+- (AWXAnalyticsLogger *)configuredLogger {
+    AWXAnalyticsLogger *logger = [AWXAnalyticsLogger new];
+    [logger initializeTrackerForMode:AirwallexSDKProductionMode];
+    return logger;
 }
 
 - (void)testInitialize {
@@ -46,13 +46,23 @@
     OCMStub([mockBundle objectForInfoDictionaryKey:[OCMArg any]]).andReturn(@"test_app");
     OCMStub([mockBundle mainBundle]).andReturn(mockBundle);
 
-    [AWXAnalyticsLogger shared];
-    NSDictionary *dict = @{@"accountId": @"5a1d6022-2fbb-4a5e-a428-d3ae8a26a123", @"merchantAppVersion": @"test_app", @"merchantAppName": @"test_app", @"framework": @"native"};
+    [self configuredLogger];
+    NSDictionary *dict = @{@"merchantAppVersion": @"test_app", @"merchantAppName": @"test_app", @"framework": @"native"};
+    OCMVerify(times(1), [_tracker setExtraCommonData:dict]);
+}
+
+- (void)testSetAccountID {
+    AWXAnalyticsLogger *logger = [self configuredLogger];
+    OCMStub([_tracker extraCommonData]).andReturn(@{@"framework": @"native"});
+
+    [logger setAccountID:@"5a1d6022-2fbb-4a5e-a428-d3ae8a26a123"];
+
+    NSDictionary *dict = @{@"framework": @"native", @"accountId": @"5a1d6022-2fbb-4a5e-a428-d3ae8a26a123"};
     OCMVerify(times(1), [_tracker setExtraCommonData:dict]);
 }
 
 - (void)testLogPageView {
-    AWXAnalyticsLogger *logger = [AWXAnalyticsLogger new];
+    AWXAnalyticsLogger *logger = [self configuredLogger];
 
     NSString *pageName = @"bank_list";
     [logger logPageViewWithName:pageName];
@@ -64,7 +74,7 @@
 }
 
 - (void)testLogPaymentView {
-    AWXAnalyticsLogger *logger = [AWXAnalyticsLogger new];
+    AWXAnalyticsLogger *logger = [self configuredLogger];
 
     [logger logPaymentMethodViewWithName:AWXCardKey];
     OCMVerify(times(1), [_tracker infoWithEventName:AWXCardKey extraInfo:@{@"eventType": @"payment_method_view"}]);
@@ -75,7 +85,7 @@
 }
 
 - (void)testLogError {
-    AWXAnalyticsLogger *logger = [AWXAnalyticsLogger new];
+    AWXAnalyticsLogger *logger = [self configuredLogger];
 
     NSString *eventName = @"confirm_payment";
     NSError *error = [[NSError alloc] initWithDomain:@"airwallex" code:100 userInfo:@{@"message": @"something"}];
@@ -94,7 +104,7 @@
 }
 
 - (void)testLogAction {
-    AWXAnalyticsLogger *logger = [AWXAnalyticsLogger new];
+    AWXAnalyticsLogger *logger = [self configuredLogger];
 
     NSString *actionName = @"select_payment";
     [logger logActionWithName:actionName];
@@ -106,7 +116,7 @@
 }
 
 - (void)testBindSession {
-    AWXAnalyticsLogger *logger = [AWXAnalyticsLogger new];
+    AWXAnalyticsLogger *logger = [self configuredLogger];
 
     id mockSession = OCMProtocolMock(@protocol(AWXSession));
     OCMStub([mockSession paymentIntentId]).andReturn(@"test_intent_id");
@@ -134,7 +144,7 @@
 }
 
 - (void)testBindSessionWithNilPaymentIntentId {
-    AWXAnalyticsLogger *logger = [AWXAnalyticsLogger new];
+    AWXAnalyticsLogger *logger = [self configuredLogger];
 
     id mockSession = OCMProtocolMock(@protocol(AWXSession));
     OCMStub([mockSession paymentIntentId]).andReturn(nil);
@@ -155,7 +165,7 @@
 }
 
 - (void)testBindExtraCommonData {
-    AWXAnalyticsLogger *logger = [AWXAnalyticsLogger new];
+    AWXAnalyticsLogger *logger = [self configuredLogger];
 
     NSDictionary *initialData = @{@"existingKey": @"existingValue"};
     OCMStub([_tracker extraCommonData]).andReturn(initialData);
@@ -172,7 +182,7 @@
 }
 
 - (void)testLogPageViewWithBoundSession {
-    AWXAnalyticsLogger *logger = [AWXAnalyticsLogger new];
+    AWXAnalyticsLogger *logger = [self configuredLogger];
 
     id mockSession = OCMProtocolMock(@protocol(AWXSession));
     OCMStub([mockSession paymentIntentId]).andReturn(@"intent_123");
@@ -192,7 +202,7 @@
 }
 
 - (void)testLogPaymentMethodViewWithBoundSession {
-    AWXAnalyticsLogger *logger = [AWXAnalyticsLogger new];
+    AWXAnalyticsLogger *logger = [self configuredLogger];
 
     id mockSession = OCMProtocolMock(@protocol(AWXSession));
     OCMStub([mockSession paymentIntentId]).andReturn(@"intent_456");
@@ -211,7 +221,7 @@
 }
 
 - (void)testLogErrorWithBoundSession {
-    AWXAnalyticsLogger *logger = [AWXAnalyticsLogger new];
+    AWXAnalyticsLogger *logger = [self configuredLogger];
 
     id mockSession = OCMProtocolMock(@protocol(AWXSession));
     OCMStub([mockSession paymentIntentId]).andReturn(@"intent_789");
@@ -232,7 +242,7 @@
 }
 
 - (void)testLogWithoutBoundSession {
-    AWXAnalyticsLogger *logger = [AWXAnalyticsLogger new];
+    AWXAnalyticsLogger *logger = [self configuredLogger];
 
     // Don't bind any session - sessionInfo should default to empty dict
     NSString *actionName = @"test_action";
@@ -243,23 +253,20 @@
 }
 
 - (void)testTrackerEnvironment {
-    AWXAnalyticsLogger *logger = [AWXAnalyticsLogger new];
-    AirwallexSDKMode originalMode = Airwallex.mode;
+    AWXAnalyticsLogger *logger = [self configuredLogger];
 
-    [Airwallex setMode:AirwallexSDKDemoMode];
+    [logger initializeTrackerForMode:AirwallexSDKDemoMode];
     XCTAssertEqual([logger trackerEnvironment], EnvironmentDemo);
-    [Airwallex setMode:AirwallexSDKStagingMode];
+    [logger initializeTrackerForMode:AirwallexSDKStagingMode];
     XCTAssertEqual([logger trackerEnvironment], EnvironmentStaging);
-    [Airwallex setMode:AirwallexSDKProductionMode];
+    [logger initializeTrackerForMode:AirwallexSDKProductionMode];
     XCTAssertEqual([logger trackerEnvironment], EnvironmentProd);
-    [Airwallex setMode:AirwallexSDKPreviewMode];
+    [logger initializeTrackerForMode:AirwallexSDKPreviewMode];
     XCTAssertEqual([logger trackerEnvironment], EnvironmentPreview);
-
-    [Airwallex setMode:originalMode];
 }
 
 - (void)testBindSessionResetsAdditionalInfo {
-    AWXAnalyticsLogger *logger = [AWXAnalyticsLogger new];
+    AWXAnalyticsLogger *logger = [self configuredLogger];
 
     id mockSession = OCMProtocolMock(@protocol(AWXSession));
     OCMStub([mockSession paymentIntentId]).andReturn(@"intent_123");

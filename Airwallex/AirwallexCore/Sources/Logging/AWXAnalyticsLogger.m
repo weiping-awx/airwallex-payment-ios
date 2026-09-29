@@ -10,16 +10,18 @@
 #import "AWXAPIClient.h"
 #import "AWXAPIResponse.h"
 #import "AWXSession.h"
-#import "NSData+Base64.h"
 #import "NSObject+Logging.h"
 #import <AirTracker/AirTracker-Swift.h>
 
 @interface AWXAnalyticsLogger ()
 
+@property (nonatomic, assign) AirwallexSDKMode sdkMode;
 @property (nonatomic, strong, readonly) Tracker *tracker;
 
 @property (nonatomic, strong, nullable) id<AWXSession> session;
 @property (nonatomic, strong, null_resettable) NSDictionary *sessionInfo;
+
+- (void)rebuildTrackerPreservingData:(nullable NSDictionary *)existingData;
 
 @end
 
@@ -29,7 +31,9 @@
 
 @end
 
-@implementation AWXAnalyticsLogger
+@implementation AWXAnalyticsLogger {
+    NSString *_accountID;
+}
 
 + (instancetype)shared {
     static AWXAnalyticsLogger *sharedLogger;
@@ -42,12 +46,36 @@
 
 - (instancetype)init {
     self = [super init];
-    if (self && Airwallex.analyticsEnabled) {
-        Config *config = [[Config alloc] initWithAppName:@"pa_mobile_sdk" appVersion:AIRWALLEX_VERSION environment:[self trackerEnvironment]];
-        _tracker = [[Tracker alloc] initWithConfig:config];
-        _tracker.extraCommonData = [self extraCommonData];
+    if (self) {
+        _sdkMode = AirwallexSDKProductionMode;
     }
     return self;
+}
+
+- (void)initializeTrackerForMode:(AirwallexSDKMode)mode {
+    BOOL modeChanged = self.sdkMode != mode;
+    self.sdkMode = mode;
+    if (!Airwallex.analyticsEnabled) {
+        return;
+    }
+    if (_tracker != nil && !modeChanged) {
+        return;
+    }
+    [self rebuildTrackerPreservingData:_tracker.extraCommonData];
+}
+
+- (void)setAccountID:(NSString *)accountID {
+    _accountID = [accountID copy];
+    if (_tracker != nil && accountID.length > 0) {
+        [self bindExtraCommonData:@{@"accountId": accountID}];
+    }
+}
+
+- (void)rebuildTrackerPreservingData:(NSDictionary *)existingData {
+    Config *config = [[Config alloc] initWithAppName:@"pa_mobile_sdk" appVersion:AIRWALLEX_VERSION environment:[self trackerEnvironment]];
+    Tracker *tracker = [[Tracker alloc] initWithConfig:config];
+    tracker.extraCommonData = existingData ?: [self extraCommonData];
+    _tracker = tracker;
 }
 
 - (NSDictionary *)sessionInfo {
@@ -174,9 +202,8 @@
         [data setObject:merchantAppVersion forKey:@"merchantAppVersion"];
     }
 
-    NSString *accountId = [AWXAPIClientConfiguration sharedConfiguration].accountID;
-    if (accountId != nil) {
-        [data setObject:accountId forKey:@"accountId"];
+    if (_accountID.length > 0) {
+        [data setObject:_accountID forKey:@"accountId"];
     }
     data[@"framework"] = @"native";
 
@@ -184,7 +211,7 @@
 }
 
 - (Environment)trackerEnvironment {
-    switch (Airwallex.mode) {
+    switch (self.sdkMode) {
     case AirwallexSDKDemoMode:
         return EnvironmentDemo;
     case AirwallexSDKStagingMode:

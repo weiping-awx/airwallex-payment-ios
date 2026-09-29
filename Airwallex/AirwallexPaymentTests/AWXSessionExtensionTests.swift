@@ -27,8 +27,6 @@ class AWXSessionExtensionTests: XCTestCase {
         mockPaymentIntent.id = mockIntentId
         mockPaymentIntent.amount = NSDecimalNumber(value: 1)
         mockPaymentIntent.currency = "AUD"
-        
-        AWXAPIClientConfiguration.shared().clientSecret = mockClientSecret
     }
     
     func testValidateSession() {

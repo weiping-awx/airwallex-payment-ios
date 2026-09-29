@@ -205,11 +205,15 @@ extension TermsOfUse: AWXJSONEncodable {
             let data = try encoder.encode(self)
             let jsonObject = try JSONSerialization.jsonObject(with: data)
             guard let jsonObject = jsonObject as? [AnyHashable: Any] else {
-                throw "encoded json object can not be casted to [AnyHashable : Any]".asError()
+                throw NSError(
+                    domain: AWXSDKErrorDomain,
+                    code: -1,
+                    userInfo: [NSLocalizedDescriptionKey: "encoded json object can not be casted to [AnyHashable : Any]"]
+                )
             }
             return jsonObject
         } catch {
-            debugLog(error.localizedDescription)
+            NSObject.logMesage(error.localizedDescription)
             assert(false, error.localizedDescription)
             return [:]
         }

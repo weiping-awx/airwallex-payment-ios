@@ -13,17 +13,17 @@ import XCTest
 
 class AWXAPIClientExtensionTests: XCTestCase {
     
-    private var mockApiClient: AWXAPIClient!
+    private var mockApiClient: APIClient!
     
     override func setUp() {
         super.setUp()
         
-        // Create mock API client with MockURLProtocol
         let sessionConfiguration = URLSessionConfiguration.ephemeral
         sessionConfiguration.protocolClasses = [MockURLProtocol.self]
-        let clientConfiguration = AWXAPIClientConfiguration()
-        clientConfiguration.sessionConfiguration = sessionConfiguration
-        mockApiClient = AWXAPIClient(configuration: clientConfiguration)
+        mockApiClient = APIClient(
+            mode: .demoMode,
+            urlSessionConfiguration: sessionConfiguration
+        )
     }
     
     // MARK: - SendRequest Tests

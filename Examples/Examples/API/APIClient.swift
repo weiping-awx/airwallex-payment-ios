@@ -9,17 +9,17 @@
 import Airwallex
 import Foundation
 
-protocol APIClient {
+protocol MerchantAPIClient {
     func createPaymentIntent(request: PaymentIntentRequest, completion: @escaping (Result<AWXPaymentIntent, Error>) -> Void)
     
     func generateClientSecret(customerID: String, apiKey: String?, clientID: String?, completion: @escaping (Result<String, Error>) -> Void)
     
     func createCustomer(request: CustomerRequest, completion: @escaping (Result<Customer, Error>) -> Void)
 
-    func retrievePaymentIntent(_ intentId: String) async throws -> PaymentIntent
+    func retrievePaymentIntent(_ intentId: String, clientSecret: String?) async throws -> PaymentIntent
 }
 
-extension APIClient {
+extension MerchantAPIClient {
     
     func createPaymentIntent(amount: Decimal = Decimal(string: ExamplesKeys.amount) ?? 0,
                              force3DS: Bool = false) async throws -> AWXPaymentIntent {
@@ -44,8 +44,8 @@ extension APIClient {
 }
 
 extension Airwallex {
-    static var apiClient: APIClient {
-        switch Airwallex.mode() {
+    static var apiClient: MerchantAPIClient {
+        switch ExamplesKeys.environment {
         case .demoMode, .stagingMode, .previewMode:
             return DemoStoreAPIClient()
         case .productionMode:
@@ -75,10 +75,10 @@ extension Airwallex {
 /// `DirectAPIClient` is for debugging purpose in production environment.
 ///  For your app, you are recommended to config clientId/apiKey on your own server and let your server
 ///  and let your server do the token creation and other communitation with airwallex service for your app
-class DemoStoreAPIClient: APIClient, CustomerFetchable {
+class DemoStoreAPIClient: MerchantAPIClient, CustomerFetchable {
     
     init(baseURL: String? = nil) {
-        demoStoreBaseUrl = baseURL ?? Self.baseURLForEnvironment(Airwallex.mode())
+        demoStoreBaseUrl = baseURL ?? Self.baseURLForEnvironment(ExamplesKeys.environment)
     }
     
     static func baseURLForEnvironment(_ environment: AirwallexSDKMode) -> String? {
@@ -162,7 +162,7 @@ class DemoStoreAPIClient: APIClient, CustomerFetchable {
         }.resume()
     }
     
-    func retrievePaymentIntent(_ intentId: String) async throws -> PaymentIntent {
+    func retrievePaymentIntent(_ intentId: String, clientSecret: String?) async throws -> PaymentIntent {
         let path = "/api/v1/pa/payment_intents/\(intentId)"
 
         guard let baseUrl = demoStoreBaseUrl, let url = URL(string: baseUrl + path) else {
@@ -171,7 +171,7 @@ class DemoStoreAPIClient: APIClient, CustomerFetchable {
 
         var request = URLRequest(url: url)
         request.httpMethod = "GET"
-        if let clientSecret = AWXAPIClientConfiguration.shared().clientSecret {
+        if let clientSecret {
             request.setValue(clientSecret, forHTTPHeaderField: "client-secret")
         }
 

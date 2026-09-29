@@ -622,7 +622,7 @@ private extension SettingsViewController {
                 MockAPIClient.shared().clientID = settings.clientId
             }
             
-            var customerFetcher: APIClient
+            var customerFetcher: MerchantAPIClient
             switch settings.environment {
             case .demoMode, .stagingMode, .previewMode:
                 let baseURL = DemoStoreAPIClient.baseURLForEnvironment(settings.environment)

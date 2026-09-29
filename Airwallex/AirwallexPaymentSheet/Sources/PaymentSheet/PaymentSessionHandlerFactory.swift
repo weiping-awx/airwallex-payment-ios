@@ -45,16 +45,11 @@ extension PaymentSessionHandler: PaymentSessionHandlerProtocol {}
 /// Inject a mock factory in tests to verify payment flow behavior.
 @MainActor
 protocol PaymentSessionHandlerFactory {
-    /// Creates a new payment session handler.
-    /// - Parameters:
-    ///   - session: The payment session.
-    ///   - paymentUIContext: The UI context whose view controller hosts the payment.
-    ///   - apiClient: The API client used by the payment method provider.
+    /// Creates a payment session handler for an existing payment context.
+    /// - Parameter context: The context created for this payment UI flow.
     /// - Returns: A new payment session handler instance.
     func createHandler(
-        session: Session,
-        paymentUIContext: PaymentSheetUIContext,
-        apiClient: AWXAPIClient
+        context: PaymentContext
     ) -> PaymentSessionHandlerProtocol
 }
 
@@ -64,16 +59,8 @@ protocol PaymentSessionHandlerFactory {
 @MainActor
 final class DefaultPaymentSessionHandlerFactory: PaymentSessionHandlerFactory {
     func createHandler(
-        session: Session,
-        paymentUIContext: PaymentSheetUIContext,
-        apiClient: AWXAPIClient
+        context: PaymentContext
     ) -> PaymentSessionHandlerProtocol {
-        PaymentSessionHandler(
-            context: PaymentContext(
-                session: session,
-                hostViewController: paymentUIContext.viewController ?? UIViewController.topMost,
-                apiClient: apiClient
-            )
-        )
+        PaymentSessionHandler(context: context)
     }
 }

@@ -160,10 +160,14 @@ pod install
 ```
 ### 必要设置
 
-应用启动时，使用 `mode` 配置 SDK：
+在支付 `Session` 上设置 SDK 的 `mode`：
 
 ```swift
-Airwallex.setMode(.demoMode) // .demoMode, .previewMode, .stagingMode, .productionMode
+let session = Session(
+    paymentIntent: paymentIntent,
+    countryCode: "AU",
+    mode: .demoMode // .demoMode, .previewMode, .stagingMode, .productionMode
+)
 ```
 
 #### Customer ID

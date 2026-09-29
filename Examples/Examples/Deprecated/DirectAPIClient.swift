@@ -9,7 +9,7 @@
 import Airwallex
 import Foundation
 
-class DirectAPIClient: APIClient {
+class DirectAPIClient: MerchantAPIClient {
     init() {
         let client = MockAPIClient.shared()
         client.apiKey = ExamplesKeys.apiKey
@@ -82,7 +82,7 @@ class DirectAPIClient: APIClient {
         }
     }
 
-    func retrievePaymentIntent(_ intentId: String) async throws -> PaymentIntent {
+    func retrievePaymentIntent(_ intentId: String, clientSecret: String?) async throws -> PaymentIntent {
         // Make async request
         let path = "api/v1/pa/payment_intents/\(intentId)"
         let requestURL = URL(string: path, relativeTo: MockAPIClient.shared().paymentBaseURL)!
@@ -90,7 +90,7 @@ class DirectAPIClient: APIClient {
         request.httpMethod = "GET"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue("Airwallex-iOS-SDK", forHTTPHeaderField: "User-Agent")
-        if let clientSecret = AWXAPIClientConfiguration.shared().clientSecret {
+        if let clientSecret {
             request.setValue(clientSecret, forHTTPHeaderField: "client-secret")
         }
 

@@ -46,7 +46,9 @@ class PaymentSessionHandlerTests: XCTestCase {
         mockAddress.street = "123 Main St"
         mockAddress.postcode = "2000"
         
-        AWXAPIClientConfiguration.shared().clientSecret = mockClientSecret
+        let sessionConfiguration = URLSessionConfiguration.ephemeral
+        sessionConfiguration.protocolClasses = [MockURLProtocol.self]
+        mockSession.urlSessionConfiguration = sessionConfiguration
         
         mockSessionHandler = PaymentSessionHandler(
             session: mockSession,
@@ -57,19 +59,6 @@ class PaymentSessionHandlerTests: XCTestCase {
     override func tearDown() {
         MockURLProtocol.resetMockResponses()
         super.tearDown()
-    }
-
-    override class func tearDown() {
-        super.tearDown()
-        AWXAPIClientConfiguration.shared().clientSecret = nil
-    }
-
-    private func makeMockAPIClient() -> AWXAPIClient {
-        let sessionConfiguration = URLSessionConfiguration.ephemeral
-        sessionConfiguration.protocolClasses = [MockURLProtocol.self]
-        let clientConfiguration = AWXAPIClientConfiguration()
-        clientConfiguration.sessionConfiguration = sessionConfiguration
-        return AWXAPIClient(configuration: clientConfiguration)
     }
 
     func testInit() {

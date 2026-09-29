@@ -21,30 +21,6 @@ NS_ASSUME_NONNULL_BEGIN
 + (instancetype)allocWithZone:(struct _NSZone *)zone NS_UNAVAILABLE;
 
 /**
- Set base URL.
-
- @param baseURL A baseURL required.
- */
-+ (void)setDefaultBaseURL:(NSURL *)baseURL;
-
-/**
- Get base URL.
- */
-+ (NSURL *)defaultBaseURL;
-
-/**
- Set sdk mode.
-
- @param mode A mode required.
- */
-+ (void)setMode:(AirwallexSDKMode)mode;
-
-/**
- Get sdk mode. Test mode as default.
- */
-+ (AirwallexSDKMode)mode;
-
-/**
  Disable analytics.
  */
 + (void)disableAnalytics;
@@ -93,8 +69,9 @@ typedef enum : NSUInteger {
 - (AWXHTTPMethod)method;
 - (nullable NSDictionary *)parameters;
 - (nullable NSData *)postData;
-- (Class)responseClass;
+- (nullable Class)responseClass;
 - (NSDictionary *)headers;
+- (NSString *)eventName;
 
 @end
 
@@ -102,72 +79,6 @@ typedef enum : NSUInteger {
 
 + (AWXResponse *)parse:(NSData *)data;
 + (nullable AWXResponse *)parseError:(NSData *)data;
-
-@end
-
-/**
- `AWXAPIClientConfiguration` contains the base configuration the API client needs.
- */
-@interface AWXAPIClientConfiguration : NSObject<NSCopying>
-
-/**
- The base URL.
- */
-@property (nonatomic, readonly) NSURL *baseURL;
-
-/**
- The client secret for payment.
- */
-@property (nonatomic, copy, nullable) NSString *clientSecret;
-
-/**
- The account ID from client secret.
- */
-@property (nonatomic, strong, nullable, readonly) NSString *accountID;
-
-/// Optional session configuration
-@property (nonatomic, strong, nullable) NSURLSessionConfiguration *sessionConfiguration;
-
-/**
- Convenience constructor for a configuration.
-
- @return The shared configuration.
- */
-+ (instancetype)sharedConfiguration;
-
-@end
-
-typedef void (^AWXRequestHandler)(AWXResponse *_Nullable response, NSError *_Nullable error);
-
-/**
- `AWXAPIClient` is a http request client.
- */
-@interface AWXAPIClient : NSObject
-
-/**
- The configuration required.
- */
-@property (nonatomic, copy, readonly) AWXAPIClientConfiguration *configuration;
-
-/**
- Initializer.
-
- @param configuration A configuration required.
- @return The initialized http request client.
- */
-- (instancetype)initWithConfiguration:(AWXAPIClientConfiguration *)configuration;
-
-/**
- Send request.
-
- @param request A request object.
- @param handler A handler which includes response.
- */
-- (void)send:(AWXRequest *)request withCompletionHandler:(AWXRequestHandler)handler;
-
-+ (instancetype)new NS_UNAVAILABLE;
-- (instancetype)init NS_UNAVAILABLE;
-+ (instancetype)allocWithZone:(struct _NSZone *)zone NS_UNAVAILABLE;
 
 @end
 

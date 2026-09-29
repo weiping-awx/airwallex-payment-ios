@@ -6,6 +6,7 @@
 //  Copyright © 2023 Airwallex. All rights reserved.
 //
 
+#import "AWXConstants.h"
 #import <Foundation/Foundation.h>
 
 @class AWXAPIErrorResponse;
@@ -20,6 +21,11 @@ NS_SWIFT_NAME(AnalyticsLogger)
 @property (nonatomic, assign) BOOL verbose;
 
 + (instancetype)shared;
+
+/// Creates the tracker for `mode`. Recreates it when analytics is enabled and the mode changes.
+- (void)initializeTrackerForMode:(AirwallexSDKMode)mode NS_SWIFT_NAME(initializeTracker(forMode:));
+
+- (void)setAccountID:(nullable NSString *)accountID;
 
 - (void)logPageViewWithName:(NSString *)pageName;
 

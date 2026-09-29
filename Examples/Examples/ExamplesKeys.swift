@@ -102,7 +102,6 @@ struct ExamplesKeys {
         }
         set {
             ExamplesKeys.environment = newValue.environment
-            Airwallex.setMode(newValue.environment)
             ExamplesKeys.nextTriggerByType = newValue.nextTriggerByType
             ExamplesKeys.requiresName = newValue.requiresName
             ExamplesKeys.requiresEmail = newValue.requiresEmail
@@ -287,7 +286,7 @@ struct RawRepresentableStorage<T: RawRepresentable> {
     private var cacheKey: String {
         var key = prefix + name
         if byEnvironment {
-            key += "-\(Airwallex.mode().rawValue)"
+            key += "-\(ExamplesKeys.environment.rawValue)"
         }
         return key
     }
@@ -322,7 +321,7 @@ struct OptionalStorage<T> {
     private var cacheKey: String {
         var key = prefix + name
         if byEnvironment {
-            key += "-\(Airwallex.mode().rawValue)"
+            key += "-\(ExamplesKeys.environment.rawValue)"
         }
         return key
     }
@@ -357,7 +356,7 @@ struct Storage<T> {
     private var cacheKey: String {
         var key = prefix + name
         if byEnvironment {
-            key += "-\(Airwallex.mode().rawValue)"
+            key += "-\(ExamplesKeys.environment.rawValue)"
         }
         return key
     }

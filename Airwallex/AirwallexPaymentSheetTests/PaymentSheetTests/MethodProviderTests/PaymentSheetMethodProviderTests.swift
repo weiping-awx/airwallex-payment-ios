@@ -18,7 +18,6 @@ import XCTest
     var mockSuccessResponse: URLResponse!
     var mockFailureResponse: URLResponse!
     var provider: PaymentSheetMethodProvider!
-    var mockAPIClient: AWXAPIClient!
     var mockMethodTypesData: Data!
     var mockConsentsData: Data!
     var mockOneOffSession: Session!
@@ -28,12 +27,6 @@ import XCTest
     
     override func setUp() {
         super.setUp()
-        
-        let sessionConfiguration = URLSessionConfiguration.ephemeral
-        sessionConfiguration.protocolClasses = [MockURLProtocol.self]
-        let clientConfiguration = AWXAPIClientConfiguration()
-        clientConfiguration.sessionConfiguration = sessionConfiguration
-        mockAPIClient = AWXAPIClient(configuration: clientConfiguration)
         
         let mockURL = URL(string: "https://api-demo.airwallex.com/api/v1/pa/config/payment_method_types/card?flow=mobile_app&transaction_mode=oneoff")!
         mockSuccessResponse = HTTPURLResponse(
@@ -59,9 +52,11 @@ import XCTest
         mockPaymentIntent.amount = NSDecimalNumber(value: 1)
         mockPaymentIntent.currency = "AUD"
         mockOneOffSession = Session(paymentIntent: mockPaymentIntent, countryCode: "AU")
+        let sessionConfiguration = URLSessionConfiguration.ephemeral
+        sessionConfiguration.protocolClasses = [MockURLProtocol.self]
+        mockOneOffSession.urlSessionConfiguration = sessionConfiguration
         provider = PaymentSheetMethodProvider(
-            session: mockOneOffSession,
-            apiClient: mockAPIClient
+            context: PaymentContext(session: mockOneOffSession, hostViewController: nil)
         )
         updates = [PaymentMethodProviderUpdateType]()
         cancellable = provider.updatePublisher.sink { [weak self] update in
@@ -296,8 +291,7 @@ import XCTest
         mockOneOffSession.paymentMethods = [AWXApplePayKey, AWXCardKey]
 
         let testProvider = PaymentSheetMethodProvider(
-            session: mockOneOffSession,
-            apiClient: mockAPIClient,
+            context: PaymentContext(session: mockOneOffSession, hostViewController: nil),
             isApplePaySelectable: false
         )
         MockURLProtocol.mockResponseMap = [
@@ -320,8 +314,7 @@ import XCTest
         mockOneOffSession.paymentMethods = [AWXApplePayKey, AWXCardKey]
 
         let testProvider = PaymentSheetMethodProvider(
-            session: mockOneOffSession,
-            apiClient: mockAPIClient,
+            context: PaymentContext(session: mockOneOffSession, hostViewController: nil),
             isApplePaySelectable: true
         )
         MockURLProtocol.mockResponseMap = [
@@ -343,8 +336,7 @@ import XCTest
     func testIsApplePaySelectable_DefaultValue_IsFalse() {
         // The default value of isApplePaySelectable should be false
         let testProvider = PaymentSheetMethodProvider(
-            session: mockOneOffSession,
-            apiClient: mockAPIClient
+            context: PaymentContext(session: mockOneOffSession, hostViewController: nil)
         )
 
         XCTAssertFalse(testProvider.isApplePaySelectable)

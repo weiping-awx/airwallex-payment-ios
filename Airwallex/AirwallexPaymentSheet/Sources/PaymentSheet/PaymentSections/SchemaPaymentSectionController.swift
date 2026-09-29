@@ -378,9 +378,7 @@ private extension SchemaPaymentSectionController {
 
     func confirmRedirectPayment(paymentMethod: AWXPaymentMethod) {
         let handler = paymentUIContext.paymentSessionHandlerFactory.createHandler(
-            session: session,
-            paymentUIContext: paymentUIContext,
-            apiClient: methodProvider.apiClient
+            context: methodProvider.context
         )
         paymentSessionHandler = handler
         confirmPayment(method: name) {
