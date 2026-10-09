@@ -92,18 +92,6 @@ NS_ASSUME_NONNULL_BEGIN
 @end
 
 /**
- `AWXCreatePaymentMethodResponse` includes the payment method created.
- */
-@interface AWXCreatePaymentMethodResponse : AWXResponse
-
-/**
- Payment method object.
- */
-@property (nonatomic, readonly) AWXPaymentMethod *paymentMethod;
-
-@end
-
-/**
  `AWXDisablePaymentMethodResponse` includes the payment method disabled.
  */
 @interface AWXDisablePaymentConsentResponse : AWXResponse

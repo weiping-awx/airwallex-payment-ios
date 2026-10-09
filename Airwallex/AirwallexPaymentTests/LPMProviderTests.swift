@@ -150,53 +150,25 @@ class LPMProviderTests: XCTestCase {
         XCTAssertNotNil(result.error)
     }
 
-    // MARK: - Recurring create-then-verify
+    // MARK: - Recurring confirm
 
-    func testRecurringCreateThenVerify() async {
+    func testRecurringConfirmSendsMerchantConsentOptions() async {
         mockSession = Session(
             paymentIntent: mockPaymentIntent,
             countryCode: "US",
-            paymentConsentOptions: PaymentConsentOptions(
-                nextTriggeredBy: .customerType,
-                merchantTriggerReason: .unscheduled
-            ),
+            paymentConsentOptions: PaymentConsentOptions(nextTriggeredBy: .customerType),
             returnURL: "https://example.com/return"
         )
         let provider = makeProvider()
-        apiClient.createPaymentConsent.handler = { _ in
-            AWXCreatePaymentConsentResponse.parse(self.jsonData(["id": "cst_123", "customer_id": "customer_123", "status": "PENDING"])) as! AWXCreatePaymentConsentResponse
-        }
-        apiClient.verifyPaymentConsent.handler = { _ in
-            AWXVerifyPaymentConsentResponse.parse(self.jsonData(["id": "cst_123", "status": "VERIFIED", "initial_payment_intent_id": "int_verify"])) as! AWXVerifyPaymentConsentResponse
-        }
+        apiClient.confirmPaymentIntent.handler = { _ in AWXConfirmPaymentIntentResponse() }
 
         let result = await provider.confirmPaymentIntent(with: "paypal", additionalInfo: nil)
 
-        guard case .success(let consentId) = result else {
-            XCTFail("Expected success, got \(result)")
-            return
-        }
-        XCTAssertEqual(consentId, "cst_123")
-        XCTAssertEqual(initialPaymentIntentId(of: provider.session), "int_verify")
-        XCTAssertEqual(apiClient.verifyPaymentConsent.requests.last?.path(), "/api/v1/pa/payment_consents/cst_123/verify")
-    }
-
-    func testRecurringCreateFailureDoesNotVerify() async {
-        mockSession = Session(
-            paymentIntent: mockPaymentIntent,
-            countryCode: "US",
-            paymentConsentOptions: PaymentConsentOptions(nextTriggeredBy: .merchantType),
-            returnURL: "https://example.com/return"
-        )
-        let provider = makeProvider()
-
-        let result = await provider.confirmPaymentIntent(with: "paypal", additionalInfo: nil)
-
-        XCTAssertEqual(result.status, .failure)
-        XCTAssertNotNil(result.error)
-        XCTAssertNil(result.paymentConsentId)
-        XCTAssertEqual(apiClient.createPaymentConsent.requests.last?.path(), "/api/v1/pa/payment_consents/create")
-        XCTAssertTrue(apiClient.verifyPaymentConsent.requests.isEmpty)
+        XCTAssertEqual(result.status, .success)
+        let request = apiClient.confirmPaymentIntent.requests.last
+        XCTAssertEqual(request?.path(), "/api/v1/pa/payment_intents/test_intent_id/confirm")
+        XCTAssertEqual(request?.consentOptions?["next_triggered_by"] as? String, "merchant")
+        XCTAssertNil(request?.consentOptions?["merchant_trigger_reason"])
     }
 
     // MARK: - Helpers
@@ -205,13 +177,5 @@ class LPMProviderTests: XCTestCase {
         LPMProvider(
             context: PaymentContext(session: mockSession, hostViewController: nil, apiClient: apiClient)
         )
-    }
-
-    private func initialPaymentIntentId(of session: Session) -> String? {
-        Mirror(reflecting: session).children.first { $0.label == "initialPaymentIntentId" }?.value as? String
-    }
-
-    private func jsonData(_ object: [String: Any]) -> Data {
-        try! JSONSerialization.data(withJSONObject: object)
     }
 }

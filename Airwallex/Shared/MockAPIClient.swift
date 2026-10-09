@@ -35,8 +35,6 @@ package final class MockAPIClient: APIClientProtocol {
 
     let confirmPaymentIntent = MockRequestHandler<AWXConfirmPaymentIntentRequest, AWXConfirmPaymentIntentResponse>(name: "confirmPaymentIntent")
     let retrievePaymentIntent = MockRequestHandler<AWXRetrievePaymentIntentRequest, AWXGetPaymentIntentResponse>(name: "retrievePaymentIntent")
-    let createPaymentConsent = MockRequestHandler<AWXCreatePaymentConsentRequest, AWXCreatePaymentConsentResponse>(name: "createPaymentConsent")
-    let verifyPaymentConsent = MockRequestHandler<AWXVerifyPaymentConsentRequest, AWXVerifyPaymentConsentResponse>(name: "verifyPaymentConsent")
     let getPaymentMethodTypes = MockRequestHandler<AWXGetPaymentMethodTypesRequest, AWXGetPaymentMethodTypesResponse>(name: "getPaymentMethodTypes")
     let getPaymentMethodSchema = MockRequestHandler<AWXGetPaymentMethodTypeRequest, AWXGetPaymentMethodTypeResponse>(name: "getPaymentMethodSchema")
     let getPaymentConsents = MockRequestHandler<AWXGetPaymentConsentsRequest, AWXGetPaymentConsentsResponse>(name: "getPaymentConsents")
@@ -49,14 +47,6 @@ package final class MockAPIClient: APIClientProtocol {
 
     package func retrievePaymentIntent(_ request: AWXRetrievePaymentIntentRequest) async throws -> AWXGetPaymentIntentResponse {
         try await retrievePaymentIntent.call(request)
-    }
-
-    package func createPaymentConsent(_ request: AWXCreatePaymentConsentRequest) async throws -> AWXCreatePaymentConsentResponse {
-        try await createPaymentConsent.call(request)
-    }
-
-    package func verifyPaymentConsent(_ request: AWXVerifyPaymentConsentRequest) async throws -> AWXVerifyPaymentConsentResponse {
-        try await verifyPaymentConsent.call(request)
     }
 
     package func getPaymentMethodTypes(_ request: AWXGetPaymentMethodTypesRequest) async throws -> AWXGetPaymentMethodTypesResponse {

@@ -190,6 +190,62 @@ class PaymentProviderTests: XCTestCase {
         XCTAssertEqual(request.consentOptions?["merchant_trigger_reason"] as? String, "installments")
     }
 
+    func testCreateConfirmIntentRequestForLPMForcesMerchantTrigger() async throws {
+        let provider = PaymentProviderStub(
+            context: PaymentContext(session: mockSession, hostViewController: nil)
+        )
+
+        let method = AWXPaymentMethod()
+        method.type = "paypal"
+
+        let request = try await provider.createConfirmIntentRequest(
+            method: method,
+            consent: nil,
+            consentOptions: PaymentConsentOptions(nextTriggeredBy: .customerType)
+        )
+
+        XCTAssertEqual(request.consentOptions?["next_triggered_by"] as? String, "merchant")
+        XCTAssertNil(request.consentOptions?["merchant_trigger_reason"])
+    }
+
+    func testCreateConfirmIntentRequestForLPMPreservesMerchantTriggerReason() async throws {
+        let provider = PaymentProviderStub(
+            context: PaymentContext(session: mockSession, hostViewController: nil)
+        )
+
+        let method = AWXPaymentMethod()
+        method.type = "paypal"
+
+        let request = try await provider.createConfirmIntentRequest(
+            method: method,
+            consent: nil,
+            consentOptions: PaymentConsentOptions(
+                nextTriggeredBy: .merchantType,
+                merchantTriggerReason: .scheduled
+            )
+        )
+
+        XCTAssertEqual(request.consentOptions?["next_triggered_by"] as? String, "merchant")
+        XCTAssertEqual(request.consentOptions?["merchant_trigger_reason"] as? String, "scheduled")
+    }
+
+    func testCreateConfirmIntentRequestForApplePayKeepsCustomerTrigger() async throws {
+        let provider = PaymentProviderStub(
+            context: PaymentContext(session: mockSession, hostViewController: nil)
+        )
+
+        let method = AWXPaymentMethod()
+        method.type = AWXApplePayKey
+
+        let request = try await provider.createConfirmIntentRequest(
+            method: method,
+            consent: nil,
+            consentOptions: PaymentConsentOptions(nextTriggeredBy: .customerType)
+        )
+
+        XCTAssertEqual(request.consentOptions?["next_triggered_by"] as? String, "customer")
+    }
+
     func testCreateConfirmIntentRequestForLPMUsesSessionReturnURL() async throws {
         let provider = PaymentProviderStub(
             context: PaymentContext(session: mockSession, hostViewController: nil)

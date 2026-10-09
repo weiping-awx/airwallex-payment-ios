@@ -80,10 +80,6 @@ extension AWXGetPaymentIntentResponse: PaymentResultResponse {
     package var consentId: String? { paymentConsentId.nilIfEmpty }
 }
 
-extension AWXVerifyPaymentConsentResponse: PaymentResultResponse {
-    package var consentId: String? { id.nilIfEmpty }
-}
-
 private extension Optional where Wrapped == String {
     var nilIfEmpty: String? {
         guard let self, !self.isEmpty else { return nil }

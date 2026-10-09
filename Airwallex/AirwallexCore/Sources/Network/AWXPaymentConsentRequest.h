@@ -9,62 +9,7 @@
 #import "AWXAPIClient.h"
 #import "AWXConstants.h"
 
-@class AWXPaymentMethod;
-@class AWXDevice;
-@class AWXPaymentConsent;
-
 NS_ASSUME_NONNULL_BEGIN
-
-/**
- `AWXCreatePaymentConsentRequest` includes the request of creating payment consent.
- */
-@interface AWXCreatePaymentConsentRequest : AWXRequest
-
-/**
- Customer ID.
- */
-@property (nonatomic, copy, nullable) NSString *customerId;
-
-/**
- Next trigger By type.
- */
-@property (nonatomic, assign) AirwallexNextTriggerByType nextTriggerByType;
-
-/**
- Merchant trigger reason
- */
-@property (nonatomic, assign) AirwallexMerchantTriggerReason merchantTriggerReason;
-
-@end
-
-/**
- `AWXVerifyPaymentConsentRequest` includes the request of verifying payment consent.
- */
-@interface AWXVerifyPaymentConsentRequest : AWXRequest
-
-/**
- A currency code.
- */
-@property (nonatomic, copy) NSString *currency;
-
-/**
- Return url.
- */
-@property (nonatomic, copy, nullable) NSString *returnURL;
-/**
- Payment method object. Serialized as top-level `payment_method`.
- */
-@property (nonatomic, strong, nullable) AWXPaymentMethod *paymentMethod;
-/**
- Payment consent object.
- */
-@property (nonatomic, strong, nullable) AWXPaymentConsent *consent;
-/**
- Device object.
- */
-@property (nonatomic, strong, nullable) AWXDevice *device;
-
-@end
 
 /**
  `AWXGetPaymentConsentsRequest` includes the request of payment consents.

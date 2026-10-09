@@ -50,7 +50,6 @@
         parameters[@"return_url"] = self.returnURL;
     }
 
-    parameters[@"save_payment_method"] = @(self.savePaymentMethod);
     if (self.device) {
         parameters[@"device_data"] = [self.device encodeToJSON];
     }

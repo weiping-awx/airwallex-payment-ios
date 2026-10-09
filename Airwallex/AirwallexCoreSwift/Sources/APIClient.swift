@@ -98,8 +98,6 @@ public protocol APICredentialProviding: AWXRequest {
 package protocol APIClientProtocol: AnyObject {
     func confirmPaymentIntent(_ request: AWXConfirmPaymentIntentRequest) async throws -> AWXConfirmPaymentIntentResponse
     func retrievePaymentIntent(_ request: AWXRetrievePaymentIntentRequest) async throws -> AWXGetPaymentIntentResponse
-    func createPaymentConsent(_ request: AWXCreatePaymentConsentRequest) async throws -> AWXCreatePaymentConsentResponse
-    func verifyPaymentConsent(_ request: AWXVerifyPaymentConsentRequest) async throws -> AWXVerifyPaymentConsentResponse
     func getPaymentMethodTypes(_ request: AWXGetPaymentMethodTypesRequest) async throws -> AWXGetPaymentMethodTypesResponse
     func getPaymentMethodSchema(_ request: AWXGetPaymentMethodTypeRequest) async throws -> AWXGetPaymentMethodTypeResponse
     func getPaymentConsents(_ request: AWXGetPaymentConsentsRequest) async throws -> AWXGetPaymentConsentsResponse
@@ -340,14 +338,6 @@ extension APIClient: APIClientProtocol {
 
     package func retrievePaymentIntent(_ request: AWXRetrievePaymentIntentRequest) async throws -> AWXGetPaymentIntentResponse {
         try await send(request, as: AWXGetPaymentIntentResponse.self)
-    }
-
-    package func createPaymentConsent(_ request: AWXCreatePaymentConsentRequest) async throws -> AWXCreatePaymentConsentResponse {
-        try await send(request, as: AWXCreatePaymentConsentResponse.self)
-    }
-
-    package func verifyPaymentConsent(_ request: AWXVerifyPaymentConsentRequest) async throws -> AWXVerifyPaymentConsentResponse {
-        try await send(request, as: AWXVerifyPaymentConsentResponse.self)
     }
 
     package func getPaymentMethodTypes(_ request: AWXGetPaymentMethodTypesRequest) async throws -> AWXGetPaymentMethodTypesResponse {

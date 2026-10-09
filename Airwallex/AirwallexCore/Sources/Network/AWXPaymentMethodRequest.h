@@ -155,18 +155,6 @@ NS_ASSUME_NONNULL_BEGIN
 @end
 
 /**
- `AWXCreatePaymentMethodRequest` includes all of the parameters needed to create a payment method.
- */
-@interface AWXCreatePaymentMethodRequest : AWXRequest
-
-/**
- Payment method object.
- */
-@property (nonatomic, strong) AWXPaymentMethod *paymentMethod;
-
-@end
-
-/**
  `AWXDisablePaymentMethodRequest` disable a payment method.
  */
 @interface AWXDisablePaymentConsentRequest : AWXRequest

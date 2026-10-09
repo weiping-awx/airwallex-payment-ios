@@ -9,46 +9,9 @@
 #import "AWXAPIClient.h"
 #import "AWXPage.h"
 
-@class AWXPaymentConsent, AWXConfirmPaymentNextAction, AWXPaymentMethod;
+@class AWXPaymentConsent;
 
 NS_ASSUME_NONNULL_BEGIN
-
-/**
- `AWXCreatePaymentConsentResponse` includes the response of payment consent.
- */
-@interface AWXCreatePaymentConsentResponse : AWXResponse
-
-/**
- Payment consent object.
- */
-@property (nonatomic, readonly) AWXPaymentConsent *consent;
-
-@end
-
-/**
- `AWXVerifyPaymentConsentResponse` includes the response of payment consent.
- */
-@interface AWXVerifyPaymentConsentResponse : AWXResponse
-
-/// Unique identifier of this Payment Consent.
-@property (nonatomic, readonly) NSString *Id;
-
-/**
- Payment status.
- */
-@property (nonatomic, readonly) NSString *status;
-
-/**
- Payment intent id.
- */
-@property (nonatomic, readonly) NSString *initialPaymentIntentId;
-
-/**
- Next action.
- */
-@property (nonatomic, readonly, nullable) AWXConfirmPaymentNextAction *nextAction;
-
-@end
 
 @interface AWXGetPaymentConsentsResponse : AWXResponse<AWXPage>
 

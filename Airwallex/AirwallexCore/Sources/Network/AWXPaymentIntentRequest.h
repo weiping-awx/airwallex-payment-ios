@@ -36,11 +36,6 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, copy, nullable) NSString *customerId;
 
 /**
- Save payment method.
- */
-@property (nonatomic) BOOL savePaymentMethod __deprecated_msg("Not used anymore");
-
-/**
  Payment method object.
  */
 @property (nonatomic, strong, nullable) AWXPaymentMethod *paymentMethod;

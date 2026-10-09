@@ -122,24 +122,6 @@
 
 @end
 
-@interface AWXCreatePaymentMethodResponse ()
-
-@property (nonatomic, strong, readwrite) AWXPaymentMethod *paymentMethod;
-
-@end
-
-@implementation AWXCreatePaymentMethodResponse
-
-+ (AWXResponse *)parse:(NSData *)data {
-    NSError *error = nil;
-    id responseObject = [NSJSONSerialization JSONObjectWithData:data options:NSJSONReadingMutableContainers error:&error];
-    AWXCreatePaymentMethodResponse *response = [AWXCreatePaymentMethodResponse new];
-    response.paymentMethod = [AWXPaymentMethod decodeFromJSON:responseObject];
-    return response;
-}
-
-@end
-
 @interface AWXDisablePaymentConsentResponse ()
 
 @property (nonatomic, strong, readwrite) AWXPaymentConsent *paymentConsent;

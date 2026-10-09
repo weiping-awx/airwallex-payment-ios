@@ -7,8 +7,6 @@
 //
 
 #import "AWXCodable.h"
-#import "AWXPaymentConsent.h"
-#import "AWXPaymentMethod.h"
 #import <Foundation/Foundation.h>
 
 NS_ASSUME_NONNULL_BEGIN
@@ -52,16 +50,6 @@ NS_ASSUME_NONNULL_BEGIN
  The customer who is paying for this payment intent.
  */
 @property (nonatomic, copy, nullable) NSString *customerId;
-
-/**
- Payment methods.
- */
-@property (nonatomic, strong) NSArray<AWXPaymentMethod *> *paymentMethods __deprecated_msg("mark as deprecated in api changelog 2021-08-06");
-
-/**
- Payment consents .
- */
-@property (nonatomic, strong) NSArray<AWXPaymentConsent *> *paymentConsents __deprecated_msg("mark as deprecated in api changelog 2021-08-06");
 
 @end
 

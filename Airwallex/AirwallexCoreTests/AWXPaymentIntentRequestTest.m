@@ -71,7 +71,6 @@
 
     // Verify other parameters
     XCTAssertEqualObjects(parameters[@"request_id"], @"req_abcdef");
-    XCTAssertEqualObjects(parameters[@"save_payment_method"], @(NO)); // Default is NO
 }
 
 - (void)testConfirmRequestWithPaymentConsent {

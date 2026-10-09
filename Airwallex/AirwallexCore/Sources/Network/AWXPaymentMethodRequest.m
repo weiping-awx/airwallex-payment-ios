@@ -186,29 +186,6 @@
 
 @end
 
-@implementation AWXCreatePaymentMethodRequest
-
-- (NSString *)path {
-    return @"/api/v1/pa/payment_methods/create";
-}
-
-- (AWXHTTPMethod)method {
-    return AWXHTTPMethodPOST;
-}
-
-- (nullable NSDictionary *)parameters {
-    NSMutableDictionary *parameters = [NSMutableDictionary dictionary];
-    parameters[@"request_id"] = self.requestId;
-    [parameters addEntriesFromDictionary:self.paymentMethod.encodeToJSON];
-    return parameters;
-}
-
-- (Class)responseClass {
-    return AWXCreatePaymentMethodResponse.class;
-}
-
-@end
-
 @implementation AWXDisablePaymentConsentRequest
 
 - (NSString *)path {
