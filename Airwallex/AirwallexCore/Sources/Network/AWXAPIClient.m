@@ -10,38 +10,6 @@
 #import "AWXAPIResponse.h"
 #import "AWXUtils.h"
 
-@implementation Airwallex
-
-static BOOL _analyticsEnabled = YES;
-
-static BOOL _localLogFileEnabled = NO;
-
-+ (void)disableAnalytics {
-    _analyticsEnabled = NO;
-}
-
-+ (void)enableAnalytics {
-    _analyticsEnabled = YES;
-}
-
-+ (BOOL)analyticsEnabled {
-    return _analyticsEnabled;
-}
-
-+ (void)enableLocalLogFile {
-    _localLogFileEnabled = YES;
-}
-
-+ (void)disableLocalLogFile {
-    _localLogFileEnabled = NO;
-}
-
-+ (BOOL)isLocalLogFileEnabled {
-    return _localLogFileEnabled;
-}
-
-@end
-
 @implementation AWXRequest
 
 - (NSString *)requestId {

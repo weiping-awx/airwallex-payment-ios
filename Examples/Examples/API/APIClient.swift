@@ -43,7 +43,7 @@ extension MerchantAPIClient {
     }
 }
 
-extension Airwallex {
+enum Airwallex {
     static var apiClient: MerchantAPIClient {
         switch ExamplesKeys.environment {
         case .demoMode, .stagingMode, .previewMode:

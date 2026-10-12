@@ -12,47 +12,6 @@
 NS_ASSUME_NONNULL_BEGIN
 
 /**
- `Airwallex` contains the base configuration the SDK needs.
- */
-@interface Airwallex : NSObject
-
-+ (instancetype)new NS_UNAVAILABLE;
-- (instancetype)init NS_UNAVAILABLE;
-+ (instancetype)allocWithZone:(struct _NSZone *)zone NS_UNAVAILABLE;
-
-/**
- Disable analytics.
- */
-+ (void)disableAnalytics;
-
-/**
- enable analytics.
- */
-+ (void)enableAnalytics;
-
-/**
- Get whether analytics is enabled, by default it's turned on.
- */
-+ (BOOL)analyticsEnabled;
-
-/**
- Enable local log file.
- */
-+ (void)enableLocalLogFile;
-
-/**
- Disable local log file.
- */
-+ (void)disableLocalLogFile;
-
-/**
- Get whether local Log file is enabled, by default it's turned off.
- */
-+ (BOOL)isLocalLogFileEnabled;
-
-@end
-
-/**
  Http request
  */
 typedef enum : NSUInteger {

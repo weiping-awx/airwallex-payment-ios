@@ -5,16 +5,13 @@
 //  Copyright © 2026 Airwallex. All rights reserved.
 //
 
-#if canImport(AirwallexCore)
-import AirwallexCore
-#endif
 import Foundation
 import os
 
 /// Console and local-file diagnostics for the SDK.
 ///
-/// `Airwallex.disableAnalytics()` skips every level before either destination.
-/// The local file is written only when `Airwallex.enableLocalLogFile()` is on.
+/// `PaymentContext.isAnalyticsEnabled` skips every level before either destination.
+/// The local file is written only when `PaymentContext.isLocalLogFileEnabled` is on.
 package enum SDKLogger {
     static let logDateKey = "AirwallexSDK_last_log_date"
     static let logRetention: TimeInterval = 60 * 60 * 24 * 7
@@ -64,10 +61,10 @@ package enum SDKLogger {
         function: String,
         line: Int
     ) {
-        guard Airwallex.analyticsEnabled() else { return }
+        guard PaymentContext.isAnalyticsEnabled else { return }
         let text = formattedMessage(message, file: file, function: function, line: line)
         writeToConsole(level, text)
-        guard Airwallex.isLocalLogFileEnabled() else { return }
+        guard PaymentContext.isLocalLogFileEnabled else { return }
         fileQueue.sync {
             writeToFile(text)
         }

@@ -13,6 +13,7 @@ This is a **source-breaking** change. Public payment APIs now take a concrete `S
 ### Logging
 
 - Removed: the public `NSObject` `log:` / `logMesage:` category. SDK modules use `SDKLogger`.
+- Removed: `Airwallex` analytics and local-log methods. Use `PaymentContext.isAnalyticsEnabled` and `PaymentContext.isLocalLogFileEnabled`.
 
 ### Providers
 

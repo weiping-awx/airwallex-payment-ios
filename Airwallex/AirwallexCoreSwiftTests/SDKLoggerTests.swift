@@ -5,18 +5,32 @@
 //  Copyright © 2026 Airwallex. All rights reserved.
 //
 
-import AirwallexCore
 @testable import AirwallexCoreSwift
 import Foundation
 import Testing
 
+/// Holds the process-wide logging flags for one test so the two suites cannot toggle them at the same time.
+final class LoggingTestIsolation {
+    private static let semaphore = DispatchSemaphore(value: 1)
+
+    init() {
+        Self.semaphore.wait()
+    }
+
+    deinit {
+        Self.semaphore.signal()
+    }
+}
+
 @Suite(.serialized)
 struct SDKLoggerTests {
+    private let isolation = LoggingTestIsolation()
     private let directory: URL
 
     init() throws {
-        Airwallex.enableAnalytics()
-        Airwallex.disableLocalLogFile()
+        _ = isolation
+        PaymentContext.isAnalyticsEnabled = true
+        PaymentContext.isLocalLogFileEnabled = false
         let directory = FileManager.default.temporaryDirectory
             .appendingPathComponent("SDKLoggerTests-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
@@ -27,11 +41,11 @@ struct SDKLoggerTests {
 
     @Test func skipsFileWhenAnalyticsIsDisabled() throws {
         defer {
-            Airwallex.enableAnalytics()
-            Airwallex.disableLocalLogFile()
+            PaymentContext.isAnalyticsEnabled = true
+            PaymentContext.isLocalLogFileEnabled = false
         }
-        Airwallex.disableAnalytics()
-        Airwallex.enableLocalLogFile()
+        PaymentContext.isAnalyticsEnabled = false
+        PaymentContext.isLocalLogFileEnabled = true
         let file = logFile()
         try Data("existing\n".utf8).write(to: file)
 
@@ -60,8 +74,8 @@ struct SDKLoggerTests {
     }
 
     @Test func appendsEntriesWhenLocalLogFileIsEnabled() throws {
-        defer { Airwallex.disableLocalLogFile() }
-        Airwallex.enableLocalLogFile()
+        defer { PaymentContext.isLocalLogFileEnabled = false }
+        PaymentContext.isLocalLogFileEnabled = true
         let file = logFile()
         try Data("old\n".utf8).write(to: file)
         UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: SDKLogger.logDateKey)
@@ -77,8 +91,8 @@ struct SDKLoggerTests {
     }
 
     @Test func replacesTheFileAfterTheRetentionWindow() throws {
-        defer { Airwallex.disableLocalLogFile() }
-        Airwallex.enableLocalLogFile()
+        defer { PaymentContext.isLocalLogFileEnabled = false }
+        PaymentContext.isLocalLogFileEnabled = true
         let file = logFile()
         try Data("old\n".utf8).write(to: file)
         let stale = Date().addingTimeInterval(-(SDKLogger.logRetention + 1))
@@ -91,14 +105,15 @@ struct SDKLoggerTests {
         #expect(contents.contains("\nfresh\n"))
     }
 
-    @Test func skipsAnEmptyMessage() {
-        defer { Airwallex.disableLocalLogFile() }
-        Airwallex.enableLocalLogFile()
+    @Test func logsTheCallSiteWhenTheMessageIsEmpty() throws {
+        defer { PaymentContext.isLocalLogFileEnabled = false }
+        PaymentContext.isLocalLogFileEnabled = true
         SDKLogger.debug()
         SDKLogger.debug("")
         SDKLogger.info("")
         SDKLogger.error("")
-        #expect(!FileManager.default.fileExists(atPath: logFile().path))
+        let contents = try String(contentsOf: logFile(), encoding: .utf8)
+        #expect(contents.contains("called"))
     }
 
     @Test func skipsTheFileWhenLocalLoggingIsOff() {

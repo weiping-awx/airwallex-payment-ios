@@ -53,7 +53,7 @@ package final class AnalyticsLogger {
     package func initializeTracker(forMode mode: AirwallexSDKMode) {
         let modeChanged = sdkMode != mode
         sdkMode = mode
-        guard Airwallex.analyticsEnabled() else { return }
+        guard PaymentContext.isAnalyticsEnabled else { return }
         if tracker != nil, !modeChanged { return }
         let existingData = tracker?.extraCommonData
         let created = makeTracker(mode)

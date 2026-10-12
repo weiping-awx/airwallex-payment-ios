@@ -11,7 +11,13 @@ import AirwallexCore
 #endif
 import UIKit
 
-package struct PaymentContext {
+public struct PaymentContext {
+    /// Analytics collection. Defaults to `true`. Turning this off also skips console and file logs.
+    public static var isAnalyticsEnabled = true
+
+    /// Writes SDK logs to Documents/AirwallexSDK.log. Defaults to `false`.
+    public static var isLocalLogFileEnabled = false
+
     package let session: Session
     package let hostViewController: UIViewController?
     package let apiClient: any APIClientProtocol

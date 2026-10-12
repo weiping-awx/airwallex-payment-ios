@@ -12,11 +12,13 @@ import Testing
 
 @Suite(.serialized)
 struct AnalyticsLoggerTests {
+    private let isolation = LoggingTestIsolation()
     private let tracker: FakeTracker
     private let logger: AnalyticsLogger
 
     init() {
-        Airwallex.enableAnalytics()
+        _ = isolation
+        PaymentContext.isAnalyticsEnabled = true
         let tracker = FakeTracker()
         let logger = AnalyticsLogger()
         logger.recordsWhileTesting = true
@@ -55,8 +57,8 @@ struct AnalyticsLoggerTests {
     }
 
     @Test func initializeDoesNothingWhenAnalyticsIsDisabled() {
-        Airwallex.disableAnalytics()
-        defer { Airwallex.enableAnalytics() }
+        PaymentContext.isAnalyticsEnabled = false
+        defer { PaymentContext.isAnalyticsEnabled = true }
 
         var created = false
         logger.makeTracker = { _ in
