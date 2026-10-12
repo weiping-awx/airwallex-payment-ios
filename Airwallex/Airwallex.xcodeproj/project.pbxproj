@@ -56,7 +56,6 @@
 		5775CF2A26E5DF4F00C6AFE3 /* AWXPlaceDetails.h in Headers */ = {isa = PBXBuildFile; fileRef = 5775CEDA26E5DF4E00C6AFE3 /* AWXPlaceDetails.h */; settings = {ATTRIBUTES = (Public, ); }; };
 		5775CF2D26E5DF4F00C6AFE3 /* AWXUtils.m in Sources */ = {isa = PBXBuildFile; fileRef = 5775CEDD26E5DF4E00C6AFE3 /* AWXUtils.m */; };
 		5775CF2E26E5DF4F00C6AFE3 /* AirwallexCore.h in Headers */ = {isa = PBXBuildFile; fileRef = 5775CEDE26E5DF4E00C6AFE3 /* AirwallexCore.h */; settings = {ATTRIBUTES = (Public, ); }; };
-		5775CF2F26E5DF4F00C6AFE3 /* AWXSession.h in Headers */ = {isa = PBXBuildFile; fileRef = 5775CEDF26E5DF4E00C6AFE3 /* AWXSession.h */; settings = {ATTRIBUTES = (Public, ); }; };
 		5775CF3226E5DF4F00C6AFE3 /* AWXPaymentIntentRequest.m in Sources */ = {isa = PBXBuildFile; fileRef = 5775CEE226E5DF4E00C6AFE3 /* AWXPaymentIntentRequest.m */; };
 		5775CF3326E5DF4F00C6AFE3 /* AWXPaymentMethodRequest.h in Headers */ = {isa = PBXBuildFile; fileRef = 5775CEE326E5DF4E00C6AFE3 /* AWXPaymentMethodRequest.h */; settings = {ATTRIBUTES = (Public, ); }; };
 		5775CF3426E5DF4F00C6AFE3 /* AWXCard.m in Sources */ = {isa = PBXBuildFile; fileRef = 5775CEE426E5DF4E00C6AFE3 /* AWXCard.m */; };
@@ -165,7 +164,6 @@
 		D85042D12DA7A46D0074BA7F /* AWXPaymentIntent.h in Sources */ = {isa = PBXBuildFile; fileRef = 5775CEC226E5DF4D00C6AFE3 /* AWXPaymentIntent.h */; };
 		D85042D22DA7A46D0074BA7F /* AWXPaymentMethod.h in Sources */ = {isa = PBXBuildFile; fileRef = 5775CF0926E5DF4F00C6AFE3 /* AWXPaymentMethod.h */; };
 		D85042D32DA7A46D0074BA7F /* AWXPlaceDetails.h in Sources */ = {isa = PBXBuildFile; fileRef = 5775CEDA26E5DF4E00C6AFE3 /* AWXPlaceDetails.h */; };
-		D85042D42DA7A46D0074BA7F /* AWXSession.h in Sources */ = {isa = PBXBuildFile; fileRef = 5775CEDF26E5DF4E00C6AFE3 /* AWXSession.h */; };
 		D85042D82DA7A46D0074BA7F /* AWXUtils.h in Sources */ = {isa = PBXBuildFile; fileRef = 5775CECC26E5DF4D00C6AFE3 /* AWXUtils.h */; };
 		D85042DD2DA7A46D0074BA7F /* NSObject+Logging.h in Sources */ = {isa = PBXBuildFile; fileRef = C844DC7B2C3CE37F0099614C /* NSObject+Logging.h */; };
 		D86309D02F56E81800052460 /* BankListViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = D86309CF2F56E81800052460 /* BankListViewController.swift */; };
@@ -505,7 +503,6 @@
 		5775CEDA26E5DF4E00C6AFE3 /* AWXPlaceDetails.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = AWXPlaceDetails.h; sourceTree = "<group>"; };
 		5775CEDD26E5DF4E00C6AFE3 /* AWXUtils.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = AWXUtils.m; sourceTree = "<group>"; };
 		5775CEDE26E5DF4E00C6AFE3 /* AirwallexCore.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = AirwallexCore.h; sourceTree = "<group>"; };
-		5775CEDF26E5DF4E00C6AFE3 /* AWXSession.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = AWXSession.h; sourceTree = "<group>"; };
 		5775CEE226E5DF4E00C6AFE3 /* AWXPaymentIntentRequest.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = AWXPaymentIntentRequest.m; sourceTree = "<group>"; };
 		5775CEE326E5DF4E00C6AFE3 /* AWXPaymentMethodRequest.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = AWXPaymentMethodRequest.h; sourceTree = "<group>"; };
 		5775CEE426E5DF4E00C6AFE3 /* AWXCard.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = AWXCard.m; sourceTree = "<group>"; };
@@ -1220,7 +1217,6 @@
 				5775CEF026E5DF4E00C6AFE3 /* AWXPaymentMethod.m */,
 				5775CEDA26E5DF4E00C6AFE3 /* AWXPlaceDetails.h */,
 				5775CEC826E5DF4D00C6AFE3 /* AWXPlaceDetails.m */,
-				5775CEDF26E5DF4E00C6AFE3 /* AWXSession.h */,
 				18B9DE1D2B2847210011213F /* AWXPage.h */,
 			);
 			path = Model;
@@ -1587,7 +1583,6 @@
 				C844DC7E2C3CE37F0099614C /* NSObject+Logging.h in Headers */,
 				5775CF1226E5DF4F00C6AFE3 /* AWXPaymentIntent.h in Headers */,
 				5775CF2A26E5DF4F00C6AFE3 /* AWXPlaceDetails.h in Headers */,
-				5775CF2F26E5DF4F00C6AFE3 /* AWXSession.h in Headers */,
 				5775CF4A26E5DF5000C6AFE3 /* AWXCodable.h in Headers */,
 				5775CF1C26E5DF4F00C6AFE3 /* AWXUtils.h in Headers */,
 				5775CF1626E5DF4F00C6AFE3 /* AWXPaymentIntentResponse.h in Headers */,
@@ -2105,7 +2100,6 @@
 				D85042D12DA7A46D0074BA7F /* AWXPaymentIntent.h in Sources */,
 				D85042D22DA7A46D0074BA7F /* AWXPaymentMethod.h in Sources */,
 				D85042D32DA7A46D0074BA7F /* AWXPlaceDetails.h in Sources */,
-				D85042D42DA7A46D0074BA7F /* AWXSession.h in Sources */,
 				D85042D82DA7A46D0074BA7F /* AWXUtils.h in Sources */,
 				D85042DD2DA7A46D0074BA7F /* NSObject+Logging.h in Sources */,
 				5775CF3E26E5DF5000C6AFE3 /* AWXPaymentConsent.m in Sources */,

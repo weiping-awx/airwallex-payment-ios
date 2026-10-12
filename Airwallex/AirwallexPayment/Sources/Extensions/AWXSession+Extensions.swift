@@ -29,7 +29,7 @@ package func resolvePaymentLanguage(_ lang: String?) -> AWXPaymentLanguage {
     return localization.flatMap(AWXPaymentLanguage.init(rawValue:)) ?? .english
 }
 
-package extension AWXSession {
+package extension Session {
     /// Resolves the raw preference without changing `lang`.
     var resolvedPaymentLanguage: AWXPaymentLanguage {
         resolvePaymentLanguage(lang)

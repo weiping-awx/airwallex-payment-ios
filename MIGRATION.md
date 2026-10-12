@@ -6,7 +6,7 @@ This is a **source-breaking** change. Public payment APIs now take a concrete `S
 ### Session
 
 - Construct `Session` and pass it into `AWXUIContext`, `AWXPaymentElement`, and `PaymentSessionHandler`.
-- `AWXSession` is now an Objective-C protocol used internally. Merchants should not conform to it.
+- Removed: `AWXSession`. Use `Session`.
 - Removed: `AWXOneOffSession`, `AWXRecurringSession`, `AWXRecurringWithIntentSession`.
 - Recurring payments use `PaymentConsentOptions` on `Session` (amount `0` creates a consent only; amount `> 0` confirms the intent as well).
 

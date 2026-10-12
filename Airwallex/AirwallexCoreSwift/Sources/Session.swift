@@ -17,8 +17,8 @@ import Foundation
 /// abstracting away the complexity of different payment scenarios. It handles both
 /// standard payment intents and recurring payment configurations through a consistent API.
 ///
-/// - SeeAlso: `AWXSession`, `PaymentConsentOptions`
-@objc public final class Session: NSObject, AWXSession {
+/// - SeeAlso: `PaymentConsentOptions`
+@objc public final class Session: NSObject {
 
     /// The payment intent to handle.
     @objc public private(set) var paymentIntent: AWXPaymentIntent?

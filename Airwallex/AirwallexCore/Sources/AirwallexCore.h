@@ -38,7 +38,6 @@ FOUNDATION_EXPORT const unsigned char AirwallexCoreVersionString[];
 #import "AWXPaymentResultDelegate.h"
 #import "AWXPlaceDetails+PKContact.h"
 #import "AWXPlaceDetails.h"
-#import "AWXSession.h"
 #import "AWXUtils.h"
 #import "NSObject+Logging.h"
 #import "PKContact+Request.h"

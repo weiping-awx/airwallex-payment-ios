@@ -26,7 +26,7 @@ package final class AnalyticsLogger {
     private var sdkMode: AirwallexSDKMode = .productionMode
     private var tracker: (any AnalyticsTracking)?
     private var accountID: String?
-    private var session: (any AWXSession)?
+    private var session: Session?
     private var sessionInfo: [String: Any]?
 
     /// Lets logger tests record events. Every other test run skips `record`.
@@ -114,7 +114,7 @@ package final class AnalyticsLogger {
         record(eventName: actionName, extraInfo: extraInfo, isError: false)
     }
 
-    package func bindSession(_ session: any AWXSession, additionalInfo: [String: Any]?) {
+    package func bindSession(_ session: Session, additionalInfo: [String: Any]?) {
         self.session = session
         sessionInfo = additionalInfo
     }

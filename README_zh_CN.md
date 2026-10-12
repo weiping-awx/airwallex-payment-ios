@@ -195,7 +195,7 @@ let session = Session(
 
 #### 创建 Session
 
-构造 `Session` 并传入 `AWXUIContext`、`AWXPaymentElement` 或 `PaymentSessionHandler`。`AWXSession` 是 SDK 内部使用的 Objective-C 协议，商户不应自行实现。
+构造 `Session` 并传入 `AWXUIContext`、`AWXPaymentElement` 或 `PaymentSessionHandler`。
 
 **方式 1：使用预先创建的 payment intent 初始化**
 

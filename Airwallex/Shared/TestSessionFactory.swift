@@ -73,26 +73,3 @@ enum TestSessionFactory {
         )
     }
 }
-
-/// Protocol double for cases that must not be a `Session`.
-final class FakeAWXSession: NSObject, AWXSession {
-    var countryCode: String = "AU"
-    var lang: String?
-    var billing: AWXPlaceDetails?
-    var requiredBillingContactFields: RequiredBillingContactFields = .name
-    var applePayOptions: AWXApplePayOptions?
-    var paymentMethods: [String]?
-    var returnURL: String?
-    var hidePaymentConsents = false
-    var paymentIntent: AWXPaymentIntent?
-    var autoCapture = true
-    var nextTriggerByType: AirwallexNextTriggerByType = .customerType
-    var merchantTriggerReason: AirwallexMerchantTriggerReason = .undefined
-
-    var transactionMode: String { AWXPaymentTransactionModeOneOff }
-    var customerId: String? { paymentIntent?.customerId }
-    var currency: String { paymentIntent?.currency ?? "AUD" }
-    var amount: NSDecimalNumber { paymentIntent?.amount ?? 1 }
-    var paymentIntentId: String? { paymentIntent?.id }
-    func updateInitialPaymentIntentId(_ initialPaymentIntentId: String) {}
-}

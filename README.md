@@ -196,7 +196,7 @@ If you use the `Session` object, you do not need to update the client secret you
 
 #### Payment Session
 
-Construct a `Session` and pass it into `AWXUIContext`, `AWXPaymentElement`, or `PaymentSessionHandler`. `AWXSession` is an Objective-C protocol used internally; merchants should not conform to it.
+Construct a `Session` and pass it into `AWXUIContext`, `AWXPaymentElement`, or `PaymentSessionHandler`.
 
 **Option 1: Initialize with a pre-created payment intent**
 
