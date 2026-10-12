@@ -128,7 +128,7 @@ public final class APIClient {
         self.standaloneBaseURL = nil
         self.clientSecret = nil
         self.urlSession = URLSession(configuration: .default)
-        NSObject.logMesage("Current connected domain:\(resolvedBaseURL)")
+        SDKLogger.info("Current connected domain:\(resolvedBaseURL)")
         if session.paymentIntent?.clientSecret != nil {
             ClientSecret.update(session.paymentIntent?.clientSecret)
         }
@@ -148,7 +148,7 @@ public final class APIClient {
         self.urlSession = Self.makeSession(configuration: urlSessionConfiguration)
         RiskLauncher.startIfNeeded(mode: mode, clientSecret: clientSecret)
         AnalyticsLogger.shared().initializeTracker(forMode: mode)
-        NSObject.logMesage("Current connected domain:\(resolvedBaseURL)")
+        SDKLogger.info("Current connected domain:\(resolvedBaseURL)")
         if clientSecret != nil {
             ClientSecret.update(clientSecret)
         }
@@ -212,7 +212,7 @@ public final class APIClient {
                 userInfo: [NSLocalizedDescriptionKey: "Invalid request URL."]
             )
         }
-        NSObject.logMesage("URL request: \(url.absoluteString)   Class:\(type(of: request))")
+        SDKLogger.info("URL request: \(url.absoluteString)   Class:\(type(of: request))")
         var urlRequest = URLRequest(url: url)
         urlRequest.httpMethod = request.method() == AWXHTTPMethodGET ? "GET" : "POST"
         for (key, value) in request.headers() {
@@ -225,9 +225,9 @@ public final class APIClient {
         } else {
             switch credential {
             case .clientSecret:
-                NSObject.logMesage("Client secret is not set!")
+                SDKLogger.error("Client secret is not set!")
             case .checkoutToken:
-                NSObject.logMesage("Checkout token is not set!")
+                SDKLogger.error("Checkout token is not set!")
             }
         }
         urlRequest.setValue("Airwallex-iOS-SDK", forHTTPHeaderField: "User-Agent")

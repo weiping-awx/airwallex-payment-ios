@@ -37,7 +37,7 @@ final class CardProvider: PaymentProvider {
                                saveCard: Bool) async -> AirwallexPaymentResult {
         do {
             try CardProvider.validate(card: card, billing: billing, session: session)
-            debugLog("Start payment confirm. Type: Card")
+            SDKLogger.info("Start payment confirm. Type: Card")
             let method = AWXPaymentMethod()
             method.type = AWXCardKey
             method.billing = billing

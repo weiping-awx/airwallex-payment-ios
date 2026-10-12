@@ -311,7 +311,7 @@ private extension NewCardPaymentSectionController {
 
         // Confirm payment phase
         RiskLogger.log(.clickPaymentButton, screen: .createCard)
-        debugLog("Start payment. Intent ID: \(session.paymentIntentId ?? "")")
+        SDKLogger.info("Start payment. Intent ID: \(session.paymentIntentId ?? "")")
 
         let card = viewModelForCardInfo.cardFromCollectedInfo()
         if let name = viewModelForCardholderName?.text?.trimmed {
@@ -367,7 +367,7 @@ private extension NewCardPaymentSectionController {
                 .subtype: Self.subType
             ]
         )
-        debugLog("Payment failed. Intent ID: \(session.paymentIntentId ?? ""). Reason: \(message)")
+        SDKLogger.error("Payment failed. Intent ID: \(session.paymentIntentId ?? ""). Reason: \(message)")
     }
 
     func scrollToFirstInvalidField() {

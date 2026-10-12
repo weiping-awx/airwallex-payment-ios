@@ -428,13 +428,13 @@ private extension CardPaymentConsentSectionController {
                     context.startLoading(for: section)
                     do {
                         try await methodProvider.disable(consent: consent)
-                        debugLog("remove consent successfully. ID: \(consent.id)")
+                        SDKLogger.info("remove consent successfully. ID: \(consent.id)")
                     } catch {
                         UIViewController.topMost?.showAlert(
                             message: error.localizedDescription,
                             language: language
                         )
-                        debugLog("removing consent failed. ID: \(consent.id)")
+                        SDKLogger.error("removing consent failed. ID: \(consent.id)")
                     }
                     context.stopLoading()
                 }
@@ -510,7 +510,7 @@ private extension CardPaymentConsentSectionController {
                 .subtype: Self.subType
             ]
         )
-        debugLog("Payment failed. Intent ID: \(session.paymentIntentId ?? ""). Reason: \(message)")
+        SDKLogger.error("Payment failed. Intent ID: \(session.paymentIntentId ?? ""). Reason: \(message)")
     }
 
     func confirmConsentPayment(consent: AWXPaymentConsent) {

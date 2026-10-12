@@ -94,7 +94,7 @@ extension PaymentConsentOptions: AWXJSONEncodable {
             }
             return jsonObject
         } catch {
-            NSObject.logMesage(error.localizedDescription)
+            SDKLogger.error(error.localizedDescription)
             assert(false, error.localizedDescription)
             return [:]
         }

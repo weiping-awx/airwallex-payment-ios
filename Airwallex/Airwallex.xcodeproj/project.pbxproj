@@ -87,6 +87,7 @@
 		A1124C0C000000000000000001 /* AirwallexCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 085BD3C823CC62B4002E8F27 /* AirwallexCore.framework */; };
 		A1124C0D000000000000000001 /* AirwallexCoreSwift.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D8C5000530594680001D8141 /* AirwallexCoreSwift.framework */; };
 		A1124C0E000000000000000001 /* AirTracker.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 186277D629E7C0530002892A /* AirTracker.xcframework */; };
+		A1125A010000000000000001 /* SDKLogger.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1125A020000000000000001 /* SDKLogger.swift */; };
 		A1FA77400400000000000002 /* SubdivisionSelectionViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1FA77400300000000000002 /* SubdivisionSelectionViewModel.swift */; };
 		A1FA77400400000000000003 /* SearchableListViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1FA77400300000000000003 /* SearchableListViewController.swift */; };
 		A1FA77400400000000000004 /* SubdivisionListViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1FA77400300000000000004 /* SubdivisionListViewController.swift */; };
@@ -97,8 +98,6 @@
 		A1FA77400800000000000001 /* AWXPaymentLanguage.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1FA77400700000000000001 /* AWXPaymentLanguage.swift */; };
 		A1FA77401000000000000004 /* AirwallexPaymentResult.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1FA77401000000000000003 /* AirwallexPaymentResult.swift */; };
 		A1FA77403000000000000001 /* AirwallexCoreSwift.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D8C5000530594680001D8141 /* AirwallexCoreSwift.framework */; };
-		C844DC7D2C3CE37F0099614C /* NSObject+Logging.m in Sources */ = {isa = PBXBuildFile; fileRef = C844DC7C2C3CE37F0099614C /* NSObject+Logging.m */; };
-		C844DC7E2C3CE37F0099614C /* NSObject+Logging.h in Headers */ = {isa = PBXBuildFile; fileRef = C844DC7B2C3CE37F0099614C /* NSObject+Logging.h */; settings = {ATTRIBUTES = (Public, ); }; };
 		D805CC852DB0EF8100693929 /* AWXPaymentResultDelegate.h in Headers */ = {isa = PBXBuildFile; fileRef = D805CC842DB0EF8100693929 /* AWXPaymentResultDelegate.h */; settings = {ATTRIBUTES = (Public, ); }; };
 		D81983492D6F120B008008A3 /* AirwallexPayment.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D81983412D6F120B008008A3 /* AirwallexPayment.framework */; };
 		D81983D62D6F12BD008008A3 /* AirwallexCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 085BD3C823CC62B4002E8F27 /* AirwallexCore.framework */; platformFilter = ios; };
@@ -165,7 +164,6 @@
 		D85042D22DA7A46D0074BA7F /* AWXPaymentMethod.h in Sources */ = {isa = PBXBuildFile; fileRef = 5775CF0926E5DF4F00C6AFE3 /* AWXPaymentMethod.h */; };
 		D85042D32DA7A46D0074BA7F /* AWXPlaceDetails.h in Sources */ = {isa = PBXBuildFile; fileRef = 5775CEDA26E5DF4E00C6AFE3 /* AWXPlaceDetails.h */; };
 		D85042D82DA7A46D0074BA7F /* AWXUtils.h in Sources */ = {isa = PBXBuildFile; fileRef = 5775CECC26E5DF4D00C6AFE3 /* AWXUtils.h */; };
-		D85042DD2DA7A46D0074BA7F /* NSObject+Logging.h in Sources */ = {isa = PBXBuildFile; fileRef = C844DC7B2C3CE37F0099614C /* NSObject+Logging.h */; };
 		D86309D02F56E81800052460 /* BankListViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = D86309CF2F56E81800052460 /* BankListViewController.swift */; };
 		D87DC6C02F304E0C007CE434 /* PaymentReminderCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = D87DC6BF2F304E0C007CE434 /* PaymentReminderCell.swift */; };
 		D87FFFD62E70304F0008784D /* TermsOfUse.swift in Sources */ = {isa = PBXBuildFile; fileRef = D87FFFD52E70304F0008784D /* TermsOfUse.swift */; };
@@ -532,6 +530,7 @@
 		9D286613A4A84F77B8CEED36 /* AWXCountry.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AWXCountry.swift; sourceTree = "<group>"; };
 		A1124A020000000000000001 /* AnalyticsLogger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalyticsLogger.swift; sourceTree = "<group>"; };
 		A1124C010000000000000001 /* AirwallexCoreSwiftTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AirwallexCoreSwiftTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A1125A020000000000000001 /* SDKLogger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SDKLogger.swift; sourceTree = "<group>"; };
 		A1FA77400200000000000001 /* address.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = address.json; sourceTree = "<group>"; };
 		A1FA77400300000000000001 /* AddressRule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddressRule.swift; sourceTree = "<group>"; };
 		A1FA77400300000000000002 /* SubdivisionSelectionViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubdivisionSelectionViewModel.swift; sourceTree = "<group>"; };
@@ -541,8 +540,6 @@
 		A1FA77400600000000000001 /* AddressFieldSpec+Label.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AddressFieldSpec+Label.swift"; sourceTree = "<group>"; };
 		A1FA77400700000000000001 /* AWXPaymentLanguage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AWXPaymentLanguage.swift; sourceTree = "<group>"; };
 		A1FA77401000000000000003 /* AirwallexPaymentResult.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AirwallexPaymentResult.swift; sourceTree = "<group>"; };
-		C844DC7B2C3CE37F0099614C /* NSObject+Logging.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "NSObject+Logging.h"; sourceTree = "<group>"; };
-		C844DC7C2C3CE37F0099614C /* NSObject+Logging.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "NSObject+Logging.m"; sourceTree = "<group>"; };
 		D805CC842DB0EF8100693929 /* AWXPaymentResultDelegate.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = AWXPaymentResultDelegate.h; sourceTree = "<group>"; };
 		D81983412D6F120B008008A3 /* AirwallexPayment.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = AirwallexPayment.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		D81983482D6F120B008008A3 /* AirwallexPaymentTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AirwallexPaymentTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -1107,7 +1104,6 @@
 				3C99E78827EAF1A20074156C /* ApplePay */,
 				D8A599B72DAFA0530045BFEC /* Network */,
 				D8A599B92DAFA15C0045BFEC /* Model */,
-				D8A599BA2DAFA1B60045BFEC /* Logging */,
 				1839055929C02FFE00FE8069 /* Empty.swift */,
 				5775CEDE26E5DF4E00C6AFE3 /* AirwallexCore.h */,
 				5775CEF826E5DF4F00C6AFE3 /* AWXConstants.h */,
@@ -1222,15 +1218,6 @@
 			path = Model;
 			sourceTree = "<group>";
 		};
-		D8A599BA2DAFA1B60045BFEC /* Logging */ = {
-			isa = PBXGroup;
-			children = (
-				C844DC7B2C3CE37F0099614C /* NSObject+Logging.h */,
-				C844DC7C2C3CE37F0099614C /* NSObject+Logging.m */,
-			);
-			path = Logging;
-			sourceTree = "<group>";
-		};
 		D8BD9E112D0191BF0045A892 /* Resources */ = {
 			isa = PBXGroup;
 			children = (
@@ -1252,6 +1239,7 @@
 			isa = PBXGroup;
 			children = (
 				A1124A020000000000000001 /* AnalyticsLogger.swift */,
+				A1125A020000000000000001 /* SDKLogger.swift */,
 				D8D36E6D2E5C5CAC005618D4 /* ErrorMessage.swift */,
 				D8C5000230594680001D8141 /* ActionProvider.swift */,
 				D8C5003130594680001D8141 /* APIClient.swift */,
@@ -1580,7 +1568,6 @@
 				1829B8C1291B2F5900D0D2CA /* AWXCardScheme.h in Headers */,
 				5775CF4826E5DF5000C6AFE3 /* AWXConstants.h in Headers */,
 				5775CF4E26E5DF5000C6AFE3 /* AWXDevice.h in Headers */,
-				C844DC7E2C3CE37F0099614C /* NSObject+Logging.h in Headers */,
 				5775CF1226E5DF4F00C6AFE3 /* AWXPaymentIntent.h in Headers */,
 				5775CF2A26E5DF4F00C6AFE3 /* AWXPlaceDetails.h in Headers */,
 				5775CF4A26E5DF5000C6AFE3 /* AWXCodable.h in Headers */,
@@ -2101,7 +2088,6 @@
 				D85042D22DA7A46D0074BA7F /* AWXPaymentMethod.h in Sources */,
 				D85042D32DA7A46D0074BA7F /* AWXPlaceDetails.h in Sources */,
 				D85042D82DA7A46D0074BA7F /* AWXUtils.h in Sources */,
-				D85042DD2DA7A46D0074BA7F /* NSObject+Logging.h in Sources */,
 				5775CF3E26E5DF5000C6AFE3 /* AWXPaymentConsent.m in Sources */,
 				5775CF5226E5DF5000C6AFE3 /* AWXAddress.m in Sources */,
 				1829B8C2291B2F5900D0D2CA /* AWXCardScheme.m in Sources */,
@@ -2110,7 +2096,6 @@
 				5775CF3426E5DF4F00C6AFE3 /* AWXCard.m in Sources */,
 				5775CF5826E5DF5000C6AFE3 /* AWXAPIClient.m in Sources */,
 				5775CF2526E5DF4F00C6AFE3 /* AWXPaymentConsentRequest.m in Sources */,
-				C844DC7D2C3CE37F0099614C /* NSObject+Logging.m in Sources */,
 				3C99E73D27E9A0730074156C /* AWXApplePayOptions.m in Sources */,
 				5775CF4026E5DF5000C6AFE3 /* AWXPaymentMethod.m in Sources */,
 				5775CF2D26E5DF4F00C6AFE3 /* AWXUtils.m in Sources */,
@@ -2348,6 +2333,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				A1124A010000000000000001 /* AnalyticsLogger.swift in Sources */,
+				A1125A010000000000000001 /* SDKLogger.swift in Sources */,
 				D8D36E872E5C5CAC005618D4 /* ErrorMessage.swift in Sources */,
 				D8C5000130594680001D8141 /* ActionProvider.swift in Sources */,
 				D8C5003030594680001D8141 /* APIClient.swift in Sources */,

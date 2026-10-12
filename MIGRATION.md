@@ -10,6 +10,10 @@ This is a **source-breaking** change. Public payment APIs now take a concrete `S
 - Removed: `AWXOneOffSession`, `AWXRecurringSession`, `AWXRecurringWithIntentSession`.
 - Recurring payments use `PaymentConsentOptions` on `Session` (amount `0` creates a consent only; amount `> 0` confirms the intent as well).
 
+### Logging
+
+- Removed: the public `NSObject` `log:` / `logMesage:` category. SDK modules use `SDKLogger`.
+
 ### Providers
 
 Removed: `AWXCardProvider` and `AWXApplePayProvider`. Continue using `PaymentSessionHandler` (or the Swift `CardProvider` / `ApplePayProvider` used internally by the SDK).

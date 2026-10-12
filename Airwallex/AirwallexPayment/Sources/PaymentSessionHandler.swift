@@ -281,7 +281,7 @@ package extension PaymentSessionHandler {
     
     func handleFailure(_ error: Error) {
         let error = ValidationError.invalidPayment(underlyingError: error)
-        debugLog("\(error)")
+        SDKLogger.error("\(error)")
         AnalyticsLogger.log(error: error)
     }
 }

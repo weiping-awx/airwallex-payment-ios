@@ -142,12 +142,8 @@ package final class AnalyticsLogger {
         } else {
             tracker?.info(eventName: eventName, extraInfo: extraInfo)
         }
-        logVerbose(name: eventName, info: extraInfo)
-    }
-
-    private func logVerbose(name: String, info: [String: Any]) {
         guard verbose else { return }
-        debugLog("\(name), extraInfo: \(info)")
+        SDKLogger.debug("\(eventName), extraInfo: \(extraInfo)")
     }
 
     private func payload(additionalInfo: [String: Any]?, eventType: String?) -> [String: Any] {

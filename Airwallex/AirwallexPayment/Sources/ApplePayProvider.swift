@@ -131,7 +131,7 @@ final class ApplePayProvider: NSObject, PaymentProvider {
             return .failure(error)
         }
 
-        debugLog("start apple pay")
+        SDKLogger.info("start apple pay")
         guard currentController == nil else {
             assert(false, "startPayment should only be called once; create a new instance of ApplePayProvider every time you present Apple Pay.")
             return .failure("startPayment should only be called once.".asError())
@@ -161,7 +161,7 @@ final class ApplePayProvider: NSObject, PaymentProvider {
 
         // Log risk event
         RiskLogger.log(.showApplePay, screen: .applePay)
-        debugLog("Show apple pay")
+        SDKLogger.info("Show apple pay")
         paymentState = .notStarted
         AnalyticsLogger.log(
             pageView: .applePaySheet,
@@ -178,7 +178,7 @@ final class ApplePayProvider: NSObject, PaymentProvider {
     }
 
     func handleControllerDidAuthorize(payment: PKPayment) async -> PKPaymentAuthorizationResult {
-        debugLog()
+        SDKLogger.info()
         AnalyticsLogger.log(action: .applePayAuthorized, extraInfo: extraEventInfo)
         let method = AWXPaymentMethod()
         method.type = AWXApplePayKey
@@ -216,16 +216,16 @@ final class ApplePayProvider: NSObject, PaymentProvider {
         AnalyticsLogger.log(action: .applePayFinished, extraInfo: extraEventInfo)
         switch paymentState {
         case .notPresented:
-            debugLog("Apple pay sheet did finished at not presented status")
+            SDKLogger.info("Apple pay sheet did finished at not presented status")
             resumeFlow(.failure("Failed to present Apple Pay Controller.".asError()))
         case .notStarted:
-            debugLog("Apple pay sheet did finished at not started status (cancelled)")
+            SDKLogger.info("Apple pay sheet did finished at not started status (cancelled)")
             resumeFlow(.cancel)
         case .pending:
-            debugLog("Apple pay sheet did finished at pending status (confirming payment intent)")
+            SDKLogger.info("Apple pay sheet did finished at pending status (confirming payment intent)")
             didDismissWhilePending = true
         case .complete:
-            debugLog("Apple pay sheet did finished at complete status")
+            SDKLogger.info("Apple pay sheet did finished at complete status")
             await finishPayment()
         }
     }

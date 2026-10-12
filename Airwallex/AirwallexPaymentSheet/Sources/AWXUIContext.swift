@@ -352,7 +352,7 @@ private extension AWXUIContext {
     static func handleLaunchFailure(_ paymentResultDelegate: AWXPaymentResultDelegate,
                                     _ error: LaunchError) {
         paymentResultDelegate.paymentViewController(nil, didCompleteWith: .failure, error: error)
-        debugLog("\(error)")
+        SDKLogger.error("\(error)")
         AnalyticsLogger.log(error: error)
     }
 }

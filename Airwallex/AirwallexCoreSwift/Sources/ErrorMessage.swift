@@ -6,9 +6,6 @@
 //  Copyright © 2025 Airwallex. All rights reserved.
 //
 
-#if canImport(AirwallexCore)
-import AirwallexCore
-#endif
 import Foundation
 
 package struct ErrorMessage: Error, RawRepresentable, LocalizedError {
@@ -26,21 +23,4 @@ package extension String {
     func asError() -> ErrorMessage {
         ErrorMessage(rawValue: self)
     }
-}
-
-package func debugLog(_ message: String? = nil,
-                      file: String = #file,
-                      functionName: String = #function,
-                      line: Int = #line) {
-    guard Airwallex.analyticsEnabled() else { return }
-    let fileName = file.split(separator: "/").map { String($0) }.last ?? file
-    var fullMessage = """
-        ----Airwallex SDK----\(Date())---
-        - \(fileName) L:\(line)
-        - func: \(functionName)
-        """
-    if let message {
-        fullMessage += "\n- \(message)"
-    }
-    NSObject.logMesage(fullMessage)
 }

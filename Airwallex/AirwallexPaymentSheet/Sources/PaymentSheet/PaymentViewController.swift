@@ -156,7 +156,7 @@ class PaymentViewController: UIViewController {
                     sender.endRefreshing()
                 }
             } catch {
-                debugLog("failed to get payment method list: \(error)")
+                SDKLogger.error("failed to get payment method list: \(error)")
                 showAlert(
                     message: error.localizedDescription,
                     language: paymentUIContext.language

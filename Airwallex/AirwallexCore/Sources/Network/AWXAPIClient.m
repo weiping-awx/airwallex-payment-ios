@@ -9,7 +9,6 @@
 #import "AWXAPIClient.h"
 #import "AWXAPIResponse.h"
 #import "AWXUtils.h"
-#import "NSObject+Logging.h"
 
 @implementation Airwallex
 
@@ -74,7 +73,7 @@ static BOOL _localLogFileEnabled = NO;
 }
 
 - (nullable Class)responseClass {
-    [self log:@"responseClass is not overridden, but is not required"];
+    NSAssert(NO, @"responseClass is not overridden, but is not required");
     return nil;
 }
 

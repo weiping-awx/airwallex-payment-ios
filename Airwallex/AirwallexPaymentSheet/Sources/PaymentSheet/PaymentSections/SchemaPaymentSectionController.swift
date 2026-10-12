@@ -283,7 +283,7 @@ class SchemaPaymentSectionController: NSObject, PaymentSectionController {
                     message: error.localizedDescription,
                     language: language
                 )
-                debugLog("Failed to get schema for selected method. Error: \(error.localizedDescription)")
+                SDKLogger.error("Failed to get schema for selected method. Error: \(error.localizedDescription)")
             }
         }
     }

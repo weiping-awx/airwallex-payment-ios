@@ -373,7 +373,7 @@ extension AWXPaymentElement: CollectionViewSectionProvider {
             )
             return controller.anySectionController()
         default:
-            debugLog("section not expected: \(section)")
+            SDKLogger.error("section not expected: \(section)")
             let layoutSize = NSCollectionLayoutSize(
                 widthDimension: .fractionalWidth(1.0),
                 heightDimension: .absolute(1.0)

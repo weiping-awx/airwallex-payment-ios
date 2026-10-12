@@ -55,7 +55,7 @@ final class RedirectActionProvider: ActionProvider {
     }
 
     func handleRedirectionSuccess(_ url: URL) -> ActionResult {
-        debugLog("Redirect succeeded: \(url.absoluteString)")
+        SDKLogger.info("Redirect succeeded: \(url.absoluteString)")
         AnalyticsLogger.shared().logPageView(withName: "payment_redirect", additionalInfo: ["url": url.absoluteString])
         return .inProgress
     }
@@ -66,7 +66,7 @@ final class RedirectActionProvider: ActionProvider {
             NSURLErrorKey: url.absoluteString
         ]
         let error = NSError(domain: AWXSDKErrorDomain, code: -1, userInfo: info)
-        debugLog("Redirect failed: \(error.localizedDescription)")
+        SDKLogger.error("Redirect failed: \(error.localizedDescription)")
         AnalyticsLogger.shared().logError(withName: "payment_redirect", additionalInfo: info)
         return .failure(error)
     }
