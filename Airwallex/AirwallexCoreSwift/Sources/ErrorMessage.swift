@@ -6,7 +6,9 @@
 //  Copyright © 2025 Airwallex. All rights reserved.
 //
 
+#if canImport(AirwallexCore)
 import AirwallexCore
+#endif
 import Foundation
 
 package struct ErrorMessage: Error, RawRepresentable, LocalizedError {

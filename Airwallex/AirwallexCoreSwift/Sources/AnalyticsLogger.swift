@@ -6,7 +6,9 @@
 //
 
 import AirTracker
+#if canImport(AirwallexCore)
 import AirwallexCore
+#endif
 import Foundation
 
 protocol AnalyticsTracking: AnyObject {
