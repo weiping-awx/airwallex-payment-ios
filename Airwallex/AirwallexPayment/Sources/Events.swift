@@ -81,30 +81,25 @@ extension ErrorLoggable {
 
 package extension AnalyticsLogger {
     static func log(pageView name: AnalyticEvent.PageView, extraInfo: [AnalyticEvent.Fields: Any]? = nil) {
-        guard !ProcessInfo.isRunningUnitTest else { return }
         let (name, additionalInfo) = processEventInfo(event: name, extraInfo: extraInfo)
         shared().logPageView(withName: name, additionalInfo: additionalInfo)
     }
     
     static func log(action name: AnalyticEvent.Action, extraInfo: [AnalyticEvent.Fields: Any]? = nil) {
-        guard !ProcessInfo.isRunningUnitTest else { return }
         let (name, additionalInfo) = processEventInfo(event: name, extraInfo: extraInfo)
         shared().logAction(withName: name, additionalInfo: additionalInfo)
     }
     
     static func log(paymentMethodView name: String, extraInfo: [AnalyticEvent.Fields: Any]? = nil) {
-        guard !ProcessInfo.isRunningUnitTest else { return }
         log(paymentMethodView: AnalyticEvent.PaymentMethodView(rawValue: name), extraInfo: extraInfo)
     }
     
     static func log(paymentMethodView name: AnalyticEvent.PaymentMethodView, extraInfo: [AnalyticEvent.Fields: Any]? = nil) {
-        guard !ProcessInfo.isRunningUnitTest else { return }
         let (name, additionalInfo) = processEventInfo(event: name, extraInfo: extraInfo)
         shared().logPaymentMethodView(withName: name, additionalInfo: additionalInfo)
     }
     
     static func log(error: ErrorLoggable, extraInfo: [AnalyticEvent.Fields: Any]? = nil) {
-        guard !ProcessInfo.isRunningUnitTest else { return }
         let (name, additionalInfo) = processErrorInfo(error: error, extraInfo: extraInfo)
         shared().logError(withName: name, additionalInfo: additionalInfo)
     }
@@ -113,7 +108,6 @@ package extension AnalyticsLogger {
                     errorType: String? = nil,
                     errorMessage: String? = nil,
                     extraInfo: [AnalyticEvent.Fields: Any]? = nil) {
-        guard !ProcessInfo.isRunningUnitTest else { return }
         var infoDict = [String: Any]()
         if let errorType {
             infoDict[AnalyticEvent.Fields.eventType.rawValue] = errorType

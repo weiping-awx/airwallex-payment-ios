@@ -36,6 +36,13 @@
     {
       "target" : {
         "containerPath" : "container:..\/Airwallex\/Airwallex.xcodeproj",
+        "identifier" : "A1124C060000000000000001",
+        "name" : "AirwallexCoreSwiftTests"
+      }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:..\/Airwallex\/Airwallex.xcodeproj",
         "identifier" : "5775CE6626E5D86100C6AFE3",
         "name" : "AirwallexWeChatPayTests"
       }

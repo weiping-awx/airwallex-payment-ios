@@ -7,11 +7,9 @@
 //  Copyright © 2025 Airwallex. All rights reserved.
 //
 
-import XCTest
-#if canImport(AirwallexPayment)
-@testable import AirwallexPayment
-#endif
 import AirwallexCore
+@testable import AirwallexCoreSwift
+import XCTest
 
 final class SessionTests: XCTestCase {
     
@@ -441,37 +439,5 @@ final class SessionTests: XCTestCase {
                 "Payment intent not available. Either provide a payment intent or a provider."
             )
         }
-    }
-
-    // MARK: - Language Tests
-
-    func testLanguageResolverNegotiatesSupportedRegionalAndScriptValues() {
-        XCTAssertEqual(resolvePaymentLanguage("ja"), .japanese)
-        XCTAssertEqual(resolvePaymentLanguage("ja-JP"), .japanese)
-        XCTAssertEqual(resolvePaymentLanguage("pt-BR"), .portugueseBrazil)
-        XCTAssertEqual(resolvePaymentLanguage("zh-Hant-TW"), .chineseTraditional)
-    }
-
-    func testLanguageResolverTrimsWithoutMutatingRawSessionLang() {
-        let session = Session(
-            paymentIntent: mockPaymentIntent,
-            countryCode: mockCountryCode,
-            lang: "  ja-JP \n"
-        )
-
-        XCTAssertEqual(session.resolvedPaymentLanguage, .japanese)
-        XCTAssertEqual(session.lang, "  ja-JP \n")
-    }
-
-    func testLanguageResolverUsesAppPreferenceForNilOrEmptyAndEnglishForUnsupported() {
-        let expected = Bundle.preferredLocalizations(
-            from: Bundle.payment.localizations,
-            forPreferences: Bundle.main.preferredLocalizations
-        ).first.flatMap(AWXPaymentLanguage.init(rawValue:)) ?? .english
-
-        XCTAssertEqual(resolvePaymentLanguage(nil), expected)
-        XCTAssertEqual(resolvePaymentLanguage(""), expected)
-        XCTAssertEqual(resolvePaymentLanguage(" \n "), expected)
-        XCTAssertEqual(resolvePaymentLanguage("not-a-supported-language"), .english)
     }
 }

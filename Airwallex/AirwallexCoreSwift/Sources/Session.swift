@@ -362,12 +362,10 @@ import Foundation
         do {
             intent = try await provider.createPaymentIntent()
         } catch {
-            if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil {
-                AnalyticsLogger.shared().logError(
-                    withName: "ensure_intent",
-                    additionalInfo: ["message": error.localizedDescription]
-                )
-            }
+            AnalyticsLogger.shared().logError(
+                withName: "ensure_intent",
+                additionalInfo: ["message": error.localizedDescription]
+            )
             throw error
         }
 

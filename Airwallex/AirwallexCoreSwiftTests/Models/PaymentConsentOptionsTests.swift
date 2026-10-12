@@ -6,9 +6,9 @@
 //  Copyright © 2025 Airwallex. All rights reserved.
 //
 
-import XCTest
-@testable import AirwallexPayment
 @testable import AirwallexCore
+@testable import AirwallexCoreSwift
+import XCTest
 
 final class PaymentConsentOptionsTests: XCTestCase {
 

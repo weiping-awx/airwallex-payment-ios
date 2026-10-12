@@ -74,7 +74,8 @@ let package = Package(
             name: "AirwallexCoreSwift",
             dependencies: [
                 .target(name: "AirwallexCore"),
-                .target(name: "AirwallexRisk")
+                .target(name: "AirwallexRisk"),
+                .target(name: "AirTracker")
             ],
             path: "Airwallex/AirwallexCoreSwift",
             sources: [ "Sources" ]

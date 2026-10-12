@@ -6,9 +6,9 @@
 //  Copyright © 2025 Airwallex. All rights reserved.
 //
 
-import XCTest
-@testable import AirwallexPayment
+@testable import AirwallexCoreSwift
 import Foundation
+import XCTest
 
 final class TermsOfUseTests: XCTestCase {
     
@@ -112,7 +112,6 @@ final class TermsOfUseTests: XCTestCase {
         XCTAssertEqual(schedule.period, 1)
         XCTAssertEqual(schedule.periodUnit, .month)
     }
-    
     
     // MARK: - Encoding Tests
     

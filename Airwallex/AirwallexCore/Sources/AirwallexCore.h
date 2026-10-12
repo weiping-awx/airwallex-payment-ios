@@ -17,7 +17,6 @@ FOUNDATION_EXPORT const unsigned char AirwallexCoreVersionString[];
 #import "AWXAPIClient.h"
 #import "AWXAPIResponse.h"
 #import "AWXAddress.h"
-#import "AWXAnalyticsLogger.h"
 #import "AWXApplePayOptions.h"
 #import "AWXCard.h"
 #import "AWXCardScheme.h"
