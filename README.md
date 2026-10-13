@@ -161,14 +161,16 @@ pod install
 
 ### Required Setup
 
-Set the SDK mode on the payment session:
+Build a `PaymentContext` for the checkout. `mode` selects the API host. `baseURL` overrides that host when set.
 
 ```swift
-let session = Session(
-    paymentIntent: paymentIntent,
-    countryCode: "AU",
+let context = PaymentContext(
+    session: session,
+    hostViewController: self,
     mode: .demoMode // .demoMode, .previewMode, .stagingMode, .productionMode
 )
+PaymentContext.isAnalyticsEnabled = true
+PaymentContext.isLocalLogFileEnabled = false
 ```
 
 #### Customer ID
@@ -196,7 +198,7 @@ If you use the `Session` object, you do not need to update the client secret you
 
 #### Payment Session
 
-Construct a `Session` and pass it into `AWXUIContext`, `AWXPaymentElement`, or `PaymentSessionHandler`.
+Construct a `Session`, then a `PaymentContext`, and pass that context into `AWXUIContext`, `AWXPaymentElement`, or `PaymentSessionHandler`.
 
 **Option 1: Initialize with a pre-created payment intent**
 
@@ -343,7 +345,7 @@ configuration.launchStyle = .push // or .present
 
 AWXUIContext.launchPayment(
     from: "hosting view controller which also handles AWXPaymentResultDelegate",
-    session: "The session created above",
+    context: context,
     configuration: configuration
 )
 ```
@@ -363,7 +365,7 @@ configuration.supportedCardBrands = [.visa, .mastercard, .unionPay]
 
 AWXUIContext.launchPayment(
     from: "hosting view controller which also handles AWXPaymentResultDelegate",
-    session: "The session created above",
+    context: context,
     configuration: configuration
 )
 ```
@@ -376,7 +378,7 @@ session.paymentMethods = [AWXCardKey]
 
 AWXUIContext.launchPayment(
     from: "hosting view controller which also handles AWXPaymentResultDelegate",
-    session: session,
+    context: context,
     configuration: AWXUIContext.Configuration()
 )
 ```
@@ -389,7 +391,7 @@ configuration.paymentMethodName = "payment method name"
 
 AWXUIContext.launchPayment(
     from: "hosting view controller",
-    session: "The session created above",
+    context: context,
     paymentResultDelegate: "object handles AWXPaymentResultDelegate",
     configuration: configuration
 )
@@ -464,7 +466,7 @@ let configuration = AWXPaymentElement.Configuration()
 configuration.layout = .tab // or .accordion
 
 let element = try await AWXPaymentElement.create(
-    session: session,
+    context: context,
     delegate: self, // AWXPaymentElementDelegate
     configuration: configuration
 )
@@ -485,7 +487,7 @@ configuration.elementType = .addCard
 configuration.supportedCardBrands = [.visa, .mastercard, .unionPay] // defaults to all available brands
 
 let element = try await AWXPaymentElement.create(
-    session: session,
+    context: context,
     delegate: self, // AWXPaymentElementDelegate
     configuration: configuration
 )
@@ -564,10 +566,7 @@ Add the `Airwallex` or `AirwallexPayment` dependency to build a fully custom UI 
 
 [PaymentSessionHandler](https://airwallex.github.io/airwallex-payment-ios/6.7.0/documentation/airwallex/paymentsessionhandler) is the center of API integration.
 ```swift
-let paymentSessionHandler = PaymentSessionHandler(
-    session: "The session created above", 
-    viewController: "hosting view controller which also handles AWXPaymentResultDelegate"
-)
+let paymentSessionHandler = PaymentSessionHandler(context: context)
 // store the `paymentSessionHandler` in your view controller or class that is tied to your view's lifecycle
 self.paymentSessionHandler = paymentSessionHandler
 ```

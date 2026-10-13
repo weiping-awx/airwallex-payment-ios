@@ -41,31 +41,31 @@ package final class MockAPIClient: APIClientProtocol {
     let disablePaymentConsent = MockRequestHandler<AWXDisablePaymentConsentRequest, Void>(name: "disablePaymentConsent")
     let getAvailableBanks = MockRequestHandler<AWXGetAvailableBanksRequest, AWXGetAvailableBanksResponse>(name: "getAvailableBanks")
 
-    package func confirmPaymentIntent(_ request: AWXConfirmPaymentIntentRequest) async throws -> AWXConfirmPaymentIntentResponse {
+    public func confirmPaymentIntent(_ request: AWXConfirmPaymentIntentRequest) async throws -> AWXConfirmPaymentIntentResponse {
         try await confirmPaymentIntent.call(request)
     }
 
-    package func retrievePaymentIntent(_ request: AWXRetrievePaymentIntentRequest) async throws -> AWXGetPaymentIntentResponse {
+    public func retrievePaymentIntent(_ request: AWXRetrievePaymentIntentRequest) async throws -> AWXGetPaymentIntentResponse {
         try await retrievePaymentIntent.call(request)
     }
 
-    package func getPaymentMethodTypes(_ request: AWXGetPaymentMethodTypesRequest) async throws -> AWXGetPaymentMethodTypesResponse {
+    public func getPaymentMethodTypes(_ request: AWXGetPaymentMethodTypesRequest) async throws -> AWXGetPaymentMethodTypesResponse {
         try await getPaymentMethodTypes.call(request)
     }
 
-    package func getPaymentMethodSchema(_ request: AWXGetPaymentMethodTypeRequest) async throws -> AWXGetPaymentMethodTypeResponse {
+    public func getPaymentMethodSchema(_ request: AWXGetPaymentMethodTypeRequest) async throws -> AWXGetPaymentMethodTypeResponse {
         try await getPaymentMethodSchema.call(request)
     }
 
-    package func getPaymentConsents(_ request: AWXGetPaymentConsentsRequest) async throws -> AWXGetPaymentConsentsResponse {
+    public func getPaymentConsents(_ request: AWXGetPaymentConsentsRequest) async throws -> AWXGetPaymentConsentsResponse {
         try await getPaymentConsents.call(request)
     }
 
-    package func disablePaymentConsent(_ request: AWXDisablePaymentConsentRequest) async throws {
+    public func disablePaymentConsent(_ request: AWXDisablePaymentConsentRequest) async throws {
         try await disablePaymentConsent.call(request)
     }
 
-    package func getAvailableBanks(_ request: AWXGetAvailableBanksRequest) async throws -> AWXGetAvailableBanksResponse {
+    public func getAvailableBanks(_ request: AWXGetAvailableBanksRequest) async throws -> AWXGetAvailableBanksResponse {
         try await getAvailableBanks.call(request)
     }
 }

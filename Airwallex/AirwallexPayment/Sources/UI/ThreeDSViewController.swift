@@ -102,7 +102,7 @@ final class ThreeDSViewController: UIViewController, WKNavigationDelegate, WKUID
     }
 
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
-        AnalyticsLogger.shared().logError(error, withEventName: "webview_redirect")
+        AnalyticsLogger.shared.logError(error, withEventName: "webview_redirect")
         // 102 (frame load interrupted) is expected from the cancelled return-URL navigation.
         if (error as NSError).code == 102 {
             return
@@ -111,7 +111,7 @@ final class ThreeDSViewController: UIViewController, WKNavigationDelegate, WKUID
     }
 
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
-        AnalyticsLogger.shared().logError(error, withEventName: "webview_redirect")
+        AnalyticsLogger.shared.logError(error, withEventName: "webview_redirect")
         finish(returnURL: nil, error: error)
     }
 }

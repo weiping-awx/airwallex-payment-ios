@@ -160,14 +160,16 @@ pod install
 ```
 ### 必要设置
 
-在支付 `Session` 上设置 SDK 的 `mode`：
+为本次结账创建 `PaymentContext`。`mode` 选择 API 域名，设置 `baseURL` 时会覆盖该域名。
 
 ```swift
-let session = Session(
-    paymentIntent: paymentIntent,
-    countryCode: "AU",
+let context = PaymentContext(
+    session: session,
+    hostViewController: self,
     mode: .demoMode // .demoMode, .previewMode, .stagingMode, .productionMode
 )
+PaymentContext.isAnalyticsEnabled = true
+PaymentContext.isLocalLogFileEnabled = false
 ```
 
 #### Customer ID
@@ -195,7 +197,7 @@ let session = Session(
 
 #### 创建 Session
 
-构造 `Session` 并传入 `AWXUIContext`、`AWXPaymentElement` 或 `PaymentSessionHandler`。
+构造 `Session`，再创建 `PaymentContext`，并把该 context 传入 `AWXUIContext`、`AWXPaymentElement` 或 `PaymentSessionHandler`。
 
 **方式 1：使用预先创建的 payment intent 初始化**
 
@@ -342,7 +344,7 @@ configuration.launchStyle = .push // or .present
 
 AWXUIContext.launchPayment(
     from: "hosting view controller which also handles AWXPaymentResultDelegate",
-    session: "The session created above",
+    context: context,
     configuration: configuration
 )
 ```
@@ -362,7 +364,7 @@ configuration.supportedCardBrands = [.visa, .mastercard, .unionPay]
 
 AWXUIContext.launchPayment(
     from: "hosting view controller which also handles AWXPaymentResultDelegate",
-    session: "The session created above",
+    context: context,
     configuration: configuration
 )
 ```
@@ -375,7 +377,7 @@ session.paymentMethods = [AWXCardKey]
 
 AWXUIContext.launchPayment(
     from: "hosting view controller which also handles AWXPaymentResultDelegate",
-    session: session,
+    context: context,
     configuration: AWXUIContext.Configuration()
 )
 ```
@@ -387,7 +389,7 @@ configuration.paymentMethodName = "payment method name"
 
 AWXUIContext.launchPayment(
     from: "hosting view controller",
-    session: "The session created above",
+    context: context,
     paymentResultDelegate: "object handles AWXPaymentResultDelegate",
     configuration: configuration
 )
@@ -462,7 +464,7 @@ let configuration = AWXPaymentElement.Configuration()
 configuration.layout = .tab // or .accordion
 
 let element = try await AWXPaymentElement.create(
-    session: session,
+    context: context,
     delegate: self, // AWXPaymentElementDelegate
     configuration: configuration
 )
@@ -483,7 +485,7 @@ configuration.elementType = .addCard
 configuration.supportedCardBrands = [.visa, .mastercard, .unionPay] // 默认为所有可用的卡品牌
 
 let element = try await AWXPaymentElement.create(
-    session: session,
+    context: context,
     delegate: self, // AWXPaymentElementDelegate
     configuration: configuration
 )
@@ -563,10 +565,7 @@ extension YourViewController: AWXPaymentElementDelegate {
 [PaymentSessionHandler](https://airwallex.github.io/airwallex-payment-ios/6.7.0/documentation/airwallex/paymentsessionhandler/) 是 API 集成的核心。
 
 ```swift
-let paymentSessionHandler = PaymentSessionHandler(
-    session: "The session created above", 
-    viewController: "hosting view controller which also handles AWXPaymentResultDelegate"
-)
+let paymentSessionHandler = PaymentSessionHandler(context: context)
 self.paymentSessionHandler = paymentSessionHandler
 ```
 

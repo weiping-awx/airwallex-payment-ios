@@ -47,7 +47,7 @@ class GetPaymentMethodsViewController: UITableViewController {
     }
     
     private lazy var storeAPIClient = Airwallex.apiClient
-    private lazy var awxClient = APIClient(mode: ExamplesKeys.environment)
+    private var paymentContext: PaymentContext?
     private lazy var items = [AWXPaymentMethodType]()
     
     private let reuseIdentifier = "reuseIdentifier"
@@ -114,31 +114,7 @@ class GetPaymentMethodsViewController: UITableViewController {
     }
     
     private func requestPaymentMethods() async throws -> AWXGetPaymentMethodTypesResponse {
-        
-        // we need client secret to generate this API
-        if awxClient.clientSecret == nil {
-            let checkoutMode = ExamplesKeys.checkoutMode
-            switch checkoutMode {
-            case .oneOff, .recurringWithIntent:
-                let intent = try await storeAPIClient.createPaymentIntent()
-                awxClient.clientSecret = intent.clientSecret
-            case .recurring:
-                guard let customerId = ExamplesKeys.customerId else {
-                    throw NSError.airwallexError(localizedMessage: "Customer ID is required")
-                }
-                let clientSecret = try await withCheckedThrowingContinuation { continuation in
-                    storeAPIClient.generateClientSecret(
-                        customerID: customerId,
-                        apiKey: ExamplesKeys.apiKey?.nilIfEmpty,
-                        clientID: ExamplesKeys.clientId?.nilIfEmpty
-                    ) { result in
-                        continuation.resume(with: result)
-                    }
-                }
-                awxClient.clientSecret = clientSecret
-            }
-        }
-        
+        let context = try await contextForRequest()
         let request = AWXGetPaymentMethodTypesRequest()
         request.transactionCurrency = ExamplesKeys.currency
         request.transactionMode = (ExamplesKeys.checkoutMode == .oneOff) ? AWXPaymentTransactionModeOneOff : AWXPaymentTransactionModeRecurring
@@ -146,7 +122,44 @@ class GetPaymentMethodsViewController: UITableViewController {
         request.pageNum = 0
         request.pageSize = 1000
         request.lang = ExamplesKeys.sdkLang
-        return try await awxClient.send(request) as! AWXGetPaymentMethodTypesResponse
+        return try await context.apiClient.getPaymentMethodTypes(request)
+    }
+
+    private func contextForRequest() async throws -> PaymentContext {
+        if let paymentContext {
+            return paymentContext
+        }
+        let intent: AWXPaymentIntent
+        switch ExamplesKeys.checkoutMode {
+        case .oneOff, .recurringWithIntent:
+            intent = try await storeAPIClient.createPaymentIntent()
+        case .recurring:
+            guard let customerId = ExamplesKeys.customerId else {
+                throw NSError.airwallexError(localizedMessage: "Customer ID is required")
+            }
+            let clientSecret = try await withCheckedThrowingContinuation { continuation in
+                storeAPIClient.generateClientSecret(
+                    customerID: customerId,
+                    apiKey: ExamplesKeys.apiKey?.nilIfEmpty,
+                    clientID: ExamplesKeys.clientId?.nilIfEmpty
+                ) { result in
+                    continuation.resume(with: result)
+                }
+            }
+            intent = AWXPaymentIntent()
+            intent.clientSecret = clientSecret
+        }
+        let session = Session(
+            paymentIntent: intent,
+            countryCode: ExamplesKeys.countryCode
+        )
+        let context = PaymentContext(
+            session: session,
+            hostViewController: self,
+            mode: ExamplesKeys.environment
+        )
+        paymentContext = context
+        return context
     }
     
     private func performUpdates() {

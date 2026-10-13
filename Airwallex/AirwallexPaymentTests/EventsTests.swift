@@ -70,7 +70,8 @@ class EventsTests: XCTestCase {
 
         XCTAssertEqual(info["expressCheckout"] as? Bool, false)
         XCTAssertEqual(info["transactionMode"] as? String, "oneoff")
-        XCTAssertEqual(info.count, 2)
+        XCTAssertEqual(info["paymentIntentId"] as? String, "int_test")
+        XCTAssertEqual(info.count, 3)
     }
 
     func testBuildSessionLevelInfoWithRecurringSession() {
@@ -115,7 +116,8 @@ class EventsTests: XCTestCase {
         XCTAssertEqual(info["transactionMode"] as? String, "oneoff")
         XCTAssertEqual(info["launchType"] as? String, "dropin")
         XCTAssertEqual(info["paymentMethod"] as? String, AWXCardKey)
-        XCTAssertEqual(info.count, 4)
+        XCTAssertEqual(info["paymentIntentId"] as? String, "int_test")
+        XCTAssertEqual(info.count, 5)
     }
 
     func testBuildSessionLevelInfoExtraInfoOverridesDefaults() {
@@ -132,6 +134,7 @@ class EventsTests: XCTestCase {
         XCTAssertEqual(info["layout"] as? String, "tab")
         XCTAssertEqual(info["expressCheckout"] as? Bool, true)
         XCTAssertEqual(info["transactionMode"] as? String, "oneoff")
-        XCTAssertEqual(info.count, 3)
+        XCTAssertEqual(info["paymentIntentId"] as? String, "int_test")
+        XCTAssertEqual(info.count, 4)
     }
 }

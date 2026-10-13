@@ -21,10 +21,10 @@ import AirwallexPayment
 ///
 /// ## Usage
 /// ```swift
-/// let context = AWXUIContext()
-/// context.launchPayment(
+/// AWXUIContext.launchPayment(
 ///     from: viewController,
-///     session: session
+///     context: paymentContext,
+///     configuration: configuration
 /// )
 /// ```
 @MainActor
@@ -94,21 +94,21 @@ import AirwallexPayment
     private override init() {}
 }
 
-@objc public extension AWXUIContext {
+public extension AWXUIContext {
 
     // MARK: - Launch with Configuration
 
     /// Launches the Airwallex payment UI using a configuration object.
     /// - Parameters:
     ///   - hostingVC: The view controller that launches the payment UI and also acts as the `AWXPaymentResultDelegate`.
-    ///   - session: The current payment session.
+    ///   - context: The payment context for this checkout.
     ///   - configuration: Configuration for the payment flow.
     @MainActor static func launchPayment(from hostingVC: UIViewController & AWXPaymentResultDelegate,
-                                         session: Session,
+                                         context: PaymentContext,
                                          configuration: Configuration) {
         performLaunch(
             from: hostingVC,
-            session: session,
+            context: context,
             paymentResultDelegate: hostingVC,
             configuration: configuration
         )
@@ -117,16 +117,16 @@ import AirwallexPayment
     /// Launches the Airwallex payment UI using a configuration object.
     /// - Parameters:
     ///   - hostingVC: The view controller that launches the payment UI.
-    ///   - session: The current payment session.
+    ///   - context: The payment context for this checkout.
     ///   - paymentResultDelegate: The delegate responsible for handling the payment result.
     ///   - configuration: Configuration for the payment flow.
     @MainActor static func launchPayment(from hostingVC: UIViewController,
-                                         session: Session,
+                                         context: PaymentContext,
                                          paymentResultDelegate: AWXPaymentResultDelegate,
                                          configuration: Configuration) {
         performLaunch(
             from: hostingVC,
-            session: session,
+            context: context,
             paymentResultDelegate: paymentResultDelegate,
             configuration: configuration
         )
@@ -138,25 +138,25 @@ import AirwallexPayment
 private extension AWXUIContext {
     
     static func performLaunch(from hostingVC: UIViewController,
-                              session: Session,
+                              context: PaymentContext,
                               paymentResultDelegate: AWXPaymentResultDelegate,
                               configuration: Configuration) {
         let elementType = resolvedElementType(for: configuration)
         let paymentVC = makePaymentViewController(
-            session: session,
+            session: context.session,
             paymentResultDelegate: paymentResultDelegate,
             configuration: configuration
         )
-        let context = PaymentContext(session: session, hostViewController: paymentVC)
+        context.hostViewController = paymentVC
         logLaunchAnalytics(
-            session: session,
+            session: context.session,
             configuration: configuration,
             elementType: elementType
         )
 
         do {
             try validateElementConfiguration(configuration, elementType: elementType)
-            try validateSession(session)
+            try validateSession(context.session)
             RiskLogger.log(.transactionInitiated)
             let methodProvider = makeMethodProvider(
                 context: context,
@@ -170,9 +170,15 @@ private extension AWXUIContext {
                 configuration: configuration
             )
         } catch let error as LaunchError {
-            handleLaunchFailure(paymentResultDelegate, error)
+            handleLaunchFailure(
+                paymentResultDelegate,
+                error
+            )
         } catch {
-            handleLaunchFailure(paymentResultDelegate, .invalidSession(underlyingError: error))
+            handleLaunchFailure(
+                paymentResultDelegate,
+                .invalidSession(underlyingError: error)
+            )
         }
     }
     static func resolvedElementType(for configuration: Configuration) -> ElementType {
@@ -255,7 +261,7 @@ private extension AWXUIContext {
         } catch {
             throw LaunchError.invalidSession(underlyingError: error)
         }
-        // `session.ensurePaymentIntent()` caches the intent. API clients read its client secret.
+        // `context.ensurePaymentIntent()` caches the intent. The API client reads its client secret.
     }
 
     @MainActor static func presentPaymentUI(_ paymentVC: PaymentViewController,

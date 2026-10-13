@@ -43,7 +43,7 @@ import XCTest
     func testLaunchPaymentViewHierarchyAssertion() {
         AWXUIContext.launchPayment(
             from: mockViewController,
-            session: mockOneoffSession,
+            context: PaymentContext(session: mockOneoffSession, hostViewController: mockViewController),
             configuration: configuration(launchStyle: .push)
         )
         
@@ -58,7 +58,7 @@ import XCTest
         mockPaymentIntent.id = ""
         AWXUIContext.launchPayment(
             from: mockViewController,
-            session: mockOneoffSession,
+            context: PaymentContext(session: mockOneoffSession, hostViewController: mockViewController),
             configuration: configuration(launchStyle: .push)
         )
         
@@ -83,7 +83,7 @@ import XCTest
         )
         AWXUIContext.launchPayment(
             from: mockViewController,
-            session: session,
+            context: PaymentContext(session: session, hostViewController: mockViewController),
             configuration: configuration(launchStyle: .push)
         )
         
@@ -108,7 +108,7 @@ import XCTest
         )
         AWXUIContext.launchPayment(
             from: mockViewController,
-            session: session,
+            context: PaymentContext(session: session, hostViewController: mockViewController),
             configuration: configuration(launchStyle: .push)
         )
         
@@ -133,7 +133,7 @@ import XCTest
         )
         AWXUIContext.launchPayment(
             from: mockViewController,
-            session: recurringWithIntentSession,
+            context: PaymentContext(session: recurringWithIntentSession, hostViewController: mockViewController),
             configuration: configuration(launchStyle: .push)
         )
         
@@ -152,7 +152,7 @@ import XCTest
     func testLaunchPaymentInvalidCardBrandAssertion() {
         AWXUIContext.launchPayment(
             from: mockViewController,
-            session: mockOneoffSession,
+            context: PaymentContext(session: mockOneoffSession, hostViewController: mockViewController),
             configuration: configuration(
                 launchStyle: .present,
                 elementType: .addCard,
@@ -175,7 +175,7 @@ import XCTest
         mockOneoffSession.paymentMethods = [AWXApplePayKey]
         AWXUIContext.launchPayment(
             from: mockViewController,
-            session: mockOneoffSession,
+            context: PaymentContext(session: mockOneoffSession, hostViewController: mockViewController),
             configuration: configuration(launchStyle: .present)
         )
         
@@ -190,7 +190,7 @@ import XCTest
     func testLaunchCardPayment() {
         AWXUIContext.launchPayment(
             from: mockViewController,
-            session: mockOneoffSession,
+            context: PaymentContext(session: mockOneoffSession, hostViewController: mockViewController),
             configuration: configuration(launchStyle: .present, elementType: .addCard)
         )
         
@@ -211,7 +211,7 @@ import XCTest
         
         AWXUIContext.launchPayment(
             from: mockViewController,
-            session: mockOneoffSession,
+            context: PaymentContext(session: mockOneoffSession, hostViewController: mockViewController),
             configuration: configuration
         )
         
@@ -227,7 +227,7 @@ import XCTest
         
         AWXUIContext.launchPayment(
             from: mockViewController,
-            session: mockOneoffSession,
+            context: PaymentContext(session: mockOneoffSession, hostViewController: mockViewController),
             configuration: configuration
         )
         
@@ -247,7 +247,7 @@ import XCTest
         
         AWXUIContext.launchPayment(
             from: mockViewController,
-            session: mockOneoffSession,
+            context: PaymentContext(session: mockOneoffSession, hostViewController: mockViewController),
             configuration: configuration
         )
         
@@ -266,7 +266,7 @@ import XCTest
         
         AWXUIContext.launchPayment(
             from: mockViewController,
-            session: mockOneoffSession,
+            context: PaymentContext(session: mockOneoffSession, hostViewController: mockViewController),
             configuration: configuration
         )
         
@@ -279,7 +279,7 @@ import XCTest
         
         AWXUIContext.launchPayment(
             from: mockViewController,
-            session: mockOneoffSession,
+            context: PaymentContext(session: mockOneoffSession, hostViewController: mockViewController),
             configuration: configuration
         )
         
@@ -298,7 +298,7 @@ import XCTest
 
         AWXUIContext.launchPayment(
             from: mockViewController,
-            session: mockOneoffSession,
+            context: PaymentContext(session: mockOneoffSession, hostViewController: mockViewController),
             configuration: configuration
         )
 
@@ -335,7 +335,7 @@ import XCTest
 
         AWXUIContext.launchPayment(
             from: mockViewController,
-            session: mockOneoffSession,
+            context: PaymentContext(session: mockOneoffSession, hostViewController: mockViewController),
             configuration: configuration
         )
 

@@ -69,7 +69,7 @@ package final class WeChatPayActionProvider: NSObject, ActionProvider {
         let success = await sendPayRequest(request)
         guard success else {
             if !request.description.isEmpty {
-                AnalyticsLogger.shared().logError(withName: "wechat_redirect", additionalInfo: ["message": request.description])
+                AnalyticsLogger.shared.logError(withName: "wechat_redirect", additionalInfo: ["message": request.description])
             }
             return .failure(
                 NSError(
@@ -79,7 +79,7 @@ package final class WeChatPayActionProvider: NSObject, ActionProvider {
                 )
             )
         }
-        AnalyticsLogger.shared().logPageView(withName: "wechat_redirect")
+        AnalyticsLogger.shared.logPageView(withName: "wechat_redirect")
         return .inProgress
     }
 }

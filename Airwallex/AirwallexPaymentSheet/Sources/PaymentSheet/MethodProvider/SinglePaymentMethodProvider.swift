@@ -87,7 +87,7 @@ class SinglePaymentMethodProvider: PaymentMethodProvider {
             request.transactionMode = session.transactionMode
             request.lang = language.rawValue
             let task = Task {
-                try await session.ensurePaymentIntent()
+                try await context.ensurePaymentIntent()
                 return try await apiClient.getPaymentMethodSchema(request)
             }
             self.task = task

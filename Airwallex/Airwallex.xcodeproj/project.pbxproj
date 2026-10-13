@@ -87,6 +87,7 @@
 		A1124C0D000000000000000001 /* AirwallexCoreSwift.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D8C5000530594680001D8141 /* AirwallexCoreSwift.framework */; };
 		A1124C0E000000000000000001 /* AirTracker.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 186277D629E7C0530002892A /* AirTracker.xcframework */; };
 		A1125A010000000000000001 /* SDKLogger.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1125A020000000000000001 /* SDKLogger.swift */; };
+		A1126R010000000000000001 /* Risk.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1126R020000000000000001 /* Risk.swift */; };
 		A1FA77400400000000000002 /* SubdivisionSelectionViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1FA77400300000000000002 /* SubdivisionSelectionViewModel.swift */; };
 		A1FA77400400000000000003 /* SearchableListViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1FA77400300000000000003 /* SearchableListViewController.swift */; };
 		A1FA77400400000000000004 /* SubdivisionListViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1FA77400300000000000004 /* SubdivisionListViewController.swift */; };
@@ -529,6 +530,7 @@
 		A1124A020000000000000001 /* AnalyticsLogger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalyticsLogger.swift; sourceTree = "<group>"; };
 		A1124C010000000000000001 /* AirwallexCoreSwiftTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AirwallexCoreSwiftTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		A1125A020000000000000001 /* SDKLogger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SDKLogger.swift; sourceTree = "<group>"; };
+		A1126R020000000000000001 /* Risk.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Risk.swift; sourceTree = "<group>"; };
 		A1FA77400200000000000001 /* address.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = address.json; sourceTree = "<group>"; };
 		A1FA77400300000000000001 /* AddressRule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddressRule.swift; sourceTree = "<group>"; };
 		A1FA77400300000000000002 /* SubdivisionSelectionViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubdivisionSelectionViewModel.swift; sourceTree = "<group>"; };
@@ -1241,6 +1243,7 @@
 				D8C5000230594680001D8141 /* ActionProvider.swift */,
 				D8C5003130594680001D8141 /* APIClient.swift */,
 				D8C5004230594680001D8141 /* PaymentContext.swift */,
+				A1126R020000000000000001 /* Risk.swift */,
 				D8D36E652E5C5CAC005618D4 /* PaymentConsentOptions.swift */,
 				D895DD7D2EBC42B600E29F08 /* PaymentIntentProvider.swift */,
 				D8D36E662E5C5CAC005618D4 /* Session.swift */,
@@ -2334,6 +2337,7 @@
 				D8C5000130594680001D8141 /* ActionProvider.swift in Sources */,
 				D8C5003030594680001D8141 /* APIClient.swift in Sources */,
 				D8C5004130594680001D8141 /* PaymentContext.swift in Sources */,
+				A1126R010000000000000001 /* Risk.swift in Sources */,
 				D8D36E812E5C5CAC005618D4 /* PaymentConsentOptions.swift in Sources */,
 				D895DD7E2EBC42B600E29F08 /* PaymentIntentProvider.swift in Sources */,
 				D8D36E822E5C5CAC005618D4 /* Session.swift in Sources */,

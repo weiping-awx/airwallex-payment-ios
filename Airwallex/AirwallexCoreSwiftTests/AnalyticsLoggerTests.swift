@@ -18,30 +18,31 @@ struct AnalyticsLoggerTests {
 
     init() {
         _ = isolation
-        PaymentContext.isAnalyticsEnabled = true
         let tracker = FakeTracker()
-        let logger = AnalyticsLogger()
+        let logger = AnalyticsLogger.shared
+        logger.updateTracker(mode: .productionMode, tracker: tracker)
         logger.recordsWhileTesting = true
-        logger.makeTracker = { _ in tracker }
         self.tracker = tracker
         self.logger = logger
+        PaymentContext.isAnalyticsEnabled = true
     }
 
-    @Test func recordSkipsEventsWhileRunningTests() {
-        logger.recordsWhileTesting = false
-        logger.initializeTracker(forMode: .productionMode)
+    @Test func recordSkipsEventsWhenAnalyticsIsDisabled() {
+        defer { PaymentContext.isAnalyticsEnabled = true }
+        PaymentContext.isAnalyticsEnabled = false
         logger.logPageView(withName: "bank_list")
         #expect(tracker.infoEvents.isEmpty)
         #expect(tracker.errorEvents.isEmpty)
     }
 
-    @Test func sharedReturnsTheSameInstance() {
-        #expect(AnalyticsLogger.shared() === AnalyticsLogger.shared())
+    @Test func recordSkipsEventsWhileRunningTests() {
+        logger.recordsWhileTesting = false
+        logger.logPageView(withName: "bank_list")
+        #expect(tracker.infoEvents.isEmpty)
+        #expect(tracker.errorEvents.isEmpty)
     }
 
     @Test func initializeCopiesMerchantAppInfo() {
-        logger.initializeTracker(forMode: .productionMode)
-
         let bundle = Bundle.main
         var expected: [String: Any] = ["framework": "native"]
         let merchantAppName = (bundle.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String)
@@ -56,49 +57,22 @@ struct AnalyticsLoggerTests {
         expectInfo(tracker.extraCommonData, equals: expected)
     }
 
-    @Test func initializeDoesNothingWhenAnalyticsIsDisabled() {
-        PaymentContext.isAnalyticsEnabled = false
-        defer { PaymentContext.isAnalyticsEnabled = true }
-
-        var created = false
-        logger.makeTracker = { _ in
-            created = true
-            return FakeTracker()
-        }
-        logger.initializeTracker(forMode: .demoMode)
-
-        #expect(!created)
-        #expect(logger.trackerEnvironment() == .demo)
+    @Test func updateTrackerUsesTheMode() {
+        AnalyticsLogger.shared.updateTracker(mode: .demoMode)
+        #expect(AnalyticsLogger.shared.trackerEnvironment() == .demo)
     }
 
-    @Test func initializeKeepsTrackerWhenModeIsUnchanged() {
-        var creations = 0
-        logger.makeTracker = { _ in
-            creations += 1
-            return FakeTracker()
-        }
-        logger.initializeTracker(forMode: .productionMode)
-        logger.initializeTracker(forMode: .productionMode)
-        #expect(creations == 1)
-    }
-
-    @Test func initializeRecreatesTrackerWhenModeChangesAndKeepsCommonData() {
-        var created: [FakeTracker] = []
-        logger.makeTracker = { _ in
-            let tracker = FakeTracker()
-            created.append(tracker)
-            return tracker
-        }
-        logger.initializeTracker(forMode: .productionMode)
-        created[0].extraCommonData["accountId"] = "acct_123"
-        logger.initializeTracker(forMode: .demoMode)
-
-        #expect(created.count == 2)
-        #expect(created[1].extraCommonData["accountId"] as? String == "acct_123")
+    @Test func updateTrackerKeepsTheTrackerWhenTheModeIsUnchanged() {
+        logger.bindSessionLevelInfo(["paymentIntentId": "intent_old"])
+        logger.logAction(withName: "kept")
+        AnalyticsLogger.shared.updateTracker(mode: .productionMode)
+        logger.logAction(withName: "still-kept")
+        #expect(tracker.infoEvents.map(\.name) == ["kept", "still-kept"])
+        #expect(tracker.infoEvents[0].info["paymentIntentId"] as? String == "intent_old")
+        #expect(tracker.infoEvents[1].info["paymentIntentId"] == nil)
     }
 
     @Test func setAccountIDMergesIntoCommonData() {
-        logger.initializeTracker(forMode: .productionMode)
         let accountID = "5a1d6022-2fbb-4a5e-a428-d3ae8a26a123"
         logger.setAccountID(accountID)
 
@@ -107,13 +81,11 @@ struct AnalyticsLoggerTests {
     }
 
     @Test func setAccountIDIgnoresAnEmptyID() {
-        logger.initializeTracker(forMode: .productionMode)
         logger.setAccountID("")
         #expect(tracker.extraCommonData["accountId"] == nil)
     }
 
     @Test func logPageView() {
-        logger.initializeTracker(forMode: .productionMode)
         logger.logPageView(withName: "bank_list")
         expectInfo(tracker.infoEvents[0].info, equals: ["eventType": "page_view"])
         #expect(tracker.infoEvents[0].name == "bank_list")
@@ -124,7 +96,6 @@ struct AnalyticsLoggerTests {
     }
 
     @Test func logPaymentView() {
-        logger.initializeTracker(forMode: .productionMode)
         logger.logPaymentMethodView(withName: AWXCardKey)
         #expect(tracker.infoEvents[0].name == AWXCardKey)
         expectInfo(tracker.infoEvents[0].info, equals: ["eventType": "payment_method_view"])
@@ -134,7 +105,6 @@ struct AnalyticsLoggerTests {
     }
 
     @Test func logError() {
-        logger.initializeTracker(forMode: .productionMode)
         let eventName = "confirm_payment"
         let error = NSError(domain: "airwallex", code: 100, userInfo: ["message": "something"])
         logger.logError(error, withEventName: eventName)
@@ -145,29 +115,58 @@ struct AnalyticsLoggerTests {
 
         logger.logError(withName: eventName, additionalInfo: ["bank": "ABC"])
         expectInfo(tracker.errorEvents[1].info, equals: ["bank": "ABC"])
+    }
 
-        let url = URL(string: "http://airwallex.com")!
-        let response = AWXAPIErrorResponse(message: "abc", code: "invalid_key")
-        logger.logError(
-            withName: eventName,
-            url: url,
-            response: response,
-            additionalInfo: ["requestId": "123456"]
+    @Test func logRequestFailure() {
+        logger.logRequestFailure(
+            name: "confirm_payment",
+            failure: HTTPErrorLog(
+                requestID: "123456",
+                url: URL(string: "http://airwallex.com"),
+                statusCode: 400,
+                errorResponse: AWXAPIErrorResponse(message: "abc", code: "invalid_key"),
+                networkError: nil
+            )
         )
+        #expect(tracker.errorEvents[0].name == "confirm_payment")
         expectInfo(
-            tracker.errorEvents[2].info,
+            tracker.errorEvents[0].info,
             equals: [
                 "message": "abc",
                 "code": "invalid_key",
                 "eventType": "pa_api_request",
                 "url": "http://airwallex.com",
-                "requestId": "123456"
+                "request_id": "123456"
+            ]
+        )
+
+        let networkError = NSError(
+            domain: NSURLErrorDomain,
+            code: NSURLErrorTimedOut,
+            userInfo: [NSLocalizedDescriptionKey: "timed out"]
+        )
+        logger.logRequestFailure(
+            name: "confirm_payment",
+            failure: HTTPErrorLog(
+                requestID: "req",
+                url: nil,
+                statusCode: 500,
+                errorResponse: AWXAPIErrorResponse(message: "", code: ""),
+                networkError: networkError
+            )
+        )
+        expectInfo(
+            tracker.errorEvents[1].info,
+            equals: [
+                "request_id": "req",
+                "eventType": "pa_api_request",
+                "code": "500",
+                "message": "timed out"
             ]
         )
     }
 
     @Test func logAction() {
-        logger.initializeTracker(forMode: .productionMode)
         logger.logAction(withName: "select_payment")
         #expect(tracker.infoEvents[0].name == "select_payment")
         expectInfo(tracker.infoEvents[0].info, equals: ["eventType": "action"])
@@ -177,15 +176,12 @@ struct AnalyticsLoggerTests {
     }
 
     @Test func bindSession() {
-        logger.initializeTracker(forMode: .productionMode)
-        logger.bindSession(
-            makeSession(intentID: "test_intent_id"),
-            additionalInfo: [
-                "launchType": "dropin",
-                "layout": "tab",
-                "transactionMode": "oneoff"
-            ]
-        )
+        logger.bindSessionLevelInfo([
+            "paymentIntentId": "test_intent_id",
+            "launchType": "dropin",
+            "layout": "tab",
+            "transactionMode": "oneoff"
+        ])
         logger.logAction(withName: "test_action")
         expectInfo(
             tracker.infoEvents[0].info,
@@ -200,8 +196,7 @@ struct AnalyticsLoggerTests {
     }
 
     @Test func bindSessionWithNilPaymentIntentId() {
-        logger.initializeTracker(forMode: .productionMode)
-        logger.bindSession(makeSessionWithoutPaymentIntent(), additionalInfo: ["launchType": "component"])
+        logger.bindSessionLevelInfo(["launchType": "component"])
         logger.logAction(withName: "test_action")
         expectInfo(
             tracker.infoEvents[0].info,
@@ -210,7 +205,6 @@ struct AnalyticsLoggerTests {
     }
 
     @Test func bindExtraCommonData() {
-        logger.initializeTracker(forMode: .productionMode)
         tracker.extraCommonData = ["existingKey": "existingValue"]
         logger.bindExtraCommonData(["newKey": "newValue", "anotherKey": "anotherValue"])
         expectInfo(
@@ -224,8 +218,7 @@ struct AnalyticsLoggerTests {
     }
 
     @Test func logPageViewWithBoundSession() {
-        logger.initializeTracker(forMode: .productionMode)
-        logger.bindSession(makeSession(intentID: "intent_123"), additionalInfo: ["expressCheckout": true])
+        logger.bindSessionLevelInfo(["paymentIntentId": "intent_123", "expressCheckout": true])
         logger.logPageView(withName: "payment_method_list")
         expectInfo(
             tracker.infoEvents[0].info,
@@ -238,8 +231,7 @@ struct AnalyticsLoggerTests {
     }
 
     @Test func logPaymentMethodViewWithBoundSession() {
-        logger.initializeTracker(forMode: .productionMode)
-        logger.bindSession(makeSession(intentID: "intent_456"), additionalInfo: ["layout": "accordion"])
+        logger.bindSessionLevelInfo(["paymentIntentId": "intent_456", "layout": "accordion"])
         logger.logPaymentMethodView(withName: AWXCardKey)
         expectInfo(
             tracker.infoEvents[0].info,
@@ -252,8 +244,7 @@ struct AnalyticsLoggerTests {
     }
 
     @Test func logErrorWithBoundSession() {
-        logger.initializeTracker(forMode: .productionMode)
-        logger.bindSession(makeSession(intentID: "intent_789"), additionalInfo: ["transactionMode": "recurring"])
+        logger.bindSessionLevelInfo(["paymentIntentId": "intent_789", "transactionMode": "recurring"])
         let error = NSError(domain: "test", code: 100, userInfo: [NSLocalizedDescriptionKey: "Test error"])
         logger.logError(error, withEventName: "payment_failed")
 
@@ -265,26 +256,28 @@ struct AnalyticsLoggerTests {
     }
 
     @Test func logWithoutBoundSession() {
-        logger.initializeTracker(forMode: .productionMode)
         logger.logAction(withName: "test_action")
         expectInfo(tracker.infoEvents[0].info, equals: ["eventType": "action"])
     }
 
     @Test func trackerEnvironment() {
-        logger.initializeTracker(forMode: .demoMode)
+        let logger = AnalyticsLogger.shared
+        logger.updateTracker(mode: .demoMode, tracker: FakeTracker())
         #expect(logger.trackerEnvironment() == .demo)
-        logger.initializeTracker(forMode: .stagingMode)
+        logger.updateTracker(mode: .stagingMode, tracker: FakeTracker())
         #expect(logger.trackerEnvironment() == .staging)
-        logger.initializeTracker(forMode: .productionMode)
+        logger.updateTracker(mode: .productionMode, tracker: FakeTracker())
         #expect(logger.trackerEnvironment() == .prod)
-        logger.initializeTracker(forMode: .previewMode)
+        logger.updateTracker(mode: .previewMode, tracker: FakeTracker())
         #expect(logger.trackerEnvironment() == .preview)
     }
 
-    @Test func bindSessionResetsAdditionalInfo() {
-        logger.initializeTracker(forMode: .productionMode)
-        let session = makeSession(intentID: "intent_123")
-        logger.bindSession(session, additionalInfo: ["launchType": "dropin", "layout": "tab"])
+    @Test func bindSessionLevelInfoMergesKeys() {
+        logger.bindSessionLevelInfo([
+            "paymentIntentId": "intent_123",
+            "launchType": "dropin",
+            "layout": "tab"
+        ])
         logger.logAction(withName: "action1")
         expectInfo(
             tracker.infoEvents[0].info,
@@ -296,31 +289,17 @@ struct AnalyticsLoggerTests {
             ]
         )
 
-        logger.bindSession(session, additionalInfo: ["launchType": "component"])
+        logger.bindSessionLevelInfo(["launchType": "component", "paymentIntentId": "intent_created"])
         logger.logAction(withName: "action2")
         expectInfo(
             tracker.infoEvents[1].info,
             equals: [
                 "eventType": "action",
-                "paymentIntentId": "intent_123",
-                "launchType": "component"
+                "paymentIntentId": "intent_created",
+                "launchType": "component",
+                "layout": "tab"
             ]
         )
-    }
-
-    private func makeSession(intentID: String) -> Session {
-        let intent = AWXPaymentIntent()
-        intent.id = intentID
-        return Session(paymentIntent: intent, countryCode: "AU")
-    }
-
-    private func makeSessionWithoutPaymentIntent() -> Session {
-        let provider = MockPaymentIntentProvider(
-            customerId: nil,
-            currency: "AUD",
-            amount: NSDecimalNumber(value: 1)
-        )
-        return Session(paymentIntentProvider: provider, countryCode: "AU")
     }
 
     private func expectInfo(

@@ -23,8 +23,7 @@ import UIKit
 /// ## Usage
 /// ```swift
 /// let handler = PaymentSessionHandler(
-///     session: session,
-///     viewController: self
+///     context: PaymentContext(session: session, hostViewController: self)
 /// )
 /// 
 /// // Handle card payment
@@ -84,26 +83,12 @@ public class PaymentSessionHandler: NSObject {
         context.hostViewController ?? UIViewController.topMost ?? UIViewController()
     }
 
-    /// Initializes a `PaymentSessionHandler` with a payment session and an optional view controller from which the payment is initiated.
-    /// The API client is created from `session.mode` and `session.baseURL`.
-    /// - Parameters:
-    ///   - session: The payment session containing relevant transaction details.
-    ///   - viewController: The view controller that initiates the payment process. If `nil`, the topmost visible view controller is captured now.
-    @objc public convenience init(session: Session,
-                                  viewController: UIViewController? = nil) {
-        self.init(
-            context: PaymentContext(
-                session: session,
-                hostViewController: viewController ?? UIViewController.topMost
-            )
-        )
-    }
-
     lazy var providerFactory: ProviderFactoryProtocol = ProviderFactory()
 
-    /// Internal initializer for UI integration.
+    /// Creates a handler for the payment context.
+    /// Set `hostViewController` on the context so 3DS and redirects can be presented.
     /// - Parameter context: The payment context captured for this handler. Providers reuse this instance.
-    package init(context: PaymentContext) {
+    public init(context: PaymentContext) {
         self.context = context
     }
 }
@@ -289,7 +274,7 @@ package extension PaymentSessionHandler {
 private extension PaymentSessionHandler {
 
     func logPaymentLaunched(_ methodName: String, extraInfo: [AnalyticEvent.Fields: Any]? = nil) {
-        // bind logger.session here for low-level API integration
+        // bind session-level analytics for low-level API integration
         AnalyticsLogger.bindSession(
             session: session,
             extraInfo: [

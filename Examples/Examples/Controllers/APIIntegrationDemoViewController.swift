@@ -128,7 +128,13 @@ private extension APIIntegrationDemoViewController {
             do {
                 let card = try await confirmCardInfo(testCard)
                 let session = try await createPaymentSession(force3DS: force3DS)
-                paymentSessionHandler = PaymentSessionHandler(session: session, viewController: self)
+                paymentSessionHandler = PaymentSessionHandler(
+                    context: PaymentContext(
+                        session: session,
+                        hostViewController: self,
+                        mode: ExamplesKeys.environment
+                    )
+                )
                 let result = await paymentSessionHandler?.startCardPayment(
                     with: card,
                     billing: DemoDataSource.shippingAddress,
@@ -147,7 +153,13 @@ private extension APIIntegrationDemoViewController {
             startLoading()
             do {
                 let session = try await createPaymentSession()
-                paymentSessionHandler = PaymentSessionHandler(session: session, viewController: self)
+                paymentSessionHandler = PaymentSessionHandler(
+                    context: PaymentContext(
+                        session: session,
+                        hostViewController: self,
+                        mode: ExamplesKeys.environment
+                    )
+                )
                 let result = await paymentSessionHandler?.startApplePay()
                 present(result)
             } catch {
@@ -175,7 +187,13 @@ private extension APIIntegrationDemoViewController {
             startLoading()
             do {
                 let session = try await createPaymentSession()
-                paymentSessionHandler = PaymentSessionHandler(session: session, viewController: self)
+                paymentSessionHandler = PaymentSessionHandler(
+                    context: PaymentContext(
+                        session: session,
+                        hostViewController: self,
+                        mode: ExamplesKeys.environment
+                    )
+                )
                 let result = await paymentSessionHandler?.startRedirectPayment(
                     with: "alipayhk",
                     additionalInfo: nil

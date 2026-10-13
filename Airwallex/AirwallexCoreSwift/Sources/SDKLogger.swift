@@ -10,7 +10,7 @@ import os
 
 /// Console and local-file diagnostics for the SDK.
 ///
-/// `PaymentContext.isAnalyticsEnabled` skips every level before either destination.
+/// Logs are written only when `PaymentContext.isAnalyticsEnabled` is on.
 /// The local file is written only when `PaymentContext.isLocalLogFileEnabled` is on.
 package enum SDKLogger {
     static let logDateKey = "AirwallexSDK_last_log_date"

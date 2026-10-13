@@ -25,7 +25,7 @@ import AirwallexPayment
 /// configuration.layout = .accordion
 ///
 /// let element = try await AWXPaymentElement.create(
-///     session: session,
+///     context: context,
 ///     delegate: self,
 ///     configuration: configuration
 /// )
@@ -79,22 +79,20 @@ public class AWXPaymentElement: NSObject {
     /// and creates a fully configured payment element.
     ///
     /// - Parameters:
-    ///   - session: The payment session containing transaction details.
+    ///   - context: The payment context for this checkout.
     ///   - delegate: The delegate that receives payment lifecycle callbacks.
     ///   - configuration: Configuration options for the payment element.
     /// - Returns: A configured `AWXPaymentElement` ready to be embedded.
     /// - Throws: `AWXUIContext.LaunchError` if session validation fails or payment methods cannot be fetched.
-    @objc
     public static func create(
-        session: Session,
+        context: PaymentContext,
         delegate: AWXPaymentElementDelegate,
         configuration: Configuration = Configuration()
     ) async throws -> AWXPaymentElement {
-        let context = PaymentContext(session: session, hostViewController: nil)
         let methodProvider = try makeMethodProvider(context: context, configuration: configuration)
 
         return try await create(
-            session: session,
+            session: context.session,
             methodProvider: methodProvider,
             delegate: delegate,
             configuration: configuration

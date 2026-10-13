@@ -76,7 +76,7 @@ class GetPaymentConsentsViewController: UITableViewController {
     }
     
     private lazy var storeAPIClient = Airwallex.apiClient
-    private lazy var awxClient = APIClient(mode: ExamplesKeys.environment)
+    private var paymentContext: PaymentContext?
     private var paymentIntent: AWXPaymentIntent?
     private var handler: PaymentSessionHandler?
 
@@ -162,15 +162,32 @@ class GetPaymentConsentsViewController: UITableViewController {
             throw NSError.airwallexError(localizedMessage: "Customer ID is required")
         }
         
-        _ = try await ensurePaymentIntent()
-        
+        let context = try await contextForRequest()
         let request = AWXGetPaymentConsentsRequest()
         request.customerId = customerId
         request.status = "VERIFIED"
         request.nextTriggeredBy = FormatNextTriggerByType(AirwallexNextTriggerByType.customerType)
         request.pageNum = 0
         request.pageSize = 1000
-        return try await awxClient.send(request) as! AWXGetPaymentConsentsResponse
+        return try await context.apiClient.getPaymentConsents(request)
+    }
+
+    private func contextForRequest() async throws -> PaymentContext {
+        if let paymentContext {
+            return paymentContext
+        }
+        let intent = try await ensurePaymentIntent()
+        let session = Session(
+            paymentIntent: intent,
+            countryCode: ExamplesKeys.countryCode
+        )
+        let context = PaymentContext(
+            session: session,
+            hostViewController: self,
+            mode: ExamplesKeys.environment
+        )
+        paymentContext = context
+        return context
     }
     
     private func performUpdates(reconfiguring consentID: String? = nil) {
@@ -258,12 +275,10 @@ class GetPaymentConsentsViewController: UITableViewController {
 
     private func ensurePaymentIntent() async throws -> AWXPaymentIntent {
         if let paymentIntent {
-            awxClient.clientSecret = paymentIntent.clientSecret
             return paymentIntent
         }
         let intent = try await storeAPIClient.createPaymentIntent()
         paymentIntent = intent
-        awxClient.clientSecret = intent.clientSecret
         return intent
     }
 
@@ -273,19 +288,21 @@ class GetPaymentConsentsViewController: UITableViewController {
                 let paymentIntent = try await ensurePaymentIntent()
                 let session = Session(
                     paymentIntent: paymentIntent,
-                    countryCode: ExamplesKeys.countryCode,
-                    mode: ExamplesKeys.environment
+                    countryCode: ExamplesKeys.countryCode
                 )
                 let handler = PaymentSessionHandler(
-                    session: session,
-                    viewController: self
+                    context: PaymentContext(
+                        session: session,
+                        hostViewController: self,
+                        mode: ExamplesKeys.environment
+                    )
                 )
                 self.handler = handler
                 let result = await handler.startConsentPayment(withId: consent.id, requiresCVC: true)
                 switch result {
                 case .success:
                     self.paymentIntent = nil
-                    awxClient.clientSecret = nil
+                    self.paymentContext = nil
                     showAlert(message: "Your payment has been charged", title: "Payment successful")
                 case .inProgress:
                     showAlert(message: "Your payment is still in progress", title: "Payment in progress")

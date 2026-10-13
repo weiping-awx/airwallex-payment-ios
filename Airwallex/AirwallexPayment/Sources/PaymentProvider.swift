@@ -33,7 +33,7 @@ extension PaymentProvider {
                                                consent: AWXPaymentConsent?,
                                                consentOptions: PaymentConsentOptions?) async throws -> AWXConfirmPaymentIntentRequest {
         // Ensure payment intent exists
-        let intent = try await session.ensurePaymentIntent()
+        let intent = try await context.ensurePaymentIntent()
         let request = AWXConfirmPaymentIntentRequest()
         request.intentId = intent.id
         request.customerId = intent.customerId

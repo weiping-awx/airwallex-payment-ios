@@ -82,28 +82,28 @@ extension ErrorLoggable {
 package extension AnalyticsLogger {
     static func log(pageView name: AnalyticEvent.PageView, extraInfo: [AnalyticEvent.Fields: Any]? = nil) {
         let (name, additionalInfo) = processEventInfo(event: name, extraInfo: extraInfo)
-        shared().logPageView(withName: name, additionalInfo: additionalInfo)
+        shared.logPageView(withName: name, additionalInfo: additionalInfo)
     }
-    
+
     static func log(action name: AnalyticEvent.Action, extraInfo: [AnalyticEvent.Fields: Any]? = nil) {
         let (name, additionalInfo) = processEventInfo(event: name, extraInfo: extraInfo)
-        shared().logAction(withName: name, additionalInfo: additionalInfo)
+        shared.logAction(withName: name, additionalInfo: additionalInfo)
     }
-    
+
     static func log(paymentMethodView name: String, extraInfo: [AnalyticEvent.Fields: Any]? = nil) {
         log(paymentMethodView: AnalyticEvent.PaymentMethodView(rawValue: name), extraInfo: extraInfo)
     }
-    
+
     static func log(paymentMethodView name: AnalyticEvent.PaymentMethodView, extraInfo: [AnalyticEvent.Fields: Any]? = nil) {
         let (name, additionalInfo) = processEventInfo(event: name, extraInfo: extraInfo)
-        shared().logPaymentMethodView(withName: name, additionalInfo: additionalInfo)
+        shared.logPaymentMethodView(withName: name, additionalInfo: additionalInfo)
     }
-    
+
     static func log(error: ErrorLoggable, extraInfo: [AnalyticEvent.Fields: Any]? = nil) {
         let (name, additionalInfo) = processErrorInfo(error: error, extraInfo: extraInfo)
-        shared().logError(withName: name, additionalInfo: additionalInfo)
+        shared.logError(withName: name, additionalInfo: additionalInfo)
     }
-    
+
     static func log(errorName: String,
                     errorType: String? = nil,
                     errorMessage: String? = nil,
@@ -120,9 +120,9 @@ package extension AnalyticsLogger {
                 infoDict[keyValuePair.key.rawValue] = keyValuePair.value
             }
         }
-        shared().logError(withName: errorName, additionalInfo: infoDict)
+        shared.logError(withName: errorName, additionalInfo: infoDict)
     }
-    
+
     static func processEventInfo<T: RawRepresentable<String>>(event: T, extraInfo: [AnalyticEvent.Fields: Any]?) -> (String, [String: Any]) {
         var processedInfo = [String: Any]()
         if let extraInfo {
@@ -156,17 +156,21 @@ package extension AnalyticsLogger {
         if let extraInfo {
             dictionary.merge(extraInfo, uniquingKeysWith: { _, new in new })
         }
-        return dictionary.reduce(into: [String: Any]()) { partialResult, keyValuePair in
+        var info = dictionary.reduce(into: [String: Any]()) { partialResult, keyValuePair in
             partialResult[keyValuePair.key.rawValue] = keyValuePair.value
         }
+        if let paymentIntentId = session.paymentIntentId {
+            info["paymentIntentId"] = paymentIntentId
+        }
+        return info
     }
 
     static func bindSession(
         session: Session,
         extraInfo: [AnalyticEvent.Fields: Any]? = nil
     ) {
-        let processedInfo = buildSessionLevelInfo(session: session, extraInfo: extraInfo)
-        AnalyticsLogger.shared().bindSession(session, additionalInfo: processedInfo)
+        let info = buildSessionLevelInfo(session: session, extraInfo: extraInfo)
+        shared.bindSessionLevelInfo(info)
     }
 }
 

@@ -5,15 +5,33 @@ This is a **source-breaking** change. Public payment APIs now take a concrete `S
 
 ### Session
 
-- Construct `Session` and pass it into `AWXUIContext`, `AWXPaymentElement`, and `PaymentSessionHandler`.
+- Construct a `Session`, then a `PaymentContext` with `mode` and `baseURL`. Pass that context into `AWXUIContext.launchPayment`, `AWXPaymentElement.create`, and `PaymentSessionHandler(context:)`.
+- Removed: `Session.mode`, `Session.baseURL`, and `Session.resolvedBaseURL`. Those live on `PaymentContext`.
+- Removed: `PaymentSessionHandler.init(session:viewController:)`. Set `hostViewController` on the context and use `init(context:)`.
+- Removed: the public `APIClient` type. Send payment API requests through `context.apiClient`.
 - Removed: `AWXSession`. Use `Session`.
 - Removed: `AWXOneOffSession`, `AWXRecurringSession`, `AWXRecurringWithIntentSession`.
 - Recurring payments use `PaymentConsentOptions` on `Session` (amount `0` creates a consent only; amount `> 0` confirms the intent as well).
 
+```swift
+let context = PaymentContext(
+    session: session,
+    hostViewController: self,
+    mode: .demoMode,
+    baseURL: nil
+)
+PaymentContext.isAnalyticsEnabled = true
+PaymentContext.isLocalLogFileEnabled = false
+AWXUIContext.launchPayment(from: self, context: context, configuration: configuration)
+let handler = PaymentSessionHandler(context: context)
+let element = try await AWXPaymentElement.create(context: context, delegate: self)
+let methods = try await context.apiClient.getPaymentMethodTypes(request)
+```
+
 ### Logging
 
 - Removed: the public `NSObject` `log:` / `logMesage:` category. SDK modules use `SDKLogger`.
-- Removed: `Airwallex` analytics and local-log methods. Use `PaymentContext.isAnalyticsEnabled` and `PaymentContext.isLocalLogFileEnabled`.
+- Removed: `Airwallex` analytics and local-log methods. Set `PaymentContext.isAnalyticsEnabled` and `PaymentContext.isLocalLogFileEnabled`.
 
 ### Providers
 

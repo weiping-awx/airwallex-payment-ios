@@ -21,7 +21,7 @@ import Foundation
 @objc public final class Session: NSObject {
 
     /// The payment intent to handle.
-    @objc public private(set) var paymentIntent: AWXPaymentIntent?
+    @objc public internal(set) var paymentIntent: AWXPaymentIntent?
 
     /// Provider for delayed payment intent creation.
     /// When set, the payment intent will be created just before confirmation.
@@ -90,25 +90,10 @@ import Foundation
     /// Updated payment intent id.
     private var initialPaymentIntentId: String?
 
-    /// Airwallex environment used to resolve the API host.
-    /// Defaults to production.
-    @objc public var mode: AirwallexSDKMode
-
-    /// Optional API host. When nil, `resolvedBaseURL` uses the host for `mode`.
-    @objc public var baseURL: URL?
-
     /// Checkout token for checkout-session requests.
     /// Nil when this session only authenticates with the payment-intent client secret.
     /// A session may hold both this token and `paymentIntent.clientSecret`; each request chooses which one to send.
     public var checkoutToken: String?
-
-    /// Host for API requests. Uses `baseURL` when set, otherwise the host for `mode`.
-    public var resolvedBaseURL: URL {
-        if let baseURL {
-            return baseURL.appendingPathComponent("")
-        }
-        return mode.defaultBaseURL
-    }
 
     /// Creates a new unified Session for payment processing.
     ///
@@ -151,8 +136,6 @@ import Foundation
     ///   - returnURL: The URL to redirect users after payment completion or cancellation when user
     ///               choose a redirect payment, for example: wechatpay.
     ///               Should be a valid URL that your app can handle (e.g., "yourapp://payment/return").
-    ///   - mode: Airwallex environment. Defaults to production.
-    ///   - baseURL: Optional API host. When nil, the host for `mode` is used.
     @objc public init(paymentIntent: AWXPaymentIntent,
                       countryCode: String,
                       applePayOptions: AWXApplePayOptions? = nil,
@@ -164,9 +147,7 @@ import Foundation
                       paymentMethods: [String]? = nil,
                       paymentConsentOptions: PaymentConsentOptions? = nil,
                       requiredBillingContactFields: RequiredBillingContactFields = .name,
-                      returnURL: String? = nil,
-                      mode: AirwallexSDKMode = .productionMode,
-                      baseURL: URL? = nil) {
+                      returnURL: String? = nil) {
         self.paymentIntent = paymentIntent
         self.paymentIntentProvider = nil
         self.paymentConsentOptions = paymentConsentOptions
@@ -180,8 +161,6 @@ import Foundation
         self.paymentMethods = paymentMethods
         self.returnURL = returnURL
         self.hidePaymentConsents = hidePaymentConsents
-        self.mode = mode
-        self.baseURL = baseURL
         self.checkoutToken = nil
         super.init()
     }
@@ -206,8 +185,6 @@ import Foundation
     ///   - paymentConsentOptions: Configuration for recurring payments. Default: nil.
     ///   - requiredBillingContactFields: Which billing contact fields are mandatory. Default: .name.
     ///   - returnURL: The URL to redirect users after payment completion for redirect payments.
-    ///   - mode: Airwallex environment. Defaults to production.
-    ///   - baseURL: Optional API host. When nil, the host for `mode` is used.
     @objc public init(paymentIntentProvider: PaymentIntentProvider,
                       countryCode: String,
                       applePayOptions: AWXApplePayOptions? = nil,
@@ -219,9 +196,7 @@ import Foundation
                       paymentMethods: [String]? = nil,
                       paymentConsentOptions: PaymentConsentOptions? = nil,
                       requiredBillingContactFields: RequiredBillingContactFields = .name,
-                      returnURL: String? = nil,
-                      mode: AirwallexSDKMode = .productionMode,
-                      baseURL: URL? = nil) {
+                      returnURL: String? = nil) {
         self.paymentIntent = nil
         self.paymentIntentProvider = paymentIntentProvider
         self.paymentConsentOptions = paymentConsentOptions
@@ -235,8 +210,6 @@ import Foundation
         self.paymentMethods = paymentMethods
         self.returnURL = returnURL
         self.hidePaymentConsents = hidePaymentConsents
-        self.mode = mode
-        self.baseURL = baseURL
         self.checkoutToken = nil
         super.init()
     }
@@ -259,8 +232,6 @@ import Foundation
     ///   - paymentConsentOptions: Configuration for recurring payments. Default: nil.
     ///   - requiredBillingContactFields: Which billing contact fields are mandatory. Default: .name.
     ///   - returnURL: The URL to redirect users after payment completion for redirect payments.
-    ///   - mode: Airwallex environment. Defaults to production.
-    ///   - baseURL: Optional API host. When nil, the host for `mode` is used.
     public init(checkoutToken: String,
                 countryCode: String,
                 applePayOptions: AWXApplePayOptions? = nil,
@@ -272,9 +243,7 @@ import Foundation
                 paymentMethods: [String]? = nil,
                 paymentConsentOptions: PaymentConsentOptions? = nil,
                 requiredBillingContactFields: RequiredBillingContactFields = .name,
-                returnURL: String? = nil,
-                mode: AirwallexSDKMode = .productionMode,
-                baseURL: URL? = nil) {
+                returnURL: String? = nil) {
         self.paymentIntent = nil
         self.paymentIntentProvider = nil
         self.paymentConsentOptions = paymentConsentOptions
@@ -288,8 +257,6 @@ import Foundation
         self.paymentMethods = paymentMethods
         self.returnURL = returnURL
         self.hidePaymentConsents = hidePaymentConsents
-        self.mode = mode
-        self.baseURL = baseURL
         self.checkoutToken = checkoutToken
         super.init()
     }
@@ -328,59 +295,5 @@ import Foundation
 
     @objc public func updateInitialPaymentIntentId(_ initialPaymentIntentId: String) {
         self.initialPaymentIntentId = initialPaymentIntentId
-    }
-
-    /// Ensures that a payment intent exists, creating it from the provider if necessary.
-    ///
-    /// This method checks if a payment intent already exists. If not, it uses the
-    /// `paymentIntentProvider` to create one asynchronously. The created intent is
-    /// cached for subsequent calls.
-    ///
-    /// - Returns: The payment intent (either existing or newly created)
-    /// - Throws: An error if:
-    ///   - Both `paymentIntent` and `paymentIntentProvider` are nil
-    ///   - The provider's `createPaymentIntent()` method throws an error
-    @discardableResult
-    package func ensurePaymentIntent() async throws -> AWXPaymentIntent {
-        // Return existing intent if available
-        if let paymentIntent {
-            ClientSecret.update(paymentIntent.clientSecret)
-            return paymentIntent
-        }
-
-        // Ensure provider exists
-        guard let provider = paymentIntentProvider else {
-            throw NSError(
-                domain: AWXSDKErrorDomain,
-                code: -1,
-                userInfo: [NSLocalizedDescriptionKey: "Payment intent not available. Either provide a payment intent or a provider."]
-            )
-        }
-
-        // Create intent from provider
-        var intent: AWXPaymentIntent
-        do {
-            intent = try await provider.createPaymentIntent()
-        } catch {
-            AnalyticsLogger.shared().logError(
-                withName: "ensure_intent",
-                additionalInfo: ["message": error.localizedDescription]
-            )
-            throw error
-        }
-
-        assert(intent.customerId == provider.customerId)
-        assert(intent.currency == provider.currency)
-        assert(intent.amount == provider.amount)
-
-        if let currency = paymentConsentOptions?.termsOfUse?.paymentCurrency {
-            assert(currency == intent.currency)
-        }
-
-        // Cache the created intent
-        paymentIntent = intent
-        ClientSecret.update(intent.clientSecret)
-
-        return intent
     }
 }

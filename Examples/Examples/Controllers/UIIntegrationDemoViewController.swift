@@ -100,7 +100,11 @@ private extension UIIntegrationDemoViewController {
                 configuration.launchStyle = launchStyle
                 AWXUIContext.launchPayment(
                     from: self,
-                    session: session,
+                    context: PaymentContext(
+                        session: session,
+                        hostViewController: self,
+                        mode: ExamplesKeys.environment
+                    ),
                     configuration: configuration
                 )
             } catch {
@@ -120,7 +124,11 @@ private extension UIIntegrationDemoViewController {
                 configuration.layout = ExamplesKeys.paymentLayout
                 AWXUIContext.launchPayment(
                     from: self,
-                    session: session,
+                    context: PaymentContext(
+                        session: session,
+                        hostViewController: self,
+                        mode: ExamplesKeys.environment
+                    ),
                     configuration: configuration
                 )
             } catch {
@@ -141,7 +149,11 @@ private extension UIIntegrationDemoViewController {
                 configuration.launchStyle = launchStyle
                 AWXUIContext.launchPayment(
                     from: self,
-                    session: session,
+                    context: PaymentContext(
+                        session: session,
+                        hostViewController: self,
+                        mode: ExamplesKeys.environment
+                    ),
                     configuration: configuration
                 )
             } catch {

@@ -90,7 +90,7 @@ final class PaymentSheetMethodProvider: PaymentMethodProvider {
 private extension PaymentSheetMethodProvider {
     
     func getAllMethodTypes() async throws -> [AWXPaymentMethodType] {
-        try await session.ensurePaymentIntent()
+        try await context.ensurePaymentIntent()
         let request = AWXGetPaymentMethodTypesRequest()
         request.transactionCurrency = session.currency
         request.transactionMode = session.transactionMode

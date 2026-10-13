@@ -11,7 +11,7 @@ import AirwallexCore
 #endif
 import Foundation
 
-protocol AnalyticsTracking: AnyObject {
+package protocol AnalyticsTracking: AnyObject {
     var extraCommonData: [String: Any] { get set }
     func info(eventName: String, extraInfo: [String: Any])
     func error(eventName: String, extraInfo: [String: Any])
@@ -19,51 +19,50 @@ protocol AnalyticsTracking: AnyObject {
 
 extension Tracker: AnalyticsTracking {}
 
+/// Raw API failure passed from `APIClient` so the logger can build the analytics payload.
+package struct HTTPErrorLog {
+    package let requestID: String
+    package let url: URL?
+    package let statusCode: Int
+    package let errorResponse: AWXAPIErrorResponse
+    package let networkError: Error?
+}
+
 package final class AnalyticsLogger {
+    package static let shared = AnalyticsLogger()
+
     /// Defaults to `false`. Prints every event when set to `true`.
     package var verbose = false
 
-    private static let sharedLogger = AnalyticsLogger()
-
     private var sdkMode: AirwallexSDKMode = .productionMode
     private var tracker: (any AnalyticsTracking)?
-    private var accountID: String?
-    private var session: Session?
     private var sessionInfo: [String: Any]?
 
     /// Lets logger tests record events. Every other test run skips `record`.
     var recordsWhileTesting = false
 
-    /// Replaced in tests so they can supply a fake tracker before `initializeTracker(forMode:)`.
-    var makeTracker: (AirwallexSDKMode) -> any AnalyticsTracking = { mode in
-        Tracker(
-            config: Config(
-                appName: "pa_mobile_sdk",
-                appVersion: AWXSDKVersion(),
-                environment: AnalyticsLogger.environment(for: mode)
-            )
-        )
-    }
+    private init() {}
 
-    package static func shared() -> AnalyticsLogger {
-        sharedLogger
-    }
-
-    /// Creates the tracker for `mode`. Recreates it when analytics is enabled and the mode changes.
-    package func initializeTracker(forMode mode: AirwallexSDKMode) {
-        let modeChanged = sdkMode != mode
+    /// Installs the tracker for `mode` and clears session-level info.
+    /// The same mode keeps the current tracker.
+    /// Pass `tracker` to record into a test double instead of AirTracker.
+    package func updateTracker(mode: AirwallexSDKMode, tracker: (any AnalyticsTracking)? = nil) {
+        sessionInfo = nil
+        if let tracker {
+            sdkMode = mode
+            self.tracker = tracker
+            tracker.extraCommonData = commonData()
+            return
+        }
+        guard sdkMode != mode || self.tracker == nil else { return }
         sdkMode = mode
-        guard PaymentContext.isAnalyticsEnabled else { return }
-        if tracker != nil, !modeChanged { return }
-        let existingData = tracker?.extraCommonData
-        let created = makeTracker(mode)
-        created.extraCommonData = existingData ?? commonData()
-        tracker = created
+        let created = Self.makeTracker(mode: mode)
+        created.extraCommonData = commonData()
+        self.tracker = created
     }
 
     package func setAccountID(_ accountID: String?) {
-        self.accountID = accountID
-        guard tracker != nil, let accountID, !accountID.isEmpty else { return }
+        guard let accountID, !accountID.isEmpty else { return }
         bindExtraCommonData(["accountId": accountID])
     }
 
@@ -82,25 +81,6 @@ package final class AnalyticsLogger {
         record(eventName: eventName, extraInfo: extraInfo, isError: true)
     }
 
-    package func logError(
-        withName eventName: String,
-        url: URL,
-        response: AWXAPIErrorResponse,
-        additionalInfo: [String: Any]?
-    ) {
-        var extraInfo = payload(additionalInfo: additionalInfo, eventType: "pa_api_request")
-        if !url.absoluteString.isEmpty {
-            extraInfo["url"] = url.absoluteString
-        }
-        if !response.code.isEmpty {
-            extraInfo["code"] = response.code
-        }
-        if !response.message.isEmpty {
-            extraInfo["message"] = response.message
-        }
-        logError(withName: eventName, additionalInfo: extraInfo)
-    }
-
     package func logError(_ error: Error, withEventName eventName: String) {
         let nsError = error as NSError
         var extraInfo = sessionPayload()
@@ -116,9 +96,12 @@ package final class AnalyticsLogger {
         record(eventName: actionName, extraInfo: extraInfo, isError: false)
     }
 
-    package func bindSession(_ session: Session, additionalInfo: [String: Any]?) {
-        self.session = session
-        sessionInfo = additionalInfo
+    package func bindSessionLevelInfo(_ info: [String: Any]) {
+        var existing = sessionInfo ?? [:]
+        for (key, value) in info {
+            existing[key] = value
+        }
+        sessionInfo = existing
     }
 
     package func bindExtraCommonData(_ extraCommonData: [String: Any]) {
@@ -135,12 +118,14 @@ package final class AnalyticsLogger {
     }
 
     private func record(eventName: String, extraInfo: [String: Any], isError: Bool) {
+        guard PaymentContext.isAnalyticsEnabled else { return }
+        guard let tracker else { return }
         let isRunningUnitTest = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
         guard recordsWhileTesting || !isRunningUnitTest else { return }
         if isError {
-            tracker?.error(eventName: eventName, extraInfo: extraInfo)
+            tracker.error(eventName: eventName, extraInfo: extraInfo)
         } else {
-            tracker?.info(eventName: eventName, extraInfo: extraInfo)
+            tracker.info(eventName: eventName, extraInfo: extraInfo)
         }
         guard verbose else { return }
         SDKLogger.debug("\(eventName), extraInfo: \(extraInfo)")
@@ -160,11 +145,7 @@ package final class AnalyticsLogger {
     }
 
     private func sessionPayload() -> [String: Any] {
-        var info = sessionInfo ?? [:]
-        if let paymentIntentId = session?.paymentIntentId {
-            info["paymentIntentId"] = paymentIntentId
-        }
-        return info
+        sessionInfo ?? [:]
     }
 
     private func commonData() -> [String: Any] {
@@ -179,10 +160,17 @@ package final class AnalyticsLogger {
            !merchantAppVersion.isEmpty {
             data["merchantAppVersion"] = merchantAppVersion
         }
-        if let accountID, !accountID.isEmpty {
-            data["accountId"] = accountID
-        }
         return data
+    }
+
+    private static func makeTracker(mode: AirwallexSDKMode) -> any AnalyticsTracking {
+        Tracker(
+            config: Config(
+                appName: "pa_mobile_sdk",
+                appVersion: AWXSDKVersion(),
+                environment: environment(for: mode)
+            )
+        )
     }
 
     private static func environment(for mode: AirwallexSDKMode) -> Environment {
@@ -196,5 +184,26 @@ package final class AnalyticsLogger {
         case .previewMode:
             return .preview
         }
+    }
+}
+
+extension AnalyticsLogger {
+    package func logRequestFailure(name: String, failure: HTTPErrorLog) {
+        let code = failure.errorResponse.code.isEmpty ? String(failure.statusCode) : failure.errorResponse.code
+        let message = failure.errorResponse.message.isEmpty
+            ? failure.networkError?.localizedDescription
+            : failure.errorResponse.message
+        var info: [String: Any] = [
+            "request_id": failure.requestID,
+            "eventType": "pa_api_request",
+            "code": code
+        ]
+        if let absoluteString = failure.url?.absoluteString, !absoluteString.isEmpty {
+            info["url"] = absoluteString
+        }
+        if let message, !message.isEmpty {
+            info["message"] = message
+        }
+        logError(withName: name, additionalInfo: info)
     }
 }

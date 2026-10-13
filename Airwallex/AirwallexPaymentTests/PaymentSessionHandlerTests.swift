@@ -47,16 +47,15 @@ class PaymentSessionHandlerTests: XCTestCase {
         mockAddress.postcode = "2000"
         
         mockSessionHandler = PaymentSessionHandler(
-            session: mockSession,
-            viewController: mockPaymentResultDelegate
+            context: PaymentContext(session: mockSession, hostViewController: mockPaymentResultDelegate)
         )
     }
 
     func testInit() {
         let viewController = UIViewController()
         let handler = PaymentSessionHandler(
-            session: mockSession,
-            viewController: viewController)
+            context: PaymentContext(session: mockSession, hostViewController: viewController)
+        )
         XCTAssertFalse(handler.viewController === mockPaymentResultDelegate)
         XCTAssertTrue(handler.viewController === viewController)
         XCTAssertEqual(handler.session, mockSession)
@@ -64,8 +63,7 @@ class PaymentSessionHandlerTests: XCTestCase {
 
     func testConvenienceInit() {
         let handler = PaymentSessionHandler(
-            session: self.mockSession,
-            viewController: self.mockPaymentResultDelegate
+            context: PaymentContext(session: self.mockSession, hostViewController: self.mockPaymentResultDelegate)
         )
         XCTAssertTrue(handler.viewController === self.mockPaymentResultDelegate)
         XCTAssertTrue(handler.session === self.mockSession)
@@ -75,8 +73,7 @@ class PaymentSessionHandlerTests: XCTestCase {
     func testConvenienceInit2() {
         let viewController = UIViewController()
         let handler = PaymentSessionHandler(
-            session: mockSession,
-            viewController: viewController
+            context: PaymentContext(session: mockSession, hostViewController: viewController)
         )
         XCTAssertTrue(handler.viewController === viewController)
         XCTAssertTrue(handler.session === self.mockSession)
@@ -415,8 +412,7 @@ class PaymentSessionHandlerTests: XCTestCase {
             returnURL: "https://example.com"
         )
         let handler = PaymentSessionHandler(
-            session: session,
-            viewController: mockPaymentResultDelegate
+            context: PaymentContext(session: session, hostViewController: mockPaymentResultDelegate)
         )
         let mockFactory = MockProviderFactory()
         let mockRedirectProvider = MockRedirectProvider(
