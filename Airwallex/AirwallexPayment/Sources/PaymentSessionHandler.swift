@@ -79,14 +79,10 @@ public class PaymentSessionHandler: NSObject {
         context.session
     }
 
-    var viewController: UIViewController {
-        context.hostViewController ?? UIViewController.topMost ?? UIViewController()
-    }
-
     lazy var providerFactory: ProviderFactoryProtocol = ProviderFactory()
 
     /// Creates a handler for the payment context.
-    /// Set `hostViewController` on the context so 3DS and redirects can be presented.
+    /// Set `hostViewController` to present 3DS and redirects from a specific controller. When it is unset, presentation uses the top-most view controller.
     /// - Parameter context: The payment context captured for this handler. Providers reuse this instance.
     public init(context: PaymentContext) {
         self.context = context

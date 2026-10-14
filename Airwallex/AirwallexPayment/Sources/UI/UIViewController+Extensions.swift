@@ -8,15 +8,6 @@
 
 import UIKit
 
-package extension UIApplication {
-    var keyWindow: UIWindow? {
-        connectedScenes
-            .compactMap { $0 as? UIWindowScene }
-            .flatMap { $0.windows }
-            .first { $0.isKeyWindow }
-    }
-}
-
 package extension UIViewController {
     func startLoading() {
         view.startLoading()
@@ -41,27 +32,6 @@ package extension UIViewController {
                 navigationController.popViewController(animated: true)
             }
         }
-    }
-}
-
-package extension UIViewController {
-    static var topMost: UIViewController? {
-        let rootVC = UIApplication.shared.keyWindow?.rootViewController
-
-        return UIViewController.topMost(from: rootVC)
-    }
-
-    static func topMost(from rootVC: UIViewController?) -> UIViewController? {
-        if let presented = rootVC?.presentedViewController {
-            return topMost(from: presented)
-        }
-        if let nav = rootVC as? UINavigationController {
-            return topMost(from: nav.visibleViewController)
-        }
-        if let tab = rootVC as? UITabBarController {
-            return topMost(from: tab.selectedViewController)
-        }
-        return rootVC
     }
 }
 

@@ -56,8 +56,8 @@ class PaymentSessionHandlerTests: XCTestCase {
         let handler = PaymentSessionHandler(
             context: PaymentContext(session: mockSession, hostViewController: viewController)
         )
-        XCTAssertFalse(handler.viewController === mockPaymentResultDelegate)
-        XCTAssertTrue(handler.viewController === viewController)
+        XCTAssertFalse(handler.context.hostViewController === mockPaymentResultDelegate)
+        XCTAssertTrue(handler.context.hostViewController === viewController)
         XCTAssertEqual(handler.session, mockSession)
     }
 
@@ -65,7 +65,7 @@ class PaymentSessionHandlerTests: XCTestCase {
         let handler = PaymentSessionHandler(
             context: PaymentContext(session: self.mockSession, hostViewController: self.mockPaymentResultDelegate)
         )
-        XCTAssertTrue(handler.viewController === self.mockPaymentResultDelegate)
+        XCTAssertTrue(handler.context.hostViewController === self.mockPaymentResultDelegate)
         XCTAssertTrue(handler.session === self.mockSession)
         XCTAssertNil(mockPaymentResultDelegate.error)
     }
@@ -75,7 +75,7 @@ class PaymentSessionHandlerTests: XCTestCase {
         let handler = PaymentSessionHandler(
             context: PaymentContext(session: mockSession, hostViewController: viewController)
         )
-        XCTAssertTrue(handler.viewController === viewController)
+        XCTAssertTrue(handler.context.hostViewController === viewController)
         XCTAssertTrue(handler.session === self.mockSession)
         XCTAssertNil(mockPaymentResultDelegate.error)
     }

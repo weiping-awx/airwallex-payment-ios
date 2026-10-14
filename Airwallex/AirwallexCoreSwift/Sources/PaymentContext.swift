@@ -19,9 +19,13 @@ public final class PaymentContext {
     public static var isLocalLogFileEnabled = false
 
     package let session: Session
+    private weak var storedHostViewController: UIViewController?
     /// View controller used to present 3DS, redirects, and Apple Pay.
-    /// UI launch replaces this with the payment view controller on this same instance.
-    public package(set) weak var hostViewController: UIViewController?
+    /// When unset, presentation uses the top-most view controller.
+    public package(set) var hostViewController: UIViewController? {
+        get { storedHostViewController ?? UIViewController.topMost }
+        set { storedHostViewController = newValue }
+    }
     public let apiClient: any APIClientProtocol
 
     /// Airwallex environment used to resolve the API host. Defaults to production.
@@ -43,7 +47,7 @@ public final class PaymentContext {
         apiClient: (any APIClientProtocol)? = nil
     ) {
         self.session = session
-        self.hostViewController = hostViewController
+        self.storedHostViewController = hostViewController
         self.mode = mode
         self.baseURL = baseURL
         AnalyticsLogger.shared.updateTracker(mode: mode)
@@ -130,5 +134,33 @@ public final class PaymentContext {
             return baseURL.appendingPathComponent("")
         }
         return mode.defaultBaseURL
+    }
+}
+
+package extension UIApplication {
+    var activeKeyWindow: UIWindow? {
+        connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .flatMap { $0.windows }
+            .first { $0.isKeyWindow }
+    }
+}
+
+package extension UIViewController {
+    static var topMost: UIViewController? {
+        topMost(from: UIApplication.shared.activeKeyWindow?.rootViewController)
+    }
+
+    static func topMost(from rootViewController: UIViewController?) -> UIViewController? {
+        if let presented = rootViewController?.presentedViewController {
+            return topMost(from: presented)
+        }
+        if let navigationController = rootViewController as? UINavigationController {
+            return topMost(from: navigationController.visibleViewController)
+        }
+        if let tabBarController = rootViewController as? UITabBarController {
+            return topMost(from: tabBarController.selectedViewController)
+        }
+        return rootViewController
     }
 }
