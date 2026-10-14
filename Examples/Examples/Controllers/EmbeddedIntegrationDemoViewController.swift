@@ -114,15 +114,14 @@ private extension EmbeddedIntegrationDemoViewController {
                 configuration.layout = ExamplesKeys.paymentLayout
                 configuration.applePayButton.showsAsPrimaryButton = showsApplePayAsPrimaryButton
                 configuration.elementType = elementType
-                let element = try await AWXUIContext.createPaymentElement(
+                let element = try await AWXUIContext(
                     context: PaymentContext(
                         session: session,
                         hostViewController: self,
                         mode: ExamplesKeys.environment
                     ),
-                    delegate: self,
                     configuration: configuration
-                )
+                ).createPaymentElement(delegate: self)
                 self.paymentElement = element
 
                 let paymentMethodsLabel = UILabel()

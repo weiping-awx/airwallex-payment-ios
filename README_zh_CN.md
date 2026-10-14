@@ -340,12 +340,13 @@ let session = Session(
 ```swift
 let configuration = AWXUIContext.Configuration()
 configuration.layout = .tab // or .accordion
-configuration.launchStyle = .push // or .present
 
-AWXUIContext.launchPayment(
-    from: "hosting view controller which also handles AWXPaymentResultDelegate",
+AWXUIContext(
     context: context,
     configuration: configuration
+).launchPaymentSheet(
+    delegate: self, // AWXPaymentResultDelegate
+    launchStyle: .push // or .present
 )
 ```
 
@@ -362,10 +363,12 @@ let configuration = AWXUIContext.Configuration()
 configuration.elementType = .addCard
 configuration.supportedCardBrands = [.visa, .mastercard, .unionPay]
 
-AWXUIContext.launchPayment(
-    from: "hosting view controller which also handles AWXPaymentResultDelegate",
+AWXUIContext(
     context: context,
     configuration: configuration
+).launchPaymentSheet(
+    delegate: self, // AWXPaymentResultDelegate
+    launchStyle: .push
 )
 ```
 
@@ -375,10 +378,9 @@ AWXUIContext.launchPayment(
 let session = Session(...)
 session.paymentMethods = [AWXCardKey]
 
-AWXUIContext.launchPayment(
-    from: "hosting view controller which also handles AWXPaymentResultDelegate",
-    context: context,
-    configuration: AWXUIContext.Configuration()
+AWXUIContext(context: context).launchPaymentSheet(
+    delegate: self, // AWXPaymentResultDelegate
+    launchStyle: .push
 )
 ```
 #### 按名称启动支付方式
@@ -387,11 +389,12 @@ let configuration = AWXUIContext.Configuration()
 configuration.elementType = .component
 configuration.paymentMethodName = "payment method name"
 
-AWXUIContext.launchPayment(
-    from: "hosting view controller",
+AWXUIContext(
     context: context,
-    paymentResultDelegate: "object handles AWXPaymentResultDelegate",
     configuration: configuration
+).launchPaymentSheet(
+    delegate: "object handles AWXPaymentResultDelegate",
+    launchStyle: .push
 )
 ```
 > [!TIP]
@@ -404,7 +407,6 @@ AWXUIContext.launchPayment(
 | `elementType` | `.paymentSheet`（所有支付方式）、`.addCard`（仅卡支付）或 `.component`（单个支付方式） | `.paymentSheet` |
 | `paymentMethodName` | 支付方式名称（`.component` 时必填） | `nil` |
 | `layout` | `.tab` 或 `.accordion`（仅适用于 `.paymentSheet`） | `.tab` |
-| `launchStyle` | `.push` 或 `.present` | `.push` |
 | `supportedCardBrands` | 接受的卡品牌（仅适用于 `.addCard`） | 所有可用品牌 |
 | `applePayButton` | 自定义 Apple Pay 按钮外观（如 `buttonType`、`disableCardArt`） | — |
 | `checkoutButton` | 自定义结账按钮（如 `title`） | — |
@@ -439,7 +441,7 @@ func paymentViewController(_ controller: UIViewController?, didCompleteWithPayme
 ### UI 集成 - 嵌入式
 
 `AWXPaymentElement` 可将支付 UI 嵌入到您自己的视图层级中。
-与以视图控制器展示完整支付页的 `AWXUIContext.launchPayment()` 不同，`AWXPaymentElement` 返回一个可放在任意布局位置的 `UIView`。
+与以视图控制器展示完整支付页的 `launchPaymentSheet(delegate:launchStyle:)` 不同，`AWXPaymentElement` 返回一个可放在任意布局位置的 `UIView`。
 
 请添加 `Airwallex` 或 `AirwallexPaymentSheet` 依赖。
 
@@ -463,11 +465,8 @@ func paymentViewController(_ controller: UIViewController?, didCompleteWithPayme
 let configuration = AWXUIContext.Configuration()
 configuration.layout = .tab // or .accordion
 
-let element = try await AWXUIContext.createPaymentElement(
-    context: context,
-    delegate: self, // AWXPaymentElementDelegate
-    configuration: configuration
-)
+let element = try await AWXUIContext(context: context, configuration: configuration)
+    .createPaymentElement(delegate: self) // AWXPaymentElementDelegate
 
 // 将 element 的视图添加到您的视图层级中
 let paymentView = element.view
@@ -484,11 +483,8 @@ let configuration = AWXUIContext.Configuration()
 configuration.elementType = .addCard
 configuration.supportedCardBrands = [.visa, .mastercard, .unionPay] // 默认为所有可用的卡品牌
 
-let element = try await AWXUIContext.createPaymentElement(
-    context: context,
-    delegate: self, // AWXPaymentElementDelegate
-    configuration: configuration
-)
+let element = try await AWXUIContext(context: context, configuration: configuration)
+    .createPaymentElement(delegate: self) // AWXPaymentElementDelegate
 
 // 将 element 的视图添加到您的视图层级中
 let paymentView = element.view

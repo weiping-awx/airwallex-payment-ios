@@ -199,8 +199,10 @@ final class AWXPaymentElementTests: XCTestCase {
         let configuration = AWXUIContext.Configuration()
         configuration.elementType = .paymentSheet
 
-        let context = PaymentContext(session: session, hostViewController: nil)
-        let provider = try AWXUIContext.makeMethodProvider(context: context, configuration: configuration)
+        let provider = try AWXUIContext(
+            context: PaymentContext(session: session, hostViewController: nil),
+            configuration: configuration
+        ).makeMethodProvider()
 
         XCTAssertTrue(provider is PaymentSheetMethodProvider)
     }
@@ -211,8 +213,10 @@ final class AWXPaymentElementTests: XCTestCase {
         configuration.elementType = .addCard
         configuration.supportedCardBrands = [.visa, .mastercard]
 
-        let context = PaymentContext(session: session, hostViewController: nil)
-        let provider = try AWXUIContext.makeMethodProvider(context: context, configuration: configuration)
+        let provider = try AWXUIContext(
+            context: PaymentContext(session: session, hostViewController: nil),
+            configuration: configuration
+        ).makeMethodProvider()
 
         XCTAssertTrue(provider is SinglePaymentMethodProvider)
     }
@@ -223,8 +227,12 @@ final class AWXPaymentElementTests: XCTestCase {
         configuration.elementType = .addCard
         configuration.supportedCardBrands = []
 
-        let context = PaymentContext(session: session, hostViewController: nil)
-        XCTAssertThrowsError(try AWXUIContext.makeMethodProvider(context: context, configuration: configuration)) { error in
+        XCTAssertThrowsError(
+            try AWXUIContext(
+                context: PaymentContext(session: session, hostViewController: nil),
+                configuration: configuration
+            ).makeMethodProvider()
+        ) { error in
             guard case AWXUIContext.LaunchError.invalidCardBrand(let message) = error else {
                 XCTFail("Expected invalidCardBrand error")
                 return
@@ -239,8 +247,12 @@ final class AWXPaymentElementTests: XCTestCase {
         configuration.elementType = .addCard
         configuration.supportedCardBrands = [.visa, .init(rawValue: "unknown")]
 
-        let context = PaymentContext(session: session, hostViewController: nil)
-        XCTAssertThrowsError(try AWXUIContext.makeMethodProvider(context: context, configuration: configuration)) { error in
+        XCTAssertThrowsError(
+            try AWXUIContext(
+                context: PaymentContext(session: session, hostViewController: nil),
+                configuration: configuration
+            ).makeMethodProvider()
+        ) { error in
             guard case AWXUIContext.LaunchError.invalidCardBrand(let message) = error else {
                 XCTFail("Expected invalidCardBrand error")
                 return
@@ -275,10 +287,9 @@ final class AWXPaymentElementTests: XCTestCase {
         let invalidSession = Session(paymentIntent: invalidIntent, countryCode: "AU")
 
         do {
-            _ = try await AWXUIContext.createPaymentElement(
-                context: PaymentContext(session: invalidSession, hostViewController: nil),
-                delegate: mockViewController
-            )
+            _ = try await AWXUIContext(
+                context: PaymentContext(session: invalidSession, hostViewController: nil)
+            ).createPaymentElement(delegate: mockViewController)
             XCTFail("Expected error to be thrown")
         } catch {
             // Expected - session validation should fail

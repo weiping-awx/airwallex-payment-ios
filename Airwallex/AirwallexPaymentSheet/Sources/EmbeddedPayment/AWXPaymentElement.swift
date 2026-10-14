@@ -16,7 +16,7 @@ import AirwallexPayment
 /// An embeddable payment element that can be added to any view hierarchy.
 ///
 /// `AWXPaymentElement` provides a flexible way to integrate Airwallex payment UI into your app.
-/// Unlike `AWXUIContext.launchPayment()` which presents a full payment sheet as a view controller,
+/// Unlike `AWXUIContext.launchPaymentSheet(delegate:launchStyle:)` which presents a full payment sheet as a view controller,
 /// `AWXPaymentElement` returns a `UIView` that you can embed in your own view hierarchy.
 ///
 /// ## Usage
@@ -24,11 +24,8 @@ import AirwallexPayment
 /// let configuration = AWXUIContext.Configuration()
 /// configuration.layout = .accordion
 ///
-/// let element = try await AWXUIContext.createPaymentElement(
-///     context: context,
-///     delegate: self,
-///     configuration: configuration
-/// )
+/// let element = try await AWXUIContext(context: context, configuration: configuration)
+///     .createPaymentElement(delegate: self)
 /// containerView.addSubview(element.view)
 /// ```
 ///

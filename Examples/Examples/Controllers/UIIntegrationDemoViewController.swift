@@ -97,16 +97,14 @@ private extension UIIntegrationDemoViewController {
                 let session = try await createPaymentSession()
                 let configuration = AWXUIContext.Configuration()
                 configuration.layout = ExamplesKeys.paymentLayout
-                configuration.launchStyle = launchStyle
-                AWXUIContext.launchPayment(
-                    from: self,
+                AWXUIContext(
                     context: PaymentContext(
                         session: session,
                         hostViewController: self,
                         mode: ExamplesKeys.environment
                     ),
                     configuration: configuration
-                )
+                ).launchPaymentSheet(delegate: self, launchStyle: launchStyle)
             } catch {
                 showAlert(message: error.localizedDescription)
             }
@@ -122,15 +120,14 @@ private extension UIIntegrationDemoViewController {
                 session.paymentMethods = [AWXApplePayKey, AWXCardKey]
                 let configuration = AWXUIContext.Configuration()
                 configuration.layout = ExamplesKeys.paymentLayout
-                AWXUIContext.launchPayment(
-                    from: self,
+                AWXUIContext(
                     context: PaymentContext(
                         session: session,
                         hostViewController: self,
                         mode: ExamplesKeys.environment
                     ),
                     configuration: configuration
-                )
+                ).launchPaymentSheet(delegate: self)
             } catch {
                 showAlert(message: error.localizedDescription)
             }
@@ -146,16 +143,14 @@ private extension UIIntegrationDemoViewController {
                 let configuration = AWXUIContext.Configuration()
                 configuration.elementType = .addCard
                 configuration.supportedCardBrands = AWXCardBrand.allAvailable
-                configuration.launchStyle = launchStyle
-                AWXUIContext.launchPayment(
-                    from: self,
+                AWXUIContext(
                     context: PaymentContext(
                         session: session,
                         hostViewController: self,
                         mode: ExamplesKeys.environment
                     ),
                     configuration: configuration
-                )
+                ).launchPaymentSheet(delegate: self, launchStyle: launchStyle)
             } catch {
                 showAlert(message: error.localizedDescription)
             }
