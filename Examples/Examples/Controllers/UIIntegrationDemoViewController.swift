@@ -172,7 +172,7 @@ private extension UIIntegrationDemoViewController {
         navigationController?.present(nav, animated: true)
     }
 
-    func launchEmbeddedElement(elementType: AWXPaymentElement.ElementType,
+    func launchEmbeddedElement(elementType: AWXUIContext.ElementType,
                                showsApplePayAsPrimaryButton: Bool) {
         let controller = EmbeddedIntegrationDemoViewController(
             elementType: elementType,

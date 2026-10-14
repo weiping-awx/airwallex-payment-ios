@@ -21,10 +21,10 @@ import AirwallexPayment
 ///
 /// ## Usage
 /// ```swift
-/// let configuration = AWXPaymentElement.Configuration()
+/// let configuration = AWXUIContext.Configuration()
 /// configuration.layout = .accordion
 ///
-/// let element = try await AWXPaymentElement.create(
+/// let element = try await AWXUIContext.createPaymentElement(
 ///     context: context,
 ///     delegate: self,
 ///     configuration: configuration
@@ -69,73 +69,16 @@ public class AWXPaymentElement: NSObject {
     }()
     private var cancellable: AnyCancellable?
     private var preferConsentPayment = true
-    private let configuration: Configuration
+    private let configuration: AWXUIContext.Configuration
 
     // MARK: - Initialization
 
-    /// Creates an embedded payment element.
-    ///
-    /// This factory method validates the session, fetches available payment methods,
-    /// and creates a fully configured payment element.
-    ///
-    /// - Parameters:
-    ///   - context: The payment context for this checkout.
-    ///   - delegate: The delegate that receives payment lifecycle callbacks.
-    ///   - configuration: Configuration options for the payment element.
-    /// - Returns: A configured `AWXPaymentElement` ready to be embedded.
-    /// - Throws: `AWXUIContext.LaunchError` if session validation fails or payment methods cannot be fetched.
-    public static func create(
-        context: PaymentContext,
-        delegate: AWXPaymentElementDelegate,
-        configuration: Configuration = Configuration()
-    ) async throws -> AWXPaymentElement {
-        let methodProvider = try makeMethodProvider(context: context, configuration: configuration)
-
-        return try await create(
-            session: context.session,
-            methodProvider: methodProvider,
-            delegate: delegate,
-            configuration: configuration
-        )
-    }
-
-    static func makeMethodProvider(
-        context: PaymentContext,
-        configuration: Configuration
-    ) throws -> PaymentMethodProvider {
-        switch configuration.elementType {
-        case .paymentSheet:
-            return PaymentSheetMethodProvider(
-                context: context,
-                isApplePaySelectable: !configuration.applePayButton.showsAsPrimaryButton
-            )
-        case .addCard:
-            guard !configuration.supportedCardBrands.isEmpty else {
-                throw AWXUIContext.LaunchError.invalidCardBrand("supportedBrands should not be empty")
-            }
-            guard Set(configuration.supportedCardBrands).isSubset(of: AWXCardBrand.allAvailable) else {
-                throw AWXUIContext.LaunchError.invalidCardBrand("make sure you only include card brands defined in AWXCardBrand")
-            }
-            return SinglePaymentMethodProvider(
-                context: context,
-                name: AWXCardKey,
-                supportedCardBrands: configuration.supportedCardBrands
-            )
-        }
-    }
-    
     static func create(
-        session: Session,
         methodProvider: PaymentMethodProvider,
         delegate: AWXPaymentElementDelegate,
-        configuration: Configuration = Configuration()
+        configuration: AWXUIContext.Configuration = AWXUIContext.Configuration()
     ) async throws -> AWXPaymentElement {
-        // Validate session
-        do {
-            try session.validate()
-        } catch {
-            throw AWXUIContext.LaunchError.invalidSession(underlyingError: error)
-        }
+        let session = methodProvider.session
 
         // Risk event
         RiskLogger.log(.transactionInitiated)
@@ -168,7 +111,7 @@ public class AWXPaymentElement: NSObject {
     init(
         methodProvider: PaymentMethodProvider,
         delegate: AWXPaymentElementDelegate,
-        configuration: Configuration = Configuration()
+        configuration: AWXUIContext.Configuration = AWXUIContext.Configuration()
     ) {
         self.methodProvider = methodProvider
         self.paymentUIContext = PaymentSheetUIContext(language: methodProvider.language)
@@ -176,13 +119,7 @@ public class AWXPaymentElement: NSObject {
         self.configuration = configuration
         super.init()
 
-        // Apply theme color from appearance configuration
-        Palette.tintColor = configuration.appearance.tintColor
-
-        // Configure payment UI context
-        self.paymentUIContext.layout = configuration.layout
-        self.paymentUIContext.applePayButtonConfiguration = configuration.applePayButton
-        self.paymentUIContext.checkoutButtonConfiguration = configuration.checkoutButton
+        self.paymentUIContext.apply(configuration)
         self.paymentUIContext.paymentElement = self
         // AWXPaymentElement implements AWXPaymentResultDelegate to bridge to AWXPaymentElementDelegate
         self.paymentUIContext.delegate = self
@@ -301,13 +238,11 @@ extension AWXPaymentElement: CollectionViewSectionProvider {
     }
     
     func sections() -> [PaymentSectionType] {
-
         // For card element type, only show new card payment (no consents, no method list)
         if configuration.elementType == .addCard {
             return [.cardPaymentNew]
         }
 
-        // For Standard element type
         switch configuration.layout {
         case .tab:
             return sectionsForTabLayout()

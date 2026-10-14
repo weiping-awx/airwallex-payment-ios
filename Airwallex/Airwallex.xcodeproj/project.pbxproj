@@ -306,7 +306,6 @@
 		D8E1100130594680001D8141 /* AirwallexCoreSwift.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D8C5000530594680001D8141 /* AirwallexCoreSwift.framework */; };
 		D8E1100230594680001D8141 /* AirwallexCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 085BD3C823CC62B4002E8F27 /* AirwallexCore.framework */; };
 		D8F0E6A72F29DD45007C9D48 /* PaymentSheetUIContext.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8F0E6A62F29DD45007C9D48 /* PaymentSheetUIContext.swift */; };
-		D8F0E6A92F29DD5F007C9D48 /* AWXPaymentElement+Configuration.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8F0E6A82F29DD5F007C9D48 /* AWXPaymentElement+Configuration.swift */; };
 		D8F974A12F80000100000002 /* ThreeDSActionProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8F974A12F80000100000001 /* ThreeDSActionProvider.swift */; };
 		D8F974A12F80000100000004 /* ThreeDSViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8F974A12F80000100000003 /* ThreeDSViewController.swift */; };
 		D8F974C12F80000200000002 /* LPMProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8F974C12F80000200000001 /* LPMProvider.swift */; };
@@ -714,7 +713,6 @@
 		D8EC87D42D9E335D00D082EC /* MockProviderDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockProviderDelegate.swift; sourceTree = "<group>"; };
 		D8EC87D72D9E335D00D082EC /* MockURLProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockURLProtocol.swift; sourceTree = "<group>"; };
 		D8F0E6A62F29DD45007C9D48 /* PaymentSheetUIContext.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaymentSheetUIContext.swift; sourceTree = "<group>"; };
-		D8F0E6A82F29DD5F007C9D48 /* AWXPaymentElement+Configuration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AWXPaymentElement+Configuration.swift"; sourceTree = "<group>"; };
 		D8F974A12F80000100000001 /* ThreeDSActionProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThreeDSActionProvider.swift; sourceTree = "<group>"; };
 		D8F974A12F80000100000003 /* ThreeDSViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThreeDSViewController.swift; sourceTree = "<group>"; };
 		D8F974C12F80000200000001 /* LPMProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LPMProvider.swift; sourceTree = "<group>"; };
@@ -1139,7 +1137,6 @@
 			children = (
 				D829FE102F0D11450056EE6E /* AWXPaymentElement.swift */,
 				D8AC5AA62F3DCA57002A894E /* AWXPaymentElementDelegate.swift */,
-				D8F0E6A82F29DD5F007C9D48 /* AWXPaymentElement+Configuration.swift */,
 				D829FE122F0D11450056EE6E /* EmbeddedPaymentView.swift */,
 			);
 			path = EmbeddedPayment;
@@ -2245,7 +2242,6 @@
 				D8D36F2B2E5C5CB0005618D4 /* PaymentMethodCell.swift in Sources */,
 				D8D36F2C2E5C5CB0005618D4 /* PaymentMethodListSeparator.swift in Sources */,
 				D8D36F2D2E5C5CB0005618D4 /* RoundedCornerDecorationView.swift in Sources */,
-				D8F0E6A92F29DD5F007C9D48 /* AWXPaymentElement+Configuration.swift in Sources */,
 				D86309D02F56E81800052460 /* BankListViewController.swift in Sources */,
 				D8D36F2F2E5C5CB0005618D4 /* ViewReusable.swift in Sources */,
 				D8D36F302E5C5CB0005618D4 /* WarningViewCell.swift in Sources */,

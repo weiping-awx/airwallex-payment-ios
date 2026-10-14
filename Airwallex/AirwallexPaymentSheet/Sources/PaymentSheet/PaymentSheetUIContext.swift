@@ -55,13 +55,20 @@ class PaymentSheetUIContext {
     var isEmbedded: Bool { paymentElement != nil }
 
     /// Configuration for the Apple Pay button.
-    var applePayButtonConfiguration = AWXPaymentElement.Configuration.ApplePayButton()
+    var applePayButtonConfiguration = AWXUIContext.Configuration.ApplePayButton()
 
     /// Configuration for the checkout button.
-    var checkoutButtonConfiguration = AWXPaymentElement.Configuration.CheckoutButton()
+    var checkoutButtonConfiguration = AWXUIContext.Configuration.CheckoutButton()
 
     /// Language scoped to this payment UI instance.
     let language: AWXPaymentLanguage
+
+    func apply(_ configuration: AWXUIContext.Configuration) {
+        Palette.tintColor = configuration.appearance.tintColor
+        layout = configuration.layout
+        applePayButtonConfiguration = configuration.applePayButton
+        checkoutButtonConfiguration = configuration.checkoutButton
+    }
 
     /// Whether Apple Pay pinned at top.
     var showsApplePayAsPrimaryButton: Bool {

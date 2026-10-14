@@ -28,15 +28,15 @@ import AirwallexPayment
 /// )
 /// ```
 @MainActor
-@objc public class AWXUIContext: NSObject {
+public class AWXUIContext {
     private static let launchType = "hpp"
-    @objc public enum LaunchStyle: Int {
+    public enum LaunchStyle: Int {
         case push
         case present
     }
 
     /// Defines the layout style for payment method selection.
-    @objc public enum PaymentLayout: Int, CaseIterable {
+    public enum PaymentLayout: Int, CaseIterable {
         /// Display payment methods in an expandable accordion layout.
         case accordion
         /// Display payment methods in a tabbed layout.
@@ -89,9 +89,6 @@ import AirwallexPayment
             "payment_validation_failure"
         }
     }
-
-    @objc public static let shared = AWXUIContext()
-    private override init() {}
 }
 
 public extension AWXUIContext {
@@ -131,91 +128,50 @@ public extension AWXUIContext {
             configuration: configuration
         )
     }
-}
 
-// MARK: - Private
-
-private extension AWXUIContext {
-    
-    static func performLaunch(from hostingVC: UIViewController,
-                              context: PaymentContext,
-                              paymentResultDelegate: AWXPaymentResultDelegate,
-                              configuration: Configuration) {
-        let elementType = resolvedElementType(for: configuration)
-        let paymentVC = makePaymentViewController(
-            session: context.session,
-            paymentResultDelegate: paymentResultDelegate,
+    /// Creates an embedded payment element.
+    ///
+    /// Validates the session, fetches available payment methods, and returns an element
+    /// whose `view` can be added to an existing view hierarchy.
+    /// - Parameters:
+    ///   - context: The payment context for this checkout.
+    ///   - delegate: The delegate that receives payment lifecycle callbacks.
+    ///   - configuration: Configuration for the payment element.
+    /// - Returns: A configured `AWXPaymentElement` ready to be embedded.
+    /// - Throws: `LaunchError` when the configuration or session is invalid, or when payment methods cannot be fetched.
+    @MainActor static func createPaymentElement(context: PaymentContext,
+                                                delegate: AWXPaymentElementDelegate,
+                                                configuration: Configuration = Configuration()) async throws -> AWXPaymentElement {
+        guard configuration.elementType != .component else {
+            throw LaunchError.invalidMethodFilter("component element type is not supported")
+        }
+        try validateSession(context.session)
+        let methodProvider = try makeMethodProvider(
+            context: context,
+            configuration: configuration,
+            isApplePaySelectable: !configuration.applePayButton.showsAsPrimaryButton
+        )
+        return try await AWXPaymentElement.create(
+            methodProvider: methodProvider,
+            delegate: delegate,
             configuration: configuration
         )
-        context.hostViewController = paymentVC
-        logLaunchAnalytics(
-            session: context.session,
-            configuration: configuration,
-            elementType: elementType
-        )
-
-        do {
-            try validateElementConfiguration(configuration, elementType: elementType)
-            try validateSession(context.session)
-            RiskLogger.log(.transactionInitiated)
-            let methodProvider = makeMethodProvider(
-                context: context,
-                configuration: configuration,
-                elementType: elementType
-            )
-            paymentVC.bind(methodProvider: methodProvider)
-            try presentPaymentUI(
-                paymentVC,
-                from: hostingVC,
-                configuration: configuration
-            )
-        } catch let error as LaunchError {
-            handleLaunchFailure(
-                paymentResultDelegate,
-                error
-            )
-        } catch {
-            handleLaunchFailure(
-                paymentResultDelegate,
-                .invalidSession(underlyingError: error)
-            )
-        }
     }
-    static func resolvedElementType(for configuration: Configuration) -> ElementType {
-        switch configuration.elementType {
-        case .paymentSheet, .addCard:
-            return configuration.elementType
-        case .component:
-            guard let name = configuration.paymentMethodName?.trimmed,
-                  !name.isEmpty else {
-                return .paymentSheet
-            }
-            return .component
-        }
-    }
+}
 
-    static func makePaymentViewController(
-        session: Session,
-        paymentResultDelegate: AWXPaymentResultDelegate,
-        configuration: Configuration
-    ) -> PaymentViewController {
-        Palette.tintColor = configuration.appearance.tintColor
-        let paymentUIContext = PaymentSheetUIContext(
-            language: session.resolvedPaymentLanguage,
-            delegate: paymentResultDelegate
-        )
-        paymentUIContext.layout = configuration.layout
-        paymentUIContext.applePayButtonConfiguration = configuration.applePayButton
-        paymentUIContext.checkoutButtonConfiguration = configuration.checkoutButton
-        return PaymentViewController(paymentUIContext: paymentUIContext)
-    }
-
+extension AWXUIContext {
     static func makeMethodProvider(context: PaymentContext,
                                    configuration: Configuration,
-                                   elementType: ElementType) -> PaymentMethodProvider {
+                                   elementType: ElementType? = nil,
+                                   isApplePaySelectable: Bool = false) throws -> PaymentMethodProvider {
+        let elementType = elementType ?? configuration.resolvedElementType
+        try validateElementConfiguration(configuration, elementType: elementType)
         switch elementType {
         case .paymentSheet:
-            return PaymentSheetMethodProvider(context: context)
+            return PaymentSheetMethodProvider(
+                context: context,
+                isApplePaySelectable: isApplePaySelectable
+            )
         case .addCard:
             return SinglePaymentMethodProvider(
                 context: context,
@@ -261,7 +217,72 @@ private extension AWXUIContext {
         } catch {
             throw LaunchError.invalidSession(underlyingError: error)
         }
-        // `context.ensurePaymentIntent()` caches the intent. The API client reads its client secret.
+    }
+}
+
+// MARK: - Private
+
+private extension AWXUIContext {
+    
+    static func performLaunch(from hostingVC: UIViewController,
+                              context: PaymentContext,
+                              paymentResultDelegate: AWXPaymentResultDelegate,
+                              configuration: Configuration) {
+        let elementType = resolvedElementType(for: configuration)
+        let paymentVC = makePaymentViewController(
+            session: context.session,
+            paymentResultDelegate: paymentResultDelegate,
+            configuration: configuration
+        )
+        context.hostViewController = paymentVC
+        logLaunchAnalytics(
+            session: context.session,
+            configuration: configuration,
+            elementType: elementType
+        )
+
+        do {
+            try validateElementConfiguration(configuration, elementType: elementType)
+            try validateSession(context.session)
+            RiskLogger.log(.transactionInitiated)
+            let methodProvider = try makeMethodProvider(
+                context: context,
+                configuration: configuration,
+                elementType: elementType
+            )
+            paymentVC.bind(methodProvider: methodProvider)
+            try presentPaymentUI(
+                paymentVC,
+                from: hostingVC,
+                configuration: configuration
+            )
+        } catch let error as LaunchError {
+            handleLaunchFailure(
+                paymentResultDelegate,
+                error
+            )
+        } catch {
+            handleLaunchFailure(
+                paymentResultDelegate,
+                .invalidSession(underlyingError: error)
+            )
+        }
+    }
+    static func resolvedElementType(for configuration: Configuration) -> ElementType {
+        configuration.resolvedElementType
+    }
+
+    static func makePaymentViewController(
+        session: Session,
+        paymentResultDelegate: AWXPaymentResultDelegate,
+        configuration: Configuration
+    ) -> PaymentViewController {
+        let paymentUIContext = PaymentSheetUIContext(
+            language: session.resolvedPaymentLanguage,
+            delegate: paymentResultDelegate
+        )
+        paymentUIContext.apply(configuration)
+        return PaymentViewController(paymentUIContext: paymentUIContext)
     }
 
     @MainActor static func presentPaymentUI(_ paymentVC: PaymentViewController,

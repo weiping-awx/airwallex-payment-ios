@@ -462,10 +462,10 @@ Tab and accordion layouts are available for the embedded payment sheet:
 Display a list of available payment methods inside your own view hierarchy.
 
 ```swift
-let configuration = AWXPaymentElement.Configuration()
+let configuration = AWXUIContext.Configuration()
 configuration.layout = .tab // or .accordion
 
-let element = try await AWXPaymentElement.create(
+let element = try await AWXUIContext.createPaymentElement(
     context: context,
     delegate: self, // AWXPaymentElementDelegate
     configuration: configuration
@@ -482,11 +482,11 @@ containerView.addSubview(paymentView)
 Display only the card payment form for adding new cards.
 
 ```swift
-let configuration = AWXPaymentElement.Configuration()
+let configuration = AWXUIContext.Configuration()
 configuration.elementType = .addCard
 configuration.supportedCardBrands = [.visa, .mastercard, .unionPay] // defaults to all available brands
 
-let element = try await AWXPaymentElement.create(
+let element = try await AWXUIContext.createPaymentElement(
     context: context,
     delegate: self, // AWXPaymentElementDelegate
     configuration: configuration

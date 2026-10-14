@@ -24,9 +24,9 @@ class EmbeddedIntegrationDemoViewController: IntegrationDemoListViewController {
     }()
 
     let showsApplePayAsPrimaryButton: Bool
-    let elementType: AWXPaymentElement.ElementType
+    let elementType: AWXUIContext.ElementType
 
-    init(elementType: AWXPaymentElement.ElementType,
+    init(elementType: AWXUIContext.ElementType,
          showsApplePayAsPrimaryButton: Bool) {
         self.elementType = elementType
         self.showsApplePayAsPrimaryButton = showsApplePayAsPrimaryButton
@@ -110,11 +110,11 @@ private extension EmbeddedIntegrationDemoViewController {
             loadingIndicator.startAnimating()
             do {
                 let session = try await createPaymentSession()
-                let configuration = AWXPaymentElement.Configuration()
+                let configuration = AWXUIContext.Configuration()
                 configuration.layout = ExamplesKeys.paymentLayout
                 configuration.applePayButton.showsAsPrimaryButton = showsApplePayAsPrimaryButton
                 configuration.elementType = elementType
-                let element = try await AWXPaymentElement.create(
+                let element = try await AWXUIContext.createPaymentElement(
                     context: PaymentContext(
                         session: session,
                         hostViewController: self,

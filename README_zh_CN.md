@@ -460,10 +460,10 @@ func paymentViewController(_ controller: UIViewController?, didCompleteWithPayme
 在您自己的视图层级中展示可用的支付方式列表。
 
 ```swift
-let configuration = AWXPaymentElement.Configuration()
+let configuration = AWXUIContext.Configuration()
 configuration.layout = .tab // or .accordion
 
-let element = try await AWXPaymentElement.create(
+let element = try await AWXUIContext.createPaymentElement(
     context: context,
     delegate: self, // AWXPaymentElementDelegate
     configuration: configuration
@@ -480,11 +480,11 @@ containerView.addSubview(paymentView)
 仅展示卡支付表单，用于添加新卡。
 
 ```swift
-let configuration = AWXPaymentElement.Configuration()
+let configuration = AWXUIContext.Configuration()
 configuration.elementType = .addCard
 configuration.supportedCardBrands = [.visa, .mastercard, .unionPay] // 默认为所有可用的卡品牌
 
-let element = try await AWXPaymentElement.create(
+let element = try await AWXUIContext.createPaymentElement(
     context: context,
     delegate: self, // AWXPaymentElementDelegate
     configuration: configuration
