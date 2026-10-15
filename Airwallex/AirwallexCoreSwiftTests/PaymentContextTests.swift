@@ -101,9 +101,7 @@ final class PaymentContextTests: XCTestCase {
     }
 
     func testEnsurePaymentIntentRequiresIntentOrProvider() async {
-        let session = Session(paymentIntent: AWXPaymentIntent(), countryCode: "AU")
-        session.setValue(nil, forKey: "paymentIntent")
-        session.setValue(nil, forKey: "paymentIntentProvider")
+        let session = Session(checkoutToken: "checkout-token", countryCode: "AU")
         let context = PaymentContext(session: session, mode: .demoMode)
         do {
             _ = try await context.ensurePaymentIntent()

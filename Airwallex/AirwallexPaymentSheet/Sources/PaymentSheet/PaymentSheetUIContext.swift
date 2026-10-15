@@ -60,6 +60,12 @@ class PaymentSheetUIContext {
     /// Configuration for the checkout button.
     var checkoutButtonConfiguration = AWXUIContext.Configuration.CheckoutButton()
 
+    /// Whether the save-card toggle starts selected.
+    var autoSaveCardForFuturePayments = true
+
+    /// Billing fields the card form collects.
+    var requiredBillingContactFields: RequiredBillingContactFields = .name
+
     /// Language scoped to this payment UI instance.
     let language: AWXPaymentLanguage
 
@@ -68,6 +74,8 @@ class PaymentSheetUIContext {
         layout = configuration.layout
         applePayButtonConfiguration = configuration.applePayButton
         checkoutButtonConfiguration = configuration.checkoutButton
+        autoSaveCardForFuturePayments = configuration.autoSaveCardForFuturePayments
+        requiredBillingContactFields = configuration.requiredBillingContactFields
     }
 
     /// Whether Apple Pay pinned at top.

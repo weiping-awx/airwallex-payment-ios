@@ -110,7 +110,8 @@ private extension EmbeddedIntegrationDemoViewController {
             loadingIndicator.startAnimating()
             do {
                 let session = try await createPaymentSession()
-                let configuration = AWXUIContext.Configuration()
+                var configuration = AWXUIContext.Configuration()
+                configuration.requiredBillingContactFields = getRequiredBillingContactFields()
                 configuration.layout = ExamplesKeys.paymentLayout
                 configuration.applePayButton.showsAsPrimaryButton = showsApplePayAsPrimaryButton
                 configuration.elementType = elementType

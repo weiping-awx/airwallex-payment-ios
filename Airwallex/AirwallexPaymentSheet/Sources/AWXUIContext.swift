@@ -145,7 +145,9 @@ extension AWXUIContext {
         case .paymentSheet:
             return PaymentSheetMethodProvider(
                 context: context,
-                isApplePaySelectable: isApplePaySelectable
+                isApplePaySelectable: isApplePaySelectable,
+                paymentMethods: configuration.paymentMethods,
+                hidePaymentConsents: configuration.hidePaymentConsents
             )
         case .addCard:
             return SinglePaymentMethodProvider(

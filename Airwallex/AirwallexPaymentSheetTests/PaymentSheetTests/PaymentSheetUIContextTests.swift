@@ -228,7 +228,7 @@ class PaymentSectionControllerProtocolTests: BasePaymentSectionControllerTests {
 
     func testCheckoutButtonTitle_OneOffSession_DefaultsPay() {
         // Default mock session is one-off with amount > 0 (shouldShowPayAsCta == true)
-        mockMethodProvider.session.requiredBillingContactFields = []
+        mockSectionProvider.paymentUIContext.requiredBillingContactFields = []
         mockManager.performUpdates()
         mockViewController.view.layoutIfNeeded()
 
@@ -244,7 +244,7 @@ class PaymentSectionControllerProtocolTests: BasePaymentSectionControllerTests {
     func testCheckoutButtonTitle_RecurringSession_DefaultsConfirm() {
         let session = TestSessionFactory.recurringSession()
         mockMethodProvider.session = session
-        mockMethodProvider.session.requiredBillingContactFields = []
+        mockSectionProvider.paymentUIContext.requiredBillingContactFields = []
         mockManager.performUpdates()
         mockViewController.view.layoutIfNeeded()
 
@@ -258,7 +258,7 @@ class PaymentSectionControllerProtocolTests: BasePaymentSectionControllerTests {
     }
 
     func testCheckoutButtonTitle_CustomTitle_OverridesDefault() {
-        mockMethodProvider.session.requiredBillingContactFields = []
+        mockSectionProvider.paymentUIContext.requiredBillingContactFields = []
         mockSectionProvider.paymentUIContext.checkoutButtonConfiguration.title = "Subscribe"
         mockManager.performUpdates()
         mockViewController.view.layoutIfNeeded()
@@ -275,7 +275,7 @@ class PaymentSectionControllerProtocolTests: BasePaymentSectionControllerTests {
     func testCheckoutButtonTitle_CustomTitle_OverridesRecurringDefault() {
         let session = TestSessionFactory.recurringSession()
         mockMethodProvider.session = session
-        mockMethodProvider.session.requiredBillingContactFields = []
+        mockSectionProvider.paymentUIContext.requiredBillingContactFields = []
         mockSectionProvider.paymentUIContext.checkoutButtonConfiguration.title = "Donate"
         mockManager.performUpdates()
         mockViewController.view.layoutIfNeeded()

@@ -21,7 +21,7 @@ import AirwallexPayment
 ///
 /// ## Usage
 /// ```swift
-/// let configuration = AWXUIContext.Configuration()
+/// var configuration = AWXUIContext.Configuration()
 /// configuration.layout = .accordion
 ///
 /// let element = try await AWXUIContext(context: context, configuration: configuration)

@@ -41,7 +41,6 @@ class CardProviderTests: XCTestCase {
             countryCode: "US",
             returnURL: "https://example.com"
         )
-        session.requiredBillingContactFields = []
         mockSession = session
         
         // Create mock delegate
@@ -180,7 +179,6 @@ class CardProviderTests: XCTestCase {
             paymentIntentProvider: intentProvider,
             countryCode: "AU"
         )
-        session.requiredBillingContactFields = []
         mockSession = session
 
         let provider = makeProvider()

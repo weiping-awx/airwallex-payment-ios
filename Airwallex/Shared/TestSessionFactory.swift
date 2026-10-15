@@ -32,13 +32,9 @@ enum TestSessionFactory {
         countryCode: String = "AU",
         applePayOptions: AWXApplePayOptions? = nil,
         autoCapture: Bool = true,
-        autoSaveCardForFuturePayments: Bool = true,
         billing: AWXPlaceDetails? = nil,
-        hidePaymentConsents: Bool = false,
         lang: String? = nil,
-        paymentMethods: [String]? = nil,
         paymentConsentOptions: PaymentConsentOptions? = nil,
-        requiredBillingContactFields: RequiredBillingContactFields = .name,
         returnURL: String? = nil
     ) -> Session {
         Session(
@@ -46,13 +42,9 @@ enum TestSessionFactory {
             countryCode: countryCode,
             applePayOptions: applePayOptions,
             autoCapture: autoCapture,
-            autoSaveCardForFuturePayments: autoSaveCardForFuturePayments,
             billing: billing,
-            hidePaymentConsents: hidePaymentConsents,
             lang: lang,
-            paymentMethods: paymentMethods,
             paymentConsentOptions: paymentConsentOptions,
-            requiredBillingContactFields: requiredBillingContactFields,
             returnURL: returnURL
         )
     }
@@ -60,12 +52,14 @@ enum TestSessionFactory {
     static func recurringSession(
         amount: NSDecimalNumber = 0,
         countryCode: String = "AU",
+        applePayOptions: AWXApplePayOptions? = nil,
         nextTriggeredBy: AirwallexNextTriggerByType = .customerType,
         merchantTriggerReason: AirwallexMerchantTriggerReason = .undefined
     ) -> Session {
         session(
             paymentIntent: paymentIntent(amount: amount),
             countryCode: countryCode,
+            applePayOptions: applePayOptions,
             paymentConsentOptions: PaymentConsentOptions(
                 nextTriggeredBy: nextTriggeredBy,
                 merchantTriggerReason: merchantTriggerReason

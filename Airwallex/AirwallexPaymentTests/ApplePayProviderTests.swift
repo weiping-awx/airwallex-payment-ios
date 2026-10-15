@@ -65,7 +65,11 @@ class ApplePayProviderTests: XCTestCase {
     }
 
     func testStartPaymentWithMissingApplePayOptions() async {
-        mockSession.applePayOptions = nil
+        mockSession = Session(
+            paymentIntent: mockPaymentIntent,
+            countryCode: "US",
+            returnURL: "https://example.com"
+        )
 
         let provider = makeProvider()
         let result = await provider.startPayment()

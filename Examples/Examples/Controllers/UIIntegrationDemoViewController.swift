@@ -95,8 +95,9 @@ private extension UIIntegrationDemoViewController {
             startLoading()
             do {
                 let session = try await createPaymentSession()
-                let configuration = AWXUIContext.Configuration()
+                var configuration = AWXUIContext.Configuration()
                 configuration.layout = ExamplesKeys.paymentLayout
+                configuration.requiredBillingContactFields = getRequiredBillingContactFields()
                 AWXUIContext(
                     context: PaymentContext(
                         session: session,
@@ -117,9 +118,10 @@ private extension UIIntegrationDemoViewController {
             startLoading()
             do {
                 let session = try await createPaymentSession()
-                session.paymentMethods = [AWXApplePayKey, AWXCardKey]
-                let configuration = AWXUIContext.Configuration()
+                var configuration = AWXUIContext.Configuration()
                 configuration.layout = ExamplesKeys.paymentLayout
+                configuration.paymentMethods = [AWXApplePayKey, AWXCardKey]
+                configuration.requiredBillingContactFields = getRequiredBillingContactFields()
                 AWXUIContext(
                     context: PaymentContext(
                         session: session,
@@ -140,9 +142,10 @@ private extension UIIntegrationDemoViewController {
             startLoading()
             do {
                 let session = try await createPaymentSession()
-                let configuration = AWXUIContext.Configuration()
+                var configuration = AWXUIContext.Configuration()
                 configuration.elementType = .addCard
                 configuration.supportedCardBrands = AWXCardBrand.allAvailable
+                configuration.requiredBillingContactFields = getRequiredBillingContactFields()
                 AWXUIContext(
                     context: PaymentContext(
                         session: session,

@@ -26,9 +26,9 @@ extension AWXUIContext {
     }
 
     /// Configuration for `AWXUIContext` and `AWXPaymentElement`.
-    public class Configuration {
+    public struct Configuration {
         /// Configuration for the Apple Pay button appearance and behavior.
-        public class ApplePayButton {
+        public struct ApplePayButton {
             public init() {}
 
             /// Whether to prioritize Apple Pay by showing it prominently at the top.
@@ -48,7 +48,7 @@ extension AWXUIContext {
         }
 
         /// Configuration for the checkout button title.
-        public class CheckoutButton {
+        public struct CheckoutButton {
             public init() {}
 
             /// Custom title for the checkout button.
@@ -57,7 +57,7 @@ extension AWXUIContext {
         }
 
         /// Appearance configuration for customizing the visual style.
-        public class Appearance {
+        public struct Appearance {
             public init() {}
 
             /// The primary brand color used throughout the payment UI.
@@ -107,6 +107,22 @@ extension AWXUIContext {
         /// Applies when `elementType` is `.addCard`, and when `elementType` is `.component` with `paymentMethodName` `"card"`.
         /// Defaults to all available card brands.
         public var supportedCardBrands: [AWXCardBrand] = AWXCardBrand.allAvailable
+
+        /// Whether the save-card toggle starts selected.
+        ///
+        /// Only applies when a customer is present and the payment is one-off. Default is `true`.
+        public var autoSaveCardForFuturePayments: Bool = true
+
+        /// Billing fields the card form collects. Default is `.name`.
+        public var requiredBillingContactFields: RequiredBillingContactFields = .name
+
+        /// Payment method names to show, in this order.
+        ///
+        /// Names that are not available on the account are ignored. `nil` shows every available method.
+        public var paymentMethods: [String]?
+
+        /// Whether to hide saved cards. Default is `false`.
+        public var hidePaymentConsents: Bool = false
 
         /// Element type after applying the `.component` fallback.
         var resolvedElementType: ElementType {

@@ -58,7 +58,7 @@ class PaymentSessionHandlerTests: XCTestCase {
         )
         XCTAssertFalse(handler.context.hostViewController === mockPaymentResultDelegate)
         XCTAssertTrue(handler.context.hostViewController === viewController)
-        XCTAssertEqual(handler.session, mockSession)
+        XCTAssertTrue(handler.session === mockSession)
     }
 
     func testConvenienceInit() {
@@ -81,7 +81,6 @@ class PaymentSessionHandlerTests: XCTestCase {
     }
     
     func testStartApplePayNilApplePayOptions() async {
-        mockSession.applePayOptions = nil
         let result = await mockSessionHandler.startApplePay()
         guard case .failure(let error) = result,
               case ApplePayProvider.ValidationError.invalidApplePayOptions = error else {
@@ -91,8 +90,15 @@ class PaymentSessionHandlerTests: XCTestCase {
     }
     
     func testStartApplePayWithInvalidMerchantID() async {
-        mockSession.applePayOptions = AWXApplePayOptions(merchantIdentifier: "")
-        let result = await mockSessionHandler.startApplePay()
+        let session = Session(
+            paymentIntent: mockPaymentIntent,
+            countryCode: "AU",
+            applePayOptions: AWXApplePayOptions(merchantIdentifier: "")
+        )
+        let handler = PaymentSessionHandler(
+            context: PaymentContext(session: session, hostViewController: mockPaymentResultDelegate)
+        )
+        let result = await handler.startApplePay()
         guard case .failure(let error) = result,
               case ApplePayProvider.ValidationError.invalidApplePayOptions = error else {
             XCTFail("Expected ApplePayProvider.ValidationError.invalidApplePayOptions but got \(String(describing: result))")
@@ -101,9 +107,17 @@ class PaymentSessionHandlerTests: XCTestCase {
     }
     
     func testStartApplePayWithInvalidPaymentNetwork() async {
-        mockSession.applePayOptions = AWXApplePayOptions(merchantIdentifier: "merchant_id")
-        mockSession.applePayOptions?.supportedNetworks = [PKPaymentNetwork.eftpos]
-        let result = await mockSessionHandler.startApplePay()
+        let options = AWXApplePayOptions(merchantIdentifier: "merchant_id")
+        options.supportedNetworks = [PKPaymentNetwork.eftpos]
+        let session = Session(
+            paymentIntent: mockPaymentIntent,
+            countryCode: "AU",
+            applePayOptions: options
+        )
+        let handler = PaymentSessionHandler(
+            context: PaymentContext(session: session, hostViewController: mockPaymentResultDelegate)
+        )
+        let result = await handler.startApplePay()
         guard case .failure(let error) = result,
               case ApplePayProvider.ValidationError.invalidApplePayOptions = error else {
             XCTFail("Expected ApplePayProvider.ValidationError.invalidApplePayOptions but got \(String(describing: result))")
@@ -197,21 +211,23 @@ class PaymentSessionHandlerTests: XCTestCase {
         methodType.transactionMode = AWXPaymentTransactionModeOneOff
         
         // Create matching session with Apple Pay options
+        let options = AWXApplePayOptions(merchantIdentifier: "merchant_id")
+        options.supportedNetworks = [.visa, .masterCard]
         let session = Session(
             paymentIntent: mockPaymentIntent,
             countryCode: "US",
-            applePayOptions: AWXApplePayOptions(merchantIdentifier: "merchant_id"),
+            applePayOptions: options,
             returnURL: "https://example.com/return"
         )
-        session.applePayOptions = AWXApplePayOptions(merchantIdentifier: "merchant_id")
-        session.applePayOptions?.supportedNetworks = [.visa, .masterCard]
-        
-        // Should return true for valid Apple Pay configuration
+
         XCTAssertTrue(PaymentSessionHandler.canHandle(methodType: methodType, session: session))
-        
-        // Remove Apple Pay options to make it invalid
-        session.applePayOptions = nil
-        XCTAssertFalse(PaymentSessionHandler.canHandle(methodType: methodType, session: session))
+
+        let sessionWithoutOptions = Session(
+            paymentIntent: mockPaymentIntent,
+            countryCode: "US",
+            returnURL: "https://example.com/return"
+        )
+        XCTAssertFalse(PaymentSessionHandler.canHandle(methodType: methodType, session: sessionWithoutOptions))
     }
     
     func testCanHandleWithWeChatPay() {
@@ -258,9 +274,16 @@ class PaymentSessionHandlerTests: XCTestCase {
     // MARK: - Apple Pay Happy Path Test
     
     func testApplePayHappyPath() async {
-        // Setup Apple Pay options
-        mockSession.applePayOptions = AWXApplePayOptions(merchantIdentifier: "merchant.id")
-        mockSession.applePayOptions?.supportedNetworks = [.visa, .masterCard]
+        let options = AWXApplePayOptions(merchantIdentifier: "merchant.id")
+        options.supportedNetworks = [.visa, .masterCard]
+        mockSession = Session(
+            paymentIntent: mockPaymentIntent,
+            countryCode: "AU",
+            applePayOptions: options
+        )
+        mockSessionHandler = PaymentSessionHandler(
+            context: PaymentContext(session: mockSession, hostViewController: mockPaymentResultDelegate)
+        )
         
         // Create mock provider factory with a success-returning MockApplePayProvider
         let mockFactory = MockProviderFactory()

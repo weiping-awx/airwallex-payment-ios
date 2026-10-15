@@ -75,7 +75,6 @@ import XCTest
         try await provider.getPaymentMethodTypes()
         XCTAssertEqual(provider.methods.first?.displayName, "カード")
         XCTAssertEqual(provider.language, .japanese)
-        session.lang = "de"
         XCTAssertEqual(provider.language, session.resolvedPaymentLanguage)
     }
     
@@ -118,7 +117,7 @@ import XCTest
             return
         }
         
-        XCTAssertEqual(provider.session, mockSession)
+        XCTAssertTrue(provider.session === mockSession)
         XCTAssertEqual(provider.selectedMethod?.transactionMode, mockSession.transactionMode)
         XCTAssertEqual(provider.selectedMethod?.transactionMode, provider.session.transactionMode)
         XCTAssertFalse(provider.isApplePayAvailable)
@@ -141,8 +140,8 @@ import XCTest
     func testFetchOnlineBankingPaymentMethod() async {
         stubMethodType(Bundle.dataOfFile("method_type_online_banking")!)
 
-        mockSession.lang = "ja-JP"
-        provider = makeProvider(name: "online_banking")
+        mockSession = TestSessionFactory.session(lang: "ja-JP")
+        provider = makeProvider(session: mockSession, name: "online_banking")
         updates = [PaymentMethodProviderUpdateType]()
         cancellable = provider.updatePublisher.sink { [weak self] update in
             self?.updates.append(update)
@@ -168,7 +167,7 @@ import XCTest
             return
         }
 
-        XCTAssertEqual(provider.session, mockSession)
+        XCTAssertTrue(provider.session === mockSession)
         XCTAssertEqual(provider.language, .japanese)
         XCTAssertEqual(apiClient.getPaymentMethodSchema.requests.last?.lang, "ja")
         XCTAssertEqual(provider.selectedMethod?.transactionMode, mockSession.transactionMode)

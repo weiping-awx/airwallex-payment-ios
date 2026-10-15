@@ -7,6 +7,7 @@
 //
 
 import AirwallexCore
+import AirwallexCoreSwift
 @testable import AirwallexPaymentSheet
 import UIKit
 import XCTest
@@ -39,7 +40,11 @@ import XCTest
         address.city = "city"
         shipping.address = address
         mockShippingInfo = shipping
-        mockMethodProvider.session.billing = shipping
+        mockMethodProvider.session = Session(
+            paymentIntent: mockMethodProvider.session.paymentIntent ?? AWXPaymentIntent(),
+            countryCode: "AU",
+            billing: shipping
+        )
 
         mockManager = CollectionViewManager(
             sectionProvider: mockSectionProvider

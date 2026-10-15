@@ -18,43 +18,33 @@ import Foundation
 /// standard payment intents and recurring payment configurations through a consistent API.
 ///
 /// - SeeAlso: `PaymentConsentOptions`
-@objc public final class Session: NSObject {
+public final class Session {
 
     /// The payment intent to handle.
-    @objc public internal(set) var paymentIntent: AWXPaymentIntent?
+    public package(set) var paymentIntent: AWXPaymentIntent?
 
     /// Provider for delayed payment intent creation.
     /// When set, the payment intent will be created just before confirmation.
-    @objc public weak private(set) var paymentIntentProvider: PaymentIntentProvider?
+    public weak private(set) var paymentIntentProvider: PaymentIntentProvider?
 
     /// Required for recurring payment
-    @objc public let paymentConsentOptions: PaymentConsentOptions?
+    public let paymentConsentOptions: PaymentConsentOptions?
 
     /// Only applicable when payment_method.type is card. If true the payment will be captured immediately after authorization succeeds.
     /// Default: YES
-    @objc public let autoCapture: Bool
-
-    /// Indicates whether card saving is enabled by default.
-    /// Defaults to YES.
-    @objc public let autoSaveCardForFuturePayments: Bool
+    public let autoCapture: Bool
 
     /// The country code.
-    @objc public var countryCode: String
+    public let countryCode: String
 
     /// Preferred BCP-47 language identifier for SDK UI.
-    @objc public var lang: String?
+    public let lang: String?
 
     /// The billing address.
-    @objc public var billing: AWXPlaceDetails?
-
-    /// Specifies the required billing contact fields. Defaults to `.name`.
-    @objc public var requiredBillingContactFields: RequiredBillingContactFields
+    public let billing: AWXPlaceDetails?
 
     /// Apple Pay options.
-    @objc public var applePayOptions: AWXApplePayOptions?
-
-    /// An array of payment method type names to limit the payment methods displayed on the list screen. Only available ones from your Airwallex account will be applied, any other ones will be ignored. Also the order of payment method list will follow the order of this array. API reference: https://www.airwallex.com/docs/api#/Payment_Acceptance/Config/_api_v1_pa_config_payment_method_types/get JSON Object field: items.name
-    @objc public var paymentMethods: [String]?
+    public let applePayOptions: AWXApplePayOptions?
 
     /// Return URL for redirecting users back to your app after external payment processing.
     ///
@@ -72,28 +62,11 @@ import Foundation
     ///
     /// - SeeAlso: https://developer.apple.com/documentation/xcode/defining-a-custom-url-scheme-for-your-app
     /// - SeeAlso: https://developer.apple.com/documentation/xcode/supporting-universal-links-in-your-app
-    @objc public var returnURL: String?
-
-    /// Whether show stored card.
-    @objc public var hidePaymentConsents: Bool
-
-    /// Next trigger by. Used for recurring payments.
-    @objc public var nextTriggerByType: AirwallexNextTriggerByType {
-        paymentConsentOptions?.nextTriggeredBy ?? .customerType
-    }
-
-    /// Merchant trigger reason. Used for recurring payments.
-    @objc public var merchantTriggerReason: AirwallexMerchantTriggerReason {
-        paymentConsentOptions?.merchantTriggerReason ?? .undefined
-    }
-
-    /// Updated payment intent id.
-    private var initialPaymentIntentId: String?
+    public let returnURL: String?
 
     /// Checkout token for checkout-session requests.
-    /// Nil when this session only authenticates with the payment-intent client secret.
-    /// A session may hold both this token and `paymentIntent.clientSecret`; each request chooses which one to send.
-    public var checkoutToken: String?
+    /// Nil for a session created with a payment intent or a payment intent provider.
+    public let checkoutToken: String?
 
     /// Creates a new unified Session for payment processing.
     ///
@@ -113,56 +86,34 @@ import Foundation
     ///                 - true: Payment is captured immediately (funds are transferred)
     ///                 - false: Payment is only authorized (requires manual capture later)
     ///                 Default: true.
-    ///   - autoSaveCardForFuturePayments: Whether to automatically save card details for future payments.
-    ///                                   Only applies when customer is logged in. Default: true.
     ///   - billing: Pre-filled billing address information. If provided, billing form fields will be pre-populated.
     ///             Default: nil (user must enter billing information).
-    ///   - hidePaymentConsents: Whether to hide previously saved payment methods in the payment sheet.
-    ///                         For now, we only display payment consent for cards.
-    ///                         - true: Only show new payment method entry
-    ///                         - false: Show saved payment methods (if available)
-    ///                         Default: false.
     ///   - lang: Preferred BCP-47 language identifier for SDK UI.
-    ///   - paymentMethods: Array of payment method identifiers to limit which methods are displayed.
-    ///                    Useful for restricting to specific payment types (e.g., ["card", "wechatpay"]).
-    ///                    If nil, all available methods for the region are shown. Default: nil.
     ///   - paymentConsentOptions: Configuration for recurring payments including terms of use, billing schedules, and consent parameters.
     ///                           - When provided: Creates a recurring payment session
     ///                           - When nil: Creates a one-off payment session
     ///                           Default: nil.
-    ///   - requiredBillingContactFields: Specifies which billing contact fields are mandatory.
-    ///                                  Can be combined using OptionSet syntax (e.g., [.name, .address]).
-    ///                                  Default: .name.
     ///   - returnURL: The URL to redirect users after payment completion or cancellation when user
     ///               choose a redirect payment, for example: wechatpay.
     ///               Should be a valid URL that your app can handle (e.g., "yourapp://payment/return").
-    @objc public init(paymentIntent: AWXPaymentIntent,
-                      countryCode: String,
-                      applePayOptions: AWXApplePayOptions? = nil,
-                      autoCapture: Bool = true,
-                      autoSaveCardForFuturePayments: Bool = true,
-                      billing: AWXPlaceDetails? = nil,
-                      hidePaymentConsents: Bool = false,
-                      lang: String? = nil,
-                      paymentMethods: [String]? = nil,
-                      paymentConsentOptions: PaymentConsentOptions? = nil,
-                      requiredBillingContactFields: RequiredBillingContactFields = .name,
-                      returnURL: String? = nil) {
+    public init(paymentIntent: AWXPaymentIntent,
+                countryCode: String,
+                applePayOptions: AWXApplePayOptions? = nil,
+                autoCapture: Bool = true,
+                billing: AWXPlaceDetails? = nil,
+                lang: String? = nil,
+                paymentConsentOptions: PaymentConsentOptions? = nil,
+                returnURL: String? = nil) {
         self.paymentIntent = paymentIntent
         self.paymentIntentProvider = nil
         self.paymentConsentOptions = paymentConsentOptions
         self.autoCapture = autoCapture
-        self.autoSaveCardForFuturePayments = autoSaveCardForFuturePayments
         self.countryCode = countryCode
         self.lang = lang
         self.billing = billing
-        self.requiredBillingContactFields = requiredBillingContactFields
         self.applePayOptions = applePayOptions
-        self.paymentMethods = paymentMethods
         self.returnURL = returnURL
-        self.hidePaymentConsents = hidePaymentConsents
         self.checkoutToken = nil
-        super.init()
     }
 
     /// Creates a new unified Session with delayed payment intent creation.
@@ -177,41 +128,28 @@ import Foundation
     ///   - countryCode: The ISO 3166-1 alpha-2 country code (e.g., "US", "AU", "GB").
     ///   - applePayOptions: Configuration for Apple Pay integration. Default: nil.
     ///   - autoCapture: Whether to automatically capture the payment after successful authorization. Default: true.
-    ///   - autoSaveCardForFuturePayments: Whether to automatically save card details for future payments. Default: true.
     ///   - billing: Pre-filled billing address information. Default: nil.
-    ///   - hidePaymentConsents: Whether to hide previously saved payment methods. Default: false.
     ///   - lang: Preferred BCP-47 language identifier for SDK UI.
-    ///   - paymentMethods: Array of payment method identifiers to limit display. Default: nil.
     ///   - paymentConsentOptions: Configuration for recurring payments. Default: nil.
-    ///   - requiredBillingContactFields: Which billing contact fields are mandatory. Default: .name.
     ///   - returnURL: The URL to redirect users after payment completion for redirect payments.
-    @objc public init(paymentIntentProvider: PaymentIntentProvider,
-                      countryCode: String,
-                      applePayOptions: AWXApplePayOptions? = nil,
-                      autoCapture: Bool = true,
-                      autoSaveCardForFuturePayments: Bool = true,
-                      billing: AWXPlaceDetails? = nil,
-                      hidePaymentConsents: Bool = false,
-                      lang: String? = nil,
-                      paymentMethods: [String]? = nil,
-                      paymentConsentOptions: PaymentConsentOptions? = nil,
-                      requiredBillingContactFields: RequiredBillingContactFields = .name,
-                      returnURL: String? = nil) {
+    public init(paymentIntentProvider: PaymentIntentProvider,
+                countryCode: String,
+                applePayOptions: AWXApplePayOptions? = nil,
+                autoCapture: Bool = true,
+                billing: AWXPlaceDetails? = nil,
+                lang: String? = nil,
+                paymentConsentOptions: PaymentConsentOptions? = nil,
+                returnURL: String? = nil) {
         self.paymentIntent = nil
         self.paymentIntentProvider = paymentIntentProvider
         self.paymentConsentOptions = paymentConsentOptions
         self.autoCapture = autoCapture
-        self.autoSaveCardForFuturePayments = autoSaveCardForFuturePayments
         self.countryCode = countryCode
         self.lang = lang
         self.billing = billing
-        self.requiredBillingContactFields = requiredBillingContactFields
         self.applePayOptions = applePayOptions
-        self.paymentMethods = paymentMethods
         self.returnURL = returnURL
-        self.hidePaymentConsents = hidePaymentConsents
         self.checkoutToken = nil
-        super.init()
     }
 
     /// Creates a checkout session authenticated with `checkoutToken`.
@@ -224,55 +162,45 @@ import Foundation
     ///   - countryCode: The ISO 3166-1 alpha-2 country code (e.g., "US", "AU", "GB").
     ///   - applePayOptions: Configuration for Apple Pay integration. Default: nil.
     ///   - autoCapture: Whether to automatically capture the payment after successful authorization. Default: true.
-    ///   - autoSaveCardForFuturePayments: Whether to automatically save card details for future payments. Default: true.
     ///   - billing: Pre-filled billing address information. Default: nil.
-    ///   - hidePaymentConsents: Whether to hide previously saved payment methods. Default: false.
     ///   - lang: Preferred BCP-47 language identifier for SDK UI.
-    ///   - paymentMethods: Array of payment method identifiers to limit display. Default: nil.
     ///   - paymentConsentOptions: Configuration for recurring payments. Default: nil.
-    ///   - requiredBillingContactFields: Which billing contact fields are mandatory. Default: .name.
     ///   - returnURL: The URL to redirect users after payment completion for redirect payments.
     public init(checkoutToken: String,
                 countryCode: String,
                 applePayOptions: AWXApplePayOptions? = nil,
                 autoCapture: Bool = true,
-                autoSaveCardForFuturePayments: Bool = true,
                 billing: AWXPlaceDetails? = nil,
-                hidePaymentConsents: Bool = false,
                 lang: String? = nil,
-                paymentMethods: [String]? = nil,
                 paymentConsentOptions: PaymentConsentOptions? = nil,
-                requiredBillingContactFields: RequiredBillingContactFields = .name,
                 returnURL: String? = nil) {
         self.paymentIntent = nil
         self.paymentIntentProvider = nil
         self.paymentConsentOptions = paymentConsentOptions
         self.autoCapture = autoCapture
-        self.autoSaveCardForFuturePayments = autoSaveCardForFuturePayments
         self.countryCode = countryCode
         self.lang = lang
         self.billing = billing
-        self.requiredBillingContactFields = requiredBillingContactFields
         self.applePayOptions = applePayOptions
-        self.paymentMethods = paymentMethods
         self.returnURL = returnURL
-        self.hidePaymentConsents = hidePaymentConsents
         self.checkoutToken = checkoutToken
-        super.init()
     }
+}
+
+public extension Session {
 
     /// The customer ID associated with the current payment intent, or `nil` if not available.
-    @objc public var customerId: String? {
+    var customerId: String? {
         paymentIntent?.customerId ?? paymentIntentProvider?.customerId
     }
 
     /// The three-letter currency code for the current payment.
-    @objc public var currency: String {
+    var currency: String {
         paymentIntent?.currency ?? paymentIntentProvider?.currency ?? paymentConsentOptions?.termsOfUse?.paymentCurrency ?? ""
     }
 
     /// The payment amount.
-    @objc public var amount: NSDecimalNumber {
+    var amount: NSDecimalNumber {
         if let intentAmount = paymentIntent?.amount {
             return intentAmount
         }
@@ -283,17 +211,23 @@ import Foundation
     }
 
     /// The payment intent ID, or `nil` if not available.
-    @objc public var paymentIntentId: String? {
-        paymentIntent?.id ?? initialPaymentIntentId
+    var paymentIntentId: String? {
+        paymentIntent?.id
     }
 
     /// The transaction mode, based on the presence of recurring options.
     /// `"recurring"` for recurring payments, `"oneoff"` for one-time payments.
-    @objc public var transactionMode: String {
+    var transactionMode: String {
         paymentConsentOptions == nil ? AWXPaymentTransactionModeOneOff : AWXPaymentTransactionModeRecurring
     }
 
-    @objc public func updateInitialPaymentIntentId(_ initialPaymentIntentId: String) {
-        self.initialPaymentIntentId = initialPaymentIntentId
+    /// Next trigger by. Used for recurring payments.
+    var nextTriggerByType: AirwallexNextTriggerByType {
+        paymentConsentOptions?.nextTriggeredBy ?? .customerType
+    }
+
+    /// Merchant trigger reason. Used for recurring payments.
+    var merchantTriggerReason: AirwallexMerchantTriggerReason {
+        paymentConsentOptions?.merchantTriggerReason ?? .undefined
     }
 }

@@ -42,14 +42,14 @@ final class APIClientTests: XCTestCase {
     func testCredentialSelectsIntentSecretOrCheckoutToken() throws {
         let intent = AWXPaymentIntent()
         intent.clientSecret = "intent-secret"
-        let session = Session(paymentIntent: intent, countryCode: "AU")
-        session.checkoutToken = "checkout-token"
+        let intentSession = Session(paymentIntent: intent, countryCode: "AU")
+        let checkoutSession = Session(checkoutToken: "checkout-token", countryCode: "AU")
         let client = makeClient { kind in
             switch kind {
             case .clientSecret:
-                return session.paymentIntent?.clientSecret
+                return intentSession.paymentIntent?.clientSecret
             case .checkoutToken:
-                return session.checkoutToken
+                return checkoutSession.checkoutToken
             }
         }
         let intentRequest = try client.makeURLRequest(for: AWXGetPaymentMethodTypesRequest())
@@ -62,7 +62,6 @@ final class APIClientTests: XCTestCase {
     func testEnsurePaymentIntentUpdatesOnlyClientSecret() async throws {
         let provider = FixedSecretIntentProvider(clientSecret: "replaced-intent-secret")
         let session = Session(paymentIntentProvider: provider, countryCode: "AU")
-        session.checkoutToken = "checkout-token"
         let client = makeClient { kind in
             switch kind {
             case .clientSecret:
@@ -74,14 +73,14 @@ final class APIClientTests: XCTestCase {
         let context = PaymentContext(session: session, mode: .demoMode, apiClient: client)
 
         let checkoutRequest = try client.makeURLRequest(for: CheckoutTokenPaymentMethodTypesRequest())
-        XCTAssertEqual(checkoutRequest.value(forHTTPHeaderField: "client-secret"), "checkout-token")
+        XCTAssertNil(checkoutRequest.value(forHTTPHeaderField: "client-secret"))
 
         _ = try await context.ensurePaymentIntent()
 
         let intentRequest = try client.makeURLRequest(for: AWXGetPaymentMethodTypesRequest())
         let checkoutRequestAfter = try client.makeURLRequest(for: CheckoutTokenPaymentMethodTypesRequest())
         XCTAssertEqual(intentRequest.value(forHTTPHeaderField: "client-secret"), "replaced-intent-secret")
-        XCTAssertEqual(checkoutRequestAfter.value(forHTTPHeaderField: "client-secret"), "checkout-token")
+        XCTAssertNil(checkoutRequestAfter.value(forHTTPHeaderField: "client-secret"))
     }
 
     func testMissingCheckoutTokenOmitsClientSecretHeader() throws {

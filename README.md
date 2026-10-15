@@ -219,7 +219,6 @@ let session = Session(
     autoCapture: true, // card only: capture immediately after authorization succeeds
     billing: billing, // prefilled billing address
     paymentConsentOptions: paymentConsentOptions, // recurring transaction info
-    requiredBillingContactFields: [.name, .email], // billing fields for card payment
     returnURL: "myapp://payment/return" // app return URL
 )
 ```
@@ -339,7 +338,7 @@ let session = Session(
 Add the `Airwallex` or `AirwallexPaymentSheet` dependency. At checkout, use [AWXUIContext](https://airwallex.github.io/airwallex-payment-ios/6.7.0/documentation/airwallex/awxuicontext) to present the payment method picker.
 
 ```swift
-let configuration = AWXUIContext.Configuration()
+var configuration = AWXUIContext.Configuration()
 configuration.layout = .tab // or .accordion
 
 AWXUIContext(
@@ -360,7 +359,7 @@ We provide `tab` and `accordion` layouts for the payment sheet:
 
 #### Launch Card Payment Directly
 ```swift
-let configuration = AWXUIContext.Configuration()
+var configuration = AWXUIContext.Configuration()
 configuration.elementType = .addCard
 configuration.supportedCardBrands = [.visa, .mastercard, .unionPay]
 
@@ -374,12 +373,13 @@ AWXUIContext(
 ```
 
 > [!TIP]
-> To show only card payment while still allowing saved cards, filter with `session.paymentMethods = [AWXCardKey]`:
+> To show only card payment while still allowing saved cards, filter with `configuration.paymentMethods = [AWXCardKey]`:
 ```swift
 let session = Session(...)
-session.paymentMethods = [AWXCardKey]
+var configuration = AWXUIContext.Configuration()
+configuration.paymentMethods = [AWXCardKey]
 
-AWXUIContext(context: context).launchPaymentSheet(
+AWXUIContext(context: context, configuration: configuration).launchPaymentSheet(
     delegate: self, // AWXPaymentResultDelegate
     launchStyle: .push
 )
@@ -387,7 +387,7 @@ AWXUIContext(context: context).launchPaymentSheet(
 
 #### Launch Payment Method by Name
 ```swift
-let configuration = AWXUIContext.Configuration()
+var configuration = AWXUIContext.Configuration()
 configuration.elementType = .component
 configuration.paymentMethodName = "payment method name"
 
@@ -410,6 +410,10 @@ AWXUIContext(
 | `paymentMethodName` | Payment method name (required for `.component`) | `nil` |
 | `layout` | `.tab` or `.accordion` (only applies to `.paymentSheet`) | `.tab` |
 | `supportedCardBrands` | Accepted card brands (only applies to `.addCard`) | All available brands |
+| `paymentMethods` | Payment method names to show, in this order. `nil` shows every available method | `nil` |
+| `hidePaymentConsents` | Hide saved cards | `false` |
+| `requiredBillingContactFields` | Billing fields collected on the card form | `.name` |
+| `autoSaveCardForFuturePayments` | Whether the save-card toggle starts selected | `true` |
 | `applePayButton` | Customize Apple Pay button appearance (e.g. `buttonType`, `disableCardArt`) | — |
 | `checkoutButton` | Customize checkout button (e.g. `title`) | — |
 
@@ -464,7 +468,7 @@ Tab and accordion layouts are available for the embedded payment sheet:
 Display a list of available payment methods inside your own view hierarchy.
 
 ```swift
-let configuration = AWXUIContext.Configuration()
+var configuration = AWXUIContext.Configuration()
 configuration.layout = .tab // or .accordion
 
 let element = try await AWXUIContext(context: context, configuration: configuration)
@@ -481,7 +485,7 @@ containerView.addSubview(paymentView)
 Display only the card payment form for adding new cards.
 
 ```swift
-let configuration = AWXUIContext.Configuration()
+var configuration = AWXUIContext.Configuration()
 configuration.elementType = .addCard
 configuration.supportedCardBrands = [.visa, .mastercard, .unionPay] // defaults to all available brands
 
@@ -501,6 +505,10 @@ containerView.addSubview(paymentView)
 | `elementType` | `.paymentSheet` (all payment methods) or `.addCard` (card only) | `.paymentSheet` |
 | `layout` | `.tab` or `.accordion` (only applies to `.paymentSheet`) | `.tab` |
 | `supportedCardBrands` | Accepted card brands (only applies to `.addCard`) | All available brands |
+| `paymentMethods` | Payment method names to show, in this order. `nil` shows every available method | `nil` |
+| `hidePaymentConsents` | Hide saved cards | `false` |
+| `requiredBillingContactFields` | Billing fields collected on the card form | `.name` |
+| `autoSaveCardForFuturePayments` | Whether the save-card toggle starts selected | `true` |
 | `applePayButton` | Customize Apple Pay button appearance (e.g. `showsAsPrimaryButton`, `buttonType`, `disableCardArt`) | — |
 | `checkoutButton` | Customize checkout button (e.g. `title`) | — |
 | `appearance.tintColor` | Primary brand color used throughout the payment element | SDK default |

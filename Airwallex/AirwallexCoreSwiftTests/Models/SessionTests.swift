@@ -19,9 +19,6 @@ final class SessionTests: XCTestCase {
     private var mockIntentId = "intent_id"
     private var mockCountryCode = "AU"
     private var mockReturnURL = "https://airwallex.com/return"
-    private var mockBillingContactFields: RequiredBillingContactFields = [.name, .address]
-    private var mockPaymentMethods = [AWXCardKey, AWXWeChatPayKey]
-    
     override func setUpWithError() throws {
         try super.setUpWithError()
         
@@ -48,15 +45,11 @@ final class SessionTests: XCTestCase {
         XCTAssertEqual(session.paymentIntent, mockPaymentIntent)
         XCTAssertNil(session.paymentConsentOptions)
         XCTAssertTrue(session.autoCapture)
-        XCTAssertTrue(session.autoSaveCardForFuturePayments)
         XCTAssertEqual(session.countryCode, mockCountryCode)
         XCTAssertEqual(session.returnURL, mockReturnURL)
-        XCTAssertFalse(session.hidePaymentConsents)
         XCTAssertNil(session.lang)
-        XCTAssertEqual(session.requiredBillingContactFields, .name)
         XCTAssertNil(session.billing)
         XCTAssertNil(session.applePayOptions)
-        XCTAssertNil(session.paymentMethods)
     }
     
     func testInit_withCheckoutToken() {
@@ -78,20 +71,15 @@ final class SessionTests: XCTestCase {
         let consentOptions = PaymentConsentOptions(nextTriggeredBy: .merchantType, merchantTriggerReason: .scheduled)
         let applePayOptions = AWXApplePayOptions()
         let billing = AWXPlaceDetails()
-        // Use the mockBillingContactFields for consistency
-        
+
         let session = Session(
             paymentIntent: mockPaymentIntent,
             countryCode: mockCountryCode,
             applePayOptions: applePayOptions,
             autoCapture: false,
-            autoSaveCardForFuturePayments: false,
             billing: billing,
-            hidePaymentConsents: true,
             lang: "zh-Hans",
-            paymentMethods: mockPaymentMethods,
             paymentConsentOptions: consentOptions,
-            requiredBillingContactFields: mockBillingContactFields,
             returnURL: mockReturnURL
         )
         
@@ -100,15 +88,11 @@ final class SessionTests: XCTestCase {
         XCTAssertEqual(session.paymentConsentOptions?.nextTriggeredBy, consentOptions.nextTriggeredBy)
         XCTAssertEqual(session.paymentConsentOptions?.merchantTriggerReason, consentOptions.merchantTriggerReason)
         XCTAssertFalse(session.autoCapture)
-        XCTAssertFalse(session.autoSaveCardForFuturePayments)
         XCTAssertEqual(session.countryCode, mockCountryCode)
         XCTAssertEqual(session.returnURL, mockReturnURL)
-        XCTAssertTrue(session.hidePaymentConsents)
         XCTAssertEqual(session.lang, "zh-Hans")
-        XCTAssertEqual(session.requiredBillingContactFields, mockBillingContactFields)
         XCTAssertEqual(session.billing, billing)
         XCTAssertEqual(session.applePayOptions, applePayOptions)
-        XCTAssertEqual(session.paymentMethods, mockPaymentMethods)
     }
     
     // MARK: - PaymentIntentProvider Initialization Tests
@@ -132,15 +116,11 @@ final class SessionTests: XCTestCase {
         XCTAssertNotNil(session.paymentIntentProvider)
         XCTAssertNil(session.paymentConsentOptions)
         XCTAssertTrue(session.autoCapture)
-        XCTAssertTrue(session.autoSaveCardForFuturePayments)
         XCTAssertEqual(session.countryCode, mockCountryCode)
         XCTAssertEqual(session.returnURL, mockReturnURL)
-        XCTAssertFalse(session.hidePaymentConsents)
         XCTAssertNil(session.lang)
-        XCTAssertEqual(session.requiredBillingContactFields, .name)
         XCTAssertNil(session.billing)
         XCTAssertNil(session.applePayOptions)
-        XCTAssertNil(session.paymentMethods)
     }
 
     func testInit_withPaymentIntentProvider_customParameters() {
@@ -160,13 +140,9 @@ final class SessionTests: XCTestCase {
             countryCode: mockCountryCode,
             applePayOptions: applePayOptions,
             autoCapture: false,
-            autoSaveCardForFuturePayments: false,
             billing: billing,
-            hidePaymentConsents: true,
             lang: "zh-Hans",
-            paymentMethods: mockPaymentMethods,
             paymentConsentOptions: consentOptions,
-            requiredBillingContactFields: mockBillingContactFields,
             returnURL: mockReturnURL
         )
 
@@ -176,15 +152,11 @@ final class SessionTests: XCTestCase {
         XCTAssertEqual(session.paymentConsentOptions?.nextTriggeredBy, consentOptions.nextTriggeredBy)
         XCTAssertEqual(session.paymentConsentOptions?.merchantTriggerReason, consentOptions.merchantTriggerReason)
         XCTAssertFalse(session.autoCapture)
-        XCTAssertFalse(session.autoSaveCardForFuturePayments)
         XCTAssertEqual(session.countryCode, mockCountryCode)
         XCTAssertEqual(session.returnURL, mockReturnURL)
-        XCTAssertTrue(session.hidePaymentConsents)
         XCTAssertEqual(session.lang, "zh-Hans")
-        XCTAssertEqual(session.requiredBillingContactFields, mockBillingContactFields)
         XCTAssertEqual(session.billing, billing)
         XCTAssertEqual(session.applePayOptions, applePayOptions)
-        XCTAssertEqual(session.paymentMethods, mockPaymentMethods)
     }
 
     // MARK: - Overridden Methods Tests

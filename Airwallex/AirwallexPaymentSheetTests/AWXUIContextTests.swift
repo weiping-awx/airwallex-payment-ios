@@ -148,21 +148,23 @@ import XCTest
     }
     
     func testLaunchPayment() {
-        mockOneoffSession.paymentMethods = [AWXApplePayKey]
-        launch(session: mockOneoffSession, launchStyle: .present)
+        var configuration = AWXUIContext.Configuration()
+        configuration.paymentMethods = [AWXApplePayKey]
+        launch(session: mockOneoffSession, configuration: configuration, launchStyle: .present)
         
         guard mockViewController.error == nil else {
             XCTFail("unexpected error: \(mockViewController.error!)")
             return
         }
 
-        XCTAssertEqual(mockOneoffSession.paymentMethods, [AWXApplePayKey])
+        XCTAssertEqual(configuration.paymentMethods, [AWXApplePayKey])
     }
     
     func testLaunchCardPayment() {
+        let configuration = configuration(elementType: .addCard)
         launch(
             session: mockOneoffSession,
-            configuration: configuration(elementType: .addCard),
+            configuration: configuration,
             launchStyle: .present
         )
         
@@ -171,8 +173,8 @@ import XCTest
             return
         }
         
-        XCTAssertNil(mockOneoffSession.paymentMethods)
-        XCTAssertFalse(mockOneoffSession.hidePaymentConsents)
+        XCTAssertNil(configuration.paymentMethods)
+        XCTAssertFalse(configuration.hidePaymentConsents)
     }
     
     // MARK: - Configuration-based API Tests
@@ -184,7 +186,7 @@ import XCTest
     }
     
     func testLaunchWithComponentCardEmptyBrands() {
-        let configuration = AWXUIContext.Configuration()
+        var configuration = AWXUIContext.Configuration()
         configuration.elementType = .component
         configuration.paymentMethodName = AWXCardKey
         configuration.supportedCardBrands = []
@@ -199,7 +201,7 @@ import XCTest
     }
     
     func testLaunchWithComponentCardInvalidBrands() {
-        let configuration = AWXUIContext.Configuration()
+        var configuration = AWXUIContext.Configuration()
         configuration.elementType = .component
         configuration.paymentMethodName = AWXCardKey
         configuration.supportedCardBrands = [AWXCardBrand(rawValue: "invalid_brand")]
@@ -214,7 +216,7 @@ import XCTest
     }
     
     func testLaunchWithComponentNilNameFallsBackToPaymentSheet() {
-        let configuration = AWXUIContext.Configuration()
+        var configuration = AWXUIContext.Configuration()
         configuration.elementType = .component
         configuration.paymentMethodName = nil
         
@@ -234,7 +236,7 @@ import XCTest
     }
     
     func testLaunchWithComponentNonCardMethod() {
-        let configuration = AWXUIContext.Configuration()
+        var configuration = AWXUIContext.Configuration()
         configuration.elementType = .component
         configuration.paymentMethodName = AWXApplePayKey
 
@@ -260,14 +262,14 @@ import XCTest
     }
 
     func testConfiguration_CanSetCustomTintColor() {
-        let configuration = AWXUIContext.Configuration()
+        var configuration = AWXUIContext.Configuration()
         configuration.appearance.tintColor = .systemRed
         XCTAssertEqual(configuration.appearance.tintColor, .systemRed)
     }
 
     func testLaunchWithConfiguration_AppliesTintColorToPalette() {
         let customColor = UIColor.systemGreen
-        let configuration = AWXUIContext.Configuration()
+        var configuration = AWXUIContext.Configuration()
         configuration.appearance.tintColor = customColor
 
         launch(session: mockOneoffSession, configuration: configuration, launchStyle: .present)
@@ -291,7 +293,7 @@ import XCTest
         elementType: AWXUIContext.ElementType = .paymentSheet,
         supportedCardBrands: [AWXCardBrand] = AWXCardBrand.allAvailable
     ) -> AWXUIContext.Configuration {
-        let configuration = AWXUIContext.Configuration()
+        var configuration = AWXUIContext.Configuration()
         configuration.elementType = elementType
         configuration.supportedCardBrands = supportedCardBrands
         return configuration

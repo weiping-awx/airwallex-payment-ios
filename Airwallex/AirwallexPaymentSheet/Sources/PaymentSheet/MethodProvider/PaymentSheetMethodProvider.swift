@@ -31,14 +31,20 @@ final class PaymentSheetMethodProvider: PaymentMethodProvider {
     var methods = [AWXPaymentMethodType]()
     var consents = [AWXPaymentConsent]()
     let isApplePaySelectable: Bool
+    var paymentMethods: [String]?
+    var hidePaymentConsents: Bool
 
     /// fingerprint -> MIT consent object
     private var mitConsents = [String: AWXPaymentConsent]()
 
     init(context: PaymentContext,
-         isApplePaySelectable: Bool = false) {
+         isApplePaySelectable: Bool = false,
+         paymentMethods: [String]? = nil,
+         hidePaymentConsents: Bool = false) {
         self.context = context
         self.isApplePaySelectable = isApplePaySelectable
+        self.paymentMethods = paymentMethods
+        self.hidePaymentConsents = hidePaymentConsents
     }
     
     func getPaymentMethodTypes() async throws {
@@ -105,11 +111,11 @@ private extension PaymentSheetMethodProvider {
     func getAllConsents() async throws -> [AWXPaymentConsent] {
         guard let customerId = session.customerId,
               !customerId.isEmpty,
-              !session.hidePaymentConsents else {
+              !hidePaymentConsents else {
             return []
         }
         
-        if let predefinedMethods = session.paymentMethods {
+        if let predefinedMethods = paymentMethods {
             guard predefinedMethods.contains(where: { $0.lowercased() == AWXCardKey }) else {
                 return []
             }
@@ -140,7 +146,7 @@ private extension PaymentSheetMethodProvider {
         // filter methods
         var set = Set<String>()
         var filteredMethods = [AWXPaymentMethodType]()
-        if let predefinedMethods = session.paymentMethods, !predefinedMethods.isEmpty {
+        if let predefinedMethods = paymentMethods, !predefinedMethods.isEmpty {
             for predefined in predefinedMethods.map({ $0.lowercased() }) {
                 if let method = methodDict[predefined], !set.contains(predefined) {
                     filteredMethods.append(method)

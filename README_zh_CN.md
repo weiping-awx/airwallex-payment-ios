@@ -218,7 +218,6 @@ let session = Session(
     autoCapture: true, // 仅适用于卡支付。为 true 时，授权成功后立即捕获
     billing: billing, // 预填账单地址
     paymentConsentOptions: paymentConsentOptions, // 周期/非周期扣款信息
-    requiredBillingContactFields: [.name, .email], // 自定义卡支付账单联系字段
     returnURL: "myapp://payment/return" // App 返回 URL
 )
 ```
@@ -338,7 +337,7 @@ let session = Session(
 
 请添加 `Airwallex` 或 `AirwallexPaymentSheet` 依赖。结账时使用 [AWXUIContext](https://airwallex.github.io/airwallex-payment-ios/6.7.0/documentation/airwallex/awxuicontext/) 展示支付方式列表。
 ```swift
-let configuration = AWXUIContext.Configuration()
+var configuration = AWXUIContext.Configuration()
 configuration.layout = .tab // or .accordion
 
 AWXUIContext(
@@ -359,7 +358,7 @@ AWXUIContext(
 
 #### 仅展示卡支付
 ```swift
-let configuration = AWXUIContext.Configuration()
+var configuration = AWXUIContext.Configuration()
 configuration.elementType = .addCard
 configuration.supportedCardBrands = [.visa, .mastercard, .unionPay]
 
@@ -373,19 +372,20 @@ AWXUIContext(
 ```
 
 > [!TIP]
-> 如需仅展示卡支付并仍支持已保存的卡，可通过 `session.paymentMethods = [AWXCardKey]` 过滤：
+> 如需仅展示卡支付并仍支持已保存的卡，可通过 `configuration.paymentMethods = [AWXCardKey]` 过滤：
 ```swift
 let session = Session(...)
-session.paymentMethods = [AWXCardKey]
+var configuration = AWXUIContext.Configuration()
+configuration.paymentMethods = [AWXCardKey]
 
-AWXUIContext(context: context).launchPaymentSheet(
+AWXUIContext(context: context, configuration: configuration).launchPaymentSheet(
     delegate: self, // AWXPaymentResultDelegate
     launchStyle: .push
 )
 ```
 #### 按名称启动支付方式
 ```swift
-let configuration = AWXUIContext.Configuration()
+var configuration = AWXUIContext.Configuration()
 configuration.elementType = .component
 configuration.paymentMethodName = "payment method name"
 
@@ -408,6 +408,10 @@ AWXUIContext(
 | `paymentMethodName` | 支付方式名称（`.component` 时必填） | `nil` |
 | `layout` | `.tab` 或 `.accordion`（仅适用于 `.paymentSheet`） | `.tab` |
 | `supportedCardBrands` | 接受的卡品牌（仅适用于 `.addCard`） | 所有可用品牌 |
+| `paymentMethods` | 要展示的支付方式名称及其顺序。`nil` 表示展示全部可用方式 | `nil` |
+| `hidePaymentConsents` | 隐藏已保存的卡 | `false` |
+| `requiredBillingContactFields` | 卡表单收集的账单字段 | `.name` |
+| `autoSaveCardForFuturePayments` | 保存卡开关的初始选中状态 | `true` |
 | `applePayButton` | 自定义 Apple Pay 按钮外观（如 `buttonType`、`disableCardArt`） | — |
 | `checkoutButton` | 自定义结账按钮（如 `title`） | — |
 
@@ -462,7 +466,7 @@ func paymentViewController(_ controller: UIViewController?, didCompleteWithPayme
 在您自己的视图层级中展示可用的支付方式列表。
 
 ```swift
-let configuration = AWXUIContext.Configuration()
+var configuration = AWXUIContext.Configuration()
 configuration.layout = .tab // or .accordion
 
 let element = try await AWXUIContext(context: context, configuration: configuration)
@@ -479,7 +483,7 @@ containerView.addSubview(paymentView)
 仅展示卡支付表单，用于添加新卡。
 
 ```swift
-let configuration = AWXUIContext.Configuration()
+var configuration = AWXUIContext.Configuration()
 configuration.elementType = .addCard
 configuration.supportedCardBrands = [.visa, .mastercard, .unionPay] // 默认为所有可用的卡品牌
 
@@ -499,6 +503,10 @@ containerView.addSubview(paymentView)
 | `elementType` | `.paymentSheet`（所有支付方式）或 `.addCard`（仅卡支付） | `.paymentSheet` |
 | `layout` | `.tab` 或 `.accordion`（仅适用于 `.paymentSheet`） | `.tab` |
 | `supportedCardBrands` | 接受的卡品牌（仅适用于 `.addCard`） | 所有可用品牌 |
+| `paymentMethods` | 要展示的支付方式名称及其顺序。`nil` 表示展示全部可用方式 | `nil` |
+| `hidePaymentConsents` | 隐藏已保存的卡 | `false` |
+| `requiredBillingContactFields` | 卡表单收集的账单字段 | `.name` |
+| `autoSaveCardForFuturePayments` | 保存卡开关的初始选中状态 | `true` |
 | `applePayButton` | 自定义 Apple Pay 按钮外观（如 `showsAsPrimaryButton`、`buttonType`、`disableCardArt`） | — |
 | `checkoutButton` | 自定义结账按钮（如 `title`） | — |
 | `appearance.tintColor` | 支付组件中使用的主要品牌颜色 | SDK 默认值 |

@@ -88,14 +88,14 @@ class AWXSessionExtensionTests: XCTestCase {
     func testValidateSessionWithoutPaymentIntentOrProvider() {
         // Test line 91: Session has neither paymentIntent nor paymentIntentProvider
         let session = Session(
-            paymentIntent: mockPaymentIntent,
+            checkoutToken: "checkout-token",
             countryCode: "AU",
+            paymentConsentOptions: PaymentConsentOptions(
+                nextTriggeredBy: .customerType,
+                termsOfUse: TermsOfUse(paymentAmountType: .fixed, paymentCurrency: "AUD")
+            ),
             returnURL: AWXThreeDSReturnURL
         )
-
-        // Use reflection to set both paymentIntent and paymentIntentProvider to nil
-        session.setValue(nil, forKey: "paymentIntent")
-        session.setValue(nil, forKey: "paymentIntentProvider")
 
         XCTAssertThrowsError(try session.validate())
     }

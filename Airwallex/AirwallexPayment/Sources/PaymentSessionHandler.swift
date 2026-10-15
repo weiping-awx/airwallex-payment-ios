@@ -158,7 +158,7 @@ public extension PaymentSessionHandler {
 }
 
 /// expose for low-level API integration
-@objc public extension PaymentSessionHandler {
+public extension PaymentSessionHandler {
     class func canHandle(methodType: AWXPaymentMethodType, session: Session) -> Bool {
         guard session.transactionMode == methodType.transactionMode,
               !methodType.displayName.isEmpty,
@@ -198,7 +198,7 @@ package extension PaymentSessionHandler {
     /// This method sets up and confirms a card-based payment, including optional billing and card-saving preferences.
     /// - Parameters:
     ///   - card: The card details required for processing the payment.
-    ///   - billing: Billing information for the transaction (optional). Required if requiredBillingContactFields is not `.none`
+    ///   - billing: Billing information for the transaction (optional).
     ///   - saveCard: A boolean indicating whether to save the card for future transactions (default is `false`).
     func confirmCardPayment(with card: AWXCard,
                             billing: AWXPlaceDetails?,

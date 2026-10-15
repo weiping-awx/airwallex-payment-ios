@@ -53,10 +53,16 @@ import XCTest
         updates = nil
     }
 
-    private func makeProvider(isApplePaySelectable: Bool = false) -> PaymentSheetMethodProvider {
+    private func makeProvider(
+        isApplePaySelectable: Bool = false,
+        paymentMethods: [String]? = nil,
+        hidePaymentConsents: Bool = false
+    ) -> PaymentSheetMethodProvider {
         PaymentSheetMethodProvider(
             context: PaymentContext(session: mockOneOffSession, hostViewController: nil, apiClient: apiClient),
-            isApplePaySelectable: isApplePaySelectable
+            isApplePaySelectable: isApplePaySelectable,
+            paymentMethods: paymentMethods,
+            hidePaymentConsents: hidePaymentConsents
         )
     }
 
@@ -82,7 +88,7 @@ import XCTest
         XCTAssertEqual(provider.methods.count, 13)
         XCTAssertEqual(provider.selectedMethod?.name, provider.methods.first { $0.name != AWXApplePayKey }?.name)
         XCTAssertEqual(provider.consents.count, 0)// no paymentIntent
-        XCTAssertEqual(provider.session, mockOneOffSession)
+        XCTAssertTrue(provider.session === mockOneOffSession)
         XCTAssertEqual(provider.selectedMethod?.transactionMode, mockOneOffSession.transactionMode)
         XCTAssertEqual(provider.selectedMethod?.transactionMode, provider.session.transactionMode)
         XCTAssertFalse(provider.isApplePayAvailable)
@@ -111,7 +117,7 @@ import XCTest
             XCTFail()
         }
         
-        XCTAssertEqual(provider.session, mockOneOffSession)
+        XCTAssertTrue(provider.session === mockOneOffSession)
         // we only handle consents of card, consents created from other payment methods (e.g. alipayhk or applepay) should be filtered
         XCTAssertNil(provider.consents.first(where: { $0.paymentMethod?.type != AWXCardKey }))
         // assert no duplicate consent
@@ -151,7 +157,7 @@ import XCTest
     
     func testMethodFilterOnSession() async {
         mockPaymentIntent.customerId = "customer_id"
-        mockOneOffSession.paymentMethods = ["alipaycn", "alipayhk", "card"]
+        provider.paymentMethods = ["alipaycn", "alipayhk", "card"]
         do {
             try await provider.getPaymentMethodTypes()
         } catch {
@@ -160,12 +166,12 @@ import XCTest
         
         XCTAssertEqual(provider.methods.count, 3)
         XCTAssertEqual(provider.consents.count, 2)
-        XCTAssertEqual(provider.selectedMethod?.name, mockOneOffSession.paymentMethods?.first)
-        XCTAssertEqual(provider.methods.map { $0.name.lowercased() }, mockOneOffSession.paymentMethods)
+        XCTAssertEqual(provider.selectedMethod?.name, provider.paymentMethods?.first)
+        XCTAssertEqual(provider.methods.map { $0.name.lowercased() }, provider.paymentMethods)
     }
     
     func testMethodFilterOnSession_withoutNoCard() async {
-        mockOneOffSession.paymentMethods = ["alipayhk", "atome", "alipaycn"]
+        provider.paymentMethods = ["alipayhk", "atome", "alipaycn"]
         do {
             try await provider.getPaymentMethodTypes()
         } catch {
@@ -174,12 +180,21 @@ import XCTest
         
         XCTAssertEqual(provider.methods.count, 3)
         XCTAssertEqual(provider.consents.count, 0)
-        XCTAssertEqual(provider.selectedMethod?.name, mockOneOffSession.paymentMethods?.first)
-        XCTAssertEqual(provider.methods.map { $0.name.lowercased() }, mockOneOffSession.paymentMethods)
+        XCTAssertEqual(provider.selectedMethod?.name, provider.paymentMethods?.first)
+        XCTAssertEqual(provider.methods.map { $0.name.lowercased() }, provider.paymentMethods)
     }
     
     func testFetchPaymentMethodWithApplePayOptions() async {
-        mockOneOffSession.applePayOptions = AWXApplePayOptions(merchantIdentifier: "123")
+        mockOneOffSession = Session(
+            paymentIntent: mockPaymentIntent,
+            countryCode: "AU",
+            applePayOptions: AWXApplePayOptions(merchantIdentifier: "123")
+        )
+        provider = makeProvider()
+        updates = []
+        cancellable = provider.updatePublisher.sink { [weak self] update in
+            self?.updates.append(update)
+        }
         do {
             try await provider.getPaymentMethodTypes()
         } catch {
@@ -189,7 +204,7 @@ import XCTest
         XCTAssertEqual(provider.methods.count, 14)
         XCTAssertEqual(provider.selectedMethod?.name, provider.methods.first { $0.name != AWXApplePayKey }?.name)
         XCTAssertEqual(provider.consents.count, 0)
-        XCTAssertEqual(provider.session, mockOneOffSession)
+        XCTAssertTrue(provider.session === mockOneOffSession)
         XCTAssertEqual(provider.selectedMethod?.transactionMode, mockOneOffSession.transactionMode)
         XCTAssertEqual(provider.selectedMethod?.transactionMode, provider.session.transactionMode)
         XCTAssertTrue(provider.isApplePayAvailable)
@@ -204,7 +219,16 @@ import XCTest
     
     func testFetchPaymentMethodWithApplePayOptionsAndCustomerId() async {
         mockPaymentIntent.customerId = "customer_id"
-        mockOneOffSession.applePayOptions = AWXApplePayOptions(merchantIdentifier: "123")
+        mockOneOffSession = Session(
+            paymentIntent: mockPaymentIntent,
+            countryCode: "AU",
+            applePayOptions: AWXApplePayOptions(merchantIdentifier: "123")
+        )
+        provider = makeProvider()
+        updates = []
+        cancellable = provider.updatePublisher.sink { [weak self] update in
+            self?.updates.append(update)
+        }
         do {
             try await provider.getPaymentMethodTypes()
         } catch {
@@ -214,7 +238,7 @@ import XCTest
         XCTAssertEqual(provider.methods.count, 14)
         XCTAssertEqual(provider.selectedMethod?.name, provider.methods.first { $0.name != AWXApplePayKey }?.name)
         XCTAssertEqual(provider.consents.count, 2)
-        XCTAssertEqual(provider.session, mockOneOffSession)
+        XCTAssertTrue(provider.session === mockOneOffSession)
         XCTAssertEqual(provider.selectedMethod?.transactionMode, mockOneOffSession.transactionMode)
         XCTAssertEqual(provider.selectedMethod?.transactionMode, provider.session.transactionMode)
         XCTAssertTrue(provider.isApplePayAvailable)
@@ -258,12 +282,17 @@ import XCTest
     }
 
     func testIsApplePaySelectable_WhenFalse_SelectsFirstNonApplePayMethod() async {
-        mockOneOffSession.hidePaymentConsents = true
-        mockOneOffSession.applePayOptions = AWXApplePayOptions(merchantIdentifier: "123")
+        mockOneOffSession = Session(
+            paymentIntent: mockPaymentIntent,
+            countryCode: "AU",
+            applePayOptions: AWXApplePayOptions(merchantIdentifier: "123")
+        )
 
-        mockOneOffSession.paymentMethods = [AWXApplePayKey, AWXCardKey]
-
-        let testProvider = makeProvider(isApplePaySelectable: false)
+        let testProvider = makeProvider(
+            isApplePaySelectable: false,
+            paymentMethods: [AWXApplePayKey, AWXCardKey],
+            hidePaymentConsents: true
+        )
         do {
             try await testProvider.getPaymentMethodTypes()
         } catch {
@@ -275,11 +304,17 @@ import XCTest
     }
 
     func testIsApplePaySelectable_WhenTrue_SkipsApplePayForDefaultSelection() async {
-        mockOneOffSession.hidePaymentConsents = true
-        mockOneOffSession.applePayOptions = AWXApplePayOptions(merchantIdentifier: "123")
-        mockOneOffSession.paymentMethods = [AWXApplePayKey, AWXCardKey]
+        mockOneOffSession = Session(
+            paymentIntent: mockPaymentIntent,
+            countryCode: "AU",
+            applePayOptions: AWXApplePayOptions(merchantIdentifier: "123")
+        )
 
-        let testProvider = makeProvider(isApplePaySelectable: true)
+        let testProvider = makeProvider(
+            isApplePaySelectable: true,
+            paymentMethods: [AWXApplePayKey, AWXCardKey],
+            hidePaymentConsents: true
+        )
         do {
             try await testProvider.getPaymentMethodTypes()
         } catch {

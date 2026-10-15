@@ -36,7 +36,7 @@ final class CardProvider: PaymentProvider {
                                billing: AWXPlaceDetails? = nil,
                                saveCard: Bool) async -> AirwallexPaymentResult {
         do {
-            try CardProvider.validate(card: card, billing: billing, session: session)
+            try CardProvider.validate(card: card, session: session)
             SDKLogger.info("Start payment confirm. Type: Card")
             let method = AWXPaymentMethod()
             method.type = AWXCardKey
@@ -230,83 +230,19 @@ extension CardProvider {
         }
     }
 
-    static func validate(card: AWXCard, billing: AWXPlaceDetails?, session: Session) throws {
+    static func validate(card: AWXCard, session: Session) throws {
         try validateMethodTypeAndSession(paymentMethodType: nil, session: session)
         do {
-            // Merchant card schemes are enforced by the payment sheet. Low-level API
-            // integration has no method type; an unsupported scheme fails on the server.
+            // Merchant card schemes and billing fields are enforced by the payment sheet.
+            // Low-level API integration has no method type; an unsupported scheme fails on the server.
             try AWXCardValidator.validate(
                 card: card,
-                nameRequired: session.requiredBillingContactFields.contains(.name),
+                nameRequired: false,
                 supportedSchemes: AWXCardScheme.allAvailable,
                 language: session.resolvedPaymentLanguage
             )
         } catch {
             throw ValidationError.invalidCardInfo(underlyingError: error)
-        }
-
-        guard !session.requiredBillingContactFields.isEmpty else { return }
-
-        guard let billing else {
-            throw ValidationError.invalidBillingInfo(
-                "Billing info required"
-            )
-        }
-        if session.requiredBillingContactFields.contains(.name) {
-            guard !billing.firstName.isEmpty else {
-                throw ValidationError.invalidBillingInfo(
-                    "Billing name required"
-                )
-            }
-        }
-        if session.requiredBillingContactFields.contains(.address) {
-            guard let address = billing.address else {
-                throw ValidationError.invalidBillingInfo(
-                    "Billing address required"
-                )
-            }
-            guard let countryCode = address.countryCode, countryCode.isValidCountryCode else {
-                throw ValidationError.invalidBillingInfo(
-                    "Billing country required"
-                )
-            }
-            // Only require the fields the country's address rule declares: HK has no postcode,
-            // GB has no state, AE has only state, etc. Hard-requiring all of them would reject
-            // otherwise-valid billing data. This validation is not as strict as `AddressRule.isValid()`
-            for spec in AddressRuleProvider().fields(for: countryCode) {
-                let value: String?
-                let fieldName: String
-                switch spec.kind {
-                case .street:   value = address.street;   fieldName = "street"
-                case .state:    value = address.state;    fieldName = "state"
-                case .city:    value = address.city;     fieldName = "city"
-                case .postcode: value = address.postcode; fieldName = "postcode"
-                }
-                guard let value, !value.isEmpty else {
-                    throw ValidationError.invalidBillingInfo("Billing \(fieldName) required")
-                }
-            }
-        }
-        if session.requiredBillingContactFields.contains(.email) {
-            guard let email = billing.email, email.isValidEmail else {
-                throw ValidationError.invalidBillingInfo(
-                    "Billing email required"
-                )
-            }
-        }
-        if session.requiredBillingContactFields.contains(.phone) {
-            guard let phoneNumber = billing.phoneNumber, phoneNumber.isValidE164PhoneNumber else {
-                throw ValidationError.invalidBillingInfo(
-                    "Billing phone number required"
-                )
-            }
-        }
-        if session.requiredBillingContactFields.contains(.countryCode) {
-            guard let countryCode = billing.address?.countryCode, countryCode.isValidCountryCode else {
-                throw ValidationError.invalidBillingInfo(
-                    "Billing country required"
-                )
-            }
         }
     }
 

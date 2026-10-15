@@ -71,7 +71,7 @@ class NewCardPaymentSectionControllerTests: BasePaymentSectionControllerTests {
     }
     
     func testRequiredBillingFields_None() {
-        mockMethodProvider.session.requiredBillingContactFields = []
+        mockSectionProvider.paymentUIContext.requiredBillingContactFields = []
         mockManager.performUpdates()
         guard let sectionController = getCardSectionController() else { XCTFail(); return }
         XCTAssertFalse(sectionController.items.contains(.cardholderName))
@@ -82,7 +82,7 @@ class NewCardPaymentSectionControllerTests: BasePaymentSectionControllerTests {
     }
     
     func testRequiredBillingFields_AddressAndCountryCode() {
-        mockMethodProvider.session.requiredBillingContactFields = [.name, .address, .countryCode]
+        mockSectionProvider.paymentUIContext.requiredBillingContactFields = [.name, .address, .countryCode]
         mockManager.performUpdates()
         guard let sectionController = getCardSectionController() else { XCTFail(); return }
         XCTAssertTrue(sectionController.items.contains(.cardholderName))
@@ -93,7 +93,7 @@ class NewCardPaymentSectionControllerTests: BasePaymentSectionControllerTests {
     }
     
     func testRequiredBillingFields_EmailAndPhone() {
-        mockMethodProvider.session.requiredBillingContactFields = [.phone, .email, .countryCode]
+        mockSectionProvider.paymentUIContext.requiredBillingContactFields = [.phone, .email, .countryCode]
         mockManager.performUpdates()
         guard let sectionController = getCardSectionController() else { XCTFail(); return }
         XCTAssertFalse(sectionController.items.contains(.cardholderName))
@@ -105,7 +105,7 @@ class NewCardPaymentSectionControllerTests: BasePaymentSectionControllerTests {
     
     func testSaveCardToggle_OneOff() {
         let session = TestSessionFactory.session()
-        session.requiredBillingContactFields = []
+        mockSectionProvider.paymentUIContext.requiredBillingContactFields = []
         mockMethodProvider.session = session
         
         mockManager.performUpdates()
@@ -118,12 +118,12 @@ class NewCardPaymentSectionControllerTests: BasePaymentSectionControllerTests {
             XCTFail()
             return
         }
-        XCTAssertEqual(isSelected, session.autoSaveCardForFuturePayments)
+        XCTAssertEqual(isSelected, mockSectionProvider.paymentUIContext.autoSaveCardForFuturePayments)
     }
     
     func testSaveCardToggle_OneOff_noCustomerId() {
         let session = TestSessionFactory.session(paymentIntent: TestSessionFactory.paymentIntent(customerId: nil))
-        session.requiredBillingContactFields = []
+        mockSectionProvider.paymentUIContext.requiredBillingContactFields = []
         mockMethodProvider.session = session
     
         mockManager.performUpdates()
@@ -134,8 +134,9 @@ class NewCardPaymentSectionControllerTests: BasePaymentSectionControllerTests {
     }
     
     func testSaveCardToggle_OneOff_disableAutoSave() {
-        let session = TestSessionFactory.session(autoSaveCardForFuturePayments: false)
-        session.requiredBillingContactFields = []
+        let session = TestSessionFactory.session()
+        mockSectionProvider.paymentUIContext.autoSaveCardForFuturePayments = false
+        mockSectionProvider.paymentUIContext.requiredBillingContactFields = []
         mockMethodProvider.session = session
         mockManager.performUpdates()
         mockViewController.view.layoutIfNeeded()
@@ -147,7 +148,7 @@ class NewCardPaymentSectionControllerTests: BasePaymentSectionControllerTests {
             XCTFail()
             return
         }
-        XCTAssertEqual(isSelected, session.autoSaveCardForFuturePayments)
+        XCTAssertEqual(isSelected, mockSectionProvider.paymentUIContext.autoSaveCardForFuturePayments)
     }
     
     func testSaveCardToggle_RecurringSession() {
@@ -174,7 +175,7 @@ class NewCardPaymentSectionControllerTests: BasePaymentSectionControllerTests {
     
     func testSaveCardToggle_toggleUnionPay() {
         let session = TestSessionFactory.session()
-        session.requiredBillingContactFields = []
+        mockSectionProvider.paymentUIContext.requiredBillingContactFields = []
         mockMethodProvider.session = session
         mockManager.performUpdates()
         mockViewController.view.layoutIfNeeded()
@@ -205,7 +206,7 @@ class NewCardPaymentSectionControllerTests: BasePaymentSectionControllerTests {
     }
     
     func testReuseShippingInfo_All() {
-        mockMethodProvider.session.requiredBillingContactFields = [.address, .email, .name, .phone, ]
+        mockSectionProvider.paymentUIContext.requiredBillingContactFields = [.address, .email, .name, .phone, ]
         mockManager.performUpdates()
         mockViewController.view.layoutIfNeeded()
         
@@ -243,7 +244,7 @@ class NewCardPaymentSectionControllerTests: BasePaymentSectionControllerTests {
     }
         
     func testReuseShippingInfo_RequireCountryCode() {
-        mockMethodProvider.session.requiredBillingContactFields = [.countryCode]
+        mockSectionProvider.paymentUIContext.requiredBillingContactFields = [.countryCode]
         mockManager.performUpdates()
         mockViewController.view.layoutIfNeeded()
         
@@ -258,7 +259,7 @@ class NewCardPaymentSectionControllerTests: BasePaymentSectionControllerTests {
     }
         
     func testReuseShippingInfo_IncompleteAddress() {
-        mockMethodProvider.session.requiredBillingContactFields = [.address]
+        mockSectionProvider.paymentUIContext.requiredBillingContactFields = [.address]
         mockShippingInfo.address?.postcode = nil
         mockManager.performUpdates()
         mockViewController.view.layoutIfNeeded()
@@ -279,7 +280,7 @@ class NewCardPaymentSectionControllerTests: BasePaymentSectionControllerTests {
     }
 
     func testReuseShippingInfo_ReuseToggle() {
-        mockMethodProvider.session.requiredBillingContactFields = [.address]
+        mockSectionProvider.paymentUIContext.requiredBillingContactFields = [.address]
         mockManager.performUpdates()
         mockViewController.view.layoutIfNeeded()
     
@@ -298,7 +299,7 @@ class NewCardPaymentSectionControllerTests: BasePaymentSectionControllerTests {
     }
         
     func testCheckoutValidation_InvalidCardInfo_ShowsInlineErrors() {
-        mockMethodProvider.session.requiredBillingContactFields = []
+        mockSectionProvider.paymentUIContext.requiredBillingContactFields = []
         mockManager.performUpdates()
         mockViewController.view.layoutIfNeeded()
         guard let sectionController = getCardSectionController() else { XCTFail(); return }
@@ -325,7 +326,7 @@ class NewCardPaymentSectionControllerTests: BasePaymentSectionControllerTests {
 
     func testCheckout_ValidCard_CallsConfirmCardPayment() async {
         let mockFactory = mockSectionProvider.configureMockHandlerFactory()
-        mockMethodProvider.session.requiredBillingContactFields = []
+        mockSectionProvider.paymentUIContext.requiredBillingContactFields = []
         mockManager.performUpdates()
         mockViewController.view.layoutIfNeeded()
 
@@ -358,7 +359,7 @@ class NewCardPaymentSectionControllerTests: BasePaymentSectionControllerTests {
         mockFactory.mockHandler.cardPaymentResult = .success(paymentConsentId: "cst_sheet")
         let resultDelegate = MockPaymentResultDelegate()
         mockSectionProvider.paymentUIContext.delegate = resultDelegate
-        mockMethodProvider.session.requiredBillingContactFields = []
+        mockSectionProvider.paymentUIContext.requiredBillingContactFields = []
         mockManager.performUpdates()
         mockViewController.view.layoutIfNeeded()
 
@@ -386,8 +387,8 @@ class NewCardPaymentSectionControllerTests: BasePaymentSectionControllerTests {
     func testCheckout_ValidCard_PassesCorrectSaveCardFlag() async {
         let mockFactory = mockSectionProvider.configureMockHandlerFactory()
 
-        let session = TestSessionFactory.session(autoSaveCardForFuturePayments: true)
-        session.requiredBillingContactFields = []
+        let session = TestSessionFactory.session()
+        mockSectionProvider.paymentUIContext.requiredBillingContactFields = []
         mockMethodProvider.session = session
 
         mockManager.performUpdates()
@@ -419,7 +420,7 @@ class NewCardPaymentSectionControllerTests: BasePaymentSectionControllerTests {
     func testCheckout_Embedded_InvalidCard_NotifiesDelegateOfValidationFailure() {
         let mockDelegate = MockValidationFailureDelegate()
         mockSectionProvider.simulateEmbeddedMode(delegate: mockDelegate)
-        mockMethodProvider.session.requiredBillingContactFields = []
+        mockSectionProvider.paymentUIContext.requiredBillingContactFields = []
         mockManager.performUpdates()
         mockViewController.view.layoutIfNeeded()
 

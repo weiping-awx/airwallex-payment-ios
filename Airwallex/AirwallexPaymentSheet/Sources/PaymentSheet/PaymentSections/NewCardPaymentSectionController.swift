@@ -100,7 +100,7 @@ class NewCardPaymentSectionController: NSObject, PaymentSectionController {
             addressRuleProvider.isValid($0)
         } ?? false
         createViewModelForRequiredFields()
-        self.shouldSaveCard = supportCardSaving && session.autoSaveCardForFuturePayments
+        self.shouldSaveCard = supportCardSaving && paymentUIContext.autoSaveCardForFuturePayments
     }
     
     // MARK: - SectionController
@@ -559,7 +559,7 @@ private extension NewCardPaymentSectionController {
             )
         }
     
-        if session.requiredBillingContactFields.contains(.name) {
+        if paymentUIContext.requiredBillingContactFields.contains(.name) {
             let firstName = session.billing?.firstName ?? ""
             let lastName = session.billing?.lastName ?? ""
             let text = (firstName + " " + lastName).trimmed
@@ -580,7 +580,7 @@ private extension NewCardPaymentSectionController {
                 }
             )
         }
-        if session.requiredBillingContactFields.contains(.email) {
+        if paymentUIContext.requiredBillingContactFields.contains(.email) {
             viewModelForEmail = InfoCollectorCellViewModel(
                 itemIdentifier: .billingFieldEmail,
                 textFieldType: .email,
@@ -595,7 +595,7 @@ private extension NewCardPaymentSectionController {
                 }
             )
         }
-        if session.requiredBillingContactFields.contains(.phone) {
+        if paymentUIContext.requiredBillingContactFields.contains(.phone) {
             viewModelForPhoneNumber = InfoCollectorCellViewModel(
                 itemIdentifier: .billingFieldPhone,
                 textFieldType: .phoneNumber,
@@ -611,9 +611,9 @@ private extension NewCardPaymentSectionController {
             )
         }
     
-        if session.requiredBillingContactFields.contains(.address) {
+        if paymentUIContext.requiredBillingContactFields.contains(.address) {
             viewModelForBillingAddress = createBillingAddressViewModel(reuseShippingAddress: shouldReuseShippingAddress)
-        } else if session.requiredBillingContactFields.contains(.countryCode) {
+        } else if paymentUIContext.requiredBillingContactFields.contains(.countryCode) {
             var country: AWXCountry?
             if let countryCode = session.billing?.address?.countryCode {
                 country = AWXCountry(code: countryCode, language: language)

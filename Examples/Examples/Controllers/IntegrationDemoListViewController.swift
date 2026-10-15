@@ -215,7 +215,6 @@ extension IntegrationDemoListViewController {
             billing: shippingAddress,
             lang: ExamplesKeys.sdkLang,
             paymentConsentOptions: consentOptions,
-            requiredBillingContactFields: getRequiredBillingContactFields(),
             returnURL: ExamplesKeys.returnUrl
         )
         return session
@@ -231,7 +230,6 @@ extension IntegrationDemoListViewController {
             billing: shippingAddress,
             lang: ExamplesKeys.sdkLang,
             paymentConsentOptions: consentOptions,
-            requiredBillingContactFields: getRequiredBillingContactFields(),
             returnURL: ExamplesKeys.returnUrl
         )
         return session
