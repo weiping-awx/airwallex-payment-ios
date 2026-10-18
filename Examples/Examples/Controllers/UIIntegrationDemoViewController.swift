@@ -97,15 +97,16 @@ private extension UIIntegrationDemoViewController {
                 let session = try await createPaymentSession()
                 var configuration = AWXUIContext.Configuration()
                 configuration.layout = ExamplesKeys.paymentLayout
-                configuration.requiredBillingContactFields = getRequiredBillingContactFields()
-                AWXUIContext(
+                configuration.launchStyle = launchStyle
+                AWXUIContext.launchPayment(
+                    from: self,
                     context: PaymentContext(
                         session: session,
                         hostViewController: self,
                         mode: ExamplesKeys.environment
                     ),
                     configuration: configuration
-                ).launchPaymentSheet(delegate: self, launchStyle: launchStyle)
+                )
             } catch {
                 showAlert(message: error.localizedDescription)
             }
@@ -120,16 +121,15 @@ private extension UIIntegrationDemoViewController {
                 let session = try await createPaymentSession()
                 var configuration = AWXUIContext.Configuration()
                 configuration.layout = ExamplesKeys.paymentLayout
-                configuration.paymentMethods = [AWXApplePayKey, AWXCardKey]
-                configuration.requiredBillingContactFields = getRequiredBillingContactFields()
-                AWXUIContext(
+                AWXUIContext.launchPayment(
+                    from: self,
                     context: PaymentContext(
                         session: session,
                         hostViewController: self,
                         mode: ExamplesKeys.environment
                     ),
                     configuration: configuration
-                ).launchPaymentSheet(delegate: self)
+                )
             } catch {
                 showAlert(message: error.localizedDescription)
             }
@@ -145,15 +145,16 @@ private extension UIIntegrationDemoViewController {
                 var configuration = AWXUIContext.Configuration()
                 configuration.elementType = .addCard
                 configuration.supportedCardBrands = AWXCardBrand.allAvailable
-                configuration.requiredBillingContactFields = getRequiredBillingContactFields()
-                AWXUIContext(
+                configuration.launchStyle = launchStyle
+                AWXUIContext.launchPayment(
+                    from: self,
                     context: PaymentContext(
                         session: session,
                         hostViewController: self,
                         mode: ExamplesKeys.environment
                     ),
                     configuration: configuration
-                ).launchPaymentSheet(delegate: self, launchStyle: launchStyle)
+                )
             } catch {
                 showAlert(message: error.localizedDescription)
             }

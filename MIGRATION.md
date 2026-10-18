@@ -5,7 +5,7 @@ This is a **source-breaking** change. Public payment APIs now take a concrete `S
 
 ### Session
 
-- Construct a `Session`, then a `PaymentContext` with `mode` and `baseURL`. Pass that context into `AWXUIContext(context:configuration:)` and `PaymentSessionHandler(context:)`. Launch the sheet with `launchPaymentSheet(delegate:launchStyle:)`, or create an embedded element with `createPaymentElement(delegate:)`. The sheet is presented from `PaymentContext.hostViewController`.
+- Construct a `Session`, then a `PaymentContext` with `mode` and `baseURL`. Pass that context into `AWXUIContext.launchPayment`, `AWXUIContext.createPaymentElement`, and `PaymentSessionHandler(context:)`.
 - Removed: `Session.mode`, `Session.baseURL`, and `Session.resolvedBaseURL`. Those live on `PaymentContext`.
 - Removed: `PaymentSessionHandler.init(session:viewController:)`. Set `hostViewController` on the context and use `init(context:)`.
 - Removed: the public `APIClient` type. Send payment API requests through `context.apiClient`.
@@ -22,10 +22,9 @@ let context = PaymentContext(
 )
 PaymentContext.isAnalyticsEnabled = true
 PaymentContext.isLocalLogFileEnabled = false
-let uiContext = AWXUIContext(context: context, configuration: configuration)
-uiContext.launchPaymentSheet(delegate: self, launchStyle: .push)
+AWXUIContext.launchPayment(from: self, context: context, configuration: configuration)
 let handler = PaymentSessionHandler(context: context)
-let element = try await uiContext.createPaymentElement(delegate: self)
+let element = try await AWXUIContext.createPaymentElement(context: context, delegate: self)
 let methods = try await context.apiClient.getPaymentMethodTypes(request)
 ```
 

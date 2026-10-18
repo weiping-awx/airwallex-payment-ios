@@ -340,13 +340,12 @@ Add the `Airwallex` or `AirwallexPaymentSheet` dependency. At checkout, use [AWX
 ```swift
 var configuration = AWXUIContext.Configuration()
 configuration.layout = .tab // or .accordion
+configuration.launchStyle = .push // or .present
 
-AWXUIContext(
+AWXUIContext.launchPayment(
+    from: "hosting view controller which also handles AWXPaymentResultDelegate",
     context: context,
     configuration: configuration
-).launchPaymentSheet(
-    delegate: self, // AWXPaymentResultDelegate
-    launchStyle: .push // or .present
 )
 ```
 
@@ -363,12 +362,10 @@ var configuration = AWXUIContext.Configuration()
 configuration.elementType = .addCard
 configuration.supportedCardBrands = [.visa, .mastercard, .unionPay]
 
-AWXUIContext(
+AWXUIContext.launchPayment(
+    from: "hosting view controller which also handles AWXPaymentResultDelegate",
     context: context,
     configuration: configuration
-).launchPaymentSheet(
-    delegate: self, // AWXPaymentResultDelegate
-    launchStyle: .push
 )
 ```
 
@@ -379,9 +376,10 @@ let session = Session(...)
 var configuration = AWXUIContext.Configuration()
 configuration.paymentMethods = [AWXCardKey]
 
-AWXUIContext(context: context, configuration: configuration).launchPaymentSheet(
-    delegate: self, // AWXPaymentResultDelegate
-    launchStyle: .push
+AWXUIContext.launchPayment(
+    from: "hosting view controller which also handles AWXPaymentResultDelegate",
+    context: context,
+    configuration: AWXUIContext.Configuration()
 )
 ```
 
@@ -391,12 +389,11 @@ var configuration = AWXUIContext.Configuration()
 configuration.elementType = .component
 configuration.paymentMethodName = "payment method name"
 
-AWXUIContext(
+AWXUIContext.launchPayment(
+    from: "hosting view controller",
     context: context,
+    paymentResultDelegate: "object handles AWXPaymentResultDelegate",
     configuration: configuration
-).launchPaymentSheet(
-    delegate: "object handles AWXPaymentResultDelegate",
-    launchStyle: .push
 )
 ```
 > [!TIP]
@@ -409,6 +406,7 @@ AWXUIContext(
 | `elementType` | `.paymentSheet` (all methods), `.addCard` (card only), or `.component` (single method) | `.paymentSheet` |
 | `paymentMethodName` | Payment method name (required for `.component`) | `nil` |
 | `layout` | `.tab` or `.accordion` (only applies to `.paymentSheet`) | `.tab` |
+| `launchStyle` | `.push` or `.present` | `.push` |
 | `supportedCardBrands` | Accepted card brands (only applies to `.addCard`) | All available brands |
 | `paymentMethods` | Payment method names to show, in this order. `nil` shows every available method | `nil` |
 | `hidePaymentConsents` | Hide saved cards | `false` |
@@ -447,7 +445,7 @@ func paymentViewController(_ controller: UIViewController?, didCompleteWithPayme
 ### UI Integration - Embedded
 
 `AWXPaymentElement` embeds payment UI in your own view hierarchy.
-Unlike `launchPaymentSheet(delegate:launchStyle:)`, which presents a full payment sheet, `AWXPaymentElement` returns a `UIView` you can place anywhere.
+Unlike `AWXUIContext.launchPayment()`, which presents a full payment sheet, `AWXPaymentElement` returns a `UIView` you can place anywhere.
 
 Add the `Airwallex` or `AirwallexPaymentSheet` dependency.
 
@@ -471,8 +469,11 @@ Display a list of available payment methods inside your own view hierarchy.
 var configuration = AWXUIContext.Configuration()
 configuration.layout = .tab // or .accordion
 
-let element = try await AWXUIContext(context: context, configuration: configuration)
-    .createPaymentElement(delegate: self) // AWXPaymentElementDelegate
+let element = try await AWXUIContext.createPaymentElement(
+    context: context,
+    delegate: self, // AWXPaymentElementDelegate
+    configuration: configuration
+)
 
 // Add the element's view to your view hierarchy
 let paymentView = element.view
@@ -489,8 +490,11 @@ var configuration = AWXUIContext.Configuration()
 configuration.elementType = .addCard
 configuration.supportedCardBrands = [.visa, .mastercard, .unionPay] // defaults to all available brands
 
-let element = try await AWXUIContext(context: context, configuration: configuration)
-    .createPaymentElement(delegate: self) // AWXPaymentElementDelegate
+let element = try await AWXUIContext.createPaymentElement(
+    context: context,
+    delegate: self, // AWXPaymentElementDelegate
+    configuration: configuration
+)
 
 // Add the element's view to your view hierarchy
 let paymentView = element.view

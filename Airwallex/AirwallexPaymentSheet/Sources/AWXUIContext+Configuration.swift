@@ -25,8 +25,8 @@ extension AWXUIContext {
         case component
     }
 
-    /// Configuration for `AWXUIContext` and `AWXPaymentElement`.
-    public struct Configuration {
+    /// Configuration for `AWXUIContext.launchPayment` and `AWXPaymentElement`.
+    public class Configuration {
         /// Configuration for the Apple Pay button appearance and behavior.
         public struct ApplePayButton {
             public init() {}
@@ -35,7 +35,7 @@ extension AWXUIContext {
             ///
             /// When `true` (default), Apple Pay is displayed as a separate button at the top.
             /// When `false`, Apple Pay is grouped with other payment methods.
-            /// This applies to `AWXPaymentElement`. `launchPaymentSheet` ignores it.
+            /// This applies to `AWXPaymentElement`. `AWXUIContext.launchPayment` ignores it.
             public var showsAsPrimaryButton: Bool = true
 
             /// Custom button type for the Apple Pay button.
@@ -92,6 +92,10 @@ extension AWXUIContext {
                 _layout = newValue
             }
         }
+
+        /// Presentation style for `AWXUIContext.launchPayment`.
+        /// `AWXPaymentElement` ignores this value.
+        public var launchStyle: LaunchStyle = .push
 
         /// Configuration for the Apple Pay button.
         public var applePayButton = ApplePayButton()

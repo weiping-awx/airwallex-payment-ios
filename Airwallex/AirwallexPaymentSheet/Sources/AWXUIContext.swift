@@ -21,8 +21,11 @@ import AirwallexPayment
 ///
 /// ## Usage
 /// ```swift
-/// let uiContext = AWXUIContext(context: paymentContext, configuration: configuration)
-/// uiContext.launchPaymentSheet(delegate: self, launchStyle: .push)
+/// AWXUIContext.launchPayment(
+///     from: viewController,
+///     context: paymentContext,
+///     configuration: configuration
+/// )
 /// ```
 @MainActor
 public class AWXUIContext {
@@ -86,48 +89,66 @@ public class AWXUIContext {
             "payment_validation_failure"
         }
     }
-
-    /// The payment context for this checkout.
-    public let context: PaymentContext
-
-    /// Configuration for the payment flow.
-    public let configuration: Configuration
-
-    /// Creates a UI context for a checkout.
-    /// - Parameters:
-    ///   - context: The payment context for this checkout.
-    ///   - configuration: Configuration for the payment flow. Defaults to a standard payment sheet.
-    public init(context: PaymentContext, configuration: Configuration = Configuration()) {
-        self.context = context
-        self.configuration = configuration
-    }
 }
 
 public extension AWXUIContext {
 
-    // MARK: - Launch
+    // MARK: - Launch with Configuration
 
-    /// Presents the payment sheet from `context.hostViewController`.
+    /// Launches the Airwallex payment UI using a configuration object.
     /// - Parameters:
-    ///   - delegate: The delegate responsible for handling the payment result.
-    ///   - launchStyle: How the payment sheet is presented. Defaults to `.push`.
-    func launchPaymentSheet(delegate: AWXPaymentResultDelegate, launchStyle: LaunchStyle = .push) {
-        performLaunch(delegate: delegate, launchStyle: launchStyle)
+    ///   - hostingVC: The view controller that launches the payment UI and also acts as the `AWXPaymentResultDelegate`.
+    ///   - context: The payment context for this checkout.
+    ///   - configuration: Configuration for the payment flow.
+    @MainActor static func launchPayment(from hostingVC: UIViewController & AWXPaymentResultDelegate,
+                                         context: PaymentContext,
+                                         configuration: Configuration) {
+        performLaunch(
+            from: hostingVC,
+            context: context,
+            paymentResultDelegate: hostingVC,
+            configuration: configuration
+        )
+    }
+
+    /// Launches the Airwallex payment UI using a configuration object.
+    /// - Parameters:
+    ///   - hostingVC: The view controller that launches the payment UI.
+    ///   - context: The payment context for this checkout.
+    ///   - paymentResultDelegate: The delegate responsible for handling the payment result.
+    ///   - configuration: Configuration for the payment flow.
+    @MainActor static func launchPayment(from hostingVC: UIViewController,
+                                         context: PaymentContext,
+                                         paymentResultDelegate: AWXPaymentResultDelegate,
+                                         configuration: Configuration) {
+        performLaunch(
+            from: hostingVC,
+            context: context,
+            paymentResultDelegate: paymentResultDelegate,
+            configuration: configuration
+        )
     }
 
     /// Creates an embedded payment element.
     ///
     /// Validates the session, fetches available payment methods, and returns an element
     /// whose `view` can be added to an existing view hierarchy.
-    /// - Parameter delegate: The delegate that receives payment lifecycle callbacks.
+    /// - Parameters:
+    ///   - context: The payment context for this checkout.
+    ///   - delegate: The delegate that receives payment lifecycle callbacks.
+    ///   - configuration: Configuration for the payment element.
     /// - Returns: A configured `AWXPaymentElement` ready to be embedded.
     /// - Throws: `LaunchError` when the configuration or session is invalid, or when payment methods cannot be fetched.
-    func createPaymentElement(delegate: AWXPaymentElementDelegate) async throws -> AWXPaymentElement {
+    @MainActor static func createPaymentElement(context: PaymentContext,
+                                                delegate: AWXPaymentElementDelegate,
+                                                configuration: Configuration = Configuration()) async throws -> AWXPaymentElement {
         guard configuration.elementType != .component else {
             throw LaunchError.invalidMethodFilter("component element type is not supported")
         }
-        try validateSession()
+        try validateSession(context.session)
         let methodProvider = try makeMethodProvider(
+            context: context,
+            configuration: configuration,
             isApplePaySelectable: !configuration.applePayButton.showsAsPrimaryButton
         )
         return try await AWXPaymentElement.create(
@@ -139,9 +160,13 @@ public extension AWXUIContext {
 }
 
 extension AWXUIContext {
-    func makeMethodProvider(isApplePaySelectable: Bool = false) throws -> PaymentMethodProvider {
-        try validateElementConfiguration()
-        switch configuration.resolvedElementType {
+    static func makeMethodProvider(context: PaymentContext,
+                                   configuration: Configuration,
+                                   elementType: ElementType? = nil,
+                                   isApplePaySelectable: Bool = false) throws -> PaymentMethodProvider {
+        let elementType = elementType ?? configuration.resolvedElementType
+        try validateElementConfiguration(configuration, elementType: elementType)
+        switch elementType {
         case .paymentSheet:
             return PaymentSheetMethodProvider(
                 context: context,
@@ -165,22 +190,21 @@ extension AWXUIContext {
         }
     }
 
-    func validateElementConfiguration() throws {
-        switch configuration.resolvedElementType {
+    static func validateElementConfiguration(_ configuration: Configuration, elementType: ElementType) throws {
+        switch elementType {
         case .paymentSheet:
             break
         case .addCard:
-            try validateCardBrands()
+            try validateCardBrands(configuration.supportedCardBrands)
         case .component:
             let name = configuration.paymentMethodName!.trimmed
             if name == AWXCardKey {
-                try validateCardBrands()
+                try validateCardBrands(configuration.supportedCardBrands)
             }
         }
     }
 
-    func validateCardBrands() throws {
-        let brands = configuration.supportedCardBrands
+    static func validateCardBrands(_ brands: [AWXCardBrand]) throws {
         guard !brands.isEmpty else {
             throw LaunchError.invalidCardBrand("supportedBrands should not be empty for card payment")
         }
@@ -189,9 +213,9 @@ extension AWXUIContext {
         }
     }
 
-    func validateSession() throws {
+    static func validateSession(_ session: Session) throws {
         do {
-            try context.session.validate()
+            try session.validate()
         } catch {
             throw LaunchError.invalidSession(underlyingError: error)
         }
@@ -202,47 +226,72 @@ extension AWXUIContext {
 
 private extension AWXUIContext {
     
-    func performLaunch(delegate: AWXPaymentResultDelegate, launchStyle: LaunchStyle) {
-        let hostingVC = context.hostViewController
-        let paymentVC = makePaymentViewController(paymentResultDelegate: delegate)
+    static func performLaunch(from hostingVC: UIViewController,
+                              context: PaymentContext,
+                              paymentResultDelegate: AWXPaymentResultDelegate,
+                              configuration: Configuration) {
+        let elementType = resolvedElementType(for: configuration)
+        let paymentVC = makePaymentViewController(
+            session: context.session,
+            paymentResultDelegate: paymentResultDelegate,
+            configuration: configuration
+        )
         context.hostViewController = paymentVC
-        logLaunchAnalytics()
+        logLaunchAnalytics(
+            session: context.session,
+            configuration: configuration,
+            elementType: elementType
+        )
 
         do {
-            guard let hostingVC else {
-                throw LaunchError.invalidViewHierarchy("host view controller is unavailable")
-            }
-            try validateElementConfiguration()
-            try validateSession()
+            try validateElementConfiguration(configuration, elementType: elementType)
+            try validateSession(context.session)
             RiskLogger.log(.transactionInitiated)
-            let methodProvider = try makeMethodProvider()
+            let methodProvider = try makeMethodProvider(
+                context: context,
+                configuration: configuration,
+                elementType: elementType
+            )
             paymentVC.bind(methodProvider: methodProvider)
-            try Self.presentPaymentUI(
+            try presentPaymentUI(
                 paymentVC,
                 from: hostingVC,
-                launchStyle: launchStyle
+                configuration: configuration
             )
         } catch let error as LaunchError {
-            Self.handleLaunchFailure(delegate, error)
+            handleLaunchFailure(
+                paymentResultDelegate,
+                error
+            )
         } catch {
-            Self.handleLaunchFailure(delegate, .invalidSession(underlyingError: error))
+            handleLaunchFailure(
+                paymentResultDelegate,
+                .invalidSession(underlyingError: error)
+            )
         }
     }
+    static func resolvedElementType(for configuration: Configuration) -> ElementType {
+        configuration.resolvedElementType
+    }
 
-    func makePaymentViewController(paymentResultDelegate: AWXPaymentResultDelegate) -> PaymentViewController {
+    static func makePaymentViewController(
+        session: Session,
+        paymentResultDelegate: AWXPaymentResultDelegate,
+        configuration: Configuration
+    ) -> PaymentViewController {
         let paymentUIContext = PaymentSheetUIContext(
-            language: context.session.resolvedPaymentLanguage,
+            language: session.resolvedPaymentLanguage,
             delegate: paymentResultDelegate
         )
         paymentUIContext.apply(configuration)
         return PaymentViewController(paymentUIContext: paymentUIContext)
     }
 
-    static func presentPaymentUI(_ paymentVC: PaymentViewController,
-                                 from hostingVC: UIViewController,
-                                 launchStyle: LaunchStyle) throws {
+    @MainActor static func presentPaymentUI(_ paymentVC: PaymentViewController,
+                                            from hostingVC: UIViewController,
+                                            configuration: Configuration) throws {
         let paymentUIContext = paymentVC.paymentUIContext
-        switch launchStyle {
+        switch configuration.launchStyle {
         case .push:
             guard let nav = hostingVC.navigationController else {
                 throw LaunchError.invalidViewHierarchy("hosting view controller is not embeded in navigation controller")
@@ -294,12 +343,13 @@ private extension AWXUIContext {
         }
     }
 
-    func logLaunchAnalytics() {
-        let elementType = configuration.resolvedElementType
+    static func logLaunchAnalytics(session: Session,
+                                   configuration: Configuration,
+                                   elementType: ElementType) {
         switch elementType {
         case .paymentSheet:
             AnalyticsLogger.bindSession(
-                session: context.session,
+                session: session,
                 extraInfo: [
                     .launchType: Self.launchType,
                     .layout: configuration.layout.displayName
@@ -314,7 +364,7 @@ private extension AWXUIContext {
             }
             assert(name != "unknown", "configuration.paymentMethodName is required")
             AnalyticsLogger.bindSession(
-                session: context.session,
+                session: session,
                 extraInfo: [
                     .launchType: Self.launchType,
                 ]
