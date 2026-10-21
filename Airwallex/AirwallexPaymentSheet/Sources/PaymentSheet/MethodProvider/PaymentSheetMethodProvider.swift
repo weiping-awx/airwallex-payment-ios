@@ -132,7 +132,7 @@ private extension PaymentSheetMethodProvider {
     func filterMethods(_ methods: [AWXPaymentMethodType]) -> [AWXPaymentMethodType] {
         
         let availableMethods = methods.filter { method in
-            PaymentSessionHandler.canHandle(methodType: method, session: session)
+            canHandle(methodType: method, session: session)
         }
         
         // even if there is no paymmentMethods defined in session, we still need to

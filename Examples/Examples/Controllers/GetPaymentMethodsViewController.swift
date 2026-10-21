@@ -153,10 +153,10 @@ class GetPaymentMethodsViewController: UITableViewController {
             paymentIntent: intent,
             countryCode: ExamplesKeys.countryCode
         )
+        ExamplesKeys.configureSDKEnvironment()
         let context = PaymentContext(
             session: session,
-            hostViewController: self,
-            mode: ExamplesKeys.environment
+            hostViewController: self
         )
         paymentContext = context
         return context

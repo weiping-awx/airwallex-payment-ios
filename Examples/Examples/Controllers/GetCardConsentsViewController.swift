@@ -78,7 +78,6 @@ class GetPaymentConsentsViewController: UITableViewController {
     private lazy var storeAPIClient = Airwallex.apiClient
     private var paymentContext: PaymentContext?
     private var paymentIntent: AWXPaymentIntent?
-    private var handler: PaymentSessionHandler?
 
     private lazy var items = [AWXPaymentConsent]()
     private var expandedConsentIDs = Set<String>()
@@ -181,10 +180,10 @@ class GetPaymentConsentsViewController: UITableViewController {
             paymentIntent: intent,
             countryCode: ExamplesKeys.countryCode
         )
+        ExamplesKeys.configureSDKEnvironment()
         let context = PaymentContext(
             session: session,
-            hostViewController: self,
-            mode: ExamplesKeys.environment
+            hostViewController: self
         )
         paymentContext = context
         return context
@@ -290,15 +289,12 @@ class GetPaymentConsentsViewController: UITableViewController {
                     paymentIntent: paymentIntent,
                     countryCode: ExamplesKeys.countryCode
                 )
-                let handler = PaymentSessionHandler(
-                    context: PaymentContext(
-                        session: session,
-                        hostViewController: self,
-                        mode: ExamplesKeys.environment
-                    )
+                ExamplesKeys.configureSDKEnvironment()
+                let context = PaymentContext(
+                    session: session,
+                    hostViewController: self
                 )
-                self.handler = handler
-                let result = await handler.startConsentPayment(withId: consent.id, requiresCVC: true)
+                let result = await context.startConsentPayment(withId: consent.id, requiresCVC: true)
                 switch result {
                 case .success:
                     self.paymentIntent = nil

@@ -14,85 +14,43 @@ import AirwallexCoreSwift
 #endif
 import UIKit
 
-/// A low-level API handler for managing Airwallex payment sessions.
-///
-/// `PaymentSessionHandler` provides direct control over payment processing without pre-built UI components.
-/// It's designed for developers who want to implement custom payment flows while leveraging Airwallex's
-/// payment processing capabilities.
-///
-/// ## Usage
-/// ```swift
-/// let handler = PaymentSessionHandler(
-///     context: PaymentContext(session: session, hostViewController: self)
-/// )
-/// 
-/// // Handle card payment
-/// let result = await handler.startCardPayment(
-///     with: card,
-///     billing: billing,
-///     saveCard: true
-/// )
-///
-/// // Handle Apple Pay
-/// let result = await handler.startApplePay()
-/// ```
-///
-/// This class handles:
-/// - Direct payment method processing
-/// - Payment result callbacks
-/// - Error handling and validation
-/// - Custom payment flow integration
-@MainActor
-public class PaymentSessionHandler: NSObject {
-    private let launchSubtype = "api"
-    enum ValidationError: ErrorLoggable {
-        case invalidPayment(underlyingError: Error)
-        
-        // CustomNSError - for objc
-        static var errorDomain: String {
-            AWXSDKErrorDomain
-        }
-        
-        var errorUserInfo: [String: Any] {
-            [NSLocalizedDescriptionKey: errorDescription]
-        }
-        
-        // LocalizedError - for error.localizedDescription
-        var errorDescription: String {
-            switch self {
-            case let .invalidPayment(underlyingError: error):
-                return error.localizedDescription
-            }
-        }
-        
-        var eventName: String {
-            return "session_handler_error"
-        }
-        
-        var eventType: String? {
-            return "payment_validation_failure"
-        }
-    }
-    let context: PaymentContext
+private enum ProviderFactoryStore {
+    static let shared = ProviderFactory()
+}
 
-    var session: Session {
-        context.session
-    }
-
-    lazy var providerFactory: ProviderFactoryProtocol = ProviderFactory()
-
-    /// Creates a handler for the payment context.
-    /// Set `hostViewController` to present 3DS and redirects from a specific controller. When it is unset, presentation uses the top-most view controller.
-    /// - Parameter context: The payment context captured for this handler. Providers reuse this instance.
-    public init(context: PaymentContext) {
-        self.context = context
+extension PaymentContext {
+    var providerFactory: any ProviderFactoryProtocol {
+        get { (providerFactoryBox as? any ProviderFactoryProtocol) ?? ProviderFactoryStore.shared }
+        set { providerFactoryBox = newValue }
     }
 }
 
-/// expose for low-level API integration
-public extension PaymentSessionHandler {
+/// Whether this payment method can be offered for the session.
+public func canHandle(methodType: AWXPaymentMethodType, session: Session) -> Bool {
+    guard session.transactionMode == methodType.transactionMode,
+          !methodType.displayName.isEmpty,
+          !methodType.name.isEmpty else {
+        return false
+    }
+
+    if methodType.name == AWXCardKey {
+        return CardProvider.canHandle(session, paymentMethod: methodType)
+    }
+    if methodType.name == AWXApplePayKey {
+        return ApplePayProvider.canHandle(session, paymentMethod: methodType)
+    }
+    if methodType.name == AWXWeChatPayKey {
+        guard loadWeChatPayActionProviderClass() != nil else {
+            return false
+        }
+        return LPMProvider.canHandle(session, paymentMethod: methodType)
+    }
+    return LPMProvider.canHandle(session, paymentMethod: methodType)
+}
+
+@MainActor
+public extension PaymentContext {
     /// Initiates an Apple Pay transaction.
-    /// This method sets up and starts the Apple Pay payment flow.
     func startApplePay() async -> AirwallexPaymentResult {
         logPaymentLaunched(AWXApplePayKey)
         return await confirmApplePay()
@@ -100,10 +58,6 @@ public extension PaymentSessionHandler {
 
     /// Initiates a card payment transaction.
     /// The caller owns any loading UI around this await. The result is returned here, including a consent ID when one was created.
-    /// - Parameters:
-    ///   - card: The card details required for processing the payment.
-    ///   - billing: Billing information for the transaction (optional).
-    ///   - saveCard: A boolean indicating whether to save the card for future transactions (default is `false`).
     func startCardPayment(with card: AWXCard,
                           billing: AWXPlaceDetails?,
                           saveCard: Bool = false) async -> AirwallexPaymentResult {
@@ -112,34 +66,12 @@ public extension PaymentSessionHandler {
     }
 
     /// Initiates a consent-based payment using a previously obtained payment consent object.
-    ///
-    /// This method processes payments with different behaviors based on the session type and consent configuration:
-    /// - **Recurring sessions**: Creates a new consent and confirms payment using the existing payment method
-    /// - **One-off sessions with MIT consent**: Creates a new CIT consent and confirms the payment intent
-    /// - **One-off sessions with CIT consent**: Processes as a standard subsequent one-off transaction
-    ///
-    /// **Important**: Consents with `numberType` "PAN" may require additional user input (such as CVC) for security validation.
-    /// The SDK will automatically prompt for required information when necessary.
-    ///
-    /// - Parameter consent: The payment consent object retrieved from the server that authorizes this transaction.
-    ///                     This consent must be valid and not expired.
     func startConsentPayment(with consent: AWXPaymentConsent) async -> AirwallexPaymentResult {
         logPaymentLaunched(AWXCardKey, extraInfo: [.consentId: consent.id])
         return await confirmConsentPayment(with: consent)
     }
 
     /// Initiates a consent-based subsequent one-off payment using a consent identifier with optional CVC requirement.
-    ///
-    /// Use this method when you have stored the consent ID and want to control whether CVC input is required.
-    ///
-    /// **CVC Requirement Guidelines:**
-    /// - Set `requiresCVC` to `true` when the consent's `numberType` is "PAN" for enhanced security
-    /// - Set `requiresCVC` to `false` for tokenized payment methods that don't require CVC re-entry
-    ///
-    /// - Parameters:
-    ///   - consentId: The unique identifier of the previously created payment consent.
-    ///   - requiresCVC: Whether to prompt the user for CVC input. Defaults to `false`.
-    ///                  Set to `true` for PAN-type consents that require CVC validation.
     func startConsentPayment(withId consentId: String, requiresCVC: Bool = false) async -> AirwallexPaymentResult {
         logPaymentLaunched(AWXCardKey, extraInfo: [.consentId: consentId])
         return await confirmConsentPayment(withId: consentId, requiresCVC: requiresCVC)
@@ -147,63 +79,25 @@ public extension PaymentSessionHandler {
 
     /// Initiates a schema-based payment transaction.
     /// The caller owns any loading UI around this await. The result is returned here, including `.inProgress` after a redirect is opened and a consent ID when one was created.
-    /// You should collect all information from your user before calling this api
-    /// - Parameters:
-    ///   - name: The name of the payment method, as defined by the payment platform.
-    ///   - additionalInfo: A dictionary containing any additional data required for processing the payment.
     func startRedirectPayment(with name: String, additionalInfo: [String: String]?) async -> AirwallexPaymentResult {
         logPaymentLaunched(name)
         return await confirmRedirectPayment(with: name, additionalInfo: additionalInfo)
     }
 }
 
-/// expose for low-level API integration
-public extension PaymentSessionHandler {
-    class func canHandle(methodType: AWXPaymentMethodType, session: Session) -> Bool {
-        guard session.transactionMode == methodType.transactionMode,
-              !methodType.displayName.isEmpty,
-              !methodType.name.isEmpty else {
-            return false
-        }
-        
-        if methodType.name == AWXCardKey {
-            return CardProvider.canHandle(session, paymentMethod: methodType)
-        }
-        if methodType.name == AWXApplePayKey {
-            return ApplePayProvider.canHandle(session, paymentMethod: methodType)
-        }
-        if methodType.name == AWXWeChatPayKey {
-            guard loadWeChatPayActionProviderClass() != nil else {
-                return false
-            }
-            return LPMProvider.canHandle(session, paymentMethod: methodType)
-        }
-        return LPMProvider.canHandle(session, paymentMethod: methodType)
-    }
-}
-
-// for internal usage
-package extension PaymentSessionHandler {
-    /// Initiates an Apple Pay transaction.
+@MainActor
+package extension PaymentContext {
     func confirmApplePay() async -> AirwallexPaymentResult {
-        let provider = providerFactory.applePayProvider(
-            context: context
-        )
+        let provider = providerFactory.applePayProvider(context: self)
         let result = await provider.startPayment()
         logPaymentComplete(methodName: AWXApplePayKey, status: result.status, error: result.error)
         return result
     }
-    
-    /// Initiates a card payment transaction.
-    /// This method sets up and confirms a card-based payment, including optional billing and card-saving preferences.
-    /// - Parameters:
-    ///   - card: The card details required for processing the payment.
-    ///   - billing: Billing information for the transaction (optional).
-    ///   - saveCard: A boolean indicating whether to save the card for future transactions (default is `false`).
+
     func confirmCardPayment(with card: AWXCard,
                             billing: AWXPlaceDetails?,
                             saveCard: Bool = false) async -> AirwallexPaymentResult {
-        let provider = providerFactory.cardProvider(context: context)
+        let provider = providerFactory.cardProvider(context: self)
         let result = await provider.confirmIntentWithCard(
             card,
             billing: billing,
@@ -212,74 +106,46 @@ package extension PaymentSessionHandler {
         logPaymentComplete(methodName: AWXCardKey, status: result.status, error: result.error)
         return result
     }
-    
-    /// Initiates a payment using AWXPaymentConsent
-    /// This method processes a payment using a previously obtained payment consent, which may require additional input such as a CVC.
-    /// - Parameters:
-    ///   - consent: The payment consent retrieved from the server, authorizing this transaction.
-    ///   If The payment method details, which may require additional input such as a CVC for validation.
+
     func confirmConsentPayment(with consent: AWXPaymentConsent) async -> AirwallexPaymentResult {
-        let cardProvider = providerFactory.cardProvider(context: context)
+        let cardProvider = providerFactory.cardProvider(context: self)
         let result = await cardProvider.confirmIntentWithConsent(consent)
         logPaymentComplete(methodName: AWXCardKey, status: result.status, error: result.error)
         return result
     }
-    
-    /// Initiates a payment using a consent ID.
-    /// - Parameter consentId: The previously generated consent identifier.
+
     func confirmConsentPayment(withId consentId: String, requiresCVC: Bool = false) async -> AirwallexPaymentResult {
         assert(session.paymentConsentOptions == nil, "If you want to generate a new consent from an existing one, confirm using the payment consent object instead of just the consent ID.")
-        let cardProvider = providerFactory.cardProvider(context: context)
+        let cardProvider = providerFactory.cardProvider(context: self)
         let result = await cardProvider.confirmIntentWithConsent(consentId, requiresCVC: requiresCVC)
         logPaymentComplete(methodName: AWXCardKey, status: result.status, error: result.error)
         return result
     }
-    
-    /// Initiates a schema-based payment transaction.
-    /// This method processes a payment with schema-based payment methods such as digital wallets or bank transfers.
-    /// You should collect all information from your user before calling this api
-    /// - Parameters:
-    ///   - name: The name of the payment method, as defined by the payment platform.
-    ///   - additionalInfo: A dictionary containing any additional data required for processing the payment.
+
     func confirmRedirectPayment(with name: String, additionalInfo: [String: String]?) async -> AirwallexPaymentResult {
-        let redirectAction = providerFactory.redirectProvider(context: context)
+        let redirectAction = providerFactory.redirectProvider(context: self)
         let result = await redirectAction.confirmPaymentIntent(with: name, additionalInfo: additionalInfo)
         logPaymentComplete(methodName: name, status: result.status, error: result.error)
         return result
     }
-    
-    /// Initiates a schema-based payment transaction.
-    /// This method processes a payment with schema-based payment methods such as digital wallets or bank transfers.
-    /// You should collect all information from your user before calling this api
-    /// - Parameters:
-    ///   - paymentMethod: The payment method details, pre-validated with all required information.
+
     func confirmRedirectPayment(with paymentMethod: AWXPaymentMethod) async -> AirwallexPaymentResult {
-        let redirectAction = providerFactory.redirectProvider(context: context)
+        let redirectAction = providerFactory.redirectProvider(context: self)
         let result = await redirectAction.confirmPaymentIntent(with: paymentMethod)
         logPaymentComplete(methodName: paymentMethod.type, status: result.status, error: result.error)
         return result
     }
-    
-    func handleFailure(_ error: Error) {
-        let error = ValidationError.invalidPayment(underlyingError: error)
-        SDKLogger.error("\(error)")
-        AnalyticsLogger.log(error: error)
-    }
 }
 
-private extension PaymentSessionHandler {
-
+private extension PaymentContext {
     func logPaymentLaunched(_ methodName: String, extraInfo: [AnalyticEvent.Fields: Any]? = nil) {
-        // bind session-level analytics for low-level API integration
         AnalyticsLogger.bindSession(
             session: session,
             extraInfo: [
-                .launchType: launchSubtype,
+                .launchType: "api",
                 .paymentMethod: methodName
             ]
         )
-
-        // event for payment launch - api integration
         AnalyticsLogger.log(
             action: .paymentLaunched,
             extraInfo: extraInfo
@@ -303,5 +169,40 @@ private extension PaymentSessionHandler {
         case .inProgress:
             AnalyticsLogger.log(action: .paymentInProgress, extraInfo: extraInfo)
         }
+    }
+}
+
+/// Sheet-facing wrapper around `PaymentContext.confirm*`.
+///
+/// Section-controller tests replace this through `PaymentSessionHandlerFactory`.
+/// The wrapper does not log an API launch.
+@MainActor
+package class PaymentSessionHandler {
+    let context: PaymentContext
+
+    var session: Session {
+        context.session
+    }
+
+    package init(context: PaymentContext) {
+        self.context = context
+    }
+
+    package func confirmApplePay() async -> AirwallexPaymentResult {
+        await context.confirmApplePay()
+    }
+
+    package func confirmCardPayment(with card: AWXCard,
+                                    billing: AWXPlaceDetails?,
+                                    saveCard: Bool = false) async -> AirwallexPaymentResult {
+        await context.confirmCardPayment(with: card, billing: billing, saveCard: saveCard)
+    }
+
+    package func confirmConsentPayment(with consent: AWXPaymentConsent) async -> AirwallexPaymentResult {
+        await context.confirmConsentPayment(with: consent)
+    }
+
+    package func confirmRedirectPayment(with paymentMethod: AWXPaymentMethod) async -> AirwallexPaymentResult {
+        await context.confirmRedirectPayment(with: paymentMethod)
     }
 }

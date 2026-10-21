@@ -61,7 +61,7 @@ Choose the integration option that best suits your needs:
     - [Configuration Options](#configuration-options-1)
     - [Handle Payment Element Events](#handle-payment-element-events)
   - [Low-level API Integration](#low-level-api-integration)
-    - [Create PaymentSessionHandler](#create-paymentsessionhandler)
+    - [Pay with PaymentContext](#pay-with-paymentcontext)
     - [Pay with Card](#pay-with-card)
     - [Pay with Saved Card (Consent)](#pay-with-saved-card-consent)
     - [Pay with Apple Pay](#pay-with-apple-pay)
@@ -161,14 +161,11 @@ pod install
 
 ### Required Setup
 
-Build a `PaymentContext` for the checkout. `mode` selects the API host. `baseURL` overrides that host when set.
+Configure the API host once, before creating a checkout. `mode` selects the host. `baseURL` overrides that host when set. A later `configure` call is ignored after the first `PaymentContext` is created.
 
 ```swift
-let context = PaymentContext(
-    session: session,
-    hostViewController: self,
-    mode: .demoMode // .demoMode, .previewMode, .stagingMode, .productionMode
-)
+try PaymentContext.configure(mode: .demoMode) // .demoMode, .previewMode, .stagingMode, .productionMode
+let context = PaymentContext(session: session, hostViewController: self)
 PaymentContext.isAnalyticsEnabled = true
 PaymentContext.isLocalLogFileEnabled = false
 ```
@@ -198,7 +195,7 @@ If you use the `Session` object, you do not need to update the client secret you
 
 #### Payment Session
 
-Construct a `Session`, then a `PaymentContext`, and pass that context into `AWXUIContext`, `AWXPaymentElement`, or `PaymentSessionHandler`.
+Construct a `Session`, then a `PaymentContext`, and pass that context into `AWXUIContext` or `AWXPaymentElement`. Low-level payments call `start*` on the same context.
 
 **Option 1: Initialize with a pre-created payment intent**
 
@@ -570,19 +567,17 @@ Add the `Airwallex` or `AirwallexPayment` dependency to build a fully custom UI 
 > [!NOTE]
 > Complete every step in [Required Setup](#required-setup). The [Airwallex API docs](https://www.airwallex.com/docs/api#/Payment_Acceptance) are useful for this integration style.
 
-#### Create PaymentSessionHandler
+#### Pay with PaymentContext
 
-[PaymentSessionHandler](https://airwallex.github.io/airwallex-payment-ios/6.7.0/documentation/airwallex/paymentsessionhandler) is the center of API integration.
+Call `start*` on the `PaymentContext` from [Required Setup](#required-setup). Keep that context for the lifetime of the payment.
 ```swift
-let paymentSessionHandler = PaymentSessionHandler(context: context)
-// store the `paymentSessionHandler` in your view controller or class that is tied to your view's lifecycle
-self.paymentSessionHandler = paymentSessionHandler
+let context = PaymentContext(session: session, hostViewController: self)
 ```
 
 #### Pay with Card
 ```swift
 // Confirm intent with card and billing. Show your own loading UI around the await.
-let result = await paymentSessionHandler.startCardPayment(
+let result = await context.startCardPayment(
     with: "The AWXCard object collected by your custom UI",
     billing: "The AWXPlaceDetails object collected by your custom UI"
 )
@@ -593,12 +588,12 @@ let result = await paymentSessionHandler.startCardPayment(
 
 - Pay with a consent object (`AWXPaymentConsent`):
 ```swift
-let result = await paymentSessionHandler.startConsentPayment(with: "payment consent")
+let result = await context.startConsentPayment(with: "payment consent")
 ```
 
 - Pay with a consent ID — only when the card is saved as a **network token**:
 ```swift
-let result = await paymentSessionHandler.startConsentPayment(withId: "consent ID")
+let result = await context.startConsentPayment(withId: "consent ID")
 ```
 
 #### Pay with Apple Pay
@@ -606,7 +601,7 @@ let result = await paymentSessionHandler.startConsentPayment(withId: "consent ID
 > [!IMPORTANT]
 > Complete [Apple Pay setup](#apple-pay) first.
 ```swift
-let result = await paymentSessionHandler.startApplePay()
+let result = await context.startApplePay()
 ```
 
 #### Pay with Redirect
@@ -614,7 +609,7 @@ let result = await paymentSessionHandler.startApplePay()
 > [!IMPORTANT]
 > Include every required field from `/api/v1/pa/config/payment_method_types/${payment method name}` in `additionalInfo`.
 ```swift
-let result = await paymentSessionHandler.startRedirectPayment(
+let result = await context.startRedirectPayment(
     with: "payment method name",
     additionalInfo: "all required information"
 )

@@ -110,6 +110,7 @@ private extension EmbeddedIntegrationDemoViewController {
             loadingIndicator.startAnimating()
             do {
                 let session = try await createPaymentSession()
+                ExamplesKeys.configureSDKEnvironment()
                 var configuration = AWXUIContext.Configuration()
                 configuration.requiredBillingContactFields = getRequiredBillingContactFields()
                 configuration.layout = ExamplesKeys.paymentLayout
@@ -118,8 +119,7 @@ private extension EmbeddedIntegrationDemoViewController {
                 let element = try await AWXUIContext.createPaymentElement(
                     context: PaymentContext(
                         session: session,
-                        hostViewController: self,
-                        mode: ExamplesKeys.environment
+                        hostViewController: self
                     ),
                     delegate: self,
                     configuration: configuration

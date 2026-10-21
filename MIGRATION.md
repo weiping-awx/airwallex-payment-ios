@@ -5,25 +5,21 @@ This is a **source-breaking** change. Public payment APIs now take a concrete `S
 
 ### Session
 
-- Construct a `Session`, then a `PaymentContext` with `mode` and `baseURL`. Pass that context into `AWXUIContext.launchPayment`, `AWXUIContext.createPaymentElement`, and `PaymentSessionHandler(context:)`.
-- Removed: `Session.mode`, `Session.baseURL`, and `Session.resolvedBaseURL`. Those live on `PaymentContext`.
-- Removed: `PaymentSessionHandler.init(session:viewController:)`. Set `hostViewController` on the context and use `init(context:)`.
+- Call `PaymentContext.configure(mode:baseURL:)` once, then construct a `PaymentContext` with the session and host view controller. Pass that context into `AWXUIContext.launchPayment` and `AWXUIContext.createPaymentElement`. Low-level payments call `context.start*`.
+- Removed: `Session.mode`, `Session.baseURL`, and `Session.resolvedBaseURL`. `mode` and `baseURL` are static on `PaymentContext` and are set by `configure`.
+- Removed: the public `PaymentSessionHandler`. Use `PaymentContext.startApplePay()`, `startCardPayment`, `startConsentPayment`, and `startRedirectPayment`.
 - Removed: the public `APIClient` type. Send payment API requests through `context.apiClient`.
 - Removed: `AWXSession`. Use `Session`.
 - Removed: `AWXOneOffSession`, `AWXRecurringSession`, `AWXRecurringWithIntentSession`.
 - Recurring payments use `PaymentConsentOptions` on `Session` (amount `0` creates a consent only; amount `> 0` confirms the intent as well).
 
 ```swift
-let context = PaymentContext(
-    session: session,
-    hostViewController: self,
-    mode: .demoMode,
-    baseURL: nil
-)
+try PaymentContext.configure(mode: .demoMode, baseURL: nil)
+let context = PaymentContext(session: session, hostViewController: self)
 PaymentContext.isAnalyticsEnabled = true
 PaymentContext.isLocalLogFileEnabled = false
 AWXUIContext.launchPayment(from: self, context: context, configuration: configuration)
-let handler = PaymentSessionHandler(context: context)
+let result = await context.startCardPayment(with: card, billing: billing)
 let element = try await AWXUIContext.createPaymentElement(context: context, delegate: self)
 let methods = try await context.apiClient.getPaymentMethodTypes(request)
 ```
@@ -35,7 +31,7 @@ let methods = try await context.apiClient.getPaymentMethodTypes(request)
 
 ### Providers
 
-Removed: `AWXCardProvider` and `AWXApplePayProvider`. Continue using `PaymentSessionHandler` (or the Swift `CardProvider` / `ApplePayProvider` used internally by the SDK).
+Removed: `AWXCardProvider` and `AWXApplePayProvider`. Call `PaymentContext.start*` (the Swift providers stay internal to the SDK).
 
 `AWXUIContext.LaunchError.invalidClientSecret` is removed. The SDK sets the client secret from `Session` when the payment intent is ensured.
 
@@ -136,42 +132,20 @@ context.session = "The session created above";
 ```
 
 ### Low-level API Integration
-Replace providers with `PaymentSessionHandler`.
+Replace providers with `PaymentContext.start*`.
 
 You no longer need to interact with providers like `AWXCardProvider` or `AWXApplePayProvider`, which introduced unnecessary complexity and required you to handle `AWXProviderDelegate`, which is mainly for internal usage.
 
 #### New:
-> [!NOTE] 
-> Low-level API integration now supports payment status callbacks using `AWXPaymentResultDelegate`, just like the UI integration.
-> 
 ```swift
-let paymentSessionHandler = PaymentSessionHandler(
-    session: "The session created above", 
-    viewController: "hosting view controller which also handles AWXPaymentResultDelegate"
-)
-self.paymentSessionHandler = paymentSessionHandler
-```
-```swift
-// Pay with Card
-paymentSessionHandler.startCardPayment(
-    with: "The AWXCard object collected by your custom UI",
-    billing: "The AWXPlaceDetails object collected by your custom UI"
-)
+try PaymentContext.configure(mode: .demoMode)
+let context = PaymentContext(session: session, hostViewController: self)
 
-// Pay with consent object
-paymentSessionHandler.startConsentPayment(with: "payment consent")
-
-// Pay with consent ID
-paymentSessionHandler.startConsentPayment(withId: "consent ID")
-
-// Pay with Apple Pay
-paymentSessionHandler.startApplePay()
-
-// Pay with Redirect
-paymentSessionHandler.startRedirectPayment(
-    with: "payment method name",
-    additionalInfo: "all required information"
-)
+let result = await context.startCardPayment(with: card, billing: billing)
+let result = await context.startConsentPayment(with: consent)
+let result = await context.startConsentPayment(withId: consentId)
+let result = await context.startApplePay()
+let result = await context.startRedirectPayment(with: name, additionalInfo: info)
 ```
 
 #### Old:

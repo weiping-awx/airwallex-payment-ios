@@ -12,11 +12,69 @@ import AirwallexCore
 import UIKit
 
 public final class PaymentContext {
+    /// Thrown when `configure(mode:baseURL:)` is called after the SDK has started.
+    public enum ConfigurationError: Error, LocalizedError, Equatable {
+        /// Risk and the analytics tracker already started with the current environment.
+        case alreadyInitialized
+
+        public var errorDescription: String? {
+            switch self {
+            case .alreadyInitialized:
+                return "PaymentContext.configure cannot be called after the SDK has been initialized."
+            }
+        }
+    }
+
     /// Analytics collection. Defaults to `true`. Turning this off skips tracker events, console logs, and the local file.
     public static var isAnalyticsEnabled = true
 
     /// Writes SDK logs to Documents/AirwallexSDK.log. Defaults to `false`.
     public static var isLocalLogFileEnabled = false
+
+    /// Airwallex environment used to resolve the API host. Defaults to production.
+    /// Set with `configure(mode:baseURL:)`.
+    public private(set) static var mode: AirwallexSDKMode = .productionMode
+
+    /// Optional API host. When nil, `resolvedBaseURL` uses the host for `mode`.
+    /// Set with `configure(mode:baseURL:)`.
+    public private(set) static var baseURL: URL?
+
+    /// Host for API requests. Uses `baseURL` when set, otherwise the host for `mode`.
+    public static var resolvedBaseURL: URL {
+        resolveBaseURL(mode: mode, baseURL: baseURL)
+    }
+
+    private static var didInitialize = false
+
+    /// Stores the process-wide environment.
+    ///
+    /// Calling this again before any `PaymentContext` is created replaces `mode` and `baseURL`.
+    /// Calling it after `initializeIfNeeded()` has run throws `ConfigurationError.alreadyInitialized`.
+    public static func configure(mode: AirwallexSDKMode, baseURL: URL? = nil) throws {
+        if didInitialize {
+            throw ConfigurationError.alreadyInitialized
+        }
+        self.mode = mode
+        self.baseURL = baseURL
+    }
+
+    /// Starts the analytics tracker and Risk SDK once, using `mode`.
+    public static func initializeIfNeeded() {
+        guard !didInitialize else { return }
+        didInitialize = true
+        AnalyticsLogger.shared.updateTracker(mode: mode)
+        RiskLauncher.startIfNeeded(mode: mode, clientSecret: nil)
+    }
+
+    /// Clears the environment and the initialization flag so tests can call `configure` again.
+    package static func resetConfigurationForTesting() {
+        mode = .productionMode
+        baseURL = nil
+        didInitialize = false
+    }
+
+    /// Set by `AirwallexPayment` to inject the provider factory. Stored here so it dies with the context.
+    package var providerFactoryBox: Any?
 
     package let session: Session
     private weak var storedHostViewController: UIViewController?
@@ -28,36 +86,23 @@ public final class PaymentContext {
     }
     public let apiClient: any APIClientProtocol
 
-    /// Airwallex environment used to resolve the API host. Defaults to production.
-    public let mode: AirwallexSDKMode
-
-    /// Optional API host. When nil, `resolvedBaseURL` uses the host for `mode`.
-    public let baseURL: URL?
-
-    /// Host for API requests. Uses `baseURL` when set, otherwise the host for `mode`.
-    public var resolvedBaseURL: URL {
-        Self.resolveBaseURL(mode: mode, baseURL: baseURL)
+    public convenience init(session: Session, hostViewController: UIViewController? = nil) {
+        self.init(session: session, hostViewController: hostViewController, apiClient: nil)
     }
 
-    public init(
+    package init(
         session: Session,
         hostViewController: UIViewController? = nil,
-        mode: AirwallexSDKMode = .productionMode,
-        baseURL: URL? = nil,
         apiClient: (any APIClientProtocol)? = nil
     ) {
         self.session = session
         self.storedHostViewController = hostViewController
-        self.mode = mode
-        self.baseURL = baseURL
-        AnalyticsLogger.shared.updateTracker(mode: mode)
-        RiskLauncher.startIfNeeded(mode: mode, clientSecret: session.paymentIntent?.clientSecret)
+        Self.initializeIfNeeded()
         if session.paymentIntent?.clientSecret != nil {
             ClientSecret.update(session.paymentIntent?.clientSecret)
         }
-        let resolvedBaseURL = Self.resolveBaseURL(mode: mode, baseURL: baseURL)
         self.apiClient = apiClient ?? APIClient(
-            baseURL: resolvedBaseURL,
+            baseURL: Self.resolvedBaseURL,
             credential: { [session] kind in
                 switch kind {
                 case .clientSecret:

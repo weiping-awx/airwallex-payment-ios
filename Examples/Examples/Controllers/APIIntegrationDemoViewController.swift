@@ -20,8 +20,6 @@ class APIIntegrationDemoViewController: IntegrationDemoListViewController {
         return handler
     }()
 
-    private var paymentSessionHandler: PaymentSessionHandler?
-
     // MARK: - Abstract Property Overrides
 
     override var pageTitle: String {
@@ -128,14 +126,12 @@ private extension APIIntegrationDemoViewController {
             do {
                 let card = try await confirmCardInfo(testCard)
                 let session = try await createPaymentSession(force3DS: force3DS)
-                paymentSessionHandler = PaymentSessionHandler(
-                    context: PaymentContext(
-                        session: session,
-                        hostViewController: self,
-                        mode: ExamplesKeys.environment
-                    )
+                ExamplesKeys.configureSDKEnvironment()
+                let context = PaymentContext(
+                    session: session,
+                    hostViewController: self
                 )
-                let result = await paymentSessionHandler?.startCardPayment(
+                let result = await context.startCardPayment(
                     with: card,
                     billing: DemoDataSource.shippingAddress,
                     saveCard: saveCard
@@ -153,14 +149,12 @@ private extension APIIntegrationDemoViewController {
             startLoading()
             do {
                 let session = try await createPaymentSession()
-                paymentSessionHandler = PaymentSessionHandler(
-                    context: PaymentContext(
-                        session: session,
-                        hostViewController: self,
-                        mode: ExamplesKeys.environment
-                    )
+                ExamplesKeys.configureSDKEnvironment()
+                let context = PaymentContext(
+                    session: session,
+                    hostViewController: self
                 )
-                let result = await paymentSessionHandler?.startApplePay()
+                let result = await context.startApplePay()
                 present(result)
             } catch {
                 showAlert(message: error.localizedDescription)
@@ -187,14 +181,12 @@ private extension APIIntegrationDemoViewController {
             startLoading()
             do {
                 let session = try await createPaymentSession()
-                paymentSessionHandler = PaymentSessionHandler(
-                    context: PaymentContext(
-                        session: session,
-                        hostViewController: self,
-                        mode: ExamplesKeys.environment
-                    )
+                ExamplesKeys.configureSDKEnvironment()
+                let context = PaymentContext(
+                    session: session,
+                    hostViewController: self
                 )
-                let result = await paymentSessionHandler?.startRedirectPayment(
+                let result = await context.startRedirectPayment(
                     with: "alipayhk",
                     additionalInfo: nil
                 )

@@ -370,3 +370,14 @@ struct Storage<T> {
         }
     }
 }
+
+extension ExamplesKeys {
+    /// Applies the selected environment before the first checkout. Later calls leave it unchanged.
+    static func configureSDKEnvironment() {
+        do {
+            try PaymentContext.configure(mode: environment)
+        } catch PaymentContext.ConfigurationError.alreadyInitialized {
+        } catch {
+        }
+    }
+}

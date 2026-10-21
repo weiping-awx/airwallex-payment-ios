@@ -70,7 +70,7 @@ final class APIClientTests: XCTestCase {
                 return session.checkoutToken
             }
         }
-        let context = PaymentContext(session: session, mode: .demoMode, apiClient: client)
+        let context = PaymentContext(session: session, apiClient: client)
 
         let checkoutRequest = try client.makeURLRequest(for: CheckoutTokenPaymentMethodTypesRequest())
         XCTAssertNil(checkoutRequest.value(forHTTPHeaderField: "client-secret"))

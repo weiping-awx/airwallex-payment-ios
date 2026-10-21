@@ -81,7 +81,7 @@ class PaymentSessionHandlerTests: XCTestCase {
     }
     
     func testStartApplePayNilApplePayOptions() async {
-        let result = await mockSessionHandler.startApplePay()
+        let result = await mockSessionHandler.context.startApplePay()
         guard case .failure(let error) = result,
               case ApplePayProvider.ValidationError.invalidApplePayOptions = error else {
             XCTFail("Expected ApplePayProvider.ValidationError.invalidApplePayOptions but got \(String(describing: result))")
@@ -98,7 +98,7 @@ class PaymentSessionHandlerTests: XCTestCase {
         let handler = PaymentSessionHandler(
             context: PaymentContext(session: session, hostViewController: mockPaymentResultDelegate)
         )
-        let result = await handler.startApplePay()
+        let result = await handler.context.startApplePay()
         guard case .failure(let error) = result,
               case ApplePayProvider.ValidationError.invalidApplePayOptions = error else {
             XCTFail("Expected ApplePayProvider.ValidationError.invalidApplePayOptions but got \(String(describing: result))")
@@ -117,7 +117,7 @@ class PaymentSessionHandlerTests: XCTestCase {
         let handler = PaymentSessionHandler(
             context: PaymentContext(session: session, hostViewController: mockPaymentResultDelegate)
         )
-        let result = await handler.startApplePay()
+        let result = await handler.context.startApplePay()
         guard case .failure(let error) = result,
               case ApplePayProvider.ValidationError.invalidApplePayOptions = error else {
             XCTFail("Expected ApplePayProvider.ValidationError.invalidApplePayOptions but got \(String(describing: result))")
@@ -141,7 +141,7 @@ class PaymentSessionHandlerTests: XCTestCase {
         )
         
         // Should return false when transaction modes don't match
-        XCTAssertFalse(PaymentSessionHandler.canHandle(methodType: methodType, session: session))
+        XCTAssertFalse(canHandle(methodType: methodType, session: session))
     }
     
     func testCanHandleWithEmptyDisplayName() {
@@ -159,7 +159,7 @@ class PaymentSessionHandlerTests: XCTestCase {
         )
         
         // Should return false when display name is empty
-        XCTAssertFalse(PaymentSessionHandler.canHandle(methodType: methodType, session: session))
+        XCTAssertFalse(canHandle(methodType: methodType, session: session))
     }
     
     func testCanHandleWithEmptyMethodName() {
@@ -177,7 +177,7 @@ class PaymentSessionHandlerTests: XCTestCase {
         )
         
         // Should return false when method name is empty
-        XCTAssertFalse(PaymentSessionHandler.canHandle(methodType: methodType, session: session))
+        XCTAssertFalse(canHandle(methodType: methodType, session: session))
     }
     
     func testCanHandleWithCardPayment() {
@@ -196,11 +196,11 @@ class PaymentSessionHandlerTests: XCTestCase {
         )
         
         // Should return true for valid card payment method
-        XCTAssertTrue(PaymentSessionHandler.canHandle(methodType: methodType, session: session))
+        XCTAssertTrue(canHandle(methodType: methodType, session: session))
         
         // Remove card schemes to make it invalid
         methodType.cardSchemes = []
-        XCTAssertFalse(PaymentSessionHandler.canHandle(methodType: methodType, session: session))
+        XCTAssertFalse(canHandle(methodType: methodType, session: session))
     }
     
     func testCanHandleWithApplePay() {
@@ -220,14 +220,14 @@ class PaymentSessionHandlerTests: XCTestCase {
             returnURL: "https://example.com/return"
         )
 
-        XCTAssertTrue(PaymentSessionHandler.canHandle(methodType: methodType, session: session))
+        XCTAssertTrue(canHandle(methodType: methodType, session: session))
 
         let sessionWithoutOptions = Session(
             paymentIntent: mockPaymentIntent,
             countryCode: "US",
             returnURL: "https://example.com/return"
         )
-        XCTAssertFalse(PaymentSessionHandler.canHandle(methodType: methodType, session: sessionWithoutOptions))
+        XCTAssertFalse(canHandle(methodType: methodType, session: sessionWithoutOptions))
     }
     
     func testCanHandleWithWeChatPay() {
@@ -247,7 +247,7 @@ class PaymentSessionHandlerTests: XCTestCase {
         )
 
         // AirwallexPaymentTests does not link AirwallexWeChatPay.
-        XCTAssertFalse(PaymentSessionHandler.canHandle(methodType: methodType, session: session))
+        XCTAssertFalse(canHandle(methodType: methodType, session: session))
     }
     
     func testCanHandleWithDefaultProvider() {
@@ -266,9 +266,9 @@ class PaymentSessionHandlerTests: XCTestCase {
             returnURL: "https://example.com/return"
         )
         
-        XCTAssertTrue(PaymentSessionHandler.canHandle(methodType: methodType, session: session))
+        XCTAssertTrue(canHandle(methodType: methodType, session: session))
         methodType.resources.hasSchema = false
-        XCTAssertFalse(PaymentSessionHandler.canHandle(methodType: methodType, session: session))
+        XCTAssertFalse(canHandle(methodType: methodType, session: session))
     }
     
     // MARK: - Apple Pay Happy Path Test
@@ -292,10 +292,10 @@ class PaymentSessionHandlerTests: XCTestCase {
         mockFactory.mockApplePayProvider = mockApplePayProvider
         
         // Inject mock factory into session handler
-        mockSessionHandler.providerFactory = mockFactory
+        mockSessionHandler.context.providerFactory = mockFactory
         
         // Start Apple Pay payment
-        let result = await mockSessionHandler.startApplePay()
+        let result = await mockSessionHandler.context.startApplePay()
         XCTAssertEqual(result.status, .success)
         XCTAssertNil(result.error)
         
@@ -329,9 +329,9 @@ class PaymentSessionHandlerTests: XCTestCase {
         mockFactory.mockCardProvider = mockCardProvider
         
         // Inject mock factory into session handler
-        mockSessionHandler.providerFactory = mockFactory
+        mockSessionHandler.context.providerFactory = mockFactory
         
-        let result = await mockSessionHandler.startCardPayment(with: card, billing: billing)
+        let result = await mockSessionHandler.context.startCardPayment(with: card, billing: billing)
         XCTAssertEqual(result.status, .success)
         XCTAssertNil(result.error)
         XCTAssertNil(mockPaymentResultDelegate.status)
@@ -359,9 +359,9 @@ class PaymentSessionHandlerTests: XCTestCase {
         mockFactory.mockCardProvider = mockCardProvider
         
         // Inject mock factory into session handler
-        mockSessionHandler.providerFactory = mockFactory
+        mockSessionHandler.context.providerFactory = mockFactory
         
-        let result = await mockSessionHandler.startConsentPayment(with: consent)
+        let result = await mockSessionHandler.context.startConsentPayment(with: consent)
         XCTAssertEqual(result.status, .success)
         XCTAssertNil(result.error)
         XCTAssertNil(mockPaymentResultDelegate.status)
@@ -386,9 +386,9 @@ class PaymentSessionHandlerTests: XCTestCase {
         mockFactory.mockCardProvider = mockCardProvider
         
         // Inject mock factory into session handler
-        mockSessionHandler.providerFactory = mockFactory
+        mockSessionHandler.context.providerFactory = mockFactory
         
-        let result = await mockSessionHandler.startConsentPayment(withId: consent.id)
+        let result = await mockSessionHandler.context.startConsentPayment(withId: consent.id)
         XCTAssertEqual(result.status, .success)
         XCTAssertNil(result.error)
         XCTAssertNil(mockPaymentResultDelegate.status)
@@ -411,9 +411,9 @@ class PaymentSessionHandlerTests: XCTestCase {
         mockFactory.mockRedirectProvider = mockRedirectProvider
 
         // Inject mock factory into session handler
-        mockSessionHandler.providerFactory = mockFactory
+        mockSessionHandler.context.providerFactory = mockFactory
 
-        let result = await mockSessionHandler.startRedirectPayment(with: "wechatpay", additionalInfo: ["key": "value"])
+        let result = await mockSessionHandler.context.startRedirectPayment(with: "wechatpay", additionalInfo: ["key": "value"])
 
         XCTAssertEqual(result.status, .success)
         XCTAssertNil(result.error)
@@ -443,9 +443,9 @@ class PaymentSessionHandlerTests: XCTestCase {
             shouldSucceed: true
         )
         mockFactory.mockRedirectProvider = mockRedirectProvider
-        handler.providerFactory = mockFactory
+        handler.context.providerFactory = mockFactory
 
-        let result = await handler.startRedirectPayment(with: "paypal", additionalInfo: nil)
+        let result = await handler.context.startRedirectPayment(with: "paypal", additionalInfo: nil)
 
         XCTAssertEqual(result.status, .success)
         XCTAssertTrue(mockFactory.redirectProviderCalled)

@@ -57,7 +57,7 @@ AirwallexWeChatPay (standalone, depends on AirwallexCore)
 - Binary frameworks: `AirwallexRisk.xcframework`, `AirTracker.xcframework`
 
 **AirwallexPayment** (`Airwallex/AirwallexPayment/Sources/`)
-- `PaymentSessionHandler` - Central class for low-level API integration
+- `PaymentContext` - Checkout object. Low-level API integration calls `start*` on it
 - `CardProvider`, `ApplePayProvider`, `RedirectProvider` - Payment method implementations
 - `Session` - Unified payment session (replaces legacy `AWXOneOffSession`, `AWXRecurringSession`)
 

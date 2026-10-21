@@ -14,7 +14,7 @@ import AirwallexCoreSwift
 #endif
 import Foundation
 
-/// Terminal result of a payment started through `PaymentSessionHandler`.
+/// Terminal result of a payment started through `PaymentContext`.
 public enum AirwallexPaymentResult {
     case success(paymentConsentId: String?)
     case inProgress

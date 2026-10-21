@@ -95,6 +95,7 @@ private extension UIIntegrationDemoViewController {
             startLoading()
             do {
                 let session = try await createPaymentSession()
+                ExamplesKeys.configureSDKEnvironment()
                 var configuration = AWXUIContext.Configuration()
                 configuration.layout = ExamplesKeys.paymentLayout
                 configuration.launchStyle = launchStyle
@@ -102,8 +103,7 @@ private extension UIIntegrationDemoViewController {
                     from: self,
                     context: PaymentContext(
                         session: session,
-                        hostViewController: self,
-                        mode: ExamplesKeys.environment
+                        hostViewController: self
                     ),
                     configuration: configuration
                 )
@@ -119,14 +119,14 @@ private extension UIIntegrationDemoViewController {
             startLoading()
             do {
                 let session = try await createPaymentSession()
+                ExamplesKeys.configureSDKEnvironment()
                 var configuration = AWXUIContext.Configuration()
                 configuration.layout = ExamplesKeys.paymentLayout
                 AWXUIContext.launchPayment(
                     from: self,
                     context: PaymentContext(
                         session: session,
-                        hostViewController: self,
-                        mode: ExamplesKeys.environment
+                        hostViewController: self
                     ),
                     configuration: configuration
                 )
@@ -142,6 +142,7 @@ private extension UIIntegrationDemoViewController {
             startLoading()
             do {
                 let session = try await createPaymentSession()
+                ExamplesKeys.configureSDKEnvironment()
                 var configuration = AWXUIContext.Configuration()
                 configuration.elementType = .addCard
                 configuration.supportedCardBrands = AWXCardBrand.allAvailable
@@ -150,8 +151,7 @@ private extension UIIntegrationDemoViewController {
                     from: self,
                     context: PaymentContext(
                         session: session,
-                        hostViewController: self,
-                        mode: ExamplesKeys.environment
+                        hostViewController: self
                     ),
                     configuration: configuration
                 )

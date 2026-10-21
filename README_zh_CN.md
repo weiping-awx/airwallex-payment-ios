@@ -61,7 +61,7 @@ Airwallex iOS SDK 可将支付方式集成到您的 iOS 应用中。您可以在
     - [配置选项](#配置选项-1)
     - [处理支付组件事件](#处理支付组件事件)
   - [Low-level API 集成](#low-level-api-集成)
-    - [创建 PaymentSessionHandler](#创建-paymentsessionhandler)
+    - [使用 PaymentContext 支付](#使用-paymentcontext-支付)
     - [使用卡支付](#使用卡支付)
     - [使用保存的卡支付](#使用保存的卡支付)
     - [使用 Apple Pay 支付](#使用-apple-pay-支付)
@@ -160,14 +160,11 @@ pod install
 ```
 ### 必要设置
 
-为本次结账创建 `PaymentContext`。`mode` 选择 API 域名，设置 `baseURL` 时会覆盖该域名。
+在创建结账前配置一次 API 域名。`mode` 选择域名，设置 `baseURL` 时会覆盖该域名。创建第一个 `PaymentContext` 之后，再次调用 `configure` 会抛出错误。
 
 ```swift
-let context = PaymentContext(
-    session: session,
-    hostViewController: self,
-    mode: .demoMode // .demoMode, .previewMode, .stagingMode, .productionMode
-)
+try PaymentContext.configure(mode: .demoMode) // .demoMode, .previewMode, .stagingMode, .productionMode
+let context = PaymentContext(session: session, hostViewController: self)
 PaymentContext.isAnalyticsEnabled = true
 PaymentContext.isLocalLogFileEnabled = false
 ```
@@ -197,7 +194,7 @@ PaymentContext.isLocalLogFileEnabled = false
 
 #### 创建 Session
 
-构造 `Session`，再创建 `PaymentContext`，并把该 context 传入 `AWXUIContext`、`AWXPaymentElement` 或 `PaymentSessionHandler`。
+构造 `Session`，再创建 `PaymentContext`，并把该 context 传入 `AWXUIContext` 或 `AWXPaymentElement`。Low-level API 在同一个 context 上调用 `start*`。
 
 **方式 1：使用预先创建的 payment intent 初始化**
 
@@ -568,22 +565,18 @@ extension YourViewController: AWXPaymentElementDelegate {
 > [!NOTE]
 > 请添加 `Airwallex` 或 `AirwallexPayment` 依赖，并完成[必要设置](#必要设置)中的全部步骤。自定义 UI 所需信息见 [Airwallex API 文档](https://www.airwallex.com/docs/api#/Payment_Acceptance)。
 
-#### 创建 PaymentSessionHandler
+#### 使用 PaymentContext 支付
 
-[PaymentSessionHandler](https://airwallex.github.io/airwallex-payment-ios/6.7.0/documentation/airwallex/paymentsessionhandler/) 是 API 集成的核心。
+在[必要设置](#必要设置)中的 `PaymentContext` 上调用 `start*`。请持有该 context，直到本次支付结束。
 
 ```swift
-let paymentSessionHandler = PaymentSessionHandler(context: context)
-self.paymentSessionHandler = paymentSessionHandler
+let context = PaymentContext(session: session, hostViewController: self)
 ```
-
-> [!TIP]
-> 初始化后，请将 `paymentSessionHandler` 保存在与视图生命周期绑定的对象中。
 
 #### 使用卡支付
 ```swift
 // Confirm intent with card and billing. Show your own loading UI around the await.
-let result = await paymentSessionHandler.startCardPayment(
+let result = await context.startCardPayment(
     with: "The AWXCard object collected by your custom UI",
     billing: "The AWXPlaceDetails object collected by your custom UI"
 )
@@ -594,12 +587,12 @@ let result = await paymentSessionHandler.startCardPayment(
 
 - 使用 `AWXPaymentConsent` 支付： 
 ```swift
-let result = await paymentSessionHandler.startConsentPayment(with: "payment consent")
+let result = await context.startConsentPayment(with: "payment consent")
 ```
 
 - 使用 consent ID 支付 — 仅当卡以**网络令牌**形式保存时：
 ```swift
-let result = await paymentSessionHandler.startConsentPayment(withId: "consent ID")
+let result = await context.startConsentPayment(withId: "consent ID")
 ```
 
 #### 使用 Apple Pay 支付
@@ -607,7 +600,7 @@ let result = await paymentSessionHandler.startConsentPayment(withId: "consent ID
 > [!IMPORTANT]
 > 请先完成 [Apple Pay 设置](#apple-pay)。 
 ```swift
-let result = await paymentSessionHandler.startApplePay()
+let result = await context.startApplePay()
 ```
 
 #### 使用跳转支付
@@ -615,7 +608,7 @@ let result = await paymentSessionHandler.startApplePay()
 > [!IMPORTANT]
 > 请在 `additionalInfo` 中提供 `/api/v1/pa/config/payment_method_types/${payment method name}` 中的全部必填字段。
 ```swift
-let result = await paymentSessionHandler.startRedirectPayment(
+let result = await context.startRedirectPayment(
     with: "payment method name",
     additionalInfo: "all required information"
 )
