@@ -1,5 +1,5 @@
 //
-//  PaymentSessionHandler.swift
+//  PaymentContext+Checkout.swift
 //  Airwallex
 //
 //  Created by Weiping Li on 2024/12/13.
@@ -169,40 +169,5 @@ private extension PaymentContext {
         case .inProgress:
             AnalyticsLogger.log(action: .paymentInProgress, extraInfo: extraInfo)
         }
-    }
-}
-
-/// Sheet-facing wrapper around `PaymentContext.confirm*`.
-///
-/// Section-controller tests replace this through `PaymentSessionHandlerFactory`.
-/// The wrapper does not log an API launch.
-@MainActor
-package class PaymentSessionHandler {
-    let context: PaymentContext
-
-    var session: Session {
-        context.session
-    }
-
-    package init(context: PaymentContext) {
-        self.context = context
-    }
-
-    package func confirmApplePay() async -> AirwallexPaymentResult {
-        await context.confirmApplePay()
-    }
-
-    package func confirmCardPayment(with card: AWXCard,
-                                    billing: AWXPlaceDetails?,
-                                    saveCard: Bool = false) async -> AirwallexPaymentResult {
-        await context.confirmCardPayment(with: card, billing: billing, saveCard: saveCard)
-    }
-
-    package func confirmConsentPayment(with consent: AWXPaymentConsent) async -> AirwallexPaymentResult {
-        await context.confirmConsentPayment(with: consent)
-    }
-
-    package func confirmRedirectPayment(with paymentMethod: AWXPaymentMethod) async -> AirwallexPaymentResult {
-        await context.confirmRedirectPayment(with: paymentMethod)
     }
 }

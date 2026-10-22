@@ -158,7 +158,7 @@ class SchemaPaymentSectionControllerTests: BasePaymentSectionControllerTests {
     // MARK: - Checkout Tests
 
     func testCheckout_ValidInputs_CallsConfirmRedirectPayment() async {
-        let mockFactory = mockSectionProvider.configureMockHandlerFactory()
+        let mockProviders = mockSectionProvider.configureMockCheckoutProviders()
         mockManager.performUpdates()
         mockViewController.view.layoutIfNeeded()
 
@@ -176,14 +176,13 @@ class SchemaPaymentSectionControllerTests: BasePaymentSectionControllerTests {
         // Wait for async task to complete
         try? await Task.sleep(nanoseconds: 100_000_000)
 
-        XCTAssertTrue(mockFactory.createHandlerCalled)
-        XCTAssertTrue(mockFactory.mockHandler.confirmRedirectPaymentCalled)
-        XCTAssertEqual(mockFactory.mockHandler.confirmRedirectPaymentMethod?.type, "online_banking")
+        XCTAssertTrue(mockProviders.confirmRedirectPaymentCalled)
+        XCTAssertEqual(mockProviders.confirmRedirectPaymentMethod?.type, "online_banking")
     }
 
     func testCheckout_ForwardsResultToDelegate() async {
-        let mockFactory = mockSectionProvider.configureMockHandlerFactory()
-        mockFactory.mockHandler.redirectPaymentResult = .success(paymentConsentId: "cst_sheet")
+        let mockProviders = mockSectionProvider.configureMockCheckoutProviders()
+        mockProviders.redirectPaymentResult = .success(paymentConsentId: "cst_sheet")
         let resultDelegate = MockPaymentResultDelegate()
         mockSectionProvider.paymentUIContext.onPaymentResult = { _, result in resultDelegate.record(result) }
         mockManager.performUpdates()
@@ -204,7 +203,7 @@ class SchemaPaymentSectionControllerTests: BasePaymentSectionControllerTests {
         XCTAssertEqual(resultDelegate.status, .success)
         XCTAssertEqual(resultDelegate.consentId, "cst_sheet")
         XCTAssertNil(resultDelegate.error)
-        XCTAssertTrue(mockFactory.mockHandler.confirmRedirectPaymentCalled)
+        XCTAssertTrue(mockProviders.confirmRedirectPaymentCalled)
     }
 
     func testCheckout_Embedded_InvalidInput_NotifiesDelegateOfValidationFailure() async {

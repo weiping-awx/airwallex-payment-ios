@@ -36,7 +36,6 @@ class NewCardPaymentSectionController: NSObject, PaymentSectionController {
     
     private var methodType: AWXPaymentMethodType
 
-    private var paymentSessionHandler: PaymentSessionHandlerProtocol?
     var session: Session {
         methodProvider.session
     }
@@ -401,12 +400,8 @@ private extension NewCardPaymentSectionController {
     }
 
     func confirmCardPayment(card: AWXCard, billing: AWXPlaceDetails) {
-        let handler = paymentUIContext.paymentSessionHandlerFactory.createHandler(
-            context: methodProvider.context
-        )
-        paymentSessionHandler = handler
         confirmPayment(method: AWXCardKey) {
-            await handler.confirmCardPayment(
+            await self.methodProvider.context.confirmCardPayment(
                 with: card,
                 billing: billing,
                 saveCard: self.shouldSaveCard

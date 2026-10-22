@@ -39,11 +39,13 @@ class MockMethodProvider: PaymentMethodProvider {
     var session: Session {
         get { context.session }
         set {
+            let providerFactory = context.providerFactory
             context = PaymentContext(
                 session: newValue,
                 hostViewController: context.hostViewController,
                 apiClient: apiClient
             )
+            context.providerFactory = providerFactory
         }
     }
     

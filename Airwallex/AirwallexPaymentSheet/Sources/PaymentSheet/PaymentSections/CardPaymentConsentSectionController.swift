@@ -49,8 +49,6 @@ class CardPaymentConsentSectionController: PaymentSectionController {
     }
 
     private let addNewCardAction: () -> Void
-    
-    private var paymentSessionHandler: PaymentSessionHandlerProtocol?
 
     private var selectedConsent: AWXPaymentConsent?
     private var cvcConfigurer: InfoCollectorTextFieldViewModel?
@@ -516,12 +514,8 @@ private extension CardPaymentConsentSectionController {
     func confirmConsentPayment(consent: AWXPaymentConsent) {
         RiskLogger.log(.clickPaymentButton, screen: .consent)
 
-        let handler = paymentUIContext.paymentSessionHandlerFactory.createHandler(
-            context: methodProvider.context
-        )
-        paymentSessionHandler = handler
         confirmPayment(method: AWXCardKey) {
-            await handler.confirmConsentPayment(with: consent)
+            await self.methodProvider.context.confirmConsentPayment(with: consent)
         }
     }
 }

@@ -35,7 +35,6 @@ class ApplePaySectionController: PaymentSectionController {
 
     let session: Session
     private let methodType: AWXPaymentMethodType
-    private var paymentSessionHandler: PaymentSessionHandlerProtocol?
     private let methodProvider: PaymentMethodProvider
     let paymentUIContext: PaymentSheetUIContext
 
@@ -120,12 +119,8 @@ class ApplePaySectionController: PaymentSectionController {
     func checkout() {
         AnalyticsLogger.log(action: .tapPayButton, extraInfo: [.paymentMethod: methodType.name])
 
-        let handler = paymentUIContext.paymentSessionHandlerFactory.createHandler(
-            context: methodProvider.context
-        )
-        paymentSessionHandler = handler
         confirmPayment(method: AWXApplePayKey) {
-            await handler.confirmApplePay()
+            await self.methodProvider.context.confirmApplePay()
         }
     }
 

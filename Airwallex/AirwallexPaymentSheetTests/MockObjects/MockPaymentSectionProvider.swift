@@ -21,8 +21,8 @@ import XCTest
 
     let paymentUIContext = PaymentSheetUIContext()
 
-    /// Mock factory for testing checkout flows
-    var mockHandlerFactory: MockPaymentSessionHandlerFactory?
+    /// Mock providers for testing checkout flows
+    var mockCheckoutProviders: MockCheckoutProviders?
 
     /// Holds a strong reference to the payment element for embedded mode testing
     private var embeddedElement: PaymentElement?
@@ -31,13 +31,13 @@ import XCTest
         self.methodProvider = methodProvider
     }
 
-    /// Configures the payment UI context with a mock handler factory for testing checkout.
-    /// Call this before performUpdates() to inject the mock into section controllers.
-    func configureMockHandlerFactory() -> MockPaymentSessionHandlerFactory {
-        let factory = MockPaymentSessionHandlerFactory()
-        mockHandlerFactory = factory
-        paymentUIContext.paymentSessionHandlerFactory = factory
-        return factory
+    /// Installs mock providers on the payment context so checkout tests can record confirm calls.
+    /// Call this before performUpdates() so section controllers use the mock.
+    func configureMockCheckoutProviders() -> MockCheckoutProviders {
+        let providers = MockCheckoutProviders()
+        mockCheckoutProviders = providers
+        methodProvider.context.providerFactory = providers
+        return providers
     }
 
     /// Simulates embedded mode by creating a payment element.

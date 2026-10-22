@@ -146,16 +146,6 @@ class PaymentSheetUIContextTests: XCTestCase {
         )
     }
 
-    func testPaymentSessionHandlerFactory_DefaultIsDefaultFactory() {
-        XCTAssertTrue(sut.paymentSessionHandlerFactory is DefaultPaymentSessionHandlerFactory)
-    }
-
-    func testPaymentSessionHandlerFactory_CanBeReplaced() {
-        let mockFactory = MockPaymentSessionHandlerFactory()
-        sut.paymentSessionHandlerFactory = mockFactory
-        XCTAssertTrue(sut.paymentSessionHandlerFactory is MockPaymentSessionHandlerFactory)
-    }
-
     // MARK: - completePaymentSession
 
     func testCompletePaymentSession_WithNoDismissAction_CompletesImmediately() async {

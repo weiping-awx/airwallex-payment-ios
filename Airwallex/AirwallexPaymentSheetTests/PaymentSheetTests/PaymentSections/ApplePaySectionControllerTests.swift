@@ -229,7 +229,7 @@ import XCTest
     // MARK: - Checkout Tests
 
     func testCheckout_CallsConfirmApplePay() async {
-        let mockFactory = mockSectionProvider.configureMockHandlerFactory()
+        let mockProviders = mockSectionProvider.configureMockCheckoutProviders()
         mockManager.performUpdates()
         mockViewController.view.layoutIfNeeded()
 
@@ -240,14 +240,13 @@ import XCTest
         }
 
         applePayController.checkout()
-        await waitUntilTrue { mockFactory.mockHandler.confirmApplePayCalled }
+        await waitUntilTrue { mockProviders.confirmApplePayCalled }
 
-        XCTAssertTrue(mockFactory.createHandlerCalled)
-        XCTAssertTrue(mockFactory.mockHandler.confirmApplePayCalled)
+        XCTAssertTrue(mockProviders.confirmApplePayCalled)
     }
 
     func testCheckout_Embedded_CallsConfirmApplePayWithCancelOnDismissTrue() async {
-        let mockFactory = mockSectionProvider.configureMockHandlerFactory()
+        let mockProviders = mockSectionProvider.configureMockCheckoutProviders()
         mockSectionProvider.simulateEmbeddedMode()
         mockManager.performUpdates()
         mockViewController.view.layoutIfNeeded()
@@ -259,9 +258,9 @@ import XCTest
         }
 
         applePayController.checkout()
-        await waitUntilTrue { mockFactory.mockHandler.confirmApplePayCalled }
+        await waitUntilTrue { mockProviders.confirmApplePayCalled }
 
-        XCTAssertTrue(mockFactory.mockHandler.confirmApplePayCalled)
+        XCTAssertTrue(mockProviders.confirmApplePayCalled)
     }
 
     private func waitUntilTrue(

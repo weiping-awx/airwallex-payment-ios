@@ -325,7 +325,7 @@ class NewCardPaymentSectionControllerTests: BasePaymentSectionControllerTests {
     // MARK: - Checkout Tests
 
     func testCheckout_ValidCard_CallsConfirmCardPayment() async {
-        let mockFactory = mockSectionProvider.configureMockHandlerFactory()
+        let mockProviders = mockSectionProvider.configureMockCheckoutProviders()
         mockSectionProvider.paymentUIContext.requiredBillingContactFields = []
         mockManager.performUpdates()
         mockViewController.view.layoutIfNeeded()
@@ -347,16 +347,15 @@ class NewCardPaymentSectionControllerTests: BasePaymentSectionControllerTests {
         }
 
         checkoutButtonCell.viewModel?.checkoutAction()
-        await waitUntilTrue { mockFactory.mockHandler.confirmCardPaymentCalled }
+        await waitUntilTrue { mockProviders.confirmCardPaymentCalled }
 
-        XCTAssertTrue(mockFactory.createHandlerCalled)
-        XCTAssertTrue(mockFactory.mockHandler.confirmCardPaymentCalled)
-        XCTAssertEqual(mockFactory.mockHandler.confirmCardPaymentCard?.number, mockCard.number)
+        XCTAssertTrue(mockProviders.confirmCardPaymentCalled)
+        XCTAssertEqual(mockProviders.confirmCardPaymentCard?.number, mockCard.number)
     }
 
     func testCheckout_ValidCard_ForwardsResultToDelegate() async {
-        let mockFactory = mockSectionProvider.configureMockHandlerFactory()
-        mockFactory.mockHandler.cardPaymentResult = .success(paymentConsentId: "cst_sheet")
+        let mockProviders = mockSectionProvider.configureMockCheckoutProviders()
+        mockProviders.cardPaymentResult = .success(paymentConsentId: "cst_sheet")
         let resultDelegate = MockPaymentResultDelegate()
         mockSectionProvider.paymentUIContext.onPaymentResult = { _, result in resultDelegate.record(result) }
         mockSectionProvider.paymentUIContext.requiredBillingContactFields = []
@@ -385,7 +384,7 @@ class NewCardPaymentSectionControllerTests: BasePaymentSectionControllerTests {
     }
 
     func testCheckout_ValidCard_PassesCorrectSaveCardFlag() async {
-        let mockFactory = mockSectionProvider.configureMockHandlerFactory()
+        let mockProviders = mockSectionProvider.configureMockCheckoutProviders()
 
         let session = TestSessionFactory.session()
         mockSectionProvider.paymentUIContext.requiredBillingContactFields = []
@@ -411,10 +410,10 @@ class NewCardPaymentSectionControllerTests: BasePaymentSectionControllerTests {
         }
 
         checkoutButtonCell.viewModel?.checkoutAction()
-        await waitUntilTrue { mockFactory.mockHandler.confirmCardPaymentCalled }
+        await waitUntilTrue { mockProviders.confirmCardPaymentCalled }
 
-        XCTAssertTrue(mockFactory.mockHandler.confirmCardPaymentCalled)
-        XCTAssertEqual(mockFactory.mockHandler.confirmCardPaymentSaveCard, true)
+        XCTAssertTrue(mockProviders.confirmCardPaymentCalled)
+        XCTAssertEqual(mockProviders.confirmCardPaymentSaveCard, true)
     }
 
     func testCheckout_Embedded_InvalidCard_NotifiesDelegateOfValidationFailure() {

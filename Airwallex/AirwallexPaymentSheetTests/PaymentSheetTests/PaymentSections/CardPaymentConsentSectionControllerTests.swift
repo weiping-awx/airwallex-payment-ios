@@ -152,7 +152,7 @@ class CardPaymentConsentSectionControllerTests: BasePaymentSectionControllerTest
     // MARK: - Checkout Tests
 
     func testCheckout_ValidCVC_CallsConfirmConsentPayment() async {
-        let mockFactory = mockSectionProvider.configureMockHandlerFactory()
+        let mockProviders = mockSectionProvider.configureMockCheckoutProviders()
         mockMethodProvider.consents.removeLast()
         mockManager.performUpdates()
         mockViewController.view.layoutIfNeeded()
@@ -175,17 +175,16 @@ class CardPaymentConsentSectionControllerTests: BasePaymentSectionControllerTest
         }
 
         checkoutCell.viewModel?.checkoutAction()
-        await waitUntilTrue { mockFactory.mockHandler.confirmConsentPaymentCalled }
+        await waitUntilTrue { mockProviders.confirmConsentPaymentCalled }
 
-        XCTAssertTrue(mockFactory.createHandlerCalled)
-        XCTAssertTrue(mockFactory.mockHandler.confirmConsentPaymentCalled)
-        XCTAssertNotNil(mockFactory.mockHandler.confirmConsentPaymentConsent)
+        XCTAssertTrue(mockProviders.confirmConsentPaymentCalled)
+        XCTAssertNotNil(mockProviders.confirmConsentPaymentConsent)
     }
 
     func testCheckout_ValidCVC_ForwardsResultToDelegate() async {
-        let mockFactory = mockSectionProvider.configureMockHandlerFactory()
+        let mockProviders = mockSectionProvider.configureMockCheckoutProviders()
         let error = NSError(domain: "CardPaymentConsentSectionControllerTests", code: -1, userInfo: [NSLocalizedDescriptionKey: "consent failed"])
-        mockFactory.mockHandler.consentPaymentResult = .failure(error)
+        mockProviders.consentPaymentResult = .failure(error)
         let resultDelegate = MockPaymentResultDelegate()
         mockSectionProvider.paymentUIContext.onPaymentResult = { _, result in resultDelegate.record(result) }
         mockMethodProvider.consents.removeLast()

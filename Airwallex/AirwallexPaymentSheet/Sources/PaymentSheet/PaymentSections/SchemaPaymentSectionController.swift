@@ -26,7 +26,6 @@ class SchemaPaymentSectionController: NSObject, PaymentSectionController {
     var session: Session {
         methodProvider.session
     }
-    private var paymentSessionHandler: PaymentSessionHandlerProtocol?
     private var methodProvider: PaymentMethodProvider
     let paymentUIContext: PaymentSheetUIContext
     private var language: AWXPaymentLanguage {
@@ -377,12 +376,8 @@ private extension SchemaPaymentSectionController {
     }
 
     func confirmRedirectPayment(paymentMethod: AWXPaymentMethod) {
-        let handler = paymentUIContext.paymentSessionHandlerFactory.createHandler(
-            context: methodProvider.context
-        )
-        paymentSessionHandler = handler
         confirmPayment(method: name) {
-            await handler.confirmRedirectPayment(with: paymentMethod)
+            await self.methodProvider.context.confirmRedirectPayment(with: paymentMethod)
         }
     }
 
