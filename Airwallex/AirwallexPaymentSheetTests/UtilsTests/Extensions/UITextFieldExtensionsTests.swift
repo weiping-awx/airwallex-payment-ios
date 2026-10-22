@@ -6,10 +6,10 @@
 //  Copyright © 2025 Airwallex. All rights reserved.
 //
 
-import UIKit
-import XCTest
 @testable import AirwallexPayment
 @testable import AirwallexPaymentSheet
+import UIKit
+import XCTest
 
 class UITextFieldExtensionsTests: XCTestCase {
     
@@ -95,7 +95,7 @@ class UITextFieldExtensionsTests: XCTestCase {
         XCTAssertEqual(textField.autocapitalizationType, .sentences)
         XCTAssertEqual(textField.autocorrectionType, .default)
         
-        textField.update(for: .CVC)
+        textField.update(for: .cvc)
         XCTAssertEqual(textField.keyboardType, .asciiCapableNumberPad)
         if #available(iOS 17.0, *) {
             XCTAssertEqual(textField.textContentType, .creditCardSecurityCode)

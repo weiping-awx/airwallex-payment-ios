@@ -341,7 +341,7 @@ class CardPaymentConsentSectionController: PaymentSectionController {
         )
         let viewModel = InfoCollectorCellViewModel(
             itemIdentifier: String.cvcField,
-            textFieldType: .CVC,
+            textFieldType: .cvc,
             language: language,
             placeholder: NSLocalizedString("CVC", bundle: .paymentSheet.language(language), comment: "consent section - cvc field placeholder"),
             customInputFormatter: validator,

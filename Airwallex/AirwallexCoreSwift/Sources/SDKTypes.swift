@@ -52,6 +52,24 @@ public enum MerchantTriggerReason: String, Encodable {
     case scheduled
 }
 
+/// Kind of text collected by a payment form field.
+public enum TextFieldType {
+    case `default`
+    case firstName
+    case lastName
+    case email
+    case phoneNumber
+    case country
+    case state
+    case city
+    case street
+    case zipcode
+    case cardNumber
+    case nameOnCard
+    case expires
+    case cvc
+}
+
 /// Billing fields the card form collects.
 public struct RequiredBillingContactFields: OptionSet {
     public let rawValue: UInt

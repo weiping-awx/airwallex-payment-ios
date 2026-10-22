@@ -9,12 +9,12 @@
 import Combine
 import UIKit
 
-#if canImport(AirwallexCore)
-import AirwallexCore
+#if canImport(AirwallexCoreSwift)
+import AirwallexCoreSwift
 #endif
 
 extension UITextField {
-    func update(for fieldType: AWXTextFieldType) {
+    func update(for fieldType: TextFieldType) {
         keyboardType = .default
         autocapitalizationType = .sentences
         autocorrectionType = .default
@@ -57,13 +57,11 @@ extension UITextField {
             keyboardType = .asciiCapableNumberPad
         case .expires:
             keyboardType = .asciiCapableNumberPad
-        case .CVC:
+        case .cvc:
             if #available(iOS 17.0, *) {
                 textContentType = .creditCardSecurityCode
             }
             keyboardType = .asciiCapableNumberPad
-        @unknown default:
-            fatalError()
         }
     }
     

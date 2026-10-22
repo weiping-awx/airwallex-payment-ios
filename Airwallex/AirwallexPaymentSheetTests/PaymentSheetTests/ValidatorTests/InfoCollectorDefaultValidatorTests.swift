@@ -6,11 +6,11 @@
 //  Copyright © 2025 Airwallex. All rights reserved.
 //
 
-import UIKit
-import XCTest
 import AirwallexCore
 @testable import AirwallexPayment
 @testable import AirwallexPaymentSheet
+import UIKit
+import XCTest
 
 class InfoCollectorDefaultValidatorTests: XCTestCase {
 
@@ -62,10 +62,9 @@ class InfoCollectorDefaultValidatorTests: XCTestCase {
         XCTAssertThrowsError(try validator.validateUserInput("abc123456789"))
     }
 
-
     func testValidateUserInput_allFieldTypes_required() {
-        let fieldTypes: [AWXTextFieldType] = [
-            .firstName, .lastName, .email, .phoneNumber, .country, .state, .city, .street, .zipcode, .cardNumber, .nameOnCard, .expires, .CVC
+        let fieldTypes: [TextFieldType] = [
+            .firstName, .lastName, .email, .phoneNumber, .country, .state, .city, .street, .zipcode, .cardNumber, .nameOnCard, .expires, .cvc
         ]
         
         for fieldType in fieldTypes {
@@ -77,8 +76,8 @@ class InfoCollectorDefaultValidatorTests: XCTestCase {
     }
 
     func testValidateUserInput_allFieldTypes_optional() {
-        let fieldTypes: [AWXTextFieldType] = [
-            .firstName, .lastName, .email, .phoneNumber, .country, .state, .city, .street, .zipcode, .cardNumber, .nameOnCard, .expires, .CVC
+        let fieldTypes: [TextFieldType] = [
+            .firstName, .lastName, .email, .phoneNumber, .country, .state, .city, .street, .zipcode, .cardNumber, .nameOnCard, .expires, .cvc
         ]
         
         for fieldType in fieldTypes {

@@ -28,7 +28,7 @@ protocol BaseTextFieldConfiguring: AnyObject, ViewModelValidatable {
     /// if the input text is valid
     var isValid: Bool { get }
     /// type of the text field
-    var textFieldType: AWXTextFieldType { get }
+    var textFieldType: TextFieldType { get }
     /// placeholder for text field
     var placeholder: String? { get }
     /// return key type of the text field

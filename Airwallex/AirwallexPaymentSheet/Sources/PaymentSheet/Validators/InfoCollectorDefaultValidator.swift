@@ -14,12 +14,12 @@ import AirwallexPayment
 
 struct InfoCollectorDefaultValidator: UserInputValidator {
     
-    let fieldType: AWXTextFieldType
+    let fieldType: TextFieldType
     let isRequired: Bool
     let title: String?
     let language: AWXPaymentLanguage
     
-    init(fieldType: AWXTextFieldType,
+    init(fieldType: TextFieldType,
          isRequired: Bool,
          title: String? = nil,
          language: AWXPaymentLanguage = .english) {

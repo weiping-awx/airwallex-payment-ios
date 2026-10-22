@@ -74,7 +74,7 @@ class InfoCollectorTextFieldViewModel: NSObject, InfoCollectorTextFieldConfiguri
     
     var isValid: Bool
     
-    var textFieldType: AWXTextFieldType
+    var textFieldType: TextFieldType
     
     var placeholder: String?
     
@@ -88,7 +88,7 @@ class InfoCollectorTextFieldViewModel: NSObject, InfoCollectorTextFieldConfiguri
     
     // MARK: -
     init(fieldName: String = "",
-         textFieldType: AWXTextFieldType = .default,
+         textFieldType: TextFieldType = .default,
          title: String? = nil,
          text: String? = nil,
          attributedText: NSAttributedString? = nil,
@@ -236,7 +236,7 @@ extension InfoCollectorTextFieldViewModel {
                      editingEventObserver: EditingEventObserver,
                      reconfigureHandler: @escaping ReconfigureHandler) {
         self.init(
-            textFieldType: .CVC,
+            textFieldType: .cvc,
             placeholder: NSLocalizedString("CVC", bundle: .paymentSheet.language(language), comment: "user input - cvc placeholder"),
             clearButtonMode: .whileEditing,
             returnActionHandler: returnActionHandler,

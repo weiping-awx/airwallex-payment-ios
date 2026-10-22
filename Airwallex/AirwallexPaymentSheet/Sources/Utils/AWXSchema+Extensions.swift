@@ -73,11 +73,11 @@ extension AWXField {
         static let bankName = "bank_name"
     }
     
-    var textFieldType: AWXTextFieldType {
+    var textFieldType: TextFieldType {
         Self.textFieldType(uiType: uiType)
     }
     
-    static func textFieldType(uiType: String) -> AWXTextFieldType {
+    static func textFieldType(uiType: String) -> TextFieldType {
         switch uiType {
         case UIType.email:
             return .email

@@ -36,23 +36,6 @@ extern AWXPaymentMethodFlow const AWXPaymentMethodFlowApp;
 extern AWXPaymentMethodFlow const AWXPaymentMethodFlowWeb;
 extern AWXPaymentMethodFlow const AWXPaymentMethodFlowQrcode;
 
-typedef NS_ENUM(NSUInteger, AWXTextFieldType) {
-    AWXTextFieldTypeDefault,
-    AWXTextFieldTypeFirstName,
-    AWXTextFieldTypeLastName,
-    AWXTextFieldTypeEmail,
-    AWXTextFieldTypePhoneNumber,
-    AWXTextFieldTypeCountry,
-    AWXTextFieldTypeState,
-    AWXTextFieldTypeCity,
-    AWXTextFieldTypeStreet,
-    AWXTextFieldTypeZipcode,
-    AWXTextFieldTypeCardNumber,
-    AWXTextFieldTypeNameOnCard,
-    AWXTextFieldTypeExpires,
-    AWXTextFieldTypeCVC
-};
-
 FOUNDATION_EXPORT NSErrorDomain const AWXSDKErrorDomain;
 
 typedef NS_ENUM(NSInteger, AWXSDKErrorCode) {
@@ -79,7 +62,5 @@ FOUNDATION_EXPORT NSString *const AWXPaymentTransactionModeOneOff;
 FOUNDATION_EXPORT NSString *const AWXPaymentTransactionModeRecurring;
 
 FOUNDATION_EXPORT NSArray<PKPaymentNetwork> *AWXApplePaySupportedNetworks(void);
-
-FOUNDATION_EXPORT AWXTextFieldType GetTextFieldTypeByUIType(NSString *uiType);
 
 NS_ASSUME_NONNULL_END

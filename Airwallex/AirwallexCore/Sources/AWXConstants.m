@@ -59,12 +59,3 @@ NSArray<PKPaymentNetwork> *AWXApplePaySupportedNetworks(void) {
     ];
     return shared;
 }
-
-AWXTextFieldType GetTextFieldTypeByUIType(NSString *uiType) {
-    if ([uiType isEqualToString:@"email"]) {
-        return AWXTextFieldTypeEmail;
-    } else if ([uiType isEqualToString:@"phone"]) {
-        return AWXTextFieldTypePhoneNumber;
-    }
-    return AWXTextFieldTypeDefault;
-}

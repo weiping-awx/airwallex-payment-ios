@@ -288,7 +288,7 @@ class InfoCollectorTextFieldViewModelTests: XCTestCase {
         XCTAssert(viewModel.inputValidator is CardCVCValidator)
         XCTAssert(viewModel.inputFormatter is CardCVCValidator)
         XCTAssert(viewModel.editingEventObserver is BeginEditingEventObserver)
-        XCTAssertEqual(viewModel.textFieldType, .CVC)
+        XCTAssertEqual(viewModel.textFieldType, .cvc)
         XCTAssertEqual(viewModel.placeholder, NSLocalizedString("CVC", bundle: .paymentSheet, comment: ""))
     }
 }

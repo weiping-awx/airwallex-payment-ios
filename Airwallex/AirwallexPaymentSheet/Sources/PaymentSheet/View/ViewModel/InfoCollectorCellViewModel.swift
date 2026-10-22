@@ -21,7 +21,7 @@ class InfoCollectorCellViewModel<T: Hashable & Sendable>: InfoCollectorTextField
     
     init(itemIdentifier: T,
          fieldName: String = "",
-         textFieldType: AWXTextFieldType = .default,
+         textFieldType: TextFieldType = .default,
          title: String? = nil,
          language: AWXPaymentLanguage = .english,
          text: String? = nil,
