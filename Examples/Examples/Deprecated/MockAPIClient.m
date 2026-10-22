@@ -14,7 +14,13 @@
 @import AirwallexCore;
 #endif
 
+@interface MockAPIClient ()
+@property (nonatomic, readonly) NSURL *paymentBaseURL;
+@end
+
 @implementation MockAPIClient
+
+@dynamic paymentBaseURL;
 
 + (instancetype)sharedClient {
     static MockAPIClient *sharedClient;
@@ -23,21 +29,6 @@
         sharedClient = [self new];
     });
     return sharedClient;
-}
-
-- (NSURL *)paymentBaseURL {
-    NSInteger mode = [NSUserDefaults.standardUserDefaults integerForKey:@"airwallexExamples-environment"];
-    switch (mode) {
-    case AirwallexSDKStagingMode:
-        return [NSURL URLWithString:@"https://api-staging.airwallex.com/"];
-    case AirwallexSDKProductionMode:
-        return [NSURL URLWithString:@"https://api.airwallex.com/"];
-    case AirwallexSDKPreviewMode:
-        return [NSURL URLWithString:@"https://api.sandbox.airwallex.com/"];
-    case AirwallexSDKDemoMode:
-    default:
-        return [NSURL URLWithString:@"https://api-demo.airwallex.com/"];
-    }
 }
 
 - (void)createAuthenticationTokenWithCompletionHandler:(nullable void (^)(NSError *_Nullable error))completionHandler {

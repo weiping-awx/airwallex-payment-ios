@@ -20,7 +20,7 @@ struct AnalyticsLoggerTests {
         _ = isolation
         let tracker = FakeTracker()
         let logger = AnalyticsLogger.shared
-        logger.updateTracker(mode: .productionMode, tracker: tracker)
+        logger.updateTracker(mode: .production, tracker: tracker)
         logger.recordsWhileTesting = true
         self.tracker = tracker
         self.logger = logger
@@ -58,14 +58,14 @@ struct AnalyticsLoggerTests {
     }
 
     @Test func updateTrackerUsesTheMode() {
-        AnalyticsLogger.shared.updateTracker(mode: .demoMode)
+        AnalyticsLogger.shared.updateTracker(mode: .demo)
         #expect(AnalyticsLogger.shared.trackerEnvironment() == .demo)
     }
 
     @Test func updateTrackerKeepsTheTrackerWhenTheModeIsUnchanged() {
         logger.bindSessionLevelInfo(["paymentIntentId": "intent_old"])
         logger.logAction(withName: "kept")
-        AnalyticsLogger.shared.updateTracker(mode: .productionMode)
+        AnalyticsLogger.shared.updateTracker(mode: .production)
         logger.logAction(withName: "still-kept")
         #expect(tracker.infoEvents.map(\.name) == ["kept", "still-kept"])
         #expect(tracker.infoEvents[0].info["paymentIntentId"] as? String == "intent_old")
@@ -262,13 +262,13 @@ struct AnalyticsLoggerTests {
 
     @Test func trackerEnvironment() {
         let logger = AnalyticsLogger.shared
-        logger.updateTracker(mode: .demoMode, tracker: FakeTracker())
+        logger.updateTracker(mode: .demo, tracker: FakeTracker())
         #expect(logger.trackerEnvironment() == .demo)
-        logger.updateTracker(mode: .stagingMode, tracker: FakeTracker())
+        logger.updateTracker(mode: .staging, tracker: FakeTracker())
         #expect(logger.trackerEnvironment() == .staging)
-        logger.updateTracker(mode: .productionMode, tracker: FakeTracker())
+        logger.updateTracker(mode: .production, tracker: FakeTracker())
         #expect(logger.trackerEnvironment() == .prod)
-        logger.updateTracker(mode: .previewMode, tracker: FakeTracker())
+        logger.updateTracker(mode: .preview, tracker: FakeTracker())
         #expect(logger.trackerEnvironment() == .preview)
     }
 

@@ -33,7 +33,7 @@ public final class PaymentContext {
 
     /// Airwallex environment used to resolve the API host. Defaults to production.
     /// Set with `configure(mode:baseURL:)`.
-    public private(set) static var mode: AirwallexSDKMode = .productionMode
+    public private(set) static var mode: AirwallexSDKMode = .production
 
     /// Optional API host. When nil, `resolvedBaseURL` uses the host for `mode`.
     /// Set with `configure(mode:baseURL:)`.
@@ -68,7 +68,7 @@ public final class PaymentContext {
 
     /// Clears the environment and the initialization flag so tests can call `configure` again.
     package static func resetConfigurationForTesting() {
-        mode = .productionMode
+        mode = .production
         baseURL = nil
         didInitialize = false
     }

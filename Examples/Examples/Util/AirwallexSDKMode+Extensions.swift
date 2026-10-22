@@ -11,13 +11,13 @@ import Airwallex
 extension AirwallexSDKMode {
     var displayName: String {
         switch self {
-        case .demoMode:
+        case .demo:
             return "Demo"
-        case .stagingMode:
+        case .staging:
             return "Staging"
-        case .productionMode:
+        case .production:
             return "Production"
-        case .previewMode:
+        case .preview:
             return "Preview"
         }
     }

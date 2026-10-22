@@ -313,7 +313,7 @@ private extension SettingsViewController {
     
     func setupOptionForEnvironment() {
         let env = settings.environment
-        var environmentOptions = [ AirwallexSDKMode.productionMode, AirwallexSDKMode.demoMode, AirwallexSDKMode.previewMode, AirwallexSDKMode.stagingMode]
+        var environmentOptions = [ AirwallexSDKMode.production, AirwallexSDKMode.demo, AirwallexSDKMode.preview, AirwallexSDKMode.staging]
 #if DEBUG
         if !CommandLine.arguments.contains("-production") {
             environmentOptions.remove(at: 0)
@@ -615,7 +615,7 @@ private extension SettingsViewController {
                 clientID: settings.clientId
             )
             
-            if settings.environment == .productionMode {
+            if settings.environment == .production {
                 // apiKey and clientId may not have been saved yet
                 // update them manually
                 MockAPIClient.shared().apiKey = settings.apiKey
@@ -624,10 +624,10 @@ private extension SettingsViewController {
             
             var customerFetcher: MerchantAPIClient
             switch settings.environment {
-            case .demoMode, .stagingMode, .previewMode:
+            case .demo, .staging, .preview:
                 let baseURL = DemoStoreAPIClient.baseURLForEnvironment(settings.environment)
                 customerFetcher = DemoStoreAPIClient(baseURL: baseURL)
-            case .productionMode:
+            case .production:
                 customerFetcher = DirectAPIClient(
                     apiKey: settings.apiKey,
                     clientID: settings.clientId

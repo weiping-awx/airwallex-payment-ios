@@ -21,34 +21,34 @@ final class PaymentContextTests: XCTestCase {
     }
 
     func testResolvedBaseURLUsesMode() throws {
-        try PaymentContext.configure(mode: .demoMode)
+        try PaymentContext.configure(mode: .demo)
         XCTAssertEqual(PaymentContext.resolvedBaseURL.absoluteString, "https://api-demo.airwallex.com/")
-        try PaymentContext.configure(mode: .stagingMode)
+        try PaymentContext.configure(mode: .staging)
         XCTAssertEqual(PaymentContext.resolvedBaseURL.absoluteString, "https://api-staging.airwallex.com/")
-        try PaymentContext.configure(mode: .productionMode)
+        try PaymentContext.configure(mode: .production)
         XCTAssertEqual(PaymentContext.resolvedBaseURL.absoluteString, "https://api.airwallex.com/")
-        try PaymentContext.configure(mode: .previewMode)
+        try PaymentContext.configure(mode: .preview)
         XCTAssertEqual(PaymentContext.resolvedBaseURL.absoluteString, "https://api.sandbox.airwallex.com/")
     }
 
     func testResolvedBaseURLPrefersCustomHost() throws {
-        try PaymentContext.configure(mode: .productionMode, baseURL: URL(string: "https://example.test"))
+        try PaymentContext.configure(mode: .production, baseURL: URL(string: "https://example.test"))
         XCTAssertEqual(PaymentContext.resolvedBaseURL.absoluteString, "https://example.test/")
     }
 
     func testConfigureReplacesValuesBeforeInitialization() throws {
-        try PaymentContext.configure(mode: .demoMode)
-        try PaymentContext.configure(mode: .stagingMode, baseURL: URL(string: "https://example.test"))
-        XCTAssertEqual(PaymentContext.mode, .stagingMode)
+        try PaymentContext.configure(mode: .demo)
+        try PaymentContext.configure(mode: .staging, baseURL: URL(string: "https://example.test"))
+        XCTAssertEqual(PaymentContext.mode, .staging)
         XCTAssertEqual(PaymentContext.resolvedBaseURL.absoluteString, "https://example.test/")
     }
 
     func testConfigureThrowsAfterInitialization() throws {
         _ = PaymentContext(session: Session(paymentIntent: AWXPaymentIntent(), countryCode: "AU"))
-        XCTAssertThrowsError(try PaymentContext.configure(mode: .demoMode)) { error in
+        XCTAssertThrowsError(try PaymentContext.configure(mode: .demo)) { error in
             XCTAssertEqual(error as? PaymentContext.ConfigurationError, .alreadyInitialized)
         }
-        XCTAssertEqual(PaymentContext.mode, .productionMode)
+        XCTAssertEqual(PaymentContext.mode, .production)
     }
 
     func testEnsurePaymentIntentReturnsExistingIntentWithoutBindingIt() async throws {
@@ -56,10 +56,10 @@ final class PaymentContextTests: XCTestCase {
         intent.id = "intent_existing"
         intent.clientSecret = "existing-secret"
         let session = Session(paymentIntent: intent, countryCode: "AU")
-        try PaymentContext.configure(mode: .demoMode)
+        try PaymentContext.configure(mode: .demo)
         let tracker = ContextFakeTracker()
         let logger = AnalyticsLogger.shared
-        logger.updateTracker(mode: .demoMode, tracker: tracker)
+        logger.updateTracker(mode: .demo, tracker: tracker)
         logger.recordsWhileTesting = true
         let context = PaymentContext(session: session, apiClient: nil)
 
@@ -76,10 +76,10 @@ final class PaymentContextTests: XCTestCase {
             amount: NSDecimalNumber(value: 100)
         )
         let session = Session(paymentIntentProvider: provider, countryCode: "AU")
-        try PaymentContext.configure(mode: .demoMode)
+        try PaymentContext.configure(mode: .demo)
         let tracker = ContextFakeTracker()
         let logger = AnalyticsLogger.shared
-        logger.updateTracker(mode: .demoMode, tracker: tracker)
+        logger.updateTracker(mode: .demo, tracker: tracker)
         logger.recordsWhileTesting = true
         let context = PaymentContext(session: session, apiClient: nil)
 

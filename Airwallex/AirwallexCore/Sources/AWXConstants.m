@@ -60,19 +60,6 @@ NSArray<PKPaymentNetwork> *AWXApplePaySupportedNetworks(void) {
     return shared;
 }
 
-NSString *FormatAirwallexSDKMode(AirwallexSDKMode mode) {
-    switch (mode) {
-    case AirwallexSDKDemoMode:
-        return @"demo";
-    case AirwallexSDKStagingMode:
-        return @"staging";
-    case AirwallexSDKProductionMode:
-        return @"production";
-    case AirwallexSDKPreviewMode:
-        return @"preview";
-    }
-}
-
 NSString *FormatNextTriggerByType(AirwallexNextTriggerByType type) {
     switch (type) {
     case AirwallexNextTriggerByCustomerType:

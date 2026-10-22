@@ -15,13 +15,13 @@ extension AirwallexSDKMode {
     /// Default PA API host for this environment.
     public var defaultBaseURL: URL {
         switch self {
-        case .demoMode:
+        case .demo:
             return URL(string: "https://api-demo.airwallex.com/")!
-        case .stagingMode:
+        case .staging:
             return URL(string: "https://api-staging.airwallex.com/")!
-        case .productionMode:
+        case .production:
             return URL(string: "https://api.airwallex.com/")!
-        case .previewMode:
+        case .preview:
             return URL(string: "https://api.sandbox.airwallex.com/")!
         }
     }

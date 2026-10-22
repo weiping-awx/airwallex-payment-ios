@@ -105,7 +105,7 @@ class APIIntegrationDemoViewController: IntegrationDemoListViewController {
 
                 // 3DS in production is not controlled by api parameters or card numbers
                 if title == DemoDataSource.titleForForceCard3DS {
-                    button.isHidden = ExamplesKeys.environment == .productionMode
+                    button.isHidden = ExamplesKeys.environment == .production
                 }
                 button.alpha = button.isHidden ? 0 : 1
             }

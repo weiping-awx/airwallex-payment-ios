@@ -16,13 +16,13 @@ import Foundation
 extension AirwallexSDKMode {
     var riskEnvironment: AirwallexRiskEnvironment {
         switch self {
-        case .demoMode:
+        case .demo:
             return .demo
-        case .stagingMode:
+        case .staging:
             return .staging
-        case .productionMode:
+        case .production:
             return .production
-        case .previewMode:
+        case .preview:
             return .preview
         }
     }

@@ -12,7 +12,7 @@ import Foundation
 struct ExamplesKeys {
     static let storagePrefix = "airwallexExamples-"
     
-    @RawRepresentableStorage("environment", defaultValue: AirwallexSDKMode.demoMode)
+    @RawRepresentableStorage("environment", defaultValue: AirwallexSDKMode.demo)
     static var environment: AirwallexSDKMode
     
     @RawRepresentableStorage("checkoutMode", defaultValue: CheckoutMode.oneOff)
@@ -231,9 +231,9 @@ struct ExamplesKeys {
         }
 #if DEBUG
         if !CommandLine.arguments.contains("-production") {
-            if environment == .productionMode {
+            if environment == .production {
                 // fallback to demo mode
-                environment = .demoMode
+                environment = .demo
             }
         }
 #endif

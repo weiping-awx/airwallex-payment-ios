@@ -14,7 +14,7 @@ This is a **source-breaking** change. Public payment APIs now take a concrete `S
 - Recurring payments use `PaymentConsentOptions` on `Session` (amount `0` creates a consent only; amount `> 0` confirms the intent as well).
 
 ```swift
-try PaymentContext.configure(mode: .demoMode, baseURL: nil)
+try PaymentContext.configure(mode: .demo, baseURL: nil)
 let context = PaymentContext(session: session, hostViewController: self)
 PaymentContext.isAnalyticsEnabled = true
 PaymentContext.isLocalLogFileEnabled = false
@@ -139,7 +139,7 @@ You no longer need to interact with providers like `AWXCardProvider` or `AWXAppl
 
 #### New:
 ```swift
-try PaymentContext.configure(mode: .demoMode)
+try PaymentContext.configure(mode: .demo)
 let context = PaymentContext(session: session, hostViewController: self)
 
 let result = await context.startCardPayment(with: card, billing: billing)

@@ -13,17 +13,17 @@ struct DemoDataSource {
     
     static var testCard: AWXCard? {
         let cardNumber = [
-            AirwallexSDKMode.demoMode: [
+            AirwallexSDKMode.demo: [
                 CheckoutMode.oneOff: "4012000300000005",
                 CheckoutMode.recurring: "4012000300000021",
                 CheckoutMode.recurringWithIntent: "4012000300000005"
             ],
-            AirwallexSDKMode.stagingMode: [
+            AirwallexSDKMode.staging: [
                 CheckoutMode.oneOff: "4012000300001003",
                 CheckoutMode.recurring: "4035501000000008",
                 CheckoutMode.recurringWithIntent: "4012000300001003"
             ],
-            AirwallexSDKMode.previewMode: [
+            AirwallexSDKMode.preview: [
                 CheckoutMode.oneOff: "4012000300000005",
                 CheckoutMode.recurring: "4012000300000021",
                 CheckoutMode.recurringWithIntent: "4012000300000005"
@@ -45,17 +45,17 @@ struct DemoDataSource {
     static var testCard3DS: AWXCard? {
         
         let cardNumber = [
-            AirwallexSDKMode.demoMode: [
+            AirwallexSDKMode.demo: [
                 CheckoutMode.oneOff: "4012000300000088",
                 CheckoutMode.recurring: "5425233430109903",
                 CheckoutMode.recurringWithIntent: "4012000300000088"
             ],
-            AirwallexSDKMode.stagingMode: [
+            AirwallexSDKMode.staging: [
                 CheckoutMode.oneOff: "4012000300000088",
                 CheckoutMode.recurring: "5307837360544518",
                 CheckoutMode.recurringWithIntent: "4012000300000088"
             ],
-            AirwallexSDKMode.previewMode: [
+            AirwallexSDKMode.preview: [
                 CheckoutMode.oneOff: "4012000300000088",
                 CheckoutMode.recurring: "5425233430109903",
                 CheckoutMode.recurringWithIntent: "4012000300000088"
@@ -87,13 +87,13 @@ struct DemoDataSource {
     
     private static var applePayMerchantId: String {
         switch ExamplesKeys.environment {
-        case .stagingMode:
+        case .staging:
             "merchant.staging.com.airwallex.paymentacceptance"
-        case .demoMode:
+        case .demo:
             "merchant.demo.com.airwallex.paymentacceptance"
-        case .productionMode:
+        case .production:
             "merchant.prod.com.airwallex.paymentacceptance"
-        case .previewMode:
+        case .preview:
             "merchant.sandbox.com.airwallex.paymentacceptance"
         }
     }

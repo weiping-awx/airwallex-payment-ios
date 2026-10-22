@@ -118,6 +118,14 @@ class DirectAPIClient: MerchantAPIClient {
     }
 }
 
+extension MockAPIClient {
+    @objc var paymentBaseURL: URL {
+        let rawValue = UserDefaults.standard.string(forKey: ExamplesKeys.storagePrefix + "environment")
+        let mode = AirwallexSDKMode(rawValue: rawValue ?? "") ?? .preview
+        return mode.defaultBaseURL
+    }
+}
+
 extension DirectAPIClient: CustomerFetchable {
     // swiftlint:disable:next function_parameter_count
     func createCustomer(firstName: String?, lastName: String?, email: String?, phoneNumber: String?, additionalInfo: [String: Any]?, metadata: [String: Int], apiKey: String?, clientID: String?, completion: @escaping (Customer?, (any Error)?) -> Void) {

@@ -34,7 +34,7 @@ package final class AnalyticsLogger {
     /// Defaults to `false`. Prints every event when set to `true`.
     package var verbose = false
 
-    private var sdkMode: AirwallexSDKMode = .productionMode
+    private var sdkMode: AirwallexSDKMode = .production
     private var tracker: (any AnalyticsTracking)?
     private var sessionInfo: [String: Any]?
 
@@ -175,13 +175,13 @@ package final class AnalyticsLogger {
 
     private static func environment(for mode: AirwallexSDKMode) -> Environment {
         switch mode {
-        case .demoMode:
+        case .demo:
             return .demo
-        case .stagingMode:
+        case .staging:
             return .staging
-        case .productionMode:
+        case .production:
             return .prod
-        case .previewMode:
+        case .preview:
             return .preview
         }
     }

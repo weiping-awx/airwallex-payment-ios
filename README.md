@@ -164,7 +164,7 @@ pod install
 Configure the API host once, before creating a checkout. `mode` selects the host. `baseURL` overrides that host when set. A later `configure` call is ignored after the first `PaymentContext` is created.
 
 ```swift
-try PaymentContext.configure(mode: .demoMode) // .demoMode, .previewMode, .stagingMode, .productionMode
+try PaymentContext.configure(mode: .demo) // .demo, .preview, .staging, .production
 let context = PaymentContext(session: session, hostViewController: self)
 PaymentContext.isAnalyticsEnabled = true
 PaymentContext.isLocalLogFileEnabled = false

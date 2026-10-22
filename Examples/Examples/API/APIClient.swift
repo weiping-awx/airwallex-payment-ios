@@ -46,9 +46,9 @@ extension MerchantAPIClient {
 enum Airwallex {
     static var apiClient: MerchantAPIClient {
         switch ExamplesKeys.environment {
-        case .demoMode, .stagingMode, .previewMode:
+        case .demo, .staging, .preview:
             return DemoStoreAPIClient()
-        case .productionMode:
+        case .production:
             return DirectAPIClient()
         }
     }
@@ -83,13 +83,13 @@ class DemoStoreAPIClient: MerchantAPIClient, CustomerFetchable {
     
     static func baseURLForEnvironment(_ environment: AirwallexSDKMode) -> String? {
         switch environment {
-        case .demoMode:
+        case .demo:
             "https://demo-pacheckoutdemo.airwallex.com"
-        case .stagingMode:
+        case .staging:
             "https://staging-pacheckoutdemo.airwallex.com"
-        case .previewMode:
+        case .preview:
             "https://pacheckoutdemo.sandbox.airwallex.com"
-        case .productionMode:
+        case .production:
             // Our demo does not support production. Please validate it by connecting your own backend.
             nil
         }
