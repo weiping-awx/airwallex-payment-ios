@@ -68,39 +68,6 @@
 
 @end
 
-@implementation AWXConfirmThreeDSRequest
-
-- (NSString *)path {
-    return [NSString stringWithFormat:@"/api/v1/pa/payment_intents/%@/confirm_continue", self.intentId];
-}
-
-- (AWXHTTPMethod)method {
-    return AWXHTTPMethodPOST;
-}
-
-- (nullable NSDictionary *)parameters {
-    NSMutableDictionary *parameters = [NSMutableDictionary dictionary];
-    parameters[@"request_id"] = self.requestId;
-    parameters[@"type"] = self.type;
-    if ([self.type isEqualToString:AWXThreeDSCheckEnrollment]) {
-        parameters[@"three_ds"] = @{@"device_data_collection_res": self.deviceDataCollectionRes};
-    } else if ([self.type isEqualToString:AWXThreeDSValidate]) {
-        parameters[@"three_ds"] = @{@"ds_transaction_id": self.dsTransactionId};
-    } else if ([self.type isEqualToString:AWXThreeDSContinue]) {
-        parameters[@"three_ds"] = @{@"acs_response": self.acsResponse, @"return_url": self.returnURL};
-    }
-    if (self.device) {
-        parameters[@"device_data"] = [self.device encodeToJSON];
-    }
-    return parameters;
-}
-
-- (Class)responseClass {
-    return AWXConfirmPaymentIntentResponse.class;
-}
-
-@end
-
 @implementation AWXRetrievePaymentIntentRequest
 
 - (NSString *)path {

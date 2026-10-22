@@ -170,10 +170,4 @@
     XCTAssertEqualObjects([request path], expectedPath);
 }
 
-- (void)testContinueRequestParameter {
-    AWXConfirmThreeDSRequest *request = [AWXConfirmThreeDSRequest new];
-    request.device = _device;
-    XCTAssertEqualObjects(request.parameters[@"device_data"], _device.encodeToJSON);
-}
-
 @end

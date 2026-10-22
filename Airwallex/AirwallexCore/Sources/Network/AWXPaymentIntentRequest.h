@@ -62,48 +62,6 @@ NS_ASSUME_NONNULL_BEGIN
 @end
 
 /**
- `AWXConfirmThreeDSRequest` includes all of the parameters needed to confirm 3ds.
- */
-@interface AWXConfirmThreeDSRequest : AWXRequest
-
-/**
- Intent ID.
- */
-@property (nonatomic, copy) NSString *intentId;
-
-/**
- Confirm type.
- */
-@property (nonatomic, copy) NSString *type;
-
-/**
- Device data collection response.
- */
-@property (nonatomic, copy, nullable) NSString *deviceDataCollectionRes;
-
-/**
- 3DS transaction ID.
- */
-@property (nonatomic, copy, nullable) NSString *dsTransactionId;
-
-/**
- 3DS acs response.
- */
-@property (nonatomic, copy, nullable) NSString *acsResponse;
-
-/**
- Return url.
- */
-@property (nonatomic, copy, nullable) NSString *returnURL;
-
-/**
- Device object.
- */
-@property (nonatomic, strong, nullable) AWXDevice *device;
-
-@end
-
-/**
  `AWXRetrievePaymentIntentRequest` includes all of the parameters needed to get payment intent.
  */
 @interface AWXRetrievePaymentIntentRequest : AWXRequest
