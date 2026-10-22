@@ -25,7 +25,7 @@ public final class PaymentSheet {
     private static let launchType = "hpp"
 
     /// Payment result handler. `paymentMethod` is the method name, or `nil` when the sheet finishes without one.
-    public typealias PaymentResultHandler = (_ paymentMethod: String?, _ result: AirwallexPaymentResult) -> Void
+    public typealias PaymentResultHandler = (_ paymentMethod: String?, _ result: PaymentResult) -> Void
 
     public let context: PaymentContext
     public let configuration: Configuration

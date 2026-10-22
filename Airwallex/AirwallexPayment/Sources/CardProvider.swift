@@ -34,7 +34,7 @@ final class CardProvider: PaymentProvider {
 
     func confirmIntentWithCard(_ card: AWXCard,
                                billing: AWXPlaceDetails? = nil,
-                               saveCard: Bool) async -> AirwallexPaymentResult {
+                               saveCard: Bool) async -> PaymentResult {
         do {
             try CardProvider.validate(card: card, session: session)
             SDKLogger.info("Start payment confirm. Type: Card")
@@ -63,7 +63,7 @@ final class CardProvider: PaymentProvider {
 
     /// Confirms a payment intent using an existing payment consent
     /// - Parameter consent: The payment consent to use for confirmation
-    func confirmIntentWithConsent(_ consent: AWXPaymentConsent) async -> AirwallexPaymentResult {
+    func confirmIntentWithConsent(_ consent: AWXPaymentConsent) async -> PaymentResult {
         do {
             try CardProvider.validate(consent: consent, session: session)
             let methodId = consent.paymentMethod?.id
@@ -106,7 +106,7 @@ final class CardProvider: PaymentProvider {
         }
     }
 
-    func confirmIntentWithConsent(_ consentId: String, requiresCVC: Bool = false) async -> AirwallexPaymentResult {
+    func confirmIntentWithConsent(_ consentId: String, requiresCVC: Bool = false) async -> PaymentResult {
         do {
             try CardProvider.validate(consentId: consentId, session: session)
             var cvc: String?
@@ -123,11 +123,11 @@ final class CardProvider: PaymentProvider {
         }
     }
 
-    private func sendConfirm(_ request: AWXConfirmPaymentIntentRequest) async -> AirwallexPaymentResult {
+    private func sendConfirm(_ request: AWXConfirmPaymentIntentRequest) async -> PaymentResult {
         do {
             let response = try await apiClient.confirmPaymentIntent(request)
             let actionResult = await handlePaymentResponse(response, error: nil)
-            return AirwallexPaymentResult(actionResult)
+            return actionResult
         } catch {
             return .failure(error)
         }

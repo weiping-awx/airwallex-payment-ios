@@ -163,7 +163,7 @@ private extension APIIntegrationDemoViewController {
         }
     }
 
-    func present(_ result: AirwallexPaymentResult?) {
+    func present(_ result: PaymentResult?) {
         switch result {
         case .success:
             showAlert(message: "Your payment has been charged", title: "Payment successful")

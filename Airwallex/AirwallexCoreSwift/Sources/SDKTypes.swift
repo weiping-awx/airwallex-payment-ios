@@ -7,6 +7,29 @@
 
 import Foundation
 
+/// Terminal result of a payment.
+public enum PaymentResult {
+    case success(consentId: String?)
+    case inProgress
+    case cancel
+    case failure(Error)
+
+    public var error: Error? {
+        if case let .failure(error) = self {
+            return error
+        }
+        return nil
+    }
+
+    /// Consent id from a successful payment. Empty strings are treated as no consent.
+    public var consentId: String? {
+        if case let .success(consentId) = self {
+            return consentId.flatMap { $0.isEmpty ? nil : $0 }
+        }
+        return nil
+    }
+}
+
 /// Airwallex environment used to resolve the API host.
 public enum AirwallexSDKMode: String {
     case demo

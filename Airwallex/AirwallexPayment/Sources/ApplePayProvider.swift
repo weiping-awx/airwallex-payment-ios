@@ -68,7 +68,7 @@ final class ApplePayProvider: NSObject, PaymentProvider {
     /// The current state of the payment process
     private(set) var paymentState: PaymentState = .notPresented
     
-    private var flowContinuation: CheckedContinuation<AirwallexPaymentResult, Never>?
+    private var flowContinuation: CheckedContinuation<PaymentResult, Never>?
 
     /// Test-only hook invoked after `startPayment()` has stored its continuation and suspended.
     /// Tests use it to continue the flow without polling. Production leaves this nil.
@@ -111,7 +111,7 @@ final class ApplePayProvider: NSObject, PaymentProvider {
     }
     
     /// Launch Apple Pay sheet to confirm the payment intent
-    func startPayment() async -> AirwallexPaymentResult {
+    func startPayment() async -> PaymentResult {
         guard flowContinuation == nil else {
             return .failure("startPayment should only be called once; create a new instance of ApplePayProvider for every transaction.".asError())
         }
@@ -234,14 +234,14 @@ final class ApplePayProvider: NSObject, PaymentProvider {
         switch paymentState {
         case .complete(let response, let error):
             let result = await handlePaymentResponse(response, error: error)
-            resumeFlow(AirwallexPaymentResult(result))
+            resumeFlow(result)
         default:
             assert(false, "should never happen")
             resumeFlow(.failure("Missing confirm intent response.".asError()))
         }
     }
 
-    private func resumeFlow(_ result: AirwallexPaymentResult) {
+    private func resumeFlow(_ result: PaymentResult) {
         guard let continuation = flowContinuation else { return }
         flowContinuation = nil
         continuation.resume(returning: result)

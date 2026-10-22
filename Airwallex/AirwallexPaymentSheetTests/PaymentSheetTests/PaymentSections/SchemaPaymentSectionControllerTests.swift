@@ -182,7 +182,7 @@ class SchemaPaymentSectionControllerTests: BasePaymentSectionControllerTests {
 
     func testCheckout_ForwardsResultToDelegate() async {
         let mockProviders = mockSectionProvider.configureMockCheckoutProviders()
-        mockProviders.redirectPaymentResult = .success(paymentConsentId: "cst_sheet")
+        mockProviders.redirectPaymentResult = .success(consentId: "cst_sheet")
         let resultDelegate = MockPaymentResultDelegate()
         mockSectionProvider.paymentUIContext.onPaymentResult = { _, result in resultDelegate.record(result) }
         mockManager.performUpdates()
@@ -198,9 +198,9 @@ class SchemaPaymentSectionControllerTests: BasePaymentSectionControllerTests {
         }
 
         checkoutCell.viewModel?.checkoutAction()
-        await waitUntilTrue { resultDelegate.status == .success }
+        await waitUntilTrue { resultDelegate.result?.isSuccess == true }
 
-        XCTAssertEqual(resultDelegate.status, .success)
+        XCTAssertTrue(resultDelegate.result?.isSuccess == true)
         XCTAssertEqual(resultDelegate.consentId, "cst_sheet")
         XCTAssertNil(resultDelegate.error)
         XCTAssertTrue(mockProviders.confirmRedirectPaymentCalled)

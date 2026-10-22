@@ -339,7 +339,7 @@ let configuration = PaymentSheet.Configuration()
 configuration.layout = .tab // or .accordion
 
 let sheet = PaymentSheet(context: context, configuration: configuration) { paymentMethod, result in
-    // AirwallexPaymentResult
+    // PaymentResult
 }
 try sheet.launch(style: .push) // or omit style for .present
 ```
@@ -411,12 +411,12 @@ Regional and script variants such as `"ja-JP"` and `"zh-Hant"` are negotiated ag
 
 #### Handle Payment Result
 
-The result handler passed to `PaymentSheet` receives the payment method name, when one is known, and one `AirwallexPaymentResult`:
+The result handler passed to `PaymentSheet` receives the payment method name, when one is known, and one `PaymentResult`:
 
 ```swift
 let sheet = PaymentSheet(context: context, configuration: configuration) { paymentMethod, result in
     switch result {
-    case .success(let paymentConsentId):
+    case .success(let consentId):
         break
     case .inProgress, .cancel, .failure:
         break
@@ -511,10 +511,10 @@ extension YourViewController: PaymentElementDelegate {
     func paymentElement(
         _ element: PaymentElement,
         didCompleteWith paymentMethod: String?,
-        result: AirwallexPaymentResult
+        result: PaymentResult
     ) {
         switch result {
-        case .success(let paymentConsentId):
+        case .success(let consentId):
             break
         case .inProgress, .cancel, .failure:
             break
@@ -562,7 +562,7 @@ let result = await context.startCardPayment(
     with: "The AWXCard object collected by your custom UI",
     billing: "The AWXPlaceDetails object collected by your custom UI"
 )
-// result.paymentConsentId is set when a consent was created
+// result.consentId is set when a consent was created
 ```
 
 #### Pay with Saved Card (Consent)
@@ -595,12 +595,12 @@ let result = await context.startRedirectPayment(
     additionalInfo: "all required information"
 )
 // .inProgress means the shopper was sent to complete the payment.
-// result.paymentConsentId is set when a consent was created.
+// result.consentId is set when a consent was created.
 ```
 
 #### Handle Payment Result
 
-Card, Apple Pay, and redirect payments return `AirwallexPaymentResult`. Read `result.paymentConsentId` on `.success` when a consent was created. `.inProgress` means a redirect or wallet handoff has started.
+Card, Apple Pay, and redirect payments return `PaymentResult`. Read `result.consentId` on `.success` when a consent was created. `.inProgress` means a redirect or wallet handoff has started.
 ```swift
 switch result {
 case .success:

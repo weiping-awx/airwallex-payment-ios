@@ -48,8 +48,8 @@ class WeChatPayActionProviderTests: XCTestCase {
         )
 
         XCTAssertEqual(fetched.map(\.absoluteString), ["https://pci-api.airwallex.com/mock/wechat"])
-        XCTAssertEqual(result.status, .success)
-        XCTAssertNil(result.paymentConsentId)
+        XCTAssertTrue(result.isSuccess)
+        XCTAssertNil(result.consentId)
         XCTAssertNil(result.error)
     }
 
@@ -62,7 +62,7 @@ class WeChatPayActionProviderTests: XCTestCase {
             nextAction(prepayId: "https://pci-api.airwallex.com/mock/wechat")
         )
 
-        XCTAssertEqual(result.status, .failure)
+        XCTAssertTrue(result.isFailure)
         XCTAssertEqual((result.error as? URLError)?.code, .notConnectedToInternet)
     }
 
@@ -75,7 +75,7 @@ class WeChatPayActionProviderTests: XCTestCase {
 
         let result = await provider.handleNextAction(nextAction())
 
-        XCTAssertEqual(result.status, .inProgress)
+        XCTAssertTrue(result.isInProgress)
         XCTAssertNil(result.error)
         XCTAssertEqual(sent.count, 1)
         XCTAssertEqual(sent.first?.partnerId, "190000")
@@ -91,7 +91,7 @@ class WeChatPayActionProviderTests: XCTestCase {
 
         let result = await provider.handleNextAction(nextAction())
 
-        XCTAssertEqual(result.status, .failure)
+        XCTAssertTrue(result.isFailure)
         XCTAssertEqual((result.error as NSError?)?.domain, AWXSDKErrorDomain)
         XCTAssertEqual((result.error as NSError?)?.localizedDescription, "Failed to request WeChat service.")
     }
@@ -104,7 +104,7 @@ class WeChatPayActionProviderTests: XCTestCase {
 
         let result = await provider.handleNextAction(nextAction)
 
-        XCTAssertEqual(result.status, .failure)
+        XCTAssertTrue(result.isFailure)
         XCTAssertNotNil(result.error)
     }
 
@@ -115,8 +115,25 @@ class WeChatPayActionProviderTests: XCTestCase {
 
         let result = await provider.handleNextAction(nextAction)
 
-        XCTAssertEqual(result.status, .failure)
+        XCTAssertTrue(result.isFailure)
         XCTAssertNotNil(result.error)
+    }
+}
+
+private extension PaymentResult {
+    var isSuccess: Bool {
+        if case .success = self { return true }
+        return false
+    }
+
+    var isInProgress: Bool {
+        if case .inProgress = self { return true }
+        return false
+    }
+
+    var isFailure: Bool {
+        if case .failure = self { return true }
+        return false
     }
 }
 

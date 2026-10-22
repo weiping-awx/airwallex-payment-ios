@@ -96,7 +96,6 @@
 		A1FA77400500000000000002 /* AddressRule.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1FA77400300000000000001 /* AddressRule.swift */; };
 		A1FA77400600000000000002 /* AddressFieldSpec+Label.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1FA77400600000000000001 /* AddressFieldSpec+Label.swift */; };
 		A1FA77400800000000000001 /* AWXPaymentLanguage.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1FA77400700000000000001 /* AWXPaymentLanguage.swift */; };
-		A1FA77401000000000000004 /* AirwallexPaymentResult.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1FA77401000000000000003 /* AirwallexPaymentResult.swift */; };
 		A1FA77403000000000000001 /* AirwallexCoreSwift.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D8C5000530594680001D8141 /* AirwallexCoreSwift.framework */; };
 		A1SDKT010000000000000001 /* SDKTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1SDKT020000000000000001 /* SDKTypes.swift */; };
 		D81983492D6F120B008008A3 /* AirwallexPayment.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D81983412D6F120B008008A3 /* AirwallexPayment.framework */; };
@@ -299,7 +298,6 @@
 		D8D36F482E5C5CB0005618D4 /* CountryCodes.json in Resources */ = {isa = PBXBuildFile; fileRef = D8D36E8E2E5C5CB0005618D4 /* CountryCodes.json */; };
 		D8D36F492E5C5CB0005618D4 /* CurrencyCodes.json in Resources */ = {isa = PBXBuildFile; fileRef = D8D36E8F2E5C5CB0005618D4 /* CurrencyCodes.json */; };
 		D8D36F4A2E5C5CB0005618D4 /* AirwallexPaymentSheet.h in Sources */ = {isa = PBXBuildFile; fileRef = D8D36EF22E5C5CB0005618D4 /* AirwallexPaymentSheet.h */; };
-		D8D370542E5D8D73005618D4 /* AirwallexPaymentStatus+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8D370532E5D8D73005618D4 /* AirwallexPaymentStatus+Extension.swift */; };
 		D8D370A22E5EDD8F005618D4 /* MockURLProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8EC87D72D9E335D00D082EC /* MockURLProtocol.swift */; };
 		D8D3726D2E617332005618D4 /* ProviderFactory.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8D3726C2E617332005618D4 /* ProviderFactory.swift */; };
 		D8E1100130594680001D8141 /* AirwallexCoreSwift.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D8C5000530594680001D8141 /* AirwallexCoreSwift.framework */; };
@@ -537,7 +535,6 @@
 		A1FA77400300000000000005 /* RegexInputValidator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RegexInputValidator.swift; sourceTree = "<group>"; };
 		A1FA77400600000000000001 /* AddressFieldSpec+Label.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AddressFieldSpec+Label.swift"; sourceTree = "<group>"; };
 		A1FA77400700000000000001 /* AWXPaymentLanguage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AWXPaymentLanguage.swift; sourceTree = "<group>"; };
-		A1FA77401000000000000003 /* AirwallexPaymentResult.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AirwallexPaymentResult.swift; sourceTree = "<group>"; };
 		A1SDKT020000000000000001 /* SDKTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SDKTypes.swift; sourceTree = "<group>"; };
 		D81983412D6F120B008008A3 /* AirwallexPayment.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = AirwallexPayment.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		D81983482D6F120B008008A3 /* AirwallexPaymentTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AirwallexPaymentTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -704,7 +701,6 @@
 		D8D36EF22E5C5CB0005618D4 /* AirwallexPaymentSheet.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = AirwallexPaymentSheet.h; sourceTree = "<group>"; };
 		D8D36EF32E5C5CB0005618D4 /* PaymentSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaymentSheet.swift; sourceTree = "<group>"; };
 		D8D36EF52E5C5CB0005618D4 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		D8D370532E5D8D73005618D4 /* AirwallexPaymentStatus+Extension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AirwallexPaymentStatus+Extension.swift"; sourceTree = "<group>"; };
 		D8D3726C2E617332005618D4 /* ProviderFactory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProviderFactory.swift; sourceTree = "<group>"; };
 		D8EC87D12D9E335D00D082EC /* Bundle+Extensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Bundle+Extensions.swift"; sourceTree = "<group>"; };
 		D8EC87D32D9E335D00D082EC /* MockPaymentResultDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockPaymentResultDelegate.swift; sourceTree = "<group>"; };
@@ -1272,7 +1268,6 @@
 				D8D36E602E5C5CAC005618D4 /* AWXPlaceDetails+Extensions.swift */,
 				D8D36E612E5C5CAC005618D4 /* AWXSession+Extensions.swift */,
 				D8D36EA12E5C5CAC005618D4 /* AWXSession+ApplePay.swift */,
-				D8D370532E5D8D73005618D4 /* AirwallexPaymentStatus+Extension.swift */,
 				D8D36E622E5C5CAC005618D4 /* Bundle+Extensions.swift */,
 				D8D36E632E5C5CAC005618D4 /* String+Extensions.swift */,
 			);
@@ -1315,7 +1310,6 @@
 				D8F974D12F80000300000001 /* RedirectActionProvider.swift */,
 				D8F974A12F80000100000001 /* ThreeDSActionProvider.swift */,
 				D8D36E5E2E5C5CAC005618D4 /* PaymentProvider.swift */,
-				A1FA77401000000000000003 /* AirwallexPaymentResult.swift */,
 				D8AF975530594665001D8141 /* ActionProviderFactory.swift */,
 				D8D36E6E2E5C5CAC005618D4 /* Events.swift */,
 				D8D36E6F2E5C5CAC005618D4 /* PaymentContext+Checkout.swift */,
@@ -2298,14 +2292,12 @@
 				D8AF975630594665001D8141 /* ActionProviderFactory.swift in Sources */,
 				D8D3726D2E617332005618D4 /* ProviderFactory.swift in Sources */,
 				D8D36E7C2E5C5CAC005618D4 /* AWXPaymentConsent+Extensions.swift in Sources */,
-				D8D370542E5D8D73005618D4 /* AirwallexPaymentStatus+Extension.swift in Sources */,
 				D8D36E7D2E5C5CAC005618D4 /* AWXPlaceDetails+Extensions.swift in Sources */,
 				D8D36E7E2E5C5CAC005618D4 /* AWXSession+Extensions.swift in Sources */,
 				D8D36EA22E5C5CAC005618D4 /* AWXSession+ApplePay.swift in Sources */,
 				D8D36E7F2E5C5CAC005618D4 /* Bundle+Extensions.swift in Sources */,
 				D8D36E802E5C5CAC005618D4 /* String+Extensions.swift in Sources */,
 				A1FA77400800000000000001 /* AWXPaymentLanguage.swift in Sources */,
-				A1FA77401000000000000004 /* AirwallexPaymentResult.swift in Sources */,
 				D8D36E832E5C5CAC005618D4 /* LoadingSpinnerView.swift in Sources */,
 				D8D36E842E5C5CAC005618D4 /* UIViewController+Extensions.swift in Sources */,
 				D8D36E852E5C5CAC005618D4 /* ApplePayProvider.swift in Sources */,

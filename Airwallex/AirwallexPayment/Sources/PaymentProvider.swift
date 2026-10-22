@@ -54,7 +54,7 @@ extension PaymentProvider {
 
     /// Resolves a confirm or verify response into a terminal result, including any next action.
     @MainActor
-    func handlePaymentResponse(_ response: (any PaymentResultResponse)?, error: Error?) async -> ActionResult {
+    func handlePaymentResponse(_ response: (any PaymentResultResponse)?, error: Error?) async -> PaymentResult {
         if let error {
             return .failure(error)
         }
@@ -62,11 +62,11 @@ extension PaymentProvider {
             let handler = ActionProviderFactory.make(for: nextAction, context: context)
             let result = await handler.handleNextAction(nextAction)
             if case .success(let consentId) = result {
-                return .success(paymentConsentId: consentId ?? response?.consentId)
+                return .success(consentId: consentId ?? response?.consentId)
             }
             return result
         }
-        return .success(paymentConsentId: response?.consentId)
+        return .success(consentId: response?.consentId)
     }
 
     func createPaymentMethodOptions(_ paymentMethod: AWXPaymentMethod) -> AWXPaymentMethodOptions? {

@@ -14,48 +14,14 @@ import AirwallexCore
 @MainActor
 package protocol ActionProvider: AnyObject {
     init(context: PaymentContext)
-    func handleNextAction(_ nextAction: AWXConfirmPaymentNextAction) async -> ActionResult
-}
-
-package enum ActionResult {
-    case success(paymentConsentId: String?)
-    case inProgress
-    case cancel
-    case failure(Error)
-
-    package var status: AirwallexPaymentStatus {
-        switch self {
-        case .success:
-            return .success
-        case .inProgress:
-            return .inProgress
-        case .cancel:
-            return .cancel
-        case .failure:
-            return .failure
-        }
-    }
-
-    package var error: Error? {
-        if case let .failure(error) = self {
-            return error
-        }
-        return nil
-    }
-
-    package var paymentConsentId: String? {
-        if case let .success(paymentConsentId) = self {
-            return paymentConsentId.nilIfEmpty
-        }
-        return nil
-    }
+    func handleNextAction(_ nextAction: AWXConfirmPaymentNextAction) async -> PaymentResult
 }
 
 /// Fallback when `next_action.type` has no matching handler (or WeChat SDK is not linked).
 package final class UnknownActionProvider: ActionProvider {
     package init(context _: PaymentContext) {}
 
-    package func handleNextAction(_: AWXConfirmPaymentNextAction) async -> ActionResult {
+    package func handleNextAction(_: AWXConfirmPaymentNextAction) async -> PaymentResult {
         .failure(
             NSError(
                 domain: AWXSDKErrorDomain,

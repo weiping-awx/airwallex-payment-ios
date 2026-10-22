@@ -124,7 +124,7 @@ class LPMProviderTests: XCTestCase {
 
         let result = await provider.confirmPaymentIntent(with: "paypal", additionalInfo: ["shopper_name": "John"])
 
-        XCTAssertEqual(result.status, .success)
+        XCTAssertTrue(result.isSuccess)
         XCTAssertNil(result.error)
         XCTAssertEqual(apiClient.confirmPaymentIntent.requests.last?.path(), "/api/v1/pa/payment_intents/test_intent_id/confirm")
     }
@@ -137,7 +137,7 @@ class LPMProviderTests: XCTestCase {
         method.type = "paypal"
         let result = await provider.confirmPaymentIntent(with: method)
 
-        XCTAssertEqual(result.status, .success)
+        XCTAssertTrue(result.isSuccess)
         XCTAssertEqual(apiClient.confirmPaymentIntent.requests.last?.path(), "/api/v1/pa/payment_intents/test_intent_id/confirm")
     }
 
@@ -146,7 +146,7 @@ class LPMProviderTests: XCTestCase {
 
         let result = await provider.confirmPaymentIntent(with: "paypal", additionalInfo: nil)
 
-        XCTAssertEqual(result.status, .failure)
+        XCTAssertTrue(result.isFailure)
         XCTAssertNotNil(result.error)
     }
 
@@ -164,7 +164,7 @@ class LPMProviderTests: XCTestCase {
 
         let result = await provider.confirmPaymentIntent(with: "paypal", additionalInfo: nil)
 
-        XCTAssertEqual(result.status, .success)
+        XCTAssertTrue(result.isSuccess)
         let request = apiClient.confirmPaymentIntent.requests.last
         XCTAssertEqual(request?.path(), "/api/v1/pa/payment_intents/test_intent_id/confirm")
         XCTAssertEqual(request?.consentOptions?["next_triggered_by"] as? String, "merchant")

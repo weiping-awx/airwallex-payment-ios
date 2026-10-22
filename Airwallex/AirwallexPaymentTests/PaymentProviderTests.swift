@@ -270,8 +270,8 @@ class PaymentProviderTests: XCTestCase {
 
         let result = await provider.handlePaymentResponse(response, error: nil)
 
-        XCTAssertEqual(result.status, .success)
-        XCTAssertEqual(result.paymentConsentId, "cst_from_confirm")
+        XCTAssertTrue(result.isSuccess)
+        XCTAssertEqual(result.consentId, "cst_from_confirm")
         XCTAssertNil(result.error)
     }
 
@@ -283,8 +283,8 @@ class PaymentProviderTests: XCTestCase {
 
         let result = await provider.handlePaymentResponse(response, error: nil)
 
-        XCTAssertEqual(result.status, .success)
-        XCTAssertNil(result.paymentConsentId)
+        XCTAssertTrue(result.isSuccess)
+        XCTAssertNil(result.consentId)
         XCTAssertNil(result.error)
     }
 
@@ -298,9 +298,9 @@ class PaymentProviderTests: XCTestCase {
 
         let result = await provider.handlePaymentResponse(response, error: nil)
 
-        XCTAssertEqual(result.status, .failure)
+        XCTAssertTrue(result.isFailure)
         XCTAssertEqual(result.error?.localizedDescription, "Unknown next action type.")
-        XCTAssertNil(result.paymentConsentId)
+        XCTAssertNil(result.consentId)
     }
 
     func testHandlePaymentResponseCallSDKWithoutWeChatFails() async throws {
@@ -313,9 +313,9 @@ class PaymentProviderTests: XCTestCase {
 
         let result = await provider.handlePaymentResponse(response, error: nil)
 
-        XCTAssertEqual(result.status, .failure)
+        XCTAssertTrue(result.isFailure)
         XCTAssertEqual(result.error?.localizedDescription, "Unknown next action type.")
-        XCTAssertNil(result.paymentConsentId)
+        XCTAssertNil(result.consentId)
     }
 
     func testHandlePaymentResponseRedirectWithoutURLFails() async throws {
@@ -327,9 +327,9 @@ class PaymentProviderTests: XCTestCase {
 
         let result = await provider.handlePaymentResponse(response, error: nil)
 
-        XCTAssertEqual(result.status, .failure)
+        XCTAssertTrue(result.isFailure)
         XCTAssertEqual(result.error?.localizedDescription, "Missing redirect URL.")
-        XCTAssertNil(result.paymentConsentId)
+        XCTAssertNil(result.consentId)
     }
 
     func testHandlePaymentResponseWithErrorDoesNotStartNextAction() async throws {
@@ -344,9 +344,9 @@ class PaymentProviderTests: XCTestCase {
 
         let result = await provider.handlePaymentResponse(response, error: error)
 
-        XCTAssertEqual(result.status, .failure)
+        XCTAssertTrue(result.isFailure)
         XCTAssertEqual(result.error?.localizedDescription, "network failed")
-        XCTAssertNil(result.paymentConsentId)
+        XCTAssertNil(result.consentId)
     }
 
     // MARK: - Helpers

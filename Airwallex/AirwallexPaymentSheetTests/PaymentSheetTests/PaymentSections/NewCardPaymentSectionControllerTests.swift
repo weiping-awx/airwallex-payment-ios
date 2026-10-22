@@ -355,7 +355,7 @@ class NewCardPaymentSectionControllerTests: BasePaymentSectionControllerTests {
 
     func testCheckout_ValidCard_ForwardsResultToDelegate() async {
         let mockProviders = mockSectionProvider.configureMockCheckoutProviders()
-        mockProviders.cardPaymentResult = .success(paymentConsentId: "cst_sheet")
+        mockProviders.cardPaymentResult = .success(consentId: "cst_sheet")
         let resultDelegate = MockPaymentResultDelegate()
         mockSectionProvider.paymentUIContext.onPaymentResult = { _, result in resultDelegate.record(result) }
         mockSectionProvider.paymentUIContext.requiredBillingContactFields = []
@@ -376,9 +376,9 @@ class NewCardPaymentSectionControllerTests: BasePaymentSectionControllerTests {
             return
         }
         checkoutButtonCell.viewModel?.checkoutAction()
-        await waitUntilTrue { resultDelegate.status == .success }
+        await waitUntilTrue { resultDelegate.result?.isSuccess == true }
 
-        XCTAssertEqual(resultDelegate.status, .success)
+        XCTAssertTrue(resultDelegate.result?.isSuccess == true)
         XCTAssertEqual(resultDelegate.consentId, "cst_sheet")
         XCTAssertNil(resultDelegate.error)
     }

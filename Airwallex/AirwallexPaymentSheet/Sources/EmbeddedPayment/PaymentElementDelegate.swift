@@ -44,7 +44,7 @@ public protocol PaymentElementDelegate: AnyObject {
     func paymentElement(
         _ element: PaymentElement,
         didCompleteWith paymentMethod: String?,
-        result: AirwallexPaymentResult
+        result: PaymentResult
     )
 
     /// Called when input validation fails, allowing the host app to scroll the first

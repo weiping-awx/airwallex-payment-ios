@@ -16,32 +16,25 @@ import Foundation
 class MockApplePayProvider: ApplePayProviderProtocol {
     var startPaymentCalled = false
     var shouldSucceed = true
-    var resultStatus: AirwallexPaymentStatus = .failure
+    var result: PaymentResult = .failure(
+        NSError(domain: "MockApplePayProvider", code: -1, userInfo: [NSLocalizedDescriptionKey: "Mock Apple Pay failure"])
+    )
 
     init(session _: Session,
          shouldSucceed: Bool = true,
-         resultStatus: AirwallexPaymentStatus = .failure) {
+         result: PaymentResult = .failure(
+            NSError(domain: "MockApplePayProvider", code: -1, userInfo: [NSLocalizedDescriptionKey: "Mock Apple Pay failure"])
+         )) {
         self.shouldSucceed = shouldSucceed
-        self.resultStatus = resultStatus
+        self.result = result
     }
 
     @MainActor
-    func startPayment() async -> AirwallexPaymentResult {
+    func startPayment() async -> PaymentResult {
         startPaymentCalled = true
         if shouldSucceed {
-            return .success(paymentConsentId: nil)
+            return .success(consentId: nil)
         }
-        switch resultStatus {
-        case .cancel:
-            return .cancel
-        case .inProgress:
-            return .inProgress
-        case .success:
-            return .success(paymentConsentId: nil)
-        case .failure:
-            return .failure(NSError(domain: "MockApplePayProvider", code: -1, userInfo: [NSLocalizedDescriptionKey: "Mock Apple Pay failure"]))
-        @unknown default:
-            return .failure(NSError(domain: "MockApplePayProvider", code: -1, userInfo: [NSLocalizedDescriptionKey: "Mock Apple Pay failure"]))
-        }
+        return result
     }
 }

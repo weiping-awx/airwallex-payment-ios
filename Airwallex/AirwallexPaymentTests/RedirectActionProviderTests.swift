@@ -77,7 +77,7 @@ class RedirectActionProviderTests: XCTestCase {
 
         XCTAssertTrue(hostViewController.spyPresented.dismissCalled)
         XCTAssertEqual(opened.map(\.absoluteString), ["http://abc.net"])
-        XCTAssertEqual(result.status, .inProgress)
+        XCTAssertTrue(result.isInProgress)
         XCTAssertNil(result.error)
     }
 
@@ -95,7 +95,7 @@ class RedirectActionProviderTests: XCTestCase {
         let result = await provider.handleNextAction(nextAction)
 
         XCTAssertEqual(opened.map(\.absoluteString), ["http://abc.net", "http://example.com"])
-        XCTAssertEqual(result.status, .inProgress)
+        XCTAssertTrue(result.isInProgress)
     }
 
     func testHandleFailsWhenPrimaryAndFallbackOpenFail() async {
@@ -107,7 +107,7 @@ class RedirectActionProviderTests: XCTestCase {
         ]) as! AWXConfirmPaymentNextAction
         let result = await provider.handleNextAction(nextAction)
 
-        XCTAssertEqual(result.status, .failure)
+        XCTAssertTrue(result.isFailure)
         XCTAssertEqual((result.error as NSError?)?.localizedDescription, "Redirect to app failed.")
         XCTAssertEqual((result.error as NSError?)?.userInfo[NSURLErrorKey] as? String, "http://example.com")
     }
@@ -120,7 +120,7 @@ class RedirectActionProviderTests: XCTestCase {
         ]) as! AWXConfirmPaymentNextAction
         let result = await provider.handleNextAction(nextAction)
 
-        XCTAssertEqual(result.status, .failure)
+        XCTAssertTrue(result.isFailure)
         XCTAssertEqual((result.error as NSError?)?.userInfo[NSURLErrorKey] as? String, "http://abc.net")
     }
 }

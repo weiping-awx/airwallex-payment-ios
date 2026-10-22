@@ -184,7 +184,7 @@ class PaymentViewController: UIViewController {
 
 extension PaymentViewController {
     /// `.cancel` from 3DS or Apple Pay leaves the sheet open. Every other result dismisses, then calls the merchant handler once.
-    func handleSectionResult(paymentMethod: String?, _ result: AirwallexPaymentResult) {
+    func handleSectionResult(paymentMethod: String?, _ result: PaymentResult) {
         if case .cancel = result {
             return
         }

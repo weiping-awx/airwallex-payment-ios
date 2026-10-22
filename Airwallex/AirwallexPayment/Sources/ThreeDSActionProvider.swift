@@ -18,14 +18,14 @@ import UIKit
 /// return URL, then retrieves the finalised PaymentIntent.
 final class ThreeDSActionProvider: ActionProvider {
     /// Test seam so unit tests can stub intent retrieval without hitting the network.
-    var retrieveIntentOverride: (() async -> ActionResult)?
+    var retrieveIntentOverride: (() async -> PaymentResult)?
     private let context: PaymentContext
 
     init(context: PaymentContext) {
         self.context = context
     }
 
-    func handleNextAction(_ nextAction: AWXConfirmPaymentNextAction) async -> ActionResult {
+    func handleNextAction(_ nextAction: AWXConfirmPaymentNextAction) async -> PaymentResult {
         guard let urlString = nextAction.url, !urlString.isEmpty, let url = URL(string: urlString)?.appendingThemeColorQuery() else {
             return .failure(
                 NSError(
@@ -59,7 +59,7 @@ final class ThreeDSActionProvider: ActionProvider {
     }
 
     /// Handles the return URL the hosted 3DS page redirects to once authentication finishes.
-    func handleReturnURL(_ returnURL: String?, error: Error?) async -> ActionResult {
+    func handleReturnURL(_ returnURL: String?, error: Error?) async -> PaymentResult {
         if let error {
             let nsError = error as NSError
             if nsError.domain == AWXSDKErrorDomain, nsError.code == AWXSDKErrorCode.userCancelled.rawValue {
@@ -97,12 +97,12 @@ final class ThreeDSActionProvider: ActionProvider {
         if context.session.transactionMode == AWXPaymentTransactionModeRecurring {
             return await retrieveIntent()
         } else {
-            return .success(paymentConsentId: nil)
+            return .success(consentId: nil)
         }
     }
 
     /// Fetches the finalised PaymentIntent so the provider can report the terminal status.
-    func retrieveIntent() async -> ActionResult {
+    func retrieveIntent() async -> PaymentResult {
         if let retrieveIntentOverride {
             return await retrieveIntentOverride()
         }
@@ -110,7 +110,7 @@ final class ThreeDSActionProvider: ActionProvider {
         request.intentId = context.session.paymentIntentId ?? ""
         do {
             let response = try await context.apiClient.retrievePaymentIntent(request)
-            return .success(paymentConsentId: response.consentId)
+            return .success(consentId: response.consentId)
         } catch {
             return .failure(error)
         }

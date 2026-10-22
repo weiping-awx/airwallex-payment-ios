@@ -206,9 +206,9 @@ class CardPaymentConsentSectionControllerTests: BasePaymentSectionControllerTest
             return
         }
         checkoutCell.viewModel?.checkoutAction()
-        await waitUntilTrue { resultDelegate.status == .failure }
+        await waitUntilTrue { resultDelegate.result?.isFailure == true }
 
-        XCTAssertEqual(resultDelegate.status, .failure)
+        XCTAssertTrue(resultDelegate.result?.isFailure == true)
         XCTAssertEqual(resultDelegate.error?.localizedDescription, "consent failed")
     }
 

@@ -338,7 +338,7 @@ let configuration = PaymentSheet.Configuration()
 configuration.layout = .tab // or .accordion
 
 let sheet = PaymentSheet(context: context, configuration: configuration) { paymentMethod, result in
-    // AirwallexPaymentResult
+    // PaymentResult
 }
 try sheet.launch(style: .push) // 省略 style 时默认为 .present
 ```
@@ -409,12 +409,12 @@ SDK 会根据自身支持的语言解析 `"ja-JP"` 和 `"zh-Hant"` 等地区或�
 
 #### 处理支付结果
 
-传给 `PaymentSheet` 的结果闭包会收到支付方式名称（如果已知）和一个 `AirwallexPaymentResult`：
+传给 `PaymentSheet` 的结果闭包会收到支付方式名称（如果已知）和一个 `PaymentResult`：
 
 ```swift
 let sheet = PaymentSheet(context: context, configuration: configuration) { paymentMethod, result in
     switch result {
-    case .success(let paymentConsentId):
+    case .success(let consentId):
         break
     case .inProgress, .cancel, .failure:
         break
@@ -509,10 +509,10 @@ extension YourViewController: PaymentElementDelegate {
     func paymentElement(
         _ element: PaymentElement,
         didCompleteWith paymentMethod: String?,
-        result: AirwallexPaymentResult
+        result: PaymentResult
     ) {
         switch result {
-        case .success(let paymentConsentId):
+        case .success(let consentId):
             break
         case .inProgress, .cancel, .failure:
             break
@@ -561,7 +561,7 @@ let result = await context.startCardPayment(
     with: "The AWXCard object collected by your custom UI",
     billing: "The AWXPlaceDetails object collected by your custom UI"
 )
-// result.paymentConsentId is set when a consent was created
+// result.consentId is set when a consent was created
 ```
 
 #### 使用保存的卡支付
@@ -594,12 +594,12 @@ let result = await context.startRedirectPayment(
     additionalInfo: "all required information"
 )
 // .inProgress 表示已跳转，由用户继续完成支付。
-// 创建了 consent 时，result.paymentConsentId 会有值。
+// 创建了 consent 时，result.consentId 会有值。
 ```
 
 #### 处理支付结果
 
-卡支付、Apple Pay 和跳转支付都直接返回 `AirwallexPaymentResult`。如果创建了 consent，从 `.success` 的 `paymentConsentId` 读取。`.inProgress` 表示已发起跳转或钱包交接。
+卡支付、Apple Pay 和跳转支付都直接返回 `PaymentResult`。如果创建了 consent，从 `.success` 的 `consentId` 读取。`.inProgress` 表示已发起跳转或钱包交接。
 ```swift
 switch result {
 case .success:

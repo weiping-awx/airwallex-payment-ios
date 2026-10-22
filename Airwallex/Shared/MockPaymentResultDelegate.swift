@@ -7,6 +7,9 @@
 //
 
 import AirwallexCore
+#if canImport(AirwallexCoreSwift)
+import AirwallexCoreSwift
+#endif
 #if canImport(AirwallexPayment)
 import AirwallexPayment
 #endif
@@ -17,7 +20,7 @@ import UIKit
 import XCTest
 
 class MockPaymentResultDelegate: UIViewController {
-    var status: AirwallexPaymentStatus?
+    var result: PaymentResult?
     weak var viewController: UIViewController?
     var error: Error?
     var consentId: String?
@@ -26,10 +29,10 @@ class MockPaymentResultDelegate: UIViewController {
     var didCompleteExpectation: XCTestExpectation?
 
     #if canImport(AirwallexPayment)
-    func record(_ result: AirwallexPaymentResult) {
-        status = result.status
+    func record(_ result: PaymentResult) {
+        self.result = result
         error = result.error
-        consentId = result.paymentConsentId
+        consentId = result.consentId
         didCompleteExpectation?.fulfill()
     }
     #endif
@@ -38,7 +41,7 @@ class MockPaymentResultDelegate: UIViewController {
     func paymentElement(
         _ element: PaymentElement,
         didCompleteWith paymentMethod: String?,
-        result: AirwallexPaymentResult
+        result: PaymentResult
     ) {
         self.paymentMethod = paymentMethod
         record(result)
@@ -73,6 +76,30 @@ class MockPaymentResultDelegate: UIViewController {
         completion?()
     }
 }
+
+#if canImport(AirwallexCoreSwift)
+extension PaymentResult {
+    var isSuccess: Bool {
+        if case .success = self { return true }
+        return false
+    }
+
+    var isInProgress: Bool {
+        if case .inProgress = self { return true }
+        return false
+    }
+
+    var isCancel: Bool {
+        if case .cancel = self { return true }
+        return false
+    }
+
+    var isFailure: Bool {
+        if case .failure = self { return true }
+        return false
+    }
+}
+#endif
 
 #if canImport(AirwallexPaymentSheet)
 extension MockPaymentResultDelegate: PaymentElementDelegate {}

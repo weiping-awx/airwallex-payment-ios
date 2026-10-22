@@ -276,14 +276,14 @@ extension IntegrationDemoListViewController: AWXShippingViewControllerDelegate {
 }
 
 extension IntegrationDemoListViewController {
-    func handlePaymentResult(_ paymentMethod: String?, _ result: AirwallexPaymentResult) {
+    func handlePaymentResult(_ paymentMethod: String?, _ result: PaymentResult) {
         switch result {
-        case .success(let paymentConsentId):
+        case .success(let consentId):
             if let paymentMethod {
                 print("payment method: \(paymentMethod)")
             }
-            if let paymentConsentId {
-                print("payment consent id: \(paymentConsentId)")
+            if let consentId {
+                print("payment consent id: \(consentId)")
             }
             showAlert(message: "Your payment has been charged", title: "Payment successful")
         case .inProgress:

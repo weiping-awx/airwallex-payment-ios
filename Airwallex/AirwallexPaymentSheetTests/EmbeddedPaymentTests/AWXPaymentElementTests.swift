@@ -399,8 +399,8 @@ final class PaymentElementTests: XCTestCase {
         )
 
         XCTAssertNotNil(element.paymentUIContext.onPaymentResult)
-        element.paymentUIContext.onPaymentResult?(nil, .success(paymentConsentId: nil))
-        XCTAssertEqual(mockViewController.status, .success)
+        element.paymentUIContext.onPaymentResult?(nil, .success(consentId: nil))
+        XCTAssertTrue(mockViewController.result?.isSuccess == true)
     }
 
     func testInit_PaymentUIContext_PaymentElementIsSet() {
@@ -1166,9 +1166,9 @@ final class PaymentElementTests: XCTestCase {
             delegate: mockViewController
         )
 
-        element.paymentUIContext.onPaymentResult?("card", .success(paymentConsentId: nil))
+        element.paymentUIContext.onPaymentResult?("card", .success(consentId: nil))
 
-        XCTAssertEqual(mockViewController.status, .success)
+        XCTAssertTrue(mockViewController.result?.isSuccess == true)
         XCTAssertEqual(mockViewController.paymentMethod, "card")
         XCTAssertNil(mockViewController.error)
     }
@@ -1187,7 +1187,7 @@ final class PaymentElementTests: XCTestCase {
         let testError = NSError(domain: "TestError", code: 100, userInfo: nil)
         element.paymentUIContext.onPaymentResult?("card", .failure(testError))
 
-        XCTAssertEqual(mockViewController.status, .failure)
+        XCTAssertTrue(mockViewController.result?.isFailure == true)
         XCTAssertEqual(mockViewController.paymentMethod, "card")
         XCTAssertNotNil(mockViewController.error)
         XCTAssertEqual((mockViewController.error as? NSError)?.code, 100)
@@ -1206,7 +1206,7 @@ final class PaymentElementTests: XCTestCase {
 
         element.paymentUIContext.onPaymentResult?(nil, .cancel)
 
-        XCTAssertEqual(mockViewController.status, .cancel)
+        XCTAssertTrue(mockViewController.result?.isCancel == true)
         XCTAssertNil(mockViewController.paymentMethod)
     }
 
@@ -1221,11 +1221,11 @@ final class PaymentElementTests: XCTestCase {
             delegate: mockViewController
         )
 
-        element.paymentUIContext.onPaymentResult?("card", .success(paymentConsentId: "test_consent_123"))
+        element.paymentUIContext.onPaymentResult?("card", .success(consentId: "test_consent_123"))
 
         XCTAssertEqual(mockViewController.consentId, "test_consent_123")
         XCTAssertEqual(mockViewController.paymentMethod, "card")
-        XCTAssertEqual(mockViewController.status, .success)
+        XCTAssertTrue(mockViewController.result?.isSuccess == true)
     }
 
     func testPaymentViewController_didCompleteWithConsentId_passesNilWhenNoCurrentPaymentMethod() {
@@ -1239,11 +1239,11 @@ final class PaymentElementTests: XCTestCase {
             delegate: mockViewController
         )
 
-        element.paymentUIContext.onPaymentResult?(nil, .success(paymentConsentId: "consent_456"))
+        element.paymentUIContext.onPaymentResult?(nil, .success(consentId: "consent_456"))
 
         XCTAssertEqual(mockViewController.consentId, "consent_456")
         XCTAssertNil(mockViewController.paymentMethod)
-        XCTAssertEqual(mockViewController.status, .success)
+        XCTAssertTrue(mockViewController.result?.isSuccess == true)
     }
 
     // MARK: - notifyProcessingStateChanged Tests
@@ -1338,7 +1338,7 @@ final class PaymentElementTests: XCTestCase {
             delegate: mockDelegateWithProcessing
         )
 
-        element.paymentUIContext.onPaymentResult?("card", .success(paymentConsentId: nil))
+        element.paymentUIContext.onPaymentResult?("card", .success(consentId: nil))
 
         // Verify delegate was notified with isProcessing = false
         XCTAssertTrue(mockDelegateWithProcessing.processingStateChangedCalled)

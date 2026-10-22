@@ -16,7 +16,7 @@ import Foundation
 class MockCardProvider: CardProviderProtocol {
     var startPaymentCalled = false
     var startConsentPaymentCalled = false
-    var result: AirwallexPaymentResult
+    var result: PaymentResult
 
     var lastCardUsed: AWXCard?
     var lastBillingUsed: AWXPlaceDetails?
@@ -26,13 +26,13 @@ class MockCardProvider: CardProviderProtocol {
     var lastRequiresCVC = false
 
     init(session _: Session,
-         result: AirwallexPaymentResult = .success(paymentConsentId: nil)) {
+         result: PaymentResult = .success(consentId: nil)) {
         self.result = result
     }
 
     convenience init(session: Session, shouldSucceed: Bool) {
         if shouldSucceed {
-            self.init(session: session, result: .success(paymentConsentId: nil))
+            self.init(session: session, result: .success(consentId: nil))
         } else {
             let error = NSError(
                 domain: "MockCardProvider",
@@ -43,7 +43,7 @@ class MockCardProvider: CardProviderProtocol {
         }
     }
 
-    func confirmIntentWithCard(_ card: AWXCard, billing: AWXPlaceDetails?, saveCard: Bool) async -> AirwallexPaymentResult {
+    func confirmIntentWithCard(_ card: AWXCard, billing: AWXPlaceDetails?, saveCard: Bool) async -> PaymentResult {
         startPaymentCalled = true
         lastCardUsed = card
         lastBillingUsed = billing
@@ -51,13 +51,13 @@ class MockCardProvider: CardProviderProtocol {
         return result
     }
 
-    func confirmIntentWithConsent(_ consent: AWXPaymentConsent) async -> AirwallexPaymentResult {
+    func confirmIntentWithConsent(_ consent: AWXPaymentConsent) async -> PaymentResult {
         startConsentPaymentCalled = true
         lastConsentUsed = consent
         return result
     }
 
-    func confirmIntentWithConsent(_ consentId: String, requiresCVC: Bool) async -> AirwallexPaymentResult {
+    func confirmIntentWithConsent(_ consentId: String, requiresCVC: Bool) async -> PaymentResult {
         startConsentPaymentCalled = true
         lastConsentIdUsed = consentId
         lastRequiresCVC = requiresCVC

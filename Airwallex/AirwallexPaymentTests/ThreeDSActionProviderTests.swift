@@ -82,7 +82,7 @@ class ThreeDSActionProviderTests: XCTestCase {
 
         let result = await provider.handleNextAction(nextAction)
 
-        XCTAssertEqual(result.status, .failure)
+        XCTAssertTrue(result.isFailure)
         XCTAssertEqual((result.error as NSError?)?.domain, AWXSDKErrorDomain)
         XCTAssertEqual((result.error as NSError?)?.localizedDescription, "Missing 3DS redirect URL.")
     }
@@ -110,7 +110,7 @@ class ThreeDSActionProviderTests: XCTestCase {
 
         let result = await provider.handleReturnURL(nil, error: cancelError)
 
-        XCTAssertEqual(result.status, .cancel)
+        XCTAssertTrue(result.isCancel)
         XCTAssertNil(result.error)
     }
 
@@ -123,7 +123,7 @@ class ThreeDSActionProviderTests: XCTestCase {
 
         let result = await provider.handleReturnURL(nil, error: otherError)
 
-        XCTAssertEqual(result.status, .failure)
+        XCTAssertTrue(result.isFailure)
         XCTAssertEqual((result.error as NSError?)?.localizedDescription, "Unknown issue.")
     }
 
@@ -133,7 +133,7 @@ class ThreeDSActionProviderTests: XCTestCase {
             error: nil
         )
 
-        XCTAssertEqual(result.status, .failure)
+        XCTAssertTrue(result.isFailure)
         XCTAssertEqual((result.error as NSError?)?.localizedDescription, "Authentication failed")
     }
 
@@ -141,14 +141,14 @@ class ThreeDSActionProviderTests: XCTestCase {
         var retrieveIntentCount = 0
         provider.retrieveIntentOverride = {
             retrieveIntentCount += 1
-            return .success(paymentConsentId: nil)
+            return .success(consentId: nil)
         }
 
         let result = await provider.handleReturnURL("https://www.airwallex.com/?payment_intent_id=int_123", error: nil)
 
         XCTAssertEqual(retrieveIntentCount, 0)
-        XCTAssertEqual(result.status, .success)
-        XCTAssertNil(result.paymentConsentId)
+        XCTAssertTrue(result.isSuccess)
+        XCTAssertNil(result.consentId)
     }
 
     func testHandleReturnURL_withSuccessURL_recurringRetrievesIntent() async {
@@ -161,13 +161,13 @@ class ThreeDSActionProviderTests: XCTestCase {
         var retrieveIntentCount = 0
         provider.retrieveIntentOverride = {
             retrieveIntentCount += 1
-            return .success(paymentConsentId: "cst_123")
+            return .success(consentId: "cst_123")
         }
 
         let result = await provider.handleReturnURL("https://www.airwallex.com/?payment_intent_id=int_123", error: nil)
 
         XCTAssertEqual(retrieveIntentCount, 1)
-        XCTAssertEqual(result.status, .success)
-        XCTAssertEqual(result.paymentConsentId, "cst_123")
+        XCTAssertTrue(result.isSuccess)
+        XCTAssertEqual(result.consentId, "cst_123")
     }
 }

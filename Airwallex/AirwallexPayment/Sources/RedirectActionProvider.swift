@@ -26,7 +26,7 @@ final class RedirectActionProvider: ActionProvider {
         self.context = context
     }
 
-    func handleNextAction(_ nextAction: AWXConfirmPaymentNextAction) async -> ActionResult {
+    func handleNextAction(_ nextAction: AWXConfirmPaymentNextAction) async -> PaymentResult {
         context.dismissPresented()
 
         guard let urlString = nextAction.url, let url = URL(string: urlString) else {
@@ -41,7 +41,7 @@ final class RedirectActionProvider: ActionProvider {
         return await open(url, fallbackURL: nextAction.fallbackUrl.flatMap(URL.init(string:)))
     }
 
-    func open(_ url: URL, fallbackURL: URL?) async -> ActionResult {
+    func open(_ url: URL, fallbackURL: URL?) async -> PaymentResult {
         if await openURL(url) {
             return handleRedirectionSuccess(url)
         }
@@ -54,13 +54,13 @@ final class RedirectActionProvider: ActionProvider {
         return handleRedirectionFail(fallbackURL)
     }
 
-    func handleRedirectionSuccess(_ url: URL) -> ActionResult {
+    func handleRedirectionSuccess(_ url: URL) -> PaymentResult {
         SDKLogger.info("Redirect succeeded: \(url.absoluteString)")
         AnalyticsLogger.shared.logPageView(withName: "payment_redirect", additionalInfo: ["url": url.absoluteString])
         return .inProgress
     }
 
-    func handleRedirectionFail(_ url: URL) -> ActionResult {
+    func handleRedirectionFail(_ url: URL) -> PaymentResult {
         let info: [String: Any] = [
             NSLocalizedDescriptionKey: "Redirect to app failed.",
             NSURLErrorKey: url.absoluteString

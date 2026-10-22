@@ -109,7 +109,7 @@ extension PaymentSectionController {
                 : NSLocalizedString("Confirm", bundle: .paymentSheet.language(paymentUIContext.language), comment: "checkout button title for recurring payment"))
     }
 
-    func confirmPayment(method: String, _ payment: @escaping () async -> AirwallexPaymentResult) {
+    func confirmPayment(method: String, _ payment: @escaping () async -> PaymentResult) {
         Task { @MainActor in
             if paymentUIContext.isEmbedded {
                 if let element = paymentUIContext.paymentElement,
@@ -129,7 +129,7 @@ extension PaymentSectionController {
     }
 
     /// Forwards a terminal payment result to the sheet or embedded element.
-    func complete(paymentMethod: String?, result: AirwallexPaymentResult) {
+    func complete(paymentMethod: String?, result: PaymentResult) {
         paymentUIContext.onPaymentResult?(paymentMethod, result)
     }
 }

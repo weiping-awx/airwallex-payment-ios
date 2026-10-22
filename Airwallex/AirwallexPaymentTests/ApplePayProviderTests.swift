@@ -74,7 +74,7 @@ class ApplePayProviderTests: XCTestCase {
         let provider = makeProvider()
         let result = await provider.startPayment()
 
-        XCTAssertEqual(result.status, .failure)
+        XCTAssertTrue(result.isFailure)
         XCTAssertTrue(result.error is ApplePayProvider.ValidationError)
     }
 
@@ -83,7 +83,7 @@ class ApplePayProviderTests: XCTestCase {
             XCTAssertNotNil(self.mockFactory.lastRequest)
             XCTAssertTrue(sheet.controller.presentCalled)
             let result = await sheet.finish()
-            XCTAssertEqual(result.status, .cancel)
+            XCTAssertTrue(result.isCancel)
         }
     }
 
@@ -95,7 +95,7 @@ class ApplePayProviderTests: XCTestCase {
 
         XCTAssertNotNil(mockFactory.lastRequest)
         XCTAssertEqual(mockFactory.lastController?.presentCalled, true)
-        XCTAssertEqual(result.status, .failure)
+        XCTAssertTrue(result.isFailure)
         XCTAssertEqual(result.error?.localizedDescription, "Failed to present Apple Pay Controller.")
         XCTAssertEqual(stateName(provider.paymentState), "notPresented")
     }
@@ -107,7 +107,7 @@ class ApplePayProviderTests: XCTestCase {
             let authorization = await sheet.provider.handleControllerDidAuthorize(payment: MockPKPayment())
             XCTAssertEqual(authorization.status, .success)
             let result = await sheet.finish()
-            XCTAssertEqual(result.status, .success)
+            XCTAssertTrue(result.isSuccess)
             XCTAssertEqual(self.stateName(sheet.provider.paymentState), "complete")
         }
     }
@@ -117,7 +117,7 @@ class ApplePayProviderTests: XCTestCase {
             let authorization = await sheet.provider.handleControllerDidAuthorize(payment: MockPKPayment())
             XCTAssertEqual(authorization.status, .failure)
             let result = await sheet.finish()
-            XCTAssertEqual(result.status, .failure)
+            XCTAssertTrue(result.isFailure)
             XCTAssertNotNil(result.error)
             XCTAssertEqual(self.stateName(sheet.provider.paymentState), "complete")
         }
@@ -128,7 +128,7 @@ class ApplePayProviderTests: XCTestCase {
             XCTAssertTrue(sheet.controller.presentCalled)
             let result = await sheet.finish()
             XCTAssertTrue(sheet.controller.dismissCalled)
-            XCTAssertEqual(result.status, .cancel)
+            XCTAssertTrue(result.isCancel)
         }
     }
 
@@ -150,7 +150,7 @@ class ApplePayProviderTests: XCTestCase {
             let authorization = await confirmTask.value
             XCTAssertEqual(authorization.status, .success)
             let result = await sheet.finish()
-            XCTAssertEqual(result.status, .success)
+            XCTAssertTrue(result.isSuccess)
             XCTAssertEqual(self.stateName(sheet.provider.paymentState), "complete")
         }
     }
@@ -160,7 +160,7 @@ class ApplePayProviderTests: XCTestCase {
         let provider = makeProvider()
         let result = await provider.startPayment()
 
-        XCTAssertEqual(result.status, .failure)
+        XCTAssertTrue(result.isFailure)
         XCTAssertEqual(result.error?.localizedDescription, "Failed to initialize Apple Pay Controller.")
     }
 
@@ -269,12 +269,12 @@ class ApplePayProviderTests: XCTestCase {
 private final class OpenApplePaySheet {
     let provider: ApplePayProvider
     let controller: MockPaymentAuthorizationController
-    private let task: Task<AirwallexPaymentResult, Never>
+    private let task: Task<PaymentResult, Never>
     private var didDismiss = false
 
     init(provider: ApplePayProvider,
          controller: MockPaymentAuthorizationController,
-         task: Task<AirwallexPaymentResult, Never>) {
+         task: Task<PaymentResult, Never>) {
         self.provider = provider
         self.controller = controller
         self.task = task
@@ -284,7 +284,7 @@ private final class OpenApplePaySheet {
         didDismiss = true
     }
 
-    func finish() async -> AirwallexPaymentResult {
+    func finish() async -> PaymentResult {
         if !didDismiss {
             didDismiss = true
             await provider.handleControllerDidFinish(controller)

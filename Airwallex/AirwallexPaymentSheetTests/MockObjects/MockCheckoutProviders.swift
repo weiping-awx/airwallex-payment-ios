@@ -15,21 +15,21 @@ import AirwallexCoreSwift
 class MockCheckoutProviders: ProviderFactoryProtocol, ApplePayProviderProtocol, CardProviderProtocol, RedirectProviderProtocol {
 
     var confirmApplePayCalled = false
-    var applePayResult: AirwallexPaymentResult = .success(paymentConsentId: nil)
+    var applePayResult: PaymentResult = .success(consentId: nil)
 
     var confirmCardPaymentCalled = false
     var confirmCardPaymentCard: AWXCard?
     var confirmCardPaymentBilling: AWXPlaceDetails?
     var confirmCardPaymentSaveCard: Bool?
-    var cardPaymentResult: AirwallexPaymentResult = .success(paymentConsentId: nil)
+    var cardPaymentResult: PaymentResult = .success(consentId: nil)
 
     var confirmConsentPaymentCalled = false
     var confirmConsentPaymentConsent: AWXPaymentConsent?
-    var consentPaymentResult: AirwallexPaymentResult = .success(paymentConsentId: nil)
+    var consentPaymentResult: PaymentResult = .success(consentId: nil)
 
     var confirmRedirectPaymentCalled = false
     var confirmRedirectPaymentMethod: AWXPaymentMethod?
-    var redirectPaymentResult: AirwallexPaymentResult = .success(paymentConsentId: nil)
+    var redirectPaymentResult: PaymentResult = .success(consentId: nil)
 
     @MainActor
     func applePayProvider(context _: PaymentContext) -> ApplePayProviderProtocol {
@@ -45,12 +45,12 @@ class MockCheckoutProviders: ProviderFactoryProtocol, ApplePayProviderProtocol, 
     }
 
     @MainActor
-    func startPayment() async -> AirwallexPaymentResult {
+    func startPayment() async -> PaymentResult {
         confirmApplePayCalled = true
         return applePayResult
     }
 
-    func confirmIntentWithCard(_ card: AWXCard, billing: AWXPlaceDetails?, saveCard: Bool) async -> AirwallexPaymentResult {
+    func confirmIntentWithCard(_ card: AWXCard, billing: AWXPlaceDetails?, saveCard: Bool) async -> PaymentResult {
         confirmCardPaymentCalled = true
         confirmCardPaymentCard = card
         confirmCardPaymentBilling = billing
@@ -58,13 +58,13 @@ class MockCheckoutProviders: ProviderFactoryProtocol, ApplePayProviderProtocol, 
         return cardPaymentResult
     }
 
-    func confirmIntentWithConsent(_ consent: AWXPaymentConsent) async -> AirwallexPaymentResult {
+    func confirmIntentWithConsent(_ consent: AWXPaymentConsent) async -> PaymentResult {
         confirmConsentPaymentCalled = true
         confirmConsentPaymentConsent = consent
         return consentPaymentResult
     }
 
-    func confirmIntentWithConsent(_ consentId: String, requiresCVC _: Bool) async -> AirwallexPaymentResult {
+    func confirmIntentWithConsent(_ consentId: String, requiresCVC _: Bool) async -> PaymentResult {
         confirmConsentPaymentCalled = true
         let consent = AWXPaymentConsent()
         consent.id = consentId
@@ -72,7 +72,7 @@ class MockCheckoutProviders: ProviderFactoryProtocol, ApplePayProviderProtocol, 
         return consentPaymentResult
     }
 
-    func confirmPaymentIntent(with name: String, additionalInfo _: [String: String]?) async -> AirwallexPaymentResult {
+    func confirmPaymentIntent(with name: String, additionalInfo _: [String: String]?) async -> PaymentResult {
         confirmRedirectPaymentCalled = true
         let paymentMethod = AWXPaymentMethod()
         paymentMethod.type = name
@@ -80,7 +80,7 @@ class MockCheckoutProviders: ProviderFactoryProtocol, ApplePayProviderProtocol, 
         return redirectPaymentResult
     }
 
-    func confirmPaymentIntent(with paymentMethod: AWXPaymentMethod) async -> AirwallexPaymentResult {
+    func confirmPaymentIntent(with paymentMethod: AWXPaymentMethod) async -> PaymentResult {
         confirmRedirectPaymentCalled = true
         confirmRedirectPaymentMethod = paymentMethod
         return redirectPaymentResult

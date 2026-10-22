@@ -34,7 +34,7 @@ package final class WeChatPayActionProvider: NSObject, ActionProvider {
         super.init()
     }
 
-    package func handleNextAction(_ nextAction: AWXConfirmPaymentNextAction) async -> ActionResult {
+    package func handleNextAction(_ nextAction: AWXConfirmPaymentNextAction) async -> PaymentResult {
         let response: WeChatPaySDKResponse
         do {
             response = try WeChatPaySDKResponse(payload: nextAction.payload)
@@ -47,16 +47,16 @@ package final class WeChatPayActionProvider: NSObject, ActionProvider {
         return await payWithWeChatSDK(response)
     }
 
-    private func mockWeChatPayment(url: URL) async -> ActionResult {
+    private func mockWeChatPayment(url: URL) async -> PaymentResult {
         do {
             try await fetchMockURL(url)
-            return .success(paymentConsentId: nil)
+            return .success(consentId: nil)
         } catch {
             return .failure(error)
         }
     }
 
-    private func payWithWeChatSDK(_ response: WeChatPaySDKResponse) async -> ActionResult {
+    private func payWithWeChatSDK(_ response: WeChatPaySDKResponse) async -> PaymentResult {
         WXApi.registerApp(response.appId ?? "", universalLink: context.session.returnURL ?? "")
         let request = PayReq()
         request.partnerId = response.partnerId

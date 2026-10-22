@@ -36,13 +36,6 @@ extern AWXPaymentMethodFlow const AWXPaymentMethodFlowApp;
 extern AWXPaymentMethodFlow const AWXPaymentMethodFlowWeb;
 extern AWXPaymentMethodFlow const AWXPaymentMethodFlowQrcode;
 
-typedef NS_CLOSED_ENUM(NSUInteger, AirwallexPaymentStatus) {
-    AirwallexPaymentStatusSuccess,
-    AirwallexPaymentStatusInProgress,
-    AirwallexPaymentStatusFailure,
-    AirwallexPaymentStatusCancel
-};
-
 typedef NS_CLOSED_ENUM(NSUInteger, AirwallexNextTriggerByType) {
     AirwallexNextTriggerByCustomerType,
     AirwallexNextTriggerByMerchantType

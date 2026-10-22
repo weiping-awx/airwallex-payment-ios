@@ -259,7 +259,7 @@ class PaymentContextCheckoutTests: XCTestCase {
         
         // Start Apple Pay payment
         let result = await context.startApplePay()
-        XCTAssertEqual(result.status, .success)
+        XCTAssertTrue(result.isSuccess)
         XCTAssertNil(result.error)
         
         // Verify the mock provider was used
@@ -295,9 +295,9 @@ class PaymentContextCheckoutTests: XCTestCase {
         context.providerFactory = mockFactory
         
         let result = await context.startCardPayment(with: card, billing: billing)
-        XCTAssertEqual(result.status, .success)
+        XCTAssertTrue(result.isSuccess)
         XCTAssertNil(result.error)
-        XCTAssertNil(mockPaymentResultDelegate.status)
+        XCTAssertNil(mockPaymentResultDelegate.result)
         
         // Verify the mock provider was used
         XCTAssertTrue(mockFactory.cardProviderCalled)
@@ -325,9 +325,9 @@ class PaymentContextCheckoutTests: XCTestCase {
         context.providerFactory = mockFactory
         
         let result = await context.startConsentPayment(with: consent)
-        XCTAssertEqual(result.status, .success)
+        XCTAssertTrue(result.isSuccess)
         XCTAssertNil(result.error)
-        XCTAssertNil(mockPaymentResultDelegate.status)
+        XCTAssertNil(mockPaymentResultDelegate.result)
         
         // Verify the mock provider was used
         XCTAssertTrue(mockFactory.cardProviderCalled)
@@ -352,9 +352,9 @@ class PaymentContextCheckoutTests: XCTestCase {
         context.providerFactory = mockFactory
         
         let result = await context.startConsentPayment(withId: consent.id)
-        XCTAssertEqual(result.status, .success)
+        XCTAssertTrue(result.isSuccess)
         XCTAssertNil(result.error)
-        XCTAssertNil(mockPaymentResultDelegate.status)
+        XCTAssertNil(mockPaymentResultDelegate.result)
         
         // Verify the mock provider was used
         XCTAssertTrue(mockFactory.cardProviderCalled)
@@ -378,9 +378,9 @@ class PaymentContextCheckoutTests: XCTestCase {
 
         let result = await context.startRedirectPayment(with: "wechatpay", additionalInfo: ["key": "value"])
 
-        XCTAssertEqual(result.status, .success)
+        XCTAssertTrue(result.isSuccess)
         XCTAssertNil(result.error)
-        XCTAssertNil(mockPaymentResultDelegate.status)
+        XCTAssertNil(mockPaymentResultDelegate.result)
 
         // Verify the mock provider was used
         XCTAssertTrue(mockFactory.redirectProviderCalled)
@@ -408,7 +408,7 @@ class PaymentContextCheckoutTests: XCTestCase {
 
         let result = await context.startRedirectPayment(with: "paypal", additionalInfo: nil)
 
-        XCTAssertEqual(result.status, .success)
+        XCTAssertTrue(result.isSuccess)
         XCTAssertTrue(mockFactory.redirectProviderCalled)
         XCTAssertFalse(mockFactory.cardProviderCalled)
         XCTAssertFalse(mockFactory.applePayProviderCalled)

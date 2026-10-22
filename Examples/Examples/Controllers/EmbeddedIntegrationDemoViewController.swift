@@ -167,18 +167,18 @@ extension EmbeddedIntegrationDemoViewController: PaymentElementDelegate {
     func paymentElement(
         _ element: PaymentElement,
         didCompleteWith paymentMethod: String?,
-        result: AirwallexPaymentResult
+        result: PaymentResult
     ) {
         let action: () -> Void = {
             self.navigationController?.popViewController(animated: true)
         }
         switch result {
-        case .success(let paymentConsentId):
+        case .success(let consentId):
             if let paymentMethod {
                 print("Payment method: \(paymentMethod)")
             }
-            if let paymentConsentId {
-                print("Payment consent created with ID: \(paymentConsentId)")
+            if let consentId {
+                print("Payment consent created with ID: \(consentId)")
             }
             showAlert(
                 message: "Your payment has been charged",

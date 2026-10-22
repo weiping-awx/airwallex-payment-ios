@@ -340,7 +340,7 @@ extension PaymentElement: CollectionViewSectionProvider {
 }
 
 extension PaymentElement {
-    func complete(paymentMethod: String?, result: AirwallexPaymentResult) {
+    func complete(paymentMethod: String?, result: PaymentResult) {
         collectionViewManager.context.stopLoading()
         notifyProcessingStateChanged(for: paymentMethod, isProcessing: false)
         delegate?.paymentElement(self, didCompleteWith: paymentMethod, result: result)

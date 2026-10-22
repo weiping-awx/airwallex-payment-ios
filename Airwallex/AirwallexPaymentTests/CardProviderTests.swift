@@ -119,7 +119,7 @@ class CardProviderTests: XCTestCase {
         let result = await provider.confirmIntentWithCard(card, billing: billing, saveCard: false)
         
         // Verify the API client was called correctly
-        XCTAssertEqual(result.status, .success)
+        XCTAssertTrue(result.isSuccess)
         XCTAssertNil(result.error)
     }
     
@@ -144,7 +144,7 @@ class CardProviderTests: XCTestCase {
         let result = await provider.confirmIntentWithCard(card, saveCard: true)
         
         // Verify the API client was called correctly
-        XCTAssertEqual(result.status, .success)
+        XCTAssertTrue(result.isSuccess)
         XCTAssertNil(result.error)
     }
     
@@ -234,7 +234,7 @@ class CardProviderTests: XCTestCase {
         let result = await provider.confirmIntentWithConsent(consent)
         
         // Verify the API client was called correctly
-        XCTAssertEqual(result.status, .success)
+        XCTAssertTrue(result.isSuccess)
         XCTAssertNil(result.error)
     }
     
@@ -260,7 +260,7 @@ class CardProviderTests: XCTestCase {
         let result = await provider.confirmIntentWithConsent(consent)
         
         // Verify the API client was called correctly
-        XCTAssertEqual(result.status, .success)
+        XCTAssertTrue(result.isSuccess)
         XCTAssertNil(result.error)
     }
     
@@ -280,7 +280,7 @@ class CardProviderTests: XCTestCase {
         let result = await provider.confirmIntentWithConsent(consent)
         
         // Verify the API client was called correctly
-        XCTAssertEqual(result.status, .success)
+        XCTAssertTrue(result.isSuccess)
         XCTAssertNil(result.error)
     }
     
@@ -318,7 +318,7 @@ class CardProviderTests: XCTestCase {
         }
         let paymentResult = await result
         XCTAssertNil(mockDelegate.presentedViewControllerSpy)
-        XCTAssertEqual(paymentResult.status, .success)
+        XCTAssertTrue(paymentResult.isSuccess)
         XCTAssertNil(paymentResult.error)
     }
     
@@ -372,7 +372,7 @@ class CardProviderTests: XCTestCase {
         let result = await provider.confirmIntentWithConsent("consent_123", requiresCVC: false)
         
         // Verify the API client was called correctly
-        XCTAssertEqual(result.status, .success)
+        XCTAssertTrue(result.isSuccess)
         XCTAssertNil(result.error)
     }
     
@@ -396,7 +396,7 @@ class CardProviderTests: XCTestCase {
         }
         let paymentResult = await result
         XCTAssertNil(mockDelegate.presentedViewControllerSpy)
-        XCTAssertEqual(paymentResult.status, .success)
+        XCTAssertTrue(paymentResult.isSuccess)
         XCTAssertNil(paymentResult.error)
     }
     
@@ -458,7 +458,7 @@ class CardProviderTests: XCTestCase {
         card.cvc = "123"
 
         let result = await provider.confirmIntentWithCard(card, saveCard: false)
-        XCTAssertEqual(result.paymentConsentId, "cst_from_confirm")
+        XCTAssertEqual(result.consentId, "cst_from_confirm")
     }
 
     func testConfirmIntentWithCardUnknownNextActionFails() async throws {
@@ -483,7 +483,7 @@ class CardProviderTests: XCTestCase {
             return
         }
         XCTAssertEqual(error.localizedDescription, "Unknown next action type.")
-        XCTAssertNil(result.paymentConsentId)
+        XCTAssertNil(result.consentId)
     }
 
     func testConfirmIntentWithInvalidCardReturnsFailure() async {

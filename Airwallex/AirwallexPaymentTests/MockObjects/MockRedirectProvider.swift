@@ -15,19 +15,19 @@ import Foundation
 
 class MockRedirectProvider: RedirectProviderProtocol {
     var startPaymentCalled = false
-    var result: AirwallexPaymentResult
+    var result: PaymentResult
 
     var lastPaymentMethodUsed: String?
     var lastAdditionalInfoUsed: [String: String]?
 
     init(session _: Session,
-         result: AirwallexPaymentResult = .success(paymentConsentId: nil)) {
+         result: PaymentResult = .success(consentId: nil)) {
         self.result = result
     }
 
     convenience init(session: Session, shouldSucceed: Bool) {
         if shouldSucceed {
-            self.init(session: session, result: .success(paymentConsentId: nil))
+            self.init(session: session, result: .success(consentId: nil))
         } else {
             let error = NSError(
                 domain: "MockRedirectProvider",
@@ -38,14 +38,14 @@ class MockRedirectProvider: RedirectProviderProtocol {
         }
     }
 
-    func confirmPaymentIntent(with name: String, additionalInfo: [String: String]?) async -> AirwallexPaymentResult {
+    func confirmPaymentIntent(with name: String, additionalInfo: [String: String]?) async -> PaymentResult {
         startPaymentCalled = true
         lastPaymentMethodUsed = name
         lastAdditionalInfoUsed = additionalInfo
         return result
     }
 
-    func confirmPaymentIntent(with paymentMethod: AWXPaymentMethod) async -> AirwallexPaymentResult {
+    func confirmPaymentIntent(with paymentMethod: AWXPaymentMethod) async -> PaymentResult {
         await confirmPaymentIntent(with: paymentMethod.type, additionalInfo: nil)
     }
 }

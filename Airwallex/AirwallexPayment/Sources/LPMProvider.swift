@@ -31,7 +31,7 @@ class LPMProvider: PaymentProvider {
         }
     }
 
-    func confirmPaymentIntent(with name: String, additionalInfo: [String: String]?) async -> AirwallexPaymentResult {
+    func confirmPaymentIntent(with name: String, additionalInfo: [String: String]?) async -> PaymentResult {
         let method = AWXPaymentMethod()
         method.type = name
         if let additionalInfo {
@@ -40,11 +40,11 @@ class LPMProvider: PaymentProvider {
         return await confirmPayment(with: method)
     }
 
-    func confirmPaymentIntent(with paymentMethod: AWXPaymentMethod) async -> AirwallexPaymentResult {
+    func confirmPaymentIntent(with paymentMethod: AWXPaymentMethod) async -> PaymentResult {
         await confirmPayment(with: paymentMethod)
     }
 
-    func confirmPayment(with method: AWXPaymentMethod) async -> AirwallexPaymentResult {
+    func confirmPayment(with method: AWXPaymentMethod) async -> PaymentResult {
         do {
             try LPMProvider.validate(name: method.type, paymentMethodType: nil, session: session)
             applyFlowMetadata(to: method)
@@ -59,11 +59,11 @@ class LPMProvider: PaymentProvider {
         }
     }
 
-    private func sendConfirm(_ request: AWXConfirmPaymentIntentRequest) async -> AirwallexPaymentResult {
+    private func sendConfirm(_ request: AWXConfirmPaymentIntentRequest) async -> PaymentResult {
         do {
             let response = try await apiClient.confirmPaymentIntent(request)
             let actionResult = await handlePaymentResponse(response, error: nil)
-            return AirwallexPaymentResult(actionResult)
+            return actionResult
         } catch {
             return .failure(error)
         }
