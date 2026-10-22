@@ -68,16 +68,3 @@ AWXTextFieldType GetTextFieldTypeByUIType(NSString *uiType) {
     }
     return AWXTextFieldTypeDefault;
 }
-
-NSString *_Nullable FormatMerchantTriggerReason(AirwallexMerchantTriggerReason reason) {
-    switch (reason) {
-    case AirwallexMerchantTriggerReasonUndefined:
-        return nil;
-    case AirwallexMerchantTriggerReasonUnscheduled:
-        return @"unscheduled";
-    case AirwallexMerchantTriggerReasonScheduled:
-        return @"scheduled";
-    case AirwallexMerchantTriggerReasonInstallments:
-        return @"installments";
-    }
-}

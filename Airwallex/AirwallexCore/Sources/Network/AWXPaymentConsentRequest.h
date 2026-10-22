@@ -7,7 +7,6 @@
 //
 
 #import "AWXAPIClient.h"
-#import "AWXConstants.h"
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -32,9 +31,9 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, copy, nullable) NSString *nextTriggeredBy;
 
 /**
- Merchant trigger reason
+ Merchant trigger reason. One of `scheduled`, `unscheduled`, or `installments`.
  */
-@property (nonatomic) AirwallexMerchantTriggerReason merchantTriggerReason;
+@property (nonatomic, copy, nullable) NSString *merchantTriggerReason;
 
 /**
  Page number starting from 0.

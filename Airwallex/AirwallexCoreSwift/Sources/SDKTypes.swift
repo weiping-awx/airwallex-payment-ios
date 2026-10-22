@@ -44,6 +44,14 @@ public enum NextTriggerBy: String, Encodable {
     case merchant
 }
 
+/// Why the merchant triggers the next payment. `.undefined` is omitted from the API payload.
+public enum MerchantTriggerReason: String, Encodable {
+    case undefined
+    case installments
+    case unscheduled
+    case scheduled
+}
+
 /// Billing fields the card form collects.
 public struct RequiredBillingContactFields: OptionSet {
     public let rawValue: UInt

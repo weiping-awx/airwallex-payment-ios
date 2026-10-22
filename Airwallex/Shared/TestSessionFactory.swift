@@ -54,7 +54,7 @@ enum TestSessionFactory {
         countryCode: String = "AU",
         applePayOptions: AWXApplePayOptions? = nil,
         nextTriggeredBy: NextTriggerBy = .customer,
-        merchantTriggerReason: AirwallexMerchantTriggerReason = .undefined
+        merchantTriggerReason: MerchantTriggerReason = .undefined
     ) -> Session {
         session(
             paymentIntent: paymentIntent(amount: amount),

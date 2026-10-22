@@ -7,7 +7,6 @@
 //
 
 #import "AWXPaymentConsentRequest.h"
-#import "AWXConstants.h"
 #import "AWXPaymentConsentResponse.h"
 
 @implementation AWXGetPaymentConsentsRequest
@@ -25,9 +24,8 @@
     parameters[@"customer_id"] = self.customerId;
     parameters[@"page_num"] = @(self.pageNum);
     parameters[@"page_size"] = @(self.pageSize);
-    NSString *merchantTriggerReasonString = FormatMerchantTriggerReason(self.merchantTriggerReason);
-    if (merchantTriggerReasonString) {
-        parameters[@"merchant_trigger_reason"] = merchantTriggerReasonString;
+    if (self.merchantTriggerReason) {
+        parameters[@"merchant_trigger_reason"] = self.merchantTriggerReason;
     }
     if (self.nextTriggeredBy) {
         parameters[@"next_triggered_by"] = self.nextTriggeredBy;

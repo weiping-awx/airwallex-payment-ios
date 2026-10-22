@@ -19,7 +19,7 @@ public final class PaymentConsentOptions: NSObject {
     /// indicate whether the subsequent payments are scheduled.
     /// Only applicable when next_triggered_by is merchant. One of `.undefined`, `scheduled`, `unscheduled`, `installments`. Default: `.undefined`
     /// Note: Automatically set to `.undefined` when nextTriggeredBy is `.customer`
-    public let merchantTriggerReason: AirwallexMerchantTriggerReason
+    public let merchantTriggerReason: MerchantTriggerReason
 
     /// Terms to specify how this Payment Consent will be used.
     /// Optional.
@@ -36,7 +36,7 @@ public final class PaymentConsentOptions: NSObject {
     ///                           Default value is `.undefined`.
     ///   - termsOfUse: Terms to specify how this Payment Consent will be used.
     public init(nextTriggeredBy: NextTriggerBy,
-                merchantTriggerReason: AirwallexMerchantTriggerReason = .undefined,
+                merchantTriggerReason: MerchantTriggerReason = .undefined,
                 termsOfUse: TermsOfUse? = nil) {
         self.nextTriggeredBy = nextTriggeredBy
         self.merchantTriggerReason = nextTriggeredBy == .customer ? .undefined : merchantTriggerReason
@@ -69,9 +69,8 @@ extension PaymentConsentOptions: Encodable {
     public func encode(to encoder: any Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(nextTriggeredBy, forKey: .nextTriggeredBy)
-        if nextTriggeredBy == NextTriggerBy.merchant,
-           let reason = FormatMerchantTriggerReason(merchantTriggerReason) {
-            try container.encode(reason, forKey: .merchantTriggerReason)
+        if nextTriggeredBy == .merchant, merchantTriggerReason != .undefined {
+            try container.encode(merchantTriggerReason, forKey: .merchantTriggerReason)
         }
         try container.encodeIfPresent(termsOfUse, forKey: .termsOfUse)
     }

@@ -7,7 +7,6 @@
 //
 
 #import "AWXPaymentConsentRequest.h"
-#import "AWXConstants.h"
 #import "AWXPaymentConsentResponse.h"
 #import <XCTest/XCTest.h>
 
@@ -20,7 +19,7 @@
 - (void)testGetPaymentConsentsRequest {
     NSString *status = @"VERIFIED";
     AWXGetPaymentConsentsRequest *request = [AWXGetPaymentConsentsRequest new];
-    request.merchantTriggerReason = AirwallexMerchantTriggerReasonScheduled;
+    request.merchantTriggerReason = @"scheduled";
     request.nextTriggeredBy = @"customer";
     request.status = status;
     XCTAssertEqualObjects(request.path, @"/api/v1/pa/payment_consents");

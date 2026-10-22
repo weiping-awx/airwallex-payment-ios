@@ -227,7 +227,7 @@ public extension Session {
     }
 
     /// Merchant trigger reason. Used for recurring payments.
-    var merchantTriggerReason: AirwallexMerchantTriggerReason {
+    var merchantTriggerReason: MerchantTriggerReason {
         paymentConsentOptions?.merchantTriggerReason ?? .undefined
     }
 }

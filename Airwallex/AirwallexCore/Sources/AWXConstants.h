@@ -36,13 +36,6 @@ extern AWXPaymentMethodFlow const AWXPaymentMethodFlowApp;
 extern AWXPaymentMethodFlow const AWXPaymentMethodFlowWeb;
 extern AWXPaymentMethodFlow const AWXPaymentMethodFlowQrcode;
 
-typedef NS_CLOSED_ENUM(NSUInteger, AirwallexMerchantTriggerReason) {
-    AirwallexMerchantTriggerReasonUndefined,
-    AirwallexMerchantTriggerReasonInstallments,
-    AirwallexMerchantTriggerReasonUnscheduled,
-    AirwallexMerchantTriggerReasonScheduled
-};
-
 typedef NS_ENUM(NSUInteger, AWXTextFieldType) {
     AWXTextFieldTypeDefault,
     AWXTextFieldTypeFirstName,
@@ -88,6 +81,5 @@ FOUNDATION_EXPORT NSString *const AWXPaymentTransactionModeRecurring;
 FOUNDATION_EXPORT NSArray<PKPaymentNetwork> *AWXApplePaySupportedNetworks(void);
 
 FOUNDATION_EXPORT AWXTextFieldType GetTextFieldTypeByUIType(NSString *uiType);
-FOUNDATION_EXPORT NSString *_Nullable FormatMerchantTriggerReason(AirwallexMerchantTriggerReason reason);
 
 NS_ASSUME_NONNULL_END

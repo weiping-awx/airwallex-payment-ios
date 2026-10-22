@@ -119,7 +119,7 @@ final class PaymentConsentOptionsTests: XCTestCase {
     
     func testValidate() {
 
-        let arr: [AirwallexMerchantTriggerReason] = [.scheduled, .installments, .unscheduled]
+        let arr: [MerchantTriggerReason] = [.scheduled, .installments, .unscheduled]
         for reason in arr {
             let model = PaymentConsentOptions(nextTriggeredBy: .customer, merchantTriggerReason: reason)
             XCTAssertNoThrow(try model.validate())
@@ -136,7 +136,7 @@ final class PaymentConsentOptionsTests: XCTestCase {
 
     func testInit_customerType_automaticallyForcesUndefinedMerchantTriggerReason() {
         // Test that merchantTriggerReason is automatically set to .undefined when nextTriggeredBy is .customer
-        let reasons: [AirwallexMerchantTriggerReason] = [.scheduled, .unscheduled, .installments, .undefined]
+        let reasons: [MerchantTriggerReason] = [.scheduled, .unscheduled, .installments, .undefined]
 
         for reason in reasons {
             let model = PaymentConsentOptions(
@@ -152,7 +152,7 @@ final class PaymentConsentOptionsTests: XCTestCase {
 
     func testInit_merchantType_preservesMerchantTriggerReason() {
         // Test that merchantTriggerReason is preserved when nextTriggeredBy is .merchant
-        let testCases: [AirwallexMerchantTriggerReason] = [.scheduled, .unscheduled, .installments, .undefined]
+        let testCases: [MerchantTriggerReason] = [.scheduled, .unscheduled, .installments, .undefined]
 
         for reason in testCases {
             let model = PaymentConsentOptions(

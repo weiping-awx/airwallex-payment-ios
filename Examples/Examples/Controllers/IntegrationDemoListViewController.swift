@@ -239,7 +239,7 @@ extension IntegrationDemoListViewController {
         guard ExamplesKeys.checkoutMode != .oneOff else { return nil }
         
         let type = ExamplesKeys.nextTriggerByType
-        let reason: AirwallexMerchantTriggerReason = (type == .customer) ? .undefined : .unscheduled
+        let reason: MerchantTriggerReason = (type == .customer) ? .undefined : .unscheduled
         
         return PaymentConsentOptions(
             nextTriggeredBy: type,
