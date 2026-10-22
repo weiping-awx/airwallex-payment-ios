@@ -81,7 +81,7 @@ class DemoStoreAPIClient: MerchantAPIClient, CustomerFetchable {
         demoStoreBaseUrl = baseURL ?? Self.baseURLForEnvironment(ExamplesKeys.environment)
     }
     
-    static func baseURLForEnvironment(_ environment: AirwallexSDKMode) -> String? {
+    static func baseURLForEnvironment(_ environment: SDKMode) -> String? {
         switch environment {
         case .demo:
             "https://demo-pacheckoutdemo.airwallex.com"

@@ -222,8 +222,8 @@ public extension Session {
     }
 
     /// Next trigger by. Used for recurring payments.
-    var nextTriggerByType: AirwallexNextTriggerByType {
-        paymentConsentOptions?.nextTriggeredBy ?? .customerType
+    var nextTriggerByType: NextTriggerBy {
+        paymentConsentOptions?.nextTriggeredBy ?? .customer
     }
 
     /// Merchant trigger reason. Used for recurring payments.

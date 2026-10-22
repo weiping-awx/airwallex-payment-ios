@@ -179,7 +179,7 @@ class PaymentProviderTests: XCTestCase {
             method: method,
             consent: consent,
             consentOptions: PaymentConsentOptions(
-                nextTriggeredBy: .merchantType,
+                nextTriggeredBy: .merchant,
                 merchantTriggerReason: .installments
             )
         )
@@ -201,7 +201,7 @@ class PaymentProviderTests: XCTestCase {
         let request = try await provider.createConfirmIntentRequest(
             method: method,
             consent: nil,
-            consentOptions: PaymentConsentOptions(nextTriggeredBy: .customerType)
+            consentOptions: PaymentConsentOptions(nextTriggeredBy: .customer)
         )
 
         XCTAssertEqual(request.consentOptions?["next_triggered_by"] as? String, "merchant")
@@ -220,7 +220,7 @@ class PaymentProviderTests: XCTestCase {
             method: method,
             consent: nil,
             consentOptions: PaymentConsentOptions(
-                nextTriggeredBy: .merchantType,
+                nextTriggeredBy: .merchant,
                 merchantTriggerReason: .scheduled
             )
         )
@@ -240,7 +240,7 @@ class PaymentProviderTests: XCTestCase {
         let request = try await provider.createConfirmIntentRequest(
             method: method,
             consent: nil,
-            consentOptions: PaymentConsentOptions(nextTriggeredBy: .customerType)
+            consentOptions: PaymentConsentOptions(nextTriggeredBy: .customer)
         )
 
         XCTAssertEqual(request.consentOptions?["next_triggered_by"] as? String, "customer")

@@ -45,7 +45,7 @@ final class CardProvider: PaymentProvider {
             method.customerId = session.customerId
 
             let consentOptions = if saveCard, let customerId = session.customerId, !customerId.isEmpty {
-                PaymentConsentOptions(nextTriggeredBy: .customerType)
+                PaymentConsentOptions(nextTriggeredBy: .customer)
             } else {
                 session.paymentConsentOptions
             }
@@ -87,7 +87,7 @@ final class CardProvider: PaymentProvider {
                     request = try await createPaymentRequestWithConsentCreation(
                         methodId: methodId,
                         cvc: cvc,
-                        consentOptions: PaymentConsentOptions(nextTriggeredBy: .customerType)
+                        consentOptions: PaymentConsentOptions(nextTriggeredBy: .customer)
                     )
                 } else {
                     // one-off transaction with CIT consent

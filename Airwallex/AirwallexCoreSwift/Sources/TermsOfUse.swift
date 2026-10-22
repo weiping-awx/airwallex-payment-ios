@@ -12,48 +12,47 @@ import AirwallexCore
 import Foundation
 
 /// Terms to specify how this Payment Consent will be used
-@objc
 public final class TermsOfUse: NSObject {
     /// The granularity per billing cycle. Required when payment_schedule.period_unit is WEEK, MONTH, or YEAR.
-    @objc public let billingCycleChargeDay: Int
+    public let billingCycleChargeDay: Int
     
     /// End date to expect payment request.
     /// This Date object will be converted to a string of the format yyyy-MM-dd during JSON encoding.
-    @objc public let endDate: Date?
+    public let endDate: Date?
     
     /// The first payment. It could include the costs associated with the first debited amount.
     /// Optional if payment agreement type is VARIABLE.
-    @objc public let firstPaymentAmount: NSDecimalNumber?
+    public let firstPaymentAmount: NSDecimalNumber?
     
     /// The fixed payment amount that can be charged for a single payment.
     /// Required if payment agreement type is FIXED.
-    @objc public let fixedPaymentAmount: NSDecimalNumber?
+    public let fixedPaymentAmount: NSDecimalNumber?
     
     /// The maximum payment amount that can be charged for a single payment.
     /// Optional if payment agreement type is VARIABLE.
-    @objc public let maxPaymentAmount: NSDecimalNumber?
+    public let maxPaymentAmount: NSDecimalNumber?
     
     /// The minimum payment amount that can be charged for a single payment.
     /// Optional if payment agreement type is VARIABLE.
-    @objc public let minPaymentAmount: NSDecimalNumber?
+    public let minPaymentAmount: NSDecimalNumber?
     
     /// The agreed type of amounts for subsequent payment. Should be one of FIXED, VARIABLE.
-    @objc public let paymentAmountType: PaymentAmountType
+    public let paymentAmountType: PaymentAmountType
     
     /// The currency of this payment
-    @objc public let paymentCurrency: String?
+    public let paymentCurrency: String?
     
     /// Payment schedule configuration
     /// Required if merchant_trigger_reason = scheduled
-    @objc public let paymentSchedule: PaymentSchedule?
+    public let paymentSchedule: PaymentSchedule?
     
     /// Start date to expect payment request.
     /// This Date object will be converted to a string of the format yyyy-MM-dd during JSON encoding.
-    @objc public let startDate: Date?
+    public let startDate: Date?
     
     /// The total number of billing cycles.
     /// The mandate will continue indefinitely if totalBillingCycles is null.
-    @objc public let totalBillingCycles: Int
+    public let totalBillingCycles: Int
     
     /// Creates a new TermsOfUse instance to specify how Payment Consent will be used.
     ///
@@ -84,17 +83,17 @@ public final class TermsOfUse: NSObject {
     ///                        Merchant can bill customers 12 times when totalBillingCycles=12 if merchant_trigger_reason is unscheduled.
     ///                        The mandate will continue indefinitely if totalBillingCycles is 0 (default).
     ///                        Default: 0 (will not be included in JSON encoding).
-    @objc public init(billingCycleChargeDay: Int = 0,
-                      endDate: Date? = nil,
-                      firstPaymentAmount: NSDecimalNumber? = nil,
-                      fixedPaymentAmount: NSDecimalNumber? = nil,
-                      maxPaymentAmount: NSDecimalNumber? = nil,
-                      minPaymentAmount: NSDecimalNumber? = nil,
-                      paymentAmountType: PaymentAmountType,
-                      paymentCurrency: String? = nil,
-                      paymentSchedule: PaymentSchedule? = nil,
-                      startDate: Date? = nil,
-                      totalBillingCycles: Int = 0) {
+    public init(billingCycleChargeDay: Int = 0,
+                endDate: Date? = nil,
+                firstPaymentAmount: NSDecimalNumber? = nil,
+                fixedPaymentAmount: NSDecimalNumber? = nil,
+                maxPaymentAmount: NSDecimalNumber? = nil,
+                minPaymentAmount: NSDecimalNumber? = nil,
+                paymentAmountType: PaymentAmountType,
+                paymentCurrency: String? = nil,
+                paymentSchedule: PaymentSchedule? = nil,
+                startDate: Date? = nil,
+                totalBillingCycles: Int = 0) {
         self.billingCycleChargeDay = billingCycleChargeDay
         self.endDate = endDate
         self.firstPaymentAmount = firstPaymentAmount
@@ -110,18 +109,17 @@ public final class TermsOfUse: NSObject {
 }
 
 /// Payment schedule configuration
-@objc
 public final class PaymentSchedule: NSObject {
     /// The number of period units between billing cycles.
     /// Required when merchant_trigger_reason = scheduled
-    @objc public let period: Int
+    public let period: Int
     
     /// Specifies billing frequency. One of DAY, WEEK, MONTH, and YEAR.
     /// Required when merchant_trigger_reason = scheduled
-    @objc public let periodUnit: PeriodUnit
+    public let periodUnit: PeriodUnit
     
-    @objc public init(period: Int = 1,
-                      periodUnit: PeriodUnit) {
+    public init(period: Int = 1,
+                periodUnit: PeriodUnit) {
         self.period = period
         self.periodUnit = periodUnit
     }
@@ -130,14 +128,12 @@ public final class PaymentSchedule: NSObject {
 // MARK: - Enums
 
 /// Payment amount type enumeration
-@objc
 public enum PaymentAmountType: Int, CaseIterable {
     case fixed
     case variable
 }
 
 /// Period unit enumeration for billing frequency
-@objc
 public enum PeriodUnit: Int, CaseIterable {
     case day
     case week

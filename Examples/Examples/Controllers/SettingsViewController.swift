@@ -313,7 +313,7 @@ private extension SettingsViewController {
     
     func setupOptionForEnvironment() {
         let env = settings.environment
-        var environmentOptions = [ AirwallexSDKMode.production, AirwallexSDKMode.demo, AirwallexSDKMode.preview, AirwallexSDKMode.staging]
+        var environmentOptions = [ SDKMode.production, SDKMode.demo, SDKMode.preview, SDKMode.staging]
 #if DEBUG
         if !CommandLine.arguments.contains("-production") {
             environmentOptions.remove(at: 0)
@@ -347,13 +347,13 @@ private extension SettingsViewController {
         if ExamplesKeys.checkoutMode == .oneOff {
             let viewModel = ConfigActionViewModel(
                 configName: "Next trigger by",
-                configValue: AirwallexNextTriggerByType.customerType.displayName,
+                configValue: NextTriggerBy.customer.displayName,
                 primaryAction: nil
             )
             optionForNextTrigger.setup(viewModel)
         } else {
             let option = settings.nextTriggerByType
-            let options = [ AirwallexNextTriggerByType.customerType, AirwallexNextTriggerByType.merchantType ]
+            let options = [ NextTriggerBy.customer, NextTriggerBy.merchant ]
 
             let viewModel = ConfigActionViewModel(
                 configName: "Next trigger by",
@@ -361,8 +361,8 @@ private extension SettingsViewController {
                 primaryAction: { [weak self] optionView in
                     guard let self else { return }
                     self.showOptions(options.map { $0.displayName }, sender: optionView) { index, _ in
-                        guard let newValue = AirwallexNextTriggerByType(rawValue: UInt(index)),
-                              option != newValue else {
+                        let newValue = options[index]
+                        guard option != newValue else {
                             return
                         }
                         self.settings.nextTriggerByType = newValue

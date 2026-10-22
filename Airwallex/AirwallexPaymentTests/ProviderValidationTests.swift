@@ -235,7 +235,7 @@ class ProviderValidationTests: XCTestCase {
         let sessionWithConsent = Session(
             paymentIntent: mockPaymentIntent,
             countryCode: "AU",
-            paymentConsentOptions: PaymentConsentOptions(nextTriggeredBy: .merchantType),
+            paymentConsentOptions: PaymentConsentOptions(nextTriggeredBy: .merchant),
             returnURL: "https://example.com"
         )
         
@@ -281,7 +281,7 @@ class ProviderValidationTests: XCTestCase {
         // Test with recurring session (should fail because consent ID is only for one-off)
         let recurringSession = TestSessionFactory.recurringSession(
             amount: NSDecimalNumber(string: "99"),
-            nextTriggeredBy: .merchantType
+            nextTriggeredBy: .merchant
         )
         
         XCTAssertThrowsError(try CardProvider.validate(consentId: "cst_validConsentId", session: recurringSession)) { error in
@@ -312,7 +312,7 @@ class ProviderValidationTests: XCTestCase {
         let recurringSession = TestSessionFactory.recurringSession(
             amount: 100,
             applePayOptions: mockApplePayOptions,
-            nextTriggeredBy: .customerType
+            nextTriggeredBy: .customer
         )
         
         XCTAssertThrowsError(try ApplePayProvider.validate(paymentMethodType: mockMethodType, session: recurringSession)) { error in
@@ -336,7 +336,7 @@ class ProviderValidationTests: XCTestCase {
             paymentIntent: mockPaymentIntent,
             countryCode: "AU",
             applePayOptions: mockApplePayOptions,
-            paymentConsentOptions: PaymentConsentOptions(nextTriggeredBy: .customerType), // CIT
+            paymentConsentOptions: PaymentConsentOptions(nextTriggeredBy: .customer), // CIT
             returnURL: "https://example.com/return"
         )
         session.applePayOptions?.supportedNetworks = [.visa, .masterCard]

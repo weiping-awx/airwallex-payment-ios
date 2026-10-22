@@ -163,7 +163,7 @@ class NewCardPaymentSectionControllerTests: BasePaymentSectionControllerTests {
     
     func testSaveCardToggle_RecurringWithIntentSession() {
         let session = TestSessionFactory.session(
-            paymentConsentOptions: PaymentConsentOptions(nextTriggeredBy: .customerType)
+            paymentConsentOptions: PaymentConsentOptions(nextTriggeredBy: .customer)
         )
         mockMethodProvider.session = session
         mockManager.performUpdates()

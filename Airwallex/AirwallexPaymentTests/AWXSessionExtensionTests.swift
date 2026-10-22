@@ -42,7 +42,7 @@ class AWXSessionExtensionTests: XCTestCase {
         let session = Session(
             paymentIntent: mockPaymentIntent,
             countryCode: "AU",
-            paymentConsentOptions: .init(nextTriggeredBy: .customerType),
+            paymentConsentOptions: .init(nextTriggeredBy: .customer),
             returnURL: AWXThreeDSReturnURL
         )
         XCTAssertNoThrow(try session.validate())
@@ -53,7 +53,7 @@ class AWXSessionExtensionTests: XCTestCase {
         let session = Session(
             paymentIntent: mockPaymentIntent,
             countryCode: "AU",
-            paymentConsentOptions: .init(nextTriggeredBy: .customerType),
+            paymentConsentOptions: .init(nextTriggeredBy: .customer),
             returnURL: AWXThreeDSReturnURL
         )
         XCTAssertThrowsError(try session.validate())
@@ -91,7 +91,7 @@ class AWXSessionExtensionTests: XCTestCase {
             checkoutToken: "checkout-token",
             countryCode: "AU",
             paymentConsentOptions: PaymentConsentOptions(
-                nextTriggeredBy: .customerType,
+                nextTriggeredBy: .customer,
                 termsOfUse: TermsOfUse(paymentAmountType: .fixed, paymentCurrency: "AUD")
             ),
             returnURL: AWXThreeDSReturnURL
@@ -110,7 +110,7 @@ class AWXSessionExtensionTests: XCTestCase {
         )
 
         let consentOptions = PaymentConsentOptions(
-            nextTriggeredBy: .merchantType,
+            nextTriggeredBy: .merchant,
             termsOfUse: termsOfUse
         )
 
@@ -140,7 +140,7 @@ class AWXSessionExtensionTests: XCTestCase {
         )
 
         let consentOptions = PaymentConsentOptions(
-            nextTriggeredBy: .merchantType,
+            nextTriggeredBy: .merchant,
             termsOfUse: termsOfUse
         )
 
@@ -241,7 +241,7 @@ class AWXSessionExtensionTests: XCTestCase {
         let session = Session(
             paymentIntent: mockPaymentIntent,
             countryCode: "AU",
-            paymentConsentOptions: .init(nextTriggeredBy: .customerType),
+            paymentConsentOptions: .init(nextTriggeredBy: .customer),
             returnURL: AWXThreeDSReturnURL
         )
 

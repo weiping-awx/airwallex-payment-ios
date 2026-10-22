@@ -142,7 +142,7 @@ class ProviderFactoryTests: XCTestCase {
     
     func testProviderFactoryWithRecurringSession() {
         // Setup recurring session
-        let consentOptions = PaymentConsentOptions(nextTriggeredBy: .merchantType)
+        let consentOptions = PaymentConsentOptions(nextTriggeredBy: .merchant)
         mockSession = Session(
             paymentIntent: mockPaymentIntent,
             countryCode: "AU",

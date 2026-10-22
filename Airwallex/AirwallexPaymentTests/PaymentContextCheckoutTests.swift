@@ -394,7 +394,7 @@ class PaymentContextCheckoutTests: XCTestCase {
         let session = Session(
             paymentIntent: mockPaymentIntent,
             countryCode: "AU",
-            paymentConsentOptions: PaymentConsentOptions(nextTriggeredBy: .merchantType),
+            paymentConsentOptions: PaymentConsentOptions(nextTriggeredBy: .merchant),
             returnURL: "https://example.com"
         )
         let context = PaymentContext(session: session, hostViewController: mockPaymentResultDelegate)

@@ -13,7 +13,7 @@ import AirwallexRisk
 #endif
 import Foundation
 
-extension AirwallexSDKMode {
+extension SDKMode {
     var riskEnvironment: AirwallexRiskEnvironment {
         switch self {
         case .demo:
@@ -31,7 +31,7 @@ extension AirwallexSDKMode {
 package enum RiskLauncher {
     private static var didStart = false
 
-    static func startIfNeeded(mode: AirwallexSDKMode, clientSecret: String?) {
+    static func startIfNeeded(mode: SDKMode, clientSecret: String?) {
         guard !didStart else { return }
         didStart = true
         Risk.start(

@@ -9,14 +9,17 @@
 #if canImport(AirwallexCore)
 import AirwallexCore
 #endif
+#if canImport(AirwallexCoreSwift)
+import AirwallexCoreSwift
+#endif
 
 package extension AWXPaymentConsent {
     
     var isCITConsent: Bool {
-        nextTriggeredBy == FormatNextTriggerByType(.customerType)
+        nextTriggeredBy == NextTriggerBy.customer.rawValue
     }
     
     var isMITConsent: Bool {
-        nextTriggeredBy == FormatNextTriggerByType(.merchantType)
+        nextTriggeredBy == NextTriggerBy.merchant.rawValue
     }
 }

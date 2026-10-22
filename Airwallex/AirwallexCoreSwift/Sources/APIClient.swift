@@ -11,7 +11,7 @@
 #endif
 import Foundation
 
-extension AirwallexSDKMode {
+extension SDKMode {
     /// Default PA API host for this environment.
     public var defaultBaseURL: URL {
         switch self {

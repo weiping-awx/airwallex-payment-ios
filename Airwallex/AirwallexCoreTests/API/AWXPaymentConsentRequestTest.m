@@ -21,7 +21,7 @@
     NSString *status = @"VERIFIED";
     AWXGetPaymentConsentsRequest *request = [AWXGetPaymentConsentsRequest new];
     request.merchantTriggerReason = AirwallexMerchantTriggerReasonScheduled;
-    request.nextTriggeredBy = FormatNextTriggerByType(AirwallexNextTriggerByCustomerType);
+    request.nextTriggeredBy = @"customer";
     request.status = status;
     XCTAssertEqualObjects(request.path, @"/api/v1/pa/payment_consents");
     XCTAssertEqual(request.method, AWXHTTPMethodGET);

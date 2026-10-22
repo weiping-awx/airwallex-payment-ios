@@ -13,17 +13,17 @@ struct DemoDataSource {
     
     static var testCard: AWXCard? {
         let cardNumber = [
-            AirwallexSDKMode.demo: [
+            SDKMode.demo: [
                 CheckoutMode.oneOff: "4012000300000005",
                 CheckoutMode.recurring: "4012000300000021",
                 CheckoutMode.recurringWithIntent: "4012000300000005"
             ],
-            AirwallexSDKMode.staging: [
+            SDKMode.staging: [
                 CheckoutMode.oneOff: "4012000300001003",
                 CheckoutMode.recurring: "4035501000000008",
                 CheckoutMode.recurringWithIntent: "4012000300001003"
             ],
-            AirwallexSDKMode.preview: [
+            SDKMode.preview: [
                 CheckoutMode.oneOff: "4012000300000005",
                 CheckoutMode.recurring: "4012000300000021",
                 CheckoutMode.recurringWithIntent: "4012000300000005"
@@ -45,17 +45,17 @@ struct DemoDataSource {
     static var testCard3DS: AWXCard? {
         
         let cardNumber = [
-            AirwallexSDKMode.demo: [
+            SDKMode.demo: [
                 CheckoutMode.oneOff: "4012000300000088",
                 CheckoutMode.recurring: "5425233430109903",
                 CheckoutMode.recurringWithIntent: "4012000300000088"
             ],
-            AirwallexSDKMode.staging: [
+            SDKMode.staging: [
                 CheckoutMode.oneOff: "4012000300000088",
                 CheckoutMode.recurring: "5307837360544518",
                 CheckoutMode.recurringWithIntent: "4012000300000088"
             ],
-            AirwallexSDKMode.preview: [
+            SDKMode.preview: [
                 CheckoutMode.oneOff: "4012000300000088",
                 CheckoutMode.recurring: "5425233430109903",
                 CheckoutMode.recurringWithIntent: "4012000300000088"

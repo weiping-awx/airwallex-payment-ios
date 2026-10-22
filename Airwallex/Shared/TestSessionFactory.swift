@@ -53,7 +53,7 @@ enum TestSessionFactory {
         amount: NSDecimalNumber = 0,
         countryCode: String = "AU",
         applePayOptions: AWXApplePayOptions? = nil,
-        nextTriggeredBy: AirwallexNextTriggerByType = .customerType,
+        nextTriggeredBy: NextTriggerBy = .customer,
         merchantTriggerReason: AirwallexMerchantTriggerReason = .undefined
     ) -> Session {
         session(

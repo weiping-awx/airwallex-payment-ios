@@ -69,7 +69,7 @@ import XCTest
         let session = Session(
             paymentIntent: mockPaymentIntent,
             countryCode: "AU",
-            paymentConsentOptions: PaymentConsentOptions(nextTriggeredBy: .customerType)
+            paymentConsentOptions: PaymentConsentOptions(nextTriggeredBy: .customer)
         )
         XCTAssertThrowsError(
             try present(session: session, configuration: configuration(), style: .push)
@@ -87,7 +87,7 @@ import XCTest
         let session = Session(
             paymentIntent: mockPaymentIntent,
             countryCode: "AU",
-            paymentConsentOptions: PaymentConsentOptions(nextTriggeredBy: .customerType)
+            paymentConsentOptions: PaymentConsentOptions(nextTriggeredBy: .customer)
         )
         XCTAssertThrowsError(
             try present(session: session, configuration: configuration(), style: .push)
@@ -105,7 +105,7 @@ import XCTest
         let recurringWithIntentSession = Session(
             paymentIntent: mockPaymentIntent,
             countryCode: "AU",
-            paymentConsentOptions: PaymentConsentOptions(nextTriggeredBy: .customerType)
+            paymentConsentOptions: PaymentConsentOptions(nextTriggeredBy: .customer)
         )
         XCTAssertThrowsError(
             try present(session: recurringWithIntentSession, configuration: configuration(), style: .push)

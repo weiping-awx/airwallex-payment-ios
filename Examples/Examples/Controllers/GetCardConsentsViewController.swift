@@ -165,7 +165,7 @@ class GetPaymentConsentsViewController: UITableViewController {
         let request = AWXGetPaymentConsentsRequest()
         request.customerId = customerId
         request.status = "VERIFIED"
-        request.nextTriggeredBy = FormatNextTriggerByType(AirwallexNextTriggerByType.customerType)
+        request.nextTriggeredBy = NextTriggerBy.customer.rawValue
         request.pageNum = 0
         request.pageSize = 1000
         return try await context.apiClient.getPaymentConsents(request)

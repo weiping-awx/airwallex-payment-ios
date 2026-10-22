@@ -156,7 +156,7 @@ class LPMProviderTests: XCTestCase {
         mockSession = Session(
             paymentIntent: mockPaymentIntent,
             countryCode: "US",
-            paymentConsentOptions: PaymentConsentOptions(nextTriggeredBy: .customerType),
+            paymentConsentOptions: PaymentConsentOptions(nextTriggeredBy: .customer),
             returnURL: "https://example.com/return"
         )
         let provider = makeProvider()

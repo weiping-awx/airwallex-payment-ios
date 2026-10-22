@@ -34,7 +34,7 @@ package final class AnalyticsLogger {
     /// Defaults to `false`. Prints every event when set to `true`.
     package var verbose = false
 
-    private var sdkMode: AirwallexSDKMode = .production
+    private var sdkMode: SDKMode = .production
     private var tracker: (any AnalyticsTracking)?
     private var sessionInfo: [String: Any]?
 
@@ -46,7 +46,7 @@ package final class AnalyticsLogger {
     /// Installs the tracker for `mode` and clears session-level info.
     /// The same mode keeps the current tracker.
     /// Pass `tracker` to record into a test double instead of AirTracker.
-    package func updateTracker(mode: AirwallexSDKMode, tracker: (any AnalyticsTracking)? = nil) {
+    package func updateTracker(mode: SDKMode, tracker: (any AnalyticsTracking)? = nil) {
         sessionInfo = nil
         if let tracker {
             sdkMode = mode
@@ -163,7 +163,7 @@ package final class AnalyticsLogger {
         return data
     }
 
-    private static func makeTracker(mode: AirwallexSDKMode) -> any AnalyticsTracking {
+    private static func makeTracker(mode: SDKMode) -> any AnalyticsTracking {
         Tracker(
             config: Config(
                 appName: "pa_mobile_sdk",
@@ -173,7 +173,7 @@ package final class AnalyticsLogger {
         )
     }
 
-    private static func environment(for mode: AirwallexSDKMode) -> Environment {
+    private static func environment(for mode: SDKMode) -> Environment {
         switch mode {
         case .demo:
             return .demo

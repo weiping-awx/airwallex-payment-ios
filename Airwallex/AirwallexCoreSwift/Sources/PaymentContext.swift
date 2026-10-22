@@ -33,7 +33,7 @@ public final class PaymentContext {
 
     /// Airwallex environment used to resolve the API host. Defaults to production.
     /// Set with `configure(mode:baseURL:)`.
-    public private(set) static var mode: AirwallexSDKMode = .production
+    public private(set) static var mode: SDKMode = .production
 
     /// Optional API host. When nil, `resolvedBaseURL` uses the host for `mode`.
     /// Set with `configure(mode:baseURL:)`.
@@ -50,7 +50,7 @@ public final class PaymentContext {
     ///
     /// Calling this again before any `PaymentContext` is created replaces `mode` and `baseURL`.
     /// Calling it after `initializeIfNeeded()` has run throws `ConfigurationError.alreadyInitialized`.
-    public static func configure(mode: AirwallexSDKMode, baseURL: URL? = nil) throws {
+    public static func configure(mode: SDKMode, baseURL: URL? = nil) throws {
         if didInitialize {
             throw ConfigurationError.alreadyInitialized
         }
@@ -182,7 +182,7 @@ public final class PaymentContext {
         return intent
     }
 
-    private static func resolveBaseURL(mode: AirwallexSDKMode, baseURL: URL?) -> URL {
+    private static func resolveBaseURL(mode: SDKMode, baseURL: URL?) -> URL {
         if let baseURL {
             return baseURL.appendingPathComponent("")
         }

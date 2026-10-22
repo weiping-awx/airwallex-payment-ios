@@ -99,7 +99,7 @@ class APIIntegrationDemoViewController: IntegrationDemoListViewController {
                         title == DemoDataSource.titleForPayAndSaveCard
                     )
                     if title == DemoDataSource.titleForPayWithApplePay {
-                        button.isHidden = (ExamplesKeys.nextTriggerByType == .customerType)
+                        button.isHidden = (ExamplesKeys.nextTriggerByType == .customer)
                     }
                 }
 

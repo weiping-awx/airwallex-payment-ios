@@ -132,7 +132,7 @@ import XCTest
             return
         }
         
-        XCTAssertEqual(consent.nextTriggeredBy, FormatNextTriggerByType(.customerType))
+        XCTAssertEqual(consent.nextTriggeredBy, NextTriggerBy.customer.rawValue)
         // check fallback to MIT consenty
         let count  = provider.consents.count
         try await provider.disable(consent: consent)
@@ -140,7 +140,7 @@ import XCTest
             XCTFail("MIT consent not found")
             return
         }
-        XCTAssertEqual(consent.nextTriggeredBy, FormatNextTriggerByType(.merchantType))
+        XCTAssertEqual(consent.nextTriggeredBy, NextTriggerBy.merchant.rawValue)
         XCTAssertEqual(
             provider.consents.count,
             count

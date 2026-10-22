@@ -1,5 +1,5 @@
 //
-//  AirwallexSDKMode+Extensions.swift
+//  SDKMode+Extensions.swift
 //  Examples
 //
 //  Created by Weiping Li on 2025/2/13.
@@ -8,7 +8,7 @@
 
 import Airwallex
 
-extension AirwallexSDKMode {
+extension SDKMode {
     var displayName: String {
         switch self {
         case .demo:
@@ -23,12 +23,12 @@ extension AirwallexSDKMode {
     }
 }
 
-extension AirwallexNextTriggerByType {
+extension NextTriggerBy {
     var displayName: String {
         switch self {
-        case .customerType:
+        case .customer:
             return "Customer"
-        case .merchantType:
+        case .merchant:
             return "Merchant"
         }
     }

@@ -31,11 +31,17 @@ public enum PaymentResult {
 }
 
 /// Airwallex environment used to resolve the API host.
-public enum AirwallexSDKMode: String {
+public enum SDKMode: String {
     case demo
     case staging
     case production
     case preview
+}
+
+/// Party that triggers the next payment on a consent.
+public enum NextTriggerBy: String, Encodable {
+    case customer
+    case merchant
 }
 
 /// Billing fields the card form collects.

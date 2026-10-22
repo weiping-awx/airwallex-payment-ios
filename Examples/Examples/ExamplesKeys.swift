@@ -12,14 +12,14 @@ import Foundation
 struct ExamplesKeys {
     static let storagePrefix = "airwallexExamples-"
     
-    @RawRepresentableStorage("environment", defaultValue: AirwallexSDKMode.demo)
-    static var environment: AirwallexSDKMode
+    @RawRepresentableStorage("environment", defaultValue: SDKMode.demo)
+    static var environment: SDKMode
     
     @RawRepresentableStorage("checkoutMode", defaultValue: CheckoutMode.oneOff)
     static var checkoutMode: CheckoutMode
     
-    @RawRepresentableStorage("nextTriggerByType", defaultValue: AirwallexNextTriggerByType.customerType)
-    static var nextTriggerByType: AirwallexNextTriggerByType
+    @RawRepresentableStorage("nextTriggerByType", defaultValue: NextTriggerBy.customer)
+    static var nextTriggerByType: NextTriggerBy
     
     @Storage("requiresName", defaultValue: false)
     static var requiresName: Bool
@@ -124,8 +124,8 @@ struct ExamplesKeys {
     }
     
     class AllSettings: CustomStringConvertible {
-        var environment: AirwallexSDKMode
-        var nextTriggerByType: AirwallexNextTriggerByType
+        var environment: SDKMode
+        var nextTriggerByType: NextTriggerBy
         var requiresName: Bool
         var requiresEmail: Bool
         var requiresPhone: Bool
@@ -146,8 +146,8 @@ struct ExamplesKeys {
         var expressCheckout: Bool
         var sdkLang: String?
 
-        init(environment: AirwallexSDKMode,
-             nextTriggerByType: AirwallexNextTriggerByType,
+        init(environment: SDKMode,
+             nextTriggerByType: NextTriggerBy,
              requiresName: Bool,
              requiresEmail: Bool,
              requiresPhone: Bool,
@@ -254,12 +254,12 @@ struct ExamplesKeys {
         loadDefaultKeysIfNilOrEmpty()
     }
     
-    static func readValue<T>(_ name: String, environment: AirwallexSDKMode = environment) -> T? {
+    static func readValue<T>(_ name: String, environment: SDKMode = environment) -> T? {
         let key = ExamplesKeys.storagePrefix + name + "-\(environment.rawValue)"
         return UserDefaults.standard.object(forKey: key) as? T
     }
     
-    static func readValue<T: RawRepresentable>(_ name: String, environment: AirwallexSDKMode = environment) -> T? {
+    static func readValue<T: RawRepresentable>(_ name: String, environment: SDKMode = environment) -> T? {
         let key = ExamplesKeys.storagePrefix + name + "-\(environment.rawValue)"
         guard let value = UserDefaults.standard.object(forKey: key) as? T.RawValue else { return nil }
         return T(rawValue: value)

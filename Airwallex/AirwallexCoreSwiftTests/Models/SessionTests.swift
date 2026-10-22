@@ -68,7 +68,7 @@ final class SessionTests: XCTestCase {
 
     func testInit_withCustomParameters() {
         // Test initializing with custom parameters
-        let consentOptions = PaymentConsentOptions(nextTriggeredBy: .merchantType, merchantTriggerReason: .scheduled)
+        let consentOptions = PaymentConsentOptions(nextTriggeredBy: .merchant, merchantTriggerReason: .scheduled)
         let applePayOptions = AWXApplePayOptions()
         let billing = AWXPlaceDetails()
 
@@ -131,7 +131,7 @@ final class SessionTests: XCTestCase {
             amount: NSDecimalNumber(value: 100)
         )
 
-        let consentOptions = PaymentConsentOptions(nextTriggeredBy: .merchantType, merchantTriggerReason: .scheduled)
+        let consentOptions = PaymentConsentOptions(nextTriggeredBy: .merchant, merchantTriggerReason: .scheduled)
         let applePayOptions = AWXApplePayOptions()
         let billing = AWXPlaceDetails()
 
@@ -216,7 +216,7 @@ final class SessionTests: XCTestCase {
     }
     
     func testTransactionMode_recurring() {
-        let consentOptions = PaymentConsentOptions(nextTriggeredBy: .merchantType)
+        let consentOptions = PaymentConsentOptions(nextTriggeredBy: .merchant)
         let session = Session(
             paymentIntent: mockPaymentIntent,
             countryCode: mockCountryCode,
@@ -314,7 +314,7 @@ final class SessionTests: XCTestCase {
             amount: NSDecimalNumber(value: 100)
         )
 
-        let consentOptions = PaymentConsentOptions(nextTriggeredBy: .merchantType)
+        let consentOptions = PaymentConsentOptions(nextTriggeredBy: .merchant)
         let session = Session(
             paymentIntentProvider: provider,
             countryCode: mockCountryCode,

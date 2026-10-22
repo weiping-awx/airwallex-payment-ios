@@ -342,7 +342,7 @@ extension ApplePayProvider {
         }
 
         if session.transactionMode == AWXPaymentTransactionModeRecurring {
-            guard session.paymentConsentOptions?.nextTriggeredBy != .customerType else {
+            guard session.paymentConsentOptions?.nextTriggeredBy != .customer else {
                 throw ValidationError.applePayNotSupported(
                     "CIT not supported by Apple Pay"
                 )

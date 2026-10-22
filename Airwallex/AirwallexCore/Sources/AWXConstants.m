@@ -60,15 +60,6 @@ NSArray<PKPaymentNetwork> *AWXApplePaySupportedNetworks(void) {
     return shared;
 }
 
-NSString *FormatNextTriggerByType(AirwallexNextTriggerByType type) {
-    switch (type) {
-    case AirwallexNextTriggerByCustomerType:
-        return @"customer";
-    case AirwallexNextTriggerByMerchantType:
-        return @"merchant";
-    }
-}
-
 AWXTextFieldType GetTextFieldTypeByUIType(NSString *uiType) {
     if ([uiType isEqualToString:@"email"]) {
         return AWXTextFieldTypeEmail;

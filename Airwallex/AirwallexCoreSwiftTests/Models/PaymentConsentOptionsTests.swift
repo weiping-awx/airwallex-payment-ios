@@ -21,20 +21,20 @@ final class PaymentConsentOptionsTests: XCTestCase {
     }
 
     func testEncoding_customer() {
-        let model = PaymentConsentOptions(nextTriggeredBy: .customerType)
+        let model = PaymentConsentOptions(nextTriggeredBy: .customer)
         let jsonObject = model.encodeToJSON()
         XCTAssertEqual(jsonObject["next_triggered_by"] as? String, "customer")
         XCTAssertEqual(jsonObject.count, 1)
     }
 
     func testEncoding_merchant() {
-        let model = PaymentConsentOptions(nextTriggeredBy: .merchantType)
+        let model = PaymentConsentOptions(nextTriggeredBy: .merchant)
         let jsonObject = model.encodeToJSON()
         XCTAssertEqual(jsonObject["next_triggered_by"] as? String, "merchant")
         XCTAssertEqual(jsonObject.count, 1)
     }
     func testEncoding_merchantUnscheduled() {
-        let model = PaymentConsentOptions(nextTriggeredBy: .merchantType, merchantTriggerReason: .unscheduled)
+        let model = PaymentConsentOptions(nextTriggeredBy: .merchant, merchantTriggerReason: .unscheduled)
         let jsonObject = model.encodeToJSON()
         XCTAssertEqual(jsonObject["next_triggered_by"] as? String, "merchant")
         XCTAssertEqual(jsonObject["merchant_trigger_reason"] as? String, "unscheduled")
@@ -42,7 +42,7 @@ final class PaymentConsentOptionsTests: XCTestCase {
     }
     
     func testEncoding_merchantScheduled() {
-        let model = PaymentConsentOptions(nextTriggeredBy: .merchantType, merchantTriggerReason: .scheduled)
+        let model = PaymentConsentOptions(nextTriggeredBy: .merchant, merchantTriggerReason: .scheduled)
         let jsonObject = model.encodeToJSON()
         XCTAssertEqual(jsonObject["next_triggered_by"] as? String, "merchant")
         XCTAssertEqual(jsonObject["merchant_trigger_reason"] as? String, "scheduled")
@@ -50,7 +50,7 @@ final class PaymentConsentOptionsTests: XCTestCase {
     }
     
     func testEncoding_merchantUndefined() {
-        let model = PaymentConsentOptions(nextTriggeredBy: .merchantType, merchantTriggerReason: .undefined)
+        let model = PaymentConsentOptions(nextTriggeredBy: .merchant, merchantTriggerReason: .undefined)
         let jsonObject = model.encodeToJSON()
         XCTAssertEqual(jsonObject["next_triggered_by"] as? String, "merchant")
         XCTAssertNil(jsonObject["merchant_trigger_reason"])
@@ -58,7 +58,7 @@ final class PaymentConsentOptionsTests: XCTestCase {
     }
     
     func testEncoding_merchantInstallments() {
-        let model = PaymentConsentOptions(nextTriggeredBy: .merchantType, merchantTriggerReason: .installments)
+        let model = PaymentConsentOptions(nextTriggeredBy: .merchant, merchantTriggerReason: .installments)
         let jsonObject = model.encodeToJSON()
         XCTAssertEqual(jsonObject["next_triggered_by"] as? String, "merchant")
         XCTAssertEqual(jsonObject["merchant_trigger_reason"] as? String, "installments")
@@ -77,7 +77,7 @@ final class PaymentConsentOptionsTests: XCTestCase {
         )
         
         let model = PaymentConsentOptions(
-            nextTriggeredBy: .merchantType,
+            nextTriggeredBy: .merchant,
             merchantTriggerReason: .scheduled,
             termsOfUse: termsOfUse
         )
@@ -104,7 +104,7 @@ final class PaymentConsentOptionsTests: XCTestCase {
     
     func testEncoding_withoutTermsOfUse() {
         let model = PaymentConsentOptions(
-            nextTriggeredBy: .merchantType,
+            nextTriggeredBy: .merchant,
             merchantTriggerReason: .scheduled,
             termsOfUse: nil
         )
@@ -121,12 +121,12 @@ final class PaymentConsentOptionsTests: XCTestCase {
 
         let arr: [AirwallexMerchantTriggerReason] = [.scheduled, .installments, .unscheduled]
         for reason in arr {
-            let model = PaymentConsentOptions(nextTriggeredBy: .customerType, merchantTriggerReason: reason)
+            let model = PaymentConsentOptions(nextTriggeredBy: .customer, merchantTriggerReason: reason)
             XCTAssertNoThrow(try model.validate())
             XCTAssertEqual(model.merchantTriggerReason, .undefined)
         }
         for reason in arr {
-            let model = PaymentConsentOptions(nextTriggeredBy: .merchantType, merchantTriggerReason: reason)
+            let model = PaymentConsentOptions(nextTriggeredBy: .merchant, merchantTriggerReason: reason)
             XCTAssertNoThrow(try model.validate())
             XCTAssertEqual(model.merchantTriggerReason, reason)
         }
@@ -135,34 +135,34 @@ final class PaymentConsentOptionsTests: XCTestCase {
     // MARK: - Initializer Logic Tests
 
     func testInit_customerType_automaticallyForcesUndefinedMerchantTriggerReason() {
-        // Test that merchantTriggerReason is automatically set to .undefined when nextTriggeredBy is .customerType
+        // Test that merchantTriggerReason is automatically set to .undefined when nextTriggeredBy is .customer
         let reasons: [AirwallexMerchantTriggerReason] = [.scheduled, .unscheduled, .installments, .undefined]
 
         for reason in reasons {
             let model = PaymentConsentOptions(
-                nextTriggeredBy: .customerType,
+                nextTriggeredBy: .customer,
                 merchantTriggerReason: reason
             )
 
-            XCTAssertEqual(model.nextTriggeredBy, .customerType)
+            XCTAssertEqual(model.nextTriggeredBy, .customer)
             XCTAssertEqual(model.merchantTriggerReason, .undefined,
-                          "merchantTriggerReason should be forced to .undefined when nextTriggeredBy is .customerType, regardless of input value")
+                          "merchantTriggerReason should be forced to .undefined when nextTriggeredBy is .customer, regardless of input value")
         }
     }
 
     func testInit_merchantType_preservesMerchantTriggerReason() {
-        // Test that merchantTriggerReason is preserved when nextTriggeredBy is .merchantType
+        // Test that merchantTriggerReason is preserved when nextTriggeredBy is .merchant
         let testCases: [AirwallexMerchantTriggerReason] = [.scheduled, .unscheduled, .installments, .undefined]
 
         for reason in testCases {
             let model = PaymentConsentOptions(
-                nextTriggeredBy: .merchantType,
+                nextTriggeredBy: .merchant,
                 merchantTriggerReason: reason
             )
 
-            XCTAssertEqual(model.nextTriggeredBy, .merchantType)
+            XCTAssertEqual(model.nextTriggeredBy, .merchant)
             XCTAssertEqual(model.merchantTriggerReason, reason,
-                          "merchantTriggerReason should be preserved when nextTriggeredBy is .merchantType")
+                          "merchantTriggerReason should be preserved when nextTriggeredBy is .merchant")
         }
     }
 }

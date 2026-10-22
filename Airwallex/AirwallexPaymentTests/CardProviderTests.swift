@@ -204,7 +204,7 @@ class CardProviderTests: XCTestCase {
         mockSession = Session(
             paymentIntent: mockPaymentIntent,
             countryCode: "AU",
-            paymentConsentOptions: PaymentConsentOptions(nextTriggeredBy: .merchantType),
+            paymentConsentOptions: PaymentConsentOptions(nextTriggeredBy: .merchant),
             returnURL: "https://www.example.com"
         )
         
@@ -217,7 +217,7 @@ class CardProviderTests: XCTestCase {
         // Create test consent with payment method
         let consent = AWXPaymentConsent()
         consent.id = "consent_123"
-        consent.nextTriggeredBy = FormatNextTriggerByType(.customerType)
+        consent.nextTriggeredBy = NextTriggerBy.customer.rawValue
         
         let method = AWXPaymentMethod()
         method.id = "method_123"
@@ -248,7 +248,7 @@ class CardProviderTests: XCTestCase {
         // Create test MIT consent
         let consent = AWXPaymentConsent()
         consent.id = "consent_123"
-        consent.nextTriggeredBy = FormatNextTriggerByType(.merchantType) // This makes it an MIT consent
+        consent.nextTriggeredBy = NextTriggerBy.merchant.rawValue // This makes it an MIT consent
         
         let method = AWXPaymentMethod()
         method.id = "method_123"
@@ -274,7 +274,7 @@ class CardProviderTests: XCTestCase {
         // Create test CIT consent without method ID
         let consent = AWXPaymentConsent()
         consent.id = "consent_123"
-        consent.nextTriggeredBy = FormatNextTriggerByType(.customerType) // This makes it a CIT consent
+        consent.nextTriggeredBy = NextTriggerBy.customer.rawValue // This makes it a CIT consent
         
         // Call the method under test
         let result = await provider.confirmIntentWithConsent(consent)
@@ -290,7 +290,7 @@ class CardProviderTests: XCTestCase {
         
         let consent = AWXPaymentConsent()
         consent.id = "consent_123"
-        consent.nextTriggeredBy = FormatNextTriggerByType(.customerType)
+        consent.nextTriggeredBy = NextTriggerBy.customer.rawValue
         
         let method = AWXPaymentMethod()
         method.id = "method_123"
@@ -328,7 +328,7 @@ class CardProviderTests: XCTestCase {
         
         let consent = AWXPaymentConsent()
         consent.id = "consent_123"
-        consent.nextTriggeredBy = FormatNextTriggerByType(.customerType)
+        consent.nextTriggeredBy = NextTriggerBy.customer.rawValue
         
         let method = AWXPaymentMethod()
         method.id = "method_123"
@@ -532,7 +532,7 @@ class CardProviderTests: XCTestCase {
         let request1 = try await provider.createPaymentRequestWithConsentCreation(
             methodId: "method_123",
             cvc: nil,
-            consentOptions: PaymentConsentOptions(nextTriggeredBy: .customerType)
+            consentOptions: PaymentConsentOptions(nextTriggeredBy: .customer)
         )
 
         // Verify the request properties
@@ -548,7 +548,7 @@ class CardProviderTests: XCTestCase {
             methodId: "method_123",
             cvc: "123",
             consentOptions: PaymentConsentOptions(
-                nextTriggeredBy: .merchantType,
+                nextTriggeredBy: .merchant,
                 merchantTriggerReason: .unscheduled
             )
         )

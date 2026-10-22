@@ -87,11 +87,11 @@ extension PaymentProvider {
     /// Card and Apple Pay keep the caller-supplied trigger. LPM consents are always merchant-triggered,
     /// matching Checkout UI and the Android SDK.
     func resolvedConsentOptions(_ options: PaymentConsentOptions, for method: AWXPaymentMethod) -> PaymentConsentOptions {
-        if [AWXCardKey, AWXApplePayKey].contains(method.type) || options.nextTriggeredBy == .merchantType {
+        if [AWXCardKey, AWXApplePayKey].contains(method.type) || options.nextTriggeredBy == .merchant {
             return options
         }
         return PaymentConsentOptions(
-            nextTriggeredBy: .merchantType,
+            nextTriggeredBy: .merchant,
             merchantTriggerReason: options.merchantTriggerReason,
             termsOfUse: options.termsOfUse
         )

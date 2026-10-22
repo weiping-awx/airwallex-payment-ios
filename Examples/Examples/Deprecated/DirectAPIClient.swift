@@ -121,7 +121,7 @@ class DirectAPIClient: MerchantAPIClient {
 extension MockAPIClient {
     @objc var paymentBaseURL: URL {
         let rawValue = UserDefaults.standard.string(forKey: ExamplesKeys.storagePrefix + "environment")
-        let mode = AirwallexSDKMode(rawValue: rawValue ?? "") ?? .preview
+        let mode = SDKMode(rawValue: rawValue ?? "") ?? .preview
         return mode.defaultBaseURL
     }
 }

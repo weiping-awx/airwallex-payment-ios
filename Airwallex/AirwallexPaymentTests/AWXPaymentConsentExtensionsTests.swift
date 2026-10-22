@@ -26,7 +26,7 @@ class AWXPaymentConsentExtensionsTests: XCTestCase {
     
     func testIsCITConsent_WhenNextTriggeredByIsCustomerType_ReturnsTrue() {
         // Arrange
-        paymentConsent.nextTriggeredBy = FormatNextTriggerByType(.customerType)
+        paymentConsent.nextTriggeredBy = NextTriggerBy.customer.rawValue
         
         // Act & Assert
         XCTAssertTrue(paymentConsent.isCITConsent, "isCITConsent should return true when nextTriggeredBy is customerType")
@@ -34,7 +34,7 @@ class AWXPaymentConsentExtensionsTests: XCTestCase {
     
     func testIsCITConsent_WhenNextTriggeredByIsNotCustomerType_ReturnsFalse() {
         // Arrange
-        paymentConsent.nextTriggeredBy = FormatNextTriggerByType(.merchantType)
+        paymentConsent.nextTriggeredBy = NextTriggerBy.merchant.rawValue
         
         // Act & Assert
         XCTAssertFalse(paymentConsent.isCITConsent, "isCITConsent should return false when nextTriggeredBy is not customerType")
@@ -46,7 +46,7 @@ class AWXPaymentConsentExtensionsTests: XCTestCase {
     
     func testIsMITConsent_WhenNextTriggeredByIsMerchantType_ReturnsTrue() {
         // Arrange
-        paymentConsent.nextTriggeredBy = FormatNextTriggerByType(.merchantType)
+        paymentConsent.nextTriggeredBy = NextTriggerBy.merchant.rawValue
         
         // Act & Assert
         XCTAssertTrue(paymentConsent.isMITConsent, "isMITConsent should return true when nextTriggeredBy is merchantType")
@@ -54,7 +54,7 @@ class AWXPaymentConsentExtensionsTests: XCTestCase {
     
     func testIsMITConsent_WhenNextTriggeredByIsNotMerchantType_ReturnsFalse() {
         // Arrange
-        paymentConsent.nextTriggeredBy = FormatNextTriggerByType(.customerType)
+        paymentConsent.nextTriggeredBy = NextTriggerBy.customer.rawValue
         
         // Act & Assert
         XCTAssertFalse(paymentConsent.isMITConsent, "isMITConsent should return false when nextTriggeredBy is not merchantType")
