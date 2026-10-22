@@ -275,14 +275,19 @@ extension IntegrationDemoListViewController: AWXShippingViewControllerDelegate {
     }
 }
 
-extension IntegrationDemoListViewController: AWXPaymentResultDelegate {
-    func paymentViewController(_ controller: UIViewController?, didCompleteWith status: AirwallexPaymentStatus, error: Error?) {
-        switch status {
-        case .success:
+extension IntegrationDemoListViewController {
+    func handlePaymentResult(_ paymentMethod: String?, _ result: AirwallexPaymentResult) {
+        switch result {
+        case .success(let paymentConsentId):
+            if let paymentMethod {
+                print("payment method: \(paymentMethod)")
+            }
+            if let paymentConsentId {
+                print("payment consent id: \(paymentConsentId)")
+            }
             showAlert(message: "Your payment has been charged", title: "Payment successful")
         case .inProgress:
             print("Payment in progress, you should check payment status from time to time from backend and show result to the payer")
-            // Extract intent ID and start polling using paymentIntentId
             if let intentId = session?.paymentIntentId {
                 let clientSecret = session?.paymentIntent?.clientSecret
                 Task {
@@ -291,17 +296,12 @@ extension IntegrationDemoListViewController: AWXPaymentResultDelegate {
                     stopLoading()
                 }
             }
-        case .failure:
-            showAlert(message: error?.localizedDescription ?? "There was an error while processing your payment. Please try again.", title: "Payment failed")
+        case .failure(let error):
+            showAlert(message: error.localizedDescription, title: "Payment failed")
         case .cancel:
             showAlert(message: "Your payment has been cancelled", title: "Payment cancelled")
         }
-        // clear session on payment complete
         session = nil
-    }
-    
-    func paymentViewController(_ controller: UIViewController?, didCompleteWithPaymentConsentId paymentConsentId: String) {
-        print("paymentViewController(_:didCompleteWithPaymentConsentId:) - \(paymentConsentId)")
     }
 }
 

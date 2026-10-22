@@ -185,7 +185,7 @@ class SchemaPaymentSectionControllerTests: BasePaymentSectionControllerTests {
         let mockFactory = mockSectionProvider.configureMockHandlerFactory()
         mockFactory.mockHandler.redirectPaymentResult = .success(paymentConsentId: "cst_sheet")
         let resultDelegate = MockPaymentResultDelegate()
-        mockSectionProvider.paymentUIContext.delegate = resultDelegate
+        mockSectionProvider.paymentUIContext.onPaymentResult = { _, result in resultDelegate.record(result) }
         mockManager.performUpdates()
         mockViewController.view.layoutIfNeeded()
 

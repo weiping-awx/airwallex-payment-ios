@@ -7,13 +7,16 @@
 //
 
 import AirwallexCore
+#if canImport(AirwallexPayment)
+import AirwallexPayment
+#endif
 #if canImport(AirwallexPaymentSheet)
 import AirwallexPaymentSheet
 #endif
 import UIKit
 import XCTest
 
-class MockPaymentResultDelegate: UIViewController, AWXPaymentResultDelegate {
+class MockPaymentResultDelegate: UIViewController {
     var status: AirwallexPaymentStatus?
     weak var viewController: UIViewController?
     var error: Error?
@@ -22,27 +25,49 @@ class MockPaymentResultDelegate: UIViewController, AWXPaymentResultDelegate {
     var paymentMethod: String?
     var didCompleteExpectation: XCTestExpectation?
 
-    func paymentViewController(_ controller: UIViewController?, didCompleteWith status: AirwallexPaymentStatus, error: (any Error)?) {
-        self.status = status
-        self.viewController = controller
-        self.error = error
+    #if canImport(AirwallexPayment)
+    func record(_ result: AirwallexPaymentResult) {
+        status = result.status
+        error = result.error
+        consentId = result.paymentConsentId
         didCompleteExpectation?.fulfill()
     }
+    #endif
 
-    func paymentViewController(_ controller: UIViewController?, didCompleteWithPaymentConsentId paymentConsentId: String) {
-        self.viewController = controller
-        self.consentId = paymentConsentId
+    #if canImport(AirwallexPaymentSheet)
+    func paymentElement(
+        _ element: PaymentElement,
+        didCompleteWith paymentMethod: String?,
+        result: AirwallexPaymentResult
+    ) {
+        self.paymentMethod = paymentMethod
+        record(result)
     }
-    
+
+    func paymentElement(
+        _ element: PaymentElement,
+        onProcessingStateChangedFor paymentMethod: String?,
+        isProcessing: Bool
+    ) -> Bool {
+        false
+    }
+
+    func paymentElement(
+        _ element: PaymentElement,
+        validationFailedFor paymentMethod: String?,
+        invalidInputView: UIView
+    ) {}
+    #endif
+
     override var presentedViewController: UIViewController? {
         return self
     }
-    
+
     override func present(_ viewControllerToPresent: UIViewController, animated flag: Bool, completion: (() -> Void)? = nil) {
         presentedViewControllerSpy = viewControllerToPresent
         completion?()
     }
-    
+
     override func dismiss(animated flag: Bool, completion: (() -> Void)? = nil) {
         presentedViewControllerSpy = nil
         completion?()
@@ -50,54 +75,35 @@ class MockPaymentResultDelegate: UIViewController, AWXPaymentResultDelegate {
 }
 
 #if canImport(AirwallexPaymentSheet)
-extension MockPaymentResultDelegate: AWXPaymentElementDelegate {
-    func paymentElement(
-        _ element: AWXPaymentElement,
-        didCompleteFor paymentMethod: String,
-        with status: AirwallexPaymentStatus,
-        error: Error?
-    ) {
-        self.paymentMethod = paymentMethod
-        self.status = status
-        self.error = error
-    }
+extension MockPaymentResultDelegate: PaymentElementDelegate {}
 
-    func paymentElement(
-        _ element: AWXPaymentElement,
-        didCompleteFor paymentMethod: String,
-        withPaymentConsentId paymentConsentId: String
-    ) {
-        self.paymentMethod = paymentMethod
-        self.consentId = paymentConsentId
-    }
-}
-
-/// A mock delegate that implements the optional `onProcessingStateChangedFor` method.
+/// A mock delegate that handles the processing-state callback and shows its own loading indicator.
 class MockProcessingStateDelegate: MockPaymentResultDelegate {
     var processingStateChangedCalled = false
     var processingStatePaymentMethod: String?
     var processingStateIsProcessing: Bool?
 
-    func paymentElement(
-        _ element: AWXPaymentElement,
-        onProcessingStateChangedFor paymentMethod: String,
+    override func paymentElement(
+        _ element: PaymentElement,
+        onProcessingStateChangedFor paymentMethod: String?,
         isProcessing: Bool
-    ) {
+    ) -> Bool {
         processingStateChangedCalled = true
         processingStatePaymentMethod = paymentMethod
         processingStateIsProcessing = isProcessing
+        return true
     }
 }
 
-/// A mock delegate that implements the optional `validationFailedFor` method.
+/// A mock delegate that handles validation failure.
 class MockValidationFailureDelegate: MockPaymentResultDelegate {
     var validationFailedCalled = false
     var validationFailedPaymentMethod: String?
     var validationFailedView: UIView?
 
-    func paymentElement(
-        _ element: AWXPaymentElement,
-        validationFailedFor paymentMethod: String,
+    override func paymentElement(
+        _ element: PaymentElement,
+        validationFailedFor paymentMethod: String?,
         invalidInputView: UIView
     ) {
         validationFailedCalled = true

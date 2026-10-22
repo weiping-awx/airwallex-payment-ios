@@ -28,7 +28,7 @@ Choose the integration option that best suits your needs:
 | Option | Description | Multiple payment methods | Single payment method |
 |--------|-------------|--------------------------|------------------------|
 | [UI Integration - Hosted Payment Page (HPP)](#ui-integration---hpp-hosted-payment-page) | Launch a complete, SDK-managed payment flow with prebuilt screens for payment method selection, card input, and checkout. Supports customizable theming and dark mode. **Recommended for most use cases.** | <img src="Screenshots/hpp_tab.png" width="300" alt="HPP - Multiple payment methods"> | <img src="Screenshots/hpp_card.png" width="300" alt="HPP - Single payment method"> |
-| [UI Integration - Embedded Element](#ui-integration---embedded) | Embed Airwallex's `AWXPaymentElement` directly into your own view hierarchy using UIKit. You retain full control over the host layout and navigation while leveraging the SDK's payment UI components. | <img src="Screenshots/embedded_tab.png" width="300" alt="Embedded - Multiple payment methods"> | <img src="Screenshots/embedded_card.png" width="300" alt="Embedded - Single payment method"> |
+| [UI Integration - Embedded Element](#ui-integration---embedded) | Embed Airwallex's `PaymentElement` directly into your own view hierarchy using UIKit. You retain full control over the host layout and navigation while leveraging the SDK's payment UI components. | <img src="Screenshots/embedded_tab.png" width="300" alt="Embedded - Multiple payment methods"> | <img src="Screenshots/embedded_card.png" width="300" alt="Embedded - Single payment method"> |
 | [Low-level API Integration](#low-level-api-integration) | Build a fully custom payment UI using the SDK's core APIs. Gives you direct access to payment method retrieval, card tokenization, payment confirmation, and consent management. | <img src="Screenshots/api_method_list.png" width="300" alt="API - Multiple payment methods"> | <img src="Screenshots/api_applepay.png" width="300" alt="API - Single payment method"> |
 
 ## Contents
@@ -195,7 +195,7 @@ If you use the `Session` object, you do not need to update the client secret you
 
 #### Payment Session
 
-Construct a `Session`, then a `PaymentContext`, and pass that context into `AWXUIContext` or `AWXPaymentElement`. Low-level payments call `start*` on the same context.
+Construct a `Session`, then a `PaymentContext`, and pass that context into `PaymentSheet` or `PaymentElement`. Low-level payments call `start*` on the same context.
 
 **Option 1: Initialize with a pre-created payment intent**
 
@@ -332,18 +332,16 @@ let session = Session(
 > [!NOTE]
 > This is the **recommended** flow: a complete, prebuilt UI that collects payment and billing details and confirms the payment.
 
-Add the `Airwallex` or `AirwallexPaymentSheet` dependency. At checkout, use [AWXUIContext](https://airwallex.github.io/airwallex-payment-ios/6.7.0/documentation/airwallex/awxuicontext) to present the payment method picker.
+Add the `Airwallex` or `AirwallexPaymentSheet` dependency. At checkout, create a `PaymentSheet` and present the payment method picker.
 
 ```swift
-var configuration = AWXUIContext.Configuration()
+let configuration = PaymentSheet.Configuration()
 configuration.layout = .tab // or .accordion
-configuration.launchStyle = .push // or .present
 
-AWXUIContext.launchPayment(
-    from: "hosting view controller which also handles AWXPaymentResultDelegate",
-    context: context,
-    configuration: configuration
-)
+let sheet = PaymentSheet(context: context, configuration: configuration) { paymentMethod, result in
+    // AirwallexPaymentResult
+}
+try sheet.launch(style: .push) // or omit style for .present
 ```
 
 We provide `tab` and `accordion` layouts for the payment sheet:
@@ -355,43 +353,33 @@ We provide `tab` and `accordion` layouts for the payment sheet:
 
 #### Launch Card Payment Directly
 ```swift
-var configuration = AWXUIContext.Configuration()
+let configuration = PaymentSheet.Configuration()
 configuration.elementType = .addCard
 configuration.supportedCardBrands = [.visa, .mastercard, .unionPay]
 
-AWXUIContext.launchPayment(
-    from: "hosting view controller which also handles AWXPaymentResultDelegate",
-    context: context,
-    configuration: configuration
-)
+let sheet = PaymentSheet(context: context, configuration: configuration) { paymentMethod, result in }
+try sheet.launch()
 ```
 
 > [!TIP]
 > To show only card payment while still allowing saved cards, filter with `configuration.paymentMethods = [AWXCardKey]`:
 ```swift
 let session = Session(...)
-var configuration = AWXUIContext.Configuration()
+let configuration = PaymentSheet.Configuration()
 configuration.paymentMethods = [AWXCardKey]
 
-AWXUIContext.launchPayment(
-    from: "hosting view controller which also handles AWXPaymentResultDelegate",
-    context: context,
-    configuration: AWXUIContext.Configuration()
-)
+let sheet = PaymentSheet(context: context, configuration: configuration) { paymentMethod, result in }
+try sheet.launch()
 ```
 
 #### Launch Payment Method by Name
 ```swift
-var configuration = AWXUIContext.Configuration()
+let configuration = PaymentSheet.Configuration()
 configuration.elementType = .component
 configuration.paymentMethodName = "payment method name"
 
-AWXUIContext.launchPayment(
-    from: "hosting view controller",
-    context: context,
-    paymentResultDelegate: "object handles AWXPaymentResultDelegate",
-    configuration: configuration
-)
+let sheet = PaymentSheet(context: context, configuration: configuration) { paymentMethod, result in }
+try sheet.launch()
 ```
 > [!TIP]
 > Payment method names are listed in the [Airwallex API docs](https://www.airwallex.com/docs/api#/Payment_Acceptance/Config/_api_v1_pa_config_payment_method_types/get).
@@ -403,7 +391,6 @@ AWXUIContext.launchPayment(
 | `elementType` | `.paymentSheet` (all methods), `.addCard` (card only), or `.component` (single method) | `.paymentSheet` |
 | `paymentMethodName` | Payment method name (required for `.component`) | `nil` |
 | `layout` | `.tab` or `.accordion` (only applies to `.paymentSheet`) | `.tab` |
-| `launchStyle` | `.push` or `.present` | `.push` |
 | `supportedCardBrands` | Accepted card brands (only applies to `.addCard`) | All available brands |
 | `paymentMethods` | Payment method names to show, in this order. `nil` shows every available method | `nil` |
 | `hidePaymentConsents` | Hide saved cards | `false` |
@@ -424,25 +411,26 @@ Regional and script variants such as `"ja-JP"` and `"zh-Hant"` are negotiated ag
 
 #### Handle Payment Result
 
-Handle the result in `AWXPaymentResultDelegate`:
+The result handler passed to `PaymentSheet` receives the payment method name, when one is known, and one `AirwallexPaymentResult`:
+
 ```swift
-func paymentViewController(_ controller: UIViewController?, didCompleteWith status: AirwallexPaymentStatus, error: Error?) {
-    // call back for status success/in progress/ failure / cancel
+let sheet = PaymentSheet(context: context, configuration: configuration) { paymentMethod, result in
+    switch result {
+    case .success(let paymentConsentId):
+        break
+    case .inProgress, .cancel, .failure:
+        break
+    }
 }
+try sheet.launch(style: .push)
 ```
 
-> [!TIP]
-> If a payment consent is created during payment, implement this optional method to receive its ID.
-```swift
-func paymentViewController(_ controller: UIViewController?, didCompleteWithPaymentConsentId paymentConsentId: String) {
-    // To do anything with this ID.
-}
-```
+`launch(style:)` throws `PaymentSheet.LaunchError` when the sheet cannot be shown. That failure is not delivered to the result handler. `launch` uses `context.hostViewController`, which falls back to the top-most view controller.
 
 ### UI Integration - Embedded
 
-`AWXPaymentElement` embeds payment UI in your own view hierarchy.
-Unlike `AWXUIContext.launchPayment()`, which presents a full payment sheet, `AWXPaymentElement` returns a `UIView` you can place anywhere.
+`PaymentElement` embeds payment UI in your own view hierarchy.
+Unlike `PaymentSheet.present`, which presents a full payment sheet, `PaymentElement` returns a `UIView` you can place anywhere.
 
 Add the `Airwallex` or `AirwallexPaymentSheet` dependency.
 
@@ -463,13 +451,13 @@ Tab and accordion layouts are available for the embedded payment sheet:
 Display a list of available payment methods inside your own view hierarchy.
 
 ```swift
-var configuration = AWXUIContext.Configuration()
+let configuration = PaymentSheet.Configuration()
 configuration.layout = .tab // or .accordion
 
-let element = try await AWXUIContext.createPaymentElement(
+let element = try await PaymentElement(
     context: context,
-    delegate: self, // AWXPaymentElementDelegate
-    configuration: configuration
+    configuration: configuration,
+    delegate: self // PaymentElementDelegate
 )
 
 // Add the element's view to your view hierarchy
@@ -483,14 +471,14 @@ containerView.addSubview(paymentView)
 Display only the card payment form for adding new cards.
 
 ```swift
-var configuration = AWXUIContext.Configuration()
+let configuration = PaymentSheet.Configuration()
 configuration.elementType = .addCard
 configuration.supportedCardBrands = [.visa, .mastercard, .unionPay] // defaults to all available brands
 
-let element = try await AWXUIContext.createPaymentElement(
+let element = try await PaymentElement(
     context: context,
-    delegate: self, // AWXPaymentElementDelegate
-    configuration: configuration
+    configuration: configuration,
+    delegate: self // PaymentElementDelegate
 )
 
 // Add the element's view to your view hierarchy
@@ -516,42 +504,35 @@ containerView.addSubview(paymentView)
 
 #### Handle Payment Element Events
 
-Implement `AWXPaymentElementDelegate` to receive payment lifecycle callbacks from the embedded element.
+Implement `PaymentElementDelegate` to receive payment lifecycle callbacks from the embedded element.
 
 ```swift
-extension YourViewController: AWXPaymentElementDelegate {
-    // Required - called when payment completes
+extension YourViewController: PaymentElementDelegate {
     func paymentElement(
-        _ element: AWXPaymentElement,
-        didCompleteFor paymentMethod: String,
-        with status: AirwallexPaymentStatus,
-        error: Error?
+        _ element: PaymentElement,
+        didCompleteWith paymentMethod: String?,
+        result: AirwallexPaymentResult
     ) {
-        // call back for status success/in progress/ failure / cancel
+        switch result {
+        case .success(let paymentConsentId):
+            break
+        case .inProgress, .cancel, .failure:
+            break
+        }
     }
 
-    // Optional - show/hide your own loading indicator
+    // Return true to show your own loading indicator. The default returns false.
     func paymentElement(
-        _ element: AWXPaymentElement,
-        onProcessingStateChangedFor paymentMethod: String,
+        _ element: PaymentElement,
+        onProcessingStateChangedFor paymentMethod: String?,
         isProcessing: Bool
-    ) {
-        // Show or hide loading indicator
+    ) -> Bool {
+        return true
     }
 
-    // Optional - called when a payment consent is created
     func paymentElement(
-        _ element: AWXPaymentElement,
-        didCompleteFor paymentMethod: String,
-        withPaymentConsentId paymentConsentId: String
-    ) {
-        // Store consent ID for future use
-    }
-
-    // Optional - scroll invalid input field into view
-    func paymentElement(
-        _ element: AWXPaymentElement,
-        validationFailedFor paymentMethod: String,
+        _ element: PaymentElement,
+        validationFailedFor paymentMethod: String?,
         invalidInputView: UIView
     ) {
         let rect = invalidInputView.convert(invalidInputView.bounds, to: scrollView)

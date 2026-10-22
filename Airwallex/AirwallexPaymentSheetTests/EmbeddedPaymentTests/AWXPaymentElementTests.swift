@@ -1,5 +1,5 @@
 //
-//  AWXPaymentElementTests.swift
+//  PaymentElementTests.swift
 //  AirwallexPaymentSheetTests
 //
 //  Created by Weiping Li on 2025/1/9.
@@ -13,7 +13,7 @@ import PassKit
 import XCTest
 
 @MainActor
-final class AWXPaymentElementTests: XCTestCase {
+final class PaymentElementTests: XCTestCase {
 
     var mockViewController: MockPaymentResultDelegate!
     var mockMethodProvider: MockMethodProvider!
@@ -45,18 +45,18 @@ final class AWXPaymentElementTests: XCTestCase {
     // MARK: - Configuration Tests
 
     func testConfiguration_DefaultLayout_IsTab() {
-        let configuration = AWXUIContext.Configuration()
+        let configuration = PaymentSheet.Configuration()
         XCTAssertEqual(configuration.layout, .tab)
     }
 
     func testConfiguration_CanSetAccordionLayout() {
-        var configuration = AWXUIContext.Configuration()
+        var configuration = PaymentSheet.Configuration()
         configuration.layout = .accordion
         XCTAssertEqual(configuration.layout, .accordion)
     }
 
     func testConfiguration_AddCardElementType_AlwaysReturnsTabLayout() {
-        var configuration = AWXUIContext.Configuration()
+        var configuration = PaymentSheet.Configuration()
         configuration.elementType = .addCard
         XCTAssertEqual(configuration.layout, .tab)
 
@@ -65,7 +65,7 @@ final class AWXPaymentElementTests: XCTestCase {
     }
 
     func testConfiguration_AddCardElementType_PreservesLayoutAfterSwitchingBack() {
-        var configuration = AWXUIContext.Configuration()
+        var configuration = PaymentSheet.Configuration()
         configuration.layout = .accordion
         configuration.elementType = .addCard
         XCTAssertEqual(configuration.layout, .tab, "addCard should force tab layout")
@@ -75,61 +75,61 @@ final class AWXPaymentElementTests: XCTestCase {
     }
 
     func testConfiguration_DefaultElementType_IsStandard() {
-        let configuration = AWXUIContext.Configuration()
+        let configuration = PaymentSheet.Configuration()
         XCTAssertEqual(configuration.elementType, .paymentSheet)
     }
 
     func testConfiguration_CanSetCardElementType() {
-        var configuration = AWXUIContext.Configuration()
+        var configuration = PaymentSheet.Configuration()
         configuration.elementType = .addCard
         XCTAssertEqual(configuration.elementType, .addCard)
     }
 
     func testConfiguration_DefaultSupportedCardBrands_IsAllAvailable() {
-        let configuration = AWXUIContext.Configuration()
+        let configuration = PaymentSheet.Configuration()
         XCTAssertEqual(configuration.supportedCardBrands, AWXCardBrand.allAvailable)
     }
 
     func testConfiguration_CanSetSupportedCardBrands() {
-        var configuration = AWXUIContext.Configuration()
+        var configuration = PaymentSheet.Configuration()
         configuration.supportedCardBrands = [.visa, .mastercard]
         XCTAssertEqual(configuration.supportedCardBrands, [.visa, .mastercard])
     }
 
     func testConfiguration_DefaultShowsApplePayAsPrimaryButton_IsTrue() {
-        let configuration = AWXUIContext.Configuration()
+        let configuration = PaymentSheet.Configuration()
         XCTAssertTrue(configuration.applePayButton.showsAsPrimaryButton)
     }
 
     func testConfiguration_CanSetShowsApplePayAsPrimaryButtonToFalse() {
-        var configuration = AWXUIContext.Configuration()
+        var configuration = PaymentSheet.Configuration()
         configuration.applePayButton.showsAsPrimaryButton = false
         XCTAssertFalse(configuration.applePayButton.showsAsPrimaryButton)
     }
 
     func testConfiguration_DefaultApplePayButtonType_IsNil() {
-        let configuration = AWXUIContext.Configuration()
+        let configuration = PaymentSheet.Configuration()
         XCTAssertNil(configuration.applePayButton.buttonType)
     }
 
     func testConfiguration_CanSetApplePayButtonType() {
-        var configuration = AWXUIContext.Configuration()
+        var configuration = PaymentSheet.Configuration()
         configuration.applePayButton.buttonType = .buy
         XCTAssertEqual(configuration.applePayButton.buttonType, .buy)
     }
 
     func testConfiguration_DefaultDisableCardArt_IsTrue() {
-        let configuration = AWXUIContext.Configuration()
+        let configuration = PaymentSheet.Configuration()
         XCTAssertTrue(configuration.applePayButton.disableCardArt)
     }
 
     func testConfiguration_DefaultCheckoutButtonTitle_IsNil() {
-        let configuration = AWXUIContext.Configuration()
+        let configuration = PaymentSheet.Configuration()
         XCTAssertNil(configuration.checkoutButton.title)
     }
 
     func testConfiguration_CanSetCheckoutButtonTitle() {
-        var configuration = AWXUIContext.Configuration()
+        var configuration = PaymentSheet.Configuration()
         configuration.checkoutButton.title = "Subscribe"
         XCTAssertEqual(configuration.checkoutButton.title, "Subscribe")
     }
@@ -140,10 +140,10 @@ final class AWXPaymentElementTests: XCTestCase {
         mockMethodProvider.methods = [cardMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
-        var configuration = AWXUIContext.Configuration()
+        var configuration = PaymentSheet.Configuration()
         configuration.checkoutButton.title = "Subscribe"
 
-        let element = AWXPaymentElement(
+        let element = PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController,
             configuration: configuration
@@ -153,7 +153,7 @@ final class AWXPaymentElementTests: XCTestCase {
     }
 
     func testConfiguration_DefaultAppearance_HasDefaultColorBrand() {
-        let configuration = AWXUIContext.Configuration()
+        let configuration = PaymentSheet.Configuration()
         let lightTraitCollection = UITraitCollection(userInterfaceStyle: .light)
         let darkTraitCollection = UITraitCollection(userInterfaceStyle: .dark)
         // Compare resolved colors since dynamic colors are not equal by reference
@@ -168,7 +168,7 @@ final class AWXPaymentElementTests: XCTestCase {
     }
 
     func testConfiguration_CanSetCustomColorBrand() {
-        var configuration = AWXUIContext.Configuration()
+        var configuration = PaymentSheet.Configuration()
         configuration.appearance.tintColor = .systemRed
         XCTAssertEqual(configuration.appearance.tintColor, .systemRed)
     }
@@ -179,11 +179,11 @@ final class AWXPaymentElementTests: XCTestCase {
         mockMethodProvider.methods = [cardMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
-        var configuration = AWXUIContext.Configuration()
+        var configuration = PaymentSheet.Configuration()
         let customColor = UIColor.systemPurple
         configuration.appearance.tintColor = customColor
 
-        _ = AWXPaymentElement(
+        _ = PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController,
             configuration: configuration
@@ -196,36 +196,36 @@ final class AWXPaymentElementTests: XCTestCase {
 
     func testMakeMethodProvider_StandardElementType_ReturnsPaymentSheetMethodProvider() throws {
         let session = makeTestSession()
-        var configuration = AWXUIContext.Configuration()
+        var configuration = PaymentSheet.Configuration()
         configuration.elementType = .paymentSheet
 
         let context = PaymentContext(session: session, hostViewController: nil)
-        let provider = try AWXUIContext.makeMethodProvider(context: context, configuration: configuration)
+        let provider = try PaymentSheet.makeMethodProvider(context: context, configuration: configuration)
 
         XCTAssertTrue(provider is PaymentSheetMethodProvider)
     }
 
     func testMakeMethodProvider_AddCardElementType_ReturnsSinglePaymentMethodProvider() throws {
         let session = makeTestSession()
-        var configuration = AWXUIContext.Configuration()
+        var configuration = PaymentSheet.Configuration()
         configuration.elementType = .addCard
         configuration.supportedCardBrands = [.visa, .mastercard]
 
         let context = PaymentContext(session: session, hostViewController: nil)
-        let provider = try AWXUIContext.makeMethodProvider(context: context, configuration: configuration)
+        let provider = try PaymentSheet.makeMethodProvider(context: context, configuration: configuration)
 
         XCTAssertTrue(provider is SinglePaymentMethodProvider)
     }
 
     func testMakeMethodProvider_AddCardWithEmptyBrands_ThrowsError() {
         let session = makeTestSession()
-        var configuration = AWXUIContext.Configuration()
+        var configuration = PaymentSheet.Configuration()
         configuration.elementType = .addCard
         configuration.supportedCardBrands = []
 
         let context = PaymentContext(session: session, hostViewController: nil)
-        XCTAssertThrowsError(try AWXUIContext.makeMethodProvider(context: context, configuration: configuration)) { error in
-            guard case AWXUIContext.LaunchError.invalidCardBrand(let message) = error else {
+        XCTAssertThrowsError(try PaymentSheet.makeMethodProvider(context: context, configuration: configuration)) { error in
+            guard case PaymentSheet.LaunchError.invalidCardBrand(let message) = error else {
                 XCTFail("Expected invalidCardBrand error")
                 return
             }
@@ -235,13 +235,13 @@ final class AWXPaymentElementTests: XCTestCase {
 
     func testMakeMethodProvider_AddCardWithInvalidBrands_ThrowsError() {
         let session = makeTestSession()
-        var configuration = AWXUIContext.Configuration()
+        var configuration = PaymentSheet.Configuration()
         configuration.elementType = .addCard
         configuration.supportedCardBrands = [.visa, .init(rawValue: "unknown")]
 
         let context = PaymentContext(session: session, hostViewController: nil)
-        XCTAssertThrowsError(try AWXUIContext.makeMethodProvider(context: context, configuration: configuration)) { error in
-            guard case AWXUIContext.LaunchError.invalidCardBrand(let message) = error else {
+        XCTAssertThrowsError(try PaymentSheet.makeMethodProvider(context: context, configuration: configuration)) { error in
+            guard case PaymentSheet.LaunchError.invalidCardBrand(let message) = error else {
                 XCTFail("Expected invalidCardBrand error")
                 return
             }
@@ -249,15 +249,15 @@ final class AWXPaymentElementTests: XCTestCase {
         }
     }
 
-    // MARK: - Static Create Tests
+    // MARK: - Initialization Tests
 
-    func testCreate_WithMockProvider_ReturnsElement() async throws {
+    func testInit_WithMockProvider_ReturnsElement() {
         let cardMethod = AWXPaymentMethodType()
         cardMethod.name = AWXCardKey
         mockMethodProvider.methods = [cardMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
-        let element = try await AWXPaymentElement.create(
+        let element = PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController
         )
@@ -275,7 +275,7 @@ final class AWXPaymentElementTests: XCTestCase {
         let invalidSession = Session(paymentIntent: invalidIntent, countryCode: "AU")
 
         do {
-            _ = try await AWXUIContext.createPaymentElement(
+            _ = try await PaymentElement(
                 context: PaymentContext(session: invalidSession, hostViewController: nil),
                 delegate: mockViewController
             )
@@ -285,30 +285,7 @@ final class AWXPaymentElementTests: XCTestCase {
         }
     }
 
-    func testCreate_WhenGetPaymentMethodTypesFails_ThrowsError() async {
-        let cardMethod = AWXPaymentMethodType()
-        cardMethod.name = AWXCardKey
-        mockMethodProvider.methods = [cardMethod]
-
-        // Set error to be thrown
-        mockMethodProvider.getPaymentMethodTypesError = NSError(
-            domain: "TestError",
-            code: -1,
-            userInfo: [NSLocalizedDescriptionKey: "Failed to fetch payment methods"]
-        )
-
-        do {
-            _ = try await AWXPaymentElement.create(
-                methodProvider: mockMethodProvider,
-                delegate: mockViewController
-            )
-            XCTFail("Expected error to be thrown")
-        } catch {
-            // Expected - getPaymentMethodTypes should fail
-        }
-    }
-
-    func testCreate_WithAccordionConfiguration_AppliesLayout() async throws {
+    func testInit_WithAccordionConfiguration_AppliesLayout() {
         let cardMethod = AWXPaymentMethodType()
         cardMethod.name = AWXCardKey
 
@@ -318,10 +295,10 @@ final class AWXPaymentElementTests: XCTestCase {
         mockMethodProvider.methods = [cardMethod, alipayMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
-        var configuration = AWXUIContext.Configuration()
+        var configuration = PaymentSheet.Configuration()
         configuration.layout = .accordion
 
-        let element = try await AWXPaymentElement.create(
+        let element = PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController,
             configuration: configuration
@@ -336,7 +313,7 @@ final class AWXPaymentElementTests: XCTestCase {
         XCTAssertTrue(hasAccordion, "Accordion configuration should result in accordion sections")
     }
 
-    func testCreate_WithDefaultConfiguration_UsesTabLayout() async throws {
+    func testInit_WithDefaultConfiguration_UsesTabLayout() {
         let cardMethod = AWXPaymentMethodType()
         cardMethod.name = AWXCardKey
 
@@ -348,7 +325,7 @@ final class AWXPaymentElementTests: XCTestCase {
         mockMethodProvider.methods = [cardMethod, alipayMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
-        let element = try await AWXPaymentElement.create(
+        let element = PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController
         )
@@ -370,7 +347,7 @@ final class AWXPaymentElementTests: XCTestCase {
         mockMethodProvider.methods = [cardMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
-        let element = AWXPaymentElement(
+        let element = PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController
         )
@@ -384,7 +361,7 @@ final class AWXPaymentElementTests: XCTestCase {
         mockMethodProvider.methods = [cardMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
-        let element = AWXPaymentElement(
+        let element = PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController
         )
@@ -398,10 +375,10 @@ final class AWXPaymentElementTests: XCTestCase {
         mockMethodProvider.methods = [cardMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
-        var configuration = AWXUIContext.Configuration()
+        var configuration = PaymentSheet.Configuration()
         configuration.layout = .accordion
 
-        let element = AWXPaymentElement(
+        let element = PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController,
             configuration: configuration
@@ -416,13 +393,14 @@ final class AWXPaymentElementTests: XCTestCase {
         mockMethodProvider.methods = [cardMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
-        let element = AWXPaymentElement(
+        let element = PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController
         )
 
-        // AWXPaymentElement sets itself as the delegate to bridge callbacks
-        XCTAssertTrue(element.paymentUIContext.delegate === element)
+        XCTAssertNotNil(element.paymentUIContext.onPaymentResult)
+        element.paymentUIContext.onPaymentResult?(nil, .success(paymentConsentId: nil))
+        XCTAssertEqual(mockViewController.status, .success)
     }
 
     func testInit_PaymentUIContext_PaymentElementIsSet() {
@@ -431,7 +409,7 @@ final class AWXPaymentElementTests: XCTestCase {
         mockMethodProvider.methods = [cardMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
-        let element = AWXPaymentElement(
+        let element = PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController
         )
@@ -447,7 +425,7 @@ final class AWXPaymentElementTests: XCTestCase {
         mockMethodProvider.methods = [cardMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
-        let element = AWXPaymentElement(
+        let element = PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController
         )
@@ -468,7 +446,7 @@ final class AWXPaymentElementTests: XCTestCase {
         mockMethodProvider.methods = [cardMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
-        let element = AWXPaymentElement(
+        let element = PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController
         )
@@ -485,7 +463,7 @@ final class AWXPaymentElementTests: XCTestCase {
         applePayMethod.name = AWXApplePayKey
         mockMethodProvider.methods = [applePayMethod]
 
-        let element = AWXPaymentElement(
+        let element = PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController
         )
@@ -504,7 +482,7 @@ final class AWXPaymentElementTests: XCTestCase {
         mockMethodProvider.methods = [mockAlipay]
         mockMethodProvider.selectedMethod = mockAlipay
 
-        let element = AWXPaymentElement(
+        let element = PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController
         )
@@ -528,7 +506,7 @@ final class AWXPaymentElementTests: XCTestCase {
         consent.paymentMethod = paymentMethod
         mockMethodProvider.consents = [consent]
 
-        let element = AWXPaymentElement(
+        let element = PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController
         )
@@ -551,7 +529,7 @@ final class AWXPaymentElementTests: XCTestCase {
         mockMethodProvider.methods = [cardMethod, alipayMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
-        let element = AWXPaymentElement(
+        let element = PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController
         )
@@ -573,7 +551,7 @@ final class AWXPaymentElementTests: XCTestCase {
         mockMethodProvider.methods = [applePayMethod, cardMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
-        let element = AWXPaymentElement(
+        let element = PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController
         )
@@ -599,7 +577,7 @@ final class AWXPaymentElementTests: XCTestCase {
         mockMethodProvider.methods = [applePayMethod, cardMethod, alipayMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
-        let element = AWXPaymentElement(
+        let element = PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController
         )
@@ -622,10 +600,10 @@ final class AWXPaymentElementTests: XCTestCase {
         mockMethodProvider.selectedMethod = cardMethod
 
         // Default configuration has showsApplePayAsPrimaryButton = true
-        var configuration = AWXUIContext.Configuration()
+        var configuration = PaymentSheet.Configuration()
         configuration.layout = .tab
 
-        let element = AWXPaymentElement(
+        let element = PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController,
             configuration: configuration
@@ -651,11 +629,11 @@ final class AWXPaymentElementTests: XCTestCase {
         mockMethodProvider.selectedMethod = applePayMethod
         mockMethodProvider.isApplePaySelectable = true
 
-        var configuration = AWXUIContext.Configuration()
+        var configuration = PaymentSheet.Configuration()
         configuration.layout = .tab
         configuration.applePayButton.showsAsPrimaryButton = false
 
-        let element = AWXPaymentElement(
+        let element = PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController,
             configuration: configuration
@@ -685,9 +663,9 @@ final class AWXPaymentElementTests: XCTestCase {
         mockMethodProvider.methods = [method1, cardMethod, method3]
         mockMethodProvider.selectedMethod = cardMethod
 
-        var configuration = AWXUIContext.Configuration()
+        var configuration = PaymentSheet.Configuration()
         configuration.layout = .accordion
-        let element = AWXPaymentElement(
+        let element = PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController,
             configuration: configuration
@@ -701,7 +679,7 @@ final class AWXPaymentElementTests: XCTestCase {
 
         // First method selected: only bottom
         mockMethodProvider.selectedMethod = method1
-        let element2 = AWXPaymentElement(
+        let element2 = PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController,
             configuration: configuration
@@ -712,7 +690,7 @@ final class AWXPaymentElementTests: XCTestCase {
 
         // Last method selected: only top
         mockMethodProvider.selectedMethod = method3
-        let element3 = AWXPaymentElement(
+        let element3 = PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController,
             configuration: configuration
@@ -735,11 +713,11 @@ final class AWXPaymentElementTests: XCTestCase {
         mockMethodProvider.methods = [applePayMethod, cardMethod, alipayMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
-        var configuration = AWXUIContext.Configuration()
+        var configuration = PaymentSheet.Configuration()
         configuration.layout = .accordion
         configuration.applePayButton.showsAsPrimaryButton = false  // Apple Pay integrated in accordion
 
-        let element = AWXPaymentElement(
+        let element = PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController,
             configuration: configuration
@@ -766,11 +744,11 @@ final class AWXPaymentElementTests: XCTestCase {
         mockMethodProvider.methods = [applePayMethod, cardMethod, alipayMethod]
         mockMethodProvider.selectedMethod = applePayMethod
 
-        var configuration = AWXUIContext.Configuration()
+        var configuration = PaymentSheet.Configuration()
         configuration.layout = .accordion
         configuration.applePayButton.showsAsPrimaryButton = false  // Apple Pay integrated in accordion
 
-        let element = AWXPaymentElement(
+        let element = PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController,
             configuration: configuration
@@ -803,10 +781,10 @@ final class AWXPaymentElementTests: XCTestCase {
         mockMethodProvider.selectedMethod = cardMethod
 
         // Default configuration has showsApplePayAsPrimaryButton = true
-        var configuration = AWXUIContext.Configuration()
+        var configuration = PaymentSheet.Configuration()
         configuration.layout = .accordion
 
-        let element = AWXPaymentElement(
+        let element = PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController,
             configuration: configuration
@@ -832,10 +810,10 @@ final class AWXPaymentElementTests: XCTestCase {
         mockMethodProvider.methods = [cardMethod, alipayMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
-        var configuration = AWXUIContext.Configuration()
+        var configuration = PaymentSheet.Configuration()
         configuration.layout = .accordion
 
-        let element = AWXPaymentElement(
+        let element = PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController,
             configuration: configuration
@@ -863,10 +841,10 @@ final class AWXPaymentElementTests: XCTestCase {
         consent.paymentMethod = paymentMethod
         mockMethodProvider.consents = [consent]
 
-        var configuration = AWXUIContext.Configuration()
+        var configuration = PaymentSheet.Configuration()
         configuration.layout = .accordion
 
-        let element = AWXPaymentElement(
+        let element = PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController,
             configuration: configuration
@@ -889,10 +867,10 @@ final class AWXPaymentElementTests: XCTestCase {
         mockMethodProvider.methods = [cardMethod, alipayMethod]
         mockMethodProvider.selectedMethod = alipayMethod
 
-        var configuration = AWXUIContext.Configuration()
+        var configuration = PaymentSheet.Configuration()
         configuration.layout = .accordion
 
-        let element = AWXPaymentElement(
+        let element = PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController,
             configuration: configuration
@@ -911,10 +889,10 @@ final class AWXPaymentElementTests: XCTestCase {
         mockMethodProvider.methods = [cardMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
-        var configuration = AWXUIContext.Configuration()
+        var configuration = PaymentSheet.Configuration()
         configuration.elementType = .addCard
 
-        let element = AWXPaymentElement(
+        let element = PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController,
             configuration: configuration
@@ -936,10 +914,10 @@ final class AWXPaymentElementTests: XCTestCase {
         mockMethodProvider.methods = [applePayMethod, cardMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
-        var configuration = AWXUIContext.Configuration()
+        var configuration = PaymentSheet.Configuration()
         configuration.elementType = .addCard
 
-        let element = AWXPaymentElement(
+        let element = PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController,
             configuration: configuration
@@ -962,10 +940,10 @@ final class AWXPaymentElementTests: XCTestCase {
         mockMethodProvider.methods = [cardMethod, alipayMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
-        var configuration = AWXUIContext.Configuration()
+        var configuration = PaymentSheet.Configuration()
         configuration.elementType = .addCard
 
-        let element = AWXPaymentElement(
+        let element = PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController,
             configuration: configuration
@@ -992,10 +970,10 @@ final class AWXPaymentElementTests: XCTestCase {
         consent.paymentMethod = paymentMethod
         mockMethodProvider.consents = [consent]
 
-        var configuration = AWXUIContext.Configuration()
+        var configuration = PaymentSheet.Configuration()
         configuration.elementType = .addCard
 
-        let element = AWXPaymentElement(
+        let element = PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController,
             configuration: configuration
@@ -1016,7 +994,7 @@ final class AWXPaymentElementTests: XCTestCase {
         mockMethodProvider.methods = [applePayMethod]
         mockMethodProvider.selectedMethod = applePayMethod
 
-        let element = AWXPaymentElement(
+        let element = PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController
         )
@@ -1033,11 +1011,11 @@ final class AWXPaymentElementTests: XCTestCase {
         mockMethodProvider.selectedMethod = applePayMethod
         mockMethodProvider.isApplePaySelectable = true
 
-        var configuration = AWXUIContext.Configuration()
+        var configuration = PaymentSheet.Configuration()
         configuration.layout = .tab
         configuration.applePayButton.showsAsPrimaryButton = false
 
-        let element = AWXPaymentElement(
+        let element = PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController,
             configuration: configuration
@@ -1055,7 +1033,7 @@ final class AWXPaymentElementTests: XCTestCase {
         mockMethodProvider.selectedMethod = cardMethod
         mockMethodProvider.consents = []
 
-        let element = AWXPaymentElement(
+        let element = PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController
         )
@@ -1078,7 +1056,7 @@ final class AWXPaymentElementTests: XCTestCase {
         consent.paymentMethod = paymentMethod
         mockMethodProvider.consents = [consent]
 
-        let element = AWXPaymentElement(
+        let element = PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController
         )
@@ -1096,7 +1074,7 @@ final class AWXPaymentElementTests: XCTestCase {
         mockMethodProvider.methods = [alipayMethod]
         mockMethodProvider.selectedMethod = alipayMethod
 
-        let element = AWXPaymentElement(
+        let element = PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController
         )
@@ -1118,7 +1096,7 @@ final class AWXPaymentElementTests: XCTestCase {
         mockMethodProvider.methods = [cardMethod, alipayMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
-        let element = AWXPaymentElement(
+        let element = PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController
         )
@@ -1140,10 +1118,10 @@ final class AWXPaymentElementTests: XCTestCase {
         mockMethodProvider.methods = [cardMethod, alipayMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
-        var configuration = AWXUIContext.Configuration()
+        var configuration = PaymentSheet.Configuration()
         configuration.layout = .accordion
 
-        let element = AWXPaymentElement(
+        let element = PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController,
             configuration: configuration
@@ -1162,12 +1140,12 @@ final class AWXPaymentElementTests: XCTestCase {
         mockMethodProvider.methods = [cardMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
-        let element = AWXPaymentElement(
+        let element = PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController
         )
 
-        // Call sectionController with a section type that's not expected by AWXPaymentElement
+        // Call sectionController with a section type that's not expected by PaymentElement
         // This exercises the default case in the switch statement
         let controller = element.sectionController(for: .listTitle)
 
@@ -1183,18 +1161,13 @@ final class AWXPaymentElementTests: XCTestCase {
         mockMethodProvider.methods = [cardMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
-        let element = AWXPaymentElement(
+        let element = PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController
         )
 
-        // Simulate setting current payment method in context
-        element.paymentUIContext.currentPaymentMethod = "card"
+        element.paymentUIContext.onPaymentResult?("card", .success(paymentConsentId: nil))
 
-        // Call the delegate method through the element
-        element.paymentViewController(nil, didCompleteWith: .success, error: nil)
-
-        // Verify bridging to AWXPaymentElementDelegate
         XCTAssertEqual(mockViewController.status, .success)
         XCTAssertEqual(mockViewController.paymentMethod, "card")
         XCTAssertNil(mockViewController.error)
@@ -1206,43 +1179,35 @@ final class AWXPaymentElementTests: XCTestCase {
         mockMethodProvider.methods = [cardMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
-        let element = AWXPaymentElement(
+        let element = PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController
         )
 
-        // Simulate setting current payment method in context
-        element.paymentUIContext.currentPaymentMethod = "card"
-
         let testError = NSError(domain: "TestError", code: 100, userInfo: nil)
-        element.paymentViewController(nil, didCompleteWith: .failure, error: testError)
+        element.paymentUIContext.onPaymentResult?("card", .failure(testError))
 
-        // Verify bridging to AWXPaymentElementDelegate
         XCTAssertEqual(mockViewController.status, .failure)
         XCTAssertEqual(mockViewController.paymentMethod, "card")
         XCTAssertNotNil(mockViewController.error)
         XCTAssertEqual((mockViewController.error as? NSError)?.code, 100)
     }
 
-    func testPaymentViewController_didCompleteWithStatus_usesUnknownWhenNoCurrentPaymentMethod() {
+    func testPaymentViewController_didCompleteWithStatus_passesNilWhenNoCurrentPaymentMethod() {
         let cardMethod = AWXPaymentMethodType()
         cardMethod.name = AWXCardKey
         mockMethodProvider.methods = [cardMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
-        let element = AWXPaymentElement(
+        let element = PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController
         )
 
-        // Do not set current payment method
-        element.paymentUIContext.currentPaymentMethod = nil
+        element.paymentUIContext.onPaymentResult?(nil, .cancel)
 
-        element.paymentViewController(nil, didCompleteWith: .cancel, error: nil)
-
-        // Verify "unknown" is used when no payment method is set
         XCTAssertEqual(mockViewController.status, .cancel)
-        XCTAssertEqual(mockViewController.paymentMethod, "unknown")
+        XCTAssertNil(mockViewController.paymentMethod)
     }
 
     func testPaymentViewController_didCompleteWithConsentId_bridgesToDelegate() {
@@ -1251,40 +1216,34 @@ final class AWXPaymentElementTests: XCTestCase {
         mockMethodProvider.methods = [cardMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
-        let element = AWXPaymentElement(
+        let element = PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController
         )
 
-        // Simulate setting current payment method in context
-        element.paymentUIContext.currentPaymentMethod = "card"
+        element.paymentUIContext.onPaymentResult?("card", .success(paymentConsentId: "test_consent_123"))
 
-        element.paymentViewController(nil, didCompleteWithPaymentConsentId: "test_consent_123")
-
-        // Verify bridging to AWXPaymentElementDelegate
         XCTAssertEqual(mockViewController.consentId, "test_consent_123")
         XCTAssertEqual(mockViewController.paymentMethod, "card")
+        XCTAssertEqual(mockViewController.status, .success)
     }
 
-    func testPaymentViewController_didCompleteWithConsentId_usesUnknownWhenNoCurrentPaymentMethod() {
+    func testPaymentViewController_didCompleteWithConsentId_passesNilWhenNoCurrentPaymentMethod() {
         let cardMethod = AWXPaymentMethodType()
         cardMethod.name = AWXCardKey
         mockMethodProvider.methods = [cardMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
-        let element = AWXPaymentElement(
+        let element = PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController
         )
 
-        // Do not set current payment method
-        element.paymentUIContext.currentPaymentMethod = nil
+        element.paymentUIContext.onPaymentResult?(nil, .success(paymentConsentId: "consent_456"))
 
-        element.paymentViewController(nil, didCompleteWithPaymentConsentId: "consent_456")
-
-        // Verify "unknown" is used when no payment method is set
         XCTAssertEqual(mockViewController.consentId, "consent_456")
-        XCTAssertEqual(mockViewController.paymentMethod, "unknown")
+        XCTAssertNil(mockViewController.paymentMethod)
+        XCTAssertEqual(mockViewController.status, .success)
     }
 
     // MARK: - notifyProcessingStateChanged Tests
@@ -1297,7 +1256,7 @@ final class AWXPaymentElementTests: XCTestCase {
 
         let mockDelegateWithProcessing = MockProcessingStateDelegate()
 
-        let element = AWXPaymentElement(
+        let element = PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockDelegateWithProcessing
         )
@@ -1317,7 +1276,7 @@ final class AWXPaymentElementTests: XCTestCase {
         mockMethodProvider.selectedMethod = cardMethod
 
         // mockViewController is MockPaymentResultDelegate which does NOT implement onProcessingStateChangedFor
-        let element = AWXPaymentElement(
+        let element = PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController
         )
@@ -1333,7 +1292,7 @@ final class AWXPaymentElementTests: XCTestCase {
         mockMethodProvider.methods = [cardMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
-        let element = AWXPaymentElement(
+        let element = PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController
         )
@@ -1354,7 +1313,7 @@ final class AWXPaymentElementTests: XCTestCase {
 
         let mockDelegateWithProcessing = MockProcessingStateDelegate()
 
-        let element = AWXPaymentElement(
+        let element = PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockDelegateWithProcessing
         )
@@ -1374,16 +1333,12 @@ final class AWXPaymentElementTests: XCTestCase {
 
         let mockDelegateWithProcessing = MockProcessingStateDelegate()
 
-        let element = AWXPaymentElement(
+        let element = PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockDelegateWithProcessing
         )
 
-        // Set current payment method (normally set by section controller during checkout)
-        element.paymentUIContext.currentPaymentMethod = "card"
-
-        // Call paymentViewController didCompleteWith
-        element.paymentViewController(nil, didCompleteWith: .success, error: nil)
+        element.paymentUIContext.onPaymentResult?("card", .success(paymentConsentId: nil))
 
         // Verify delegate was notified with isProcessing = false
         XCTAssertTrue(mockDelegateWithProcessing.processingStateChangedCalled)
@@ -1401,7 +1356,7 @@ final class AWXPaymentElementTests: XCTestCase {
 
         let mockValidationDelegate = MockValidationFailureDelegate()
 
-        let element = AWXPaymentElement(
+        let element = PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockValidationDelegate
         )
@@ -1424,7 +1379,7 @@ final class AWXPaymentElementTests: XCTestCase {
         mockMethodProvider.selectedMethod = cardMethod
 
         // mockViewController does NOT implement validationFailedFor
-        let element = AWXPaymentElement(
+        let element = PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController
         )
@@ -1443,7 +1398,7 @@ final class AWXPaymentElementTests: XCTestCase {
         mockMethodProvider.methods = [cardMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
-        let element = AWXPaymentElement(
+        let element = PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController
         )
@@ -1466,7 +1421,7 @@ final class AWXPaymentElementTests: XCTestCase {
 
         let mockValidationDelegate = MockValidationFailureDelegate()
 
-        let element = AWXPaymentElement(
+        let element = PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockValidationDelegate
         )

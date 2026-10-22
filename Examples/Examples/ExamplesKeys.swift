@@ -63,8 +63,8 @@ struct ExamplesKeys {
     @Storage("returnUrl", defaultValue: "")
     static var returnUrl: String
     
-    @RawRepresentableStorage("paymentLayout", defaultValue: AWXUIContext.PaymentLayout.tab)
-    static var paymentLayout: AWXUIContext.PaymentLayout
+    @RawRepresentableStorage("paymentLayout", defaultValue: PaymentSheet.Layout.tab)
+    static var paymentLayout: PaymentSheet.Layout
 
     @Storage("expressCheckout", defaultValue: true)
     static var expressCheckout: Bool
@@ -142,7 +142,7 @@ struct ExamplesKeys {
         var countryCode: String
         var returnUrl: String
         
-        var paymentLayout: AWXUIContext.PaymentLayout
+        var paymentLayout: PaymentSheet.Layout
         var expressCheckout: Bool
         var sdkLang: String?
 
@@ -162,7 +162,7 @@ struct ExamplesKeys {
              currency: String,
              countryCode: String,
              returnUrl: String,
-             paymentLayout: AWXUIContext.PaymentLayout,
+             paymentLayout: PaymentSheet.Layout,
              expressCheckout: Bool,
              sdkLang: String? = nil) {
             self.environment = environment

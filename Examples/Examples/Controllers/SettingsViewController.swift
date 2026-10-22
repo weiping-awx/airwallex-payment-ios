@@ -376,7 +376,7 @@ private extension SettingsViewController {
     
     func setupOptionForPaymentLayout() {
         let option = settings.paymentLayout
-        let options = AWXUIContext.PaymentLayout.allCases
+        let options = PaymentSheet.Layout.allCases
         
         let viewModel = ConfigActionViewModel(
             configName: "Payment Layout",
@@ -384,7 +384,7 @@ private extension SettingsViewController {
             primaryAction: { [weak self] optionView in
                 guard let self else { return }
                 self.showOptions(options.map { $0.displayName }, sender: optionView) { index, _ in
-                    guard let newValue = AWXUIContext.PaymentLayout(rawValue: index),
+                    guard let newValue = PaymentSheet.Layout(rawValue: index),
                           option != newValue else {
                         return
                     }

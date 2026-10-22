@@ -28,7 +28,7 @@ Airwallex iOS SDK 可将支付方式集成到您的 iOS 应用中。您可以在
 | 选项 | 描述 | 多种支付方式 | 单一支付方式 |
 |------|------|----------|----------|
 | [UI 集成 - HPP（托管支付页面）](#ui-集成---hpp托管支付页面) | 启动完整的、由 SDK 管理的支付流程，包含预构建的支付方式选择、卡输入和结账页面。支持自定义主题和深色模式。**推荐大多数场景使用。** | <img src="Screenshots/hpp_tab.png" width="300" alt="HPP - 多种支付方式"> | <img src="Screenshots/hpp_card.png" width="300" alt="HPP - 仅卡支付"> |
-| [UI 集成 - 嵌入式](#ui-集成---嵌入式) | 使用 UIKit 将 Airwallex 的 `AWXPaymentElement` 直接嵌入到您自己的视图层级中。您可以完全控制宿主布局和导航，同时利用 SDK 的支付 UI 组件。 | <img src="Screenshots/embedded_tab.png" width="300" alt="嵌入式 - 多种支付方式"> | <img src="Screenshots/embedded_card.png" width="300" alt="嵌入式 - 仅卡支付"> |
+| [UI 集成 - 嵌入式](#ui-集成---嵌入式) | 使用 UIKit 将 Airwallex 的 `PaymentElement` 直接嵌入到您自己的视图层级中。您可以完全控制宿主布局和导航，同时利用 SDK 的支付 UI 组件。 | <img src="Screenshots/embedded_tab.png" width="300" alt="嵌入式 - 多种支付方式"> | <img src="Screenshots/embedded_card.png" width="300" alt="嵌入式 - 仅卡支付"> |
 | [Low-level API 集成](#low-level-api-集成) | 使用 SDK 的核心 API 构建完全自定义的支付 UI。直接访问支付方式检索、卡片令牌化、支付确认和 consent 管理。 | <img src="Screenshots/api_method_list.png" width="300" alt="API - 多种支付方式"> | <img src="Screenshots/api_applepay.png" width="300" alt="API - 仅卡支付"> |
 
 ## 目录
@@ -194,7 +194,7 @@ PaymentContext.isLocalLogFileEnabled = false
 
 #### 创建 Session
 
-构造 `Session`，再创建 `PaymentContext`，并把该 context 传入 `AWXUIContext` 或 `AWXPaymentElement`。Low-level API 在同一个 context 上调用 `start*`。
+构造 `Session`，再创建 `PaymentContext`，并把该 context 传入 `PaymentSheet` 或 `PaymentElement`。Low-level API 在同一个 context 上调用 `start*`。
 
 **方式 1：使用预先创建的 payment intent 初始化**
 
@@ -332,17 +332,15 @@ let session = Session(
 > [!NOTE]
 > 这是**推荐**用法：使用预构建 UI 收集支付与账单信息并确认支付。
 
-请添加 `Airwallex` 或 `AirwallexPaymentSheet` 依赖。结账时使用 [AWXUIContext](https://airwallex.github.io/airwallex-payment-ios/6.7.0/documentation/airwallex/awxuicontext/) 展示支付方式列表。
+请添加 `Airwallex` 或 `AirwallexPaymentSheet` 依赖。结账时创建 `PaymentSheet` 并展示支付方式列表。
 ```swift
-var configuration = AWXUIContext.Configuration()
+let configuration = PaymentSheet.Configuration()
 configuration.layout = .tab // or .accordion
-configuration.launchStyle = .push // or .present
 
-AWXUIContext.launchPayment(
-    from: "hosting view controller which also handles AWXPaymentResultDelegate",
-    context: context,
-    configuration: configuration
-)
+let sheet = PaymentSheet(context: context, configuration: configuration) { paymentMethod, result in
+    // AirwallexPaymentResult
+}
+try sheet.launch(style: .push) // 省略 style 时默认为 .present
 ```
 
 我们提供 `tab` 和 `accordion` 两种支付列表布局：
@@ -354,42 +352,32 @@ AWXUIContext.launchPayment(
 
 #### 仅展示卡支付
 ```swift
-var configuration = AWXUIContext.Configuration()
+let configuration = PaymentSheet.Configuration()
 configuration.elementType = .addCard
 configuration.supportedCardBrands = [.visa, .mastercard, .unionPay]
 
-AWXUIContext.launchPayment(
-    from: "hosting view controller which also handles AWXPaymentResultDelegate",
-    context: context,
-    configuration: configuration
-)
+let sheet = PaymentSheet(context: context, configuration: configuration) { paymentMethod, result in }
+try sheet.launch()
 ```
 
 > [!TIP]
 > 如需仅展示卡支付并仍支持已保存的卡，可通过 `configuration.paymentMethods = [AWXCardKey]` 过滤：
 ```swift
 let session = Session(...)
-var configuration = AWXUIContext.Configuration()
+let configuration = PaymentSheet.Configuration()
 configuration.paymentMethods = [AWXCardKey]
 
-AWXUIContext.launchPayment(
-    from: "hosting view controller which also handles AWXPaymentResultDelegate",
-    context: context,
-    configuration: AWXUIContext.Configuration()
-)
+let sheet = PaymentSheet(context: context, configuration: configuration) { paymentMethod, result in }
+try sheet.launch()
 ```
 #### 按名称启动支付方式
 ```swift
-var configuration = AWXUIContext.Configuration()
+let configuration = PaymentSheet.Configuration()
 configuration.elementType = .component
 configuration.paymentMethodName = "payment method name"
 
-AWXUIContext.launchPayment(
-    from: "hosting view controller",
-    context: context,
-    paymentResultDelegate: "object handles AWXPaymentResultDelegate",
-    configuration: configuration
-)
+let sheet = PaymentSheet(context: context, configuration: configuration) { paymentMethod, result in }
+try sheet.launch()
 ```
 > [!TIP]
 > 可用的支付方式名称见 [Airwallex API](https://www.airwallex.com/docs/api#/Payment_Acceptance/Config/_api_v1_pa_config_payment_method_types/get)。
@@ -401,7 +389,6 @@ AWXUIContext.launchPayment(
 | `elementType` | `.paymentSheet`（所有支付方式）、`.addCard`（仅卡支付）或 `.component`（单个支付方式） | `.paymentSheet` |
 | `paymentMethodName` | 支付方式名称（`.component` 时必填） | `nil` |
 | `layout` | `.tab` 或 `.accordion`（仅适用于 `.paymentSheet`） | `.tab` |
-| `launchStyle` | `.push` 或 `.present` | `.push` |
 | `supportedCardBrands` | 接受的卡品牌（仅适用于 `.addCard`） | 所有可用品牌 |
 | `paymentMethods` | 要展示的支付方式名称及其顺序。`nil` 表示展示全部可用方式 | `nil` |
 | `hidePaymentConsents` | 隐藏已保存的卡 | `false` |
@@ -422,25 +409,26 @@ SDK 会根据自身支持的语言解析 `"ja-JP"` 和 `"zh-Hant"` 等地区或�
 
 #### 处理支付结果
 
-在 `AWXPaymentResultDelegate` 的回调中处理支付结果。
+传给 `PaymentSheet` 的结果闭包会收到支付方式名称（如果已知）和一个 `AirwallexPaymentResult`：
+
 ```swift
-func paymentViewController(_ controller: UIViewController?, didCompleteWith status: AirwallexPaymentStatus, error: Error?) {
-    // call back for status success/in progress/ failure / cancel
+let sheet = PaymentSheet(context: context, configuration: configuration) { paymentMethod, result in
+    switch result {
+    case .success(let paymentConsentId):
+        break
+    case .inProgress, .cancel, .failure:
+        break
+    }
 }
+try sheet.launch(style: .push)
 ```
 
-> [!TIP]
-> 如果在支付过程中创建了 consent，您可以通过此可选函数以获取 consent ID 以供后续使用。
-```swift
-func paymentViewController(_ controller: UIViewController?, didCompleteWithPaymentConsentId paymentConsentId: String) {
-    // To do anything with this ID.
-}
-```
+`launch(style:)` 在无法展示支付页时抛出 `PaymentSheet.LaunchError`。这类失败不会进入结果闭包。`launch` 使用 `context.hostViewController`，未设置时回退到最上层的视图控制器。
 
 ### UI 集成 - 嵌入式
 
-`AWXPaymentElement` 可将支付 UI 嵌入到您自己的视图层级中。
-与以视图控制器展示完整支付页的 `AWXUIContext.launchPayment()` 不同，`AWXPaymentElement` 返回一个可放在任意布局位置的 `UIView`。
+`PaymentElement` 可将支付 UI 嵌入到您自己的视图层级中。
+与 `PaymentSheet.present` 展示完整支付页不同，`PaymentElement` 返回一个可放在任意布局位置的 `UIView`。
 
 请添加 `Airwallex` 或 `AirwallexPaymentSheet` 依赖。
 
@@ -461,13 +449,13 @@ func paymentViewController(_ controller: UIViewController?, didCompleteWithPayme
 在您自己的视图层级中展示可用的支付方式列表。
 
 ```swift
-var configuration = AWXUIContext.Configuration()
+let configuration = PaymentSheet.Configuration()
 configuration.layout = .tab // or .accordion
 
-let element = try await AWXUIContext.createPaymentElement(
+let element = try await PaymentElement(
     context: context,
-    delegate: self, // AWXPaymentElementDelegate
-    configuration: configuration
+    configuration: configuration,
+    delegate: self // PaymentElementDelegate
 )
 
 // 将 element 的视图添加到您的视图层级中
@@ -481,14 +469,14 @@ containerView.addSubview(paymentView)
 仅展示卡支付表单，用于添加新卡。
 
 ```swift
-var configuration = AWXUIContext.Configuration()
+let configuration = PaymentSheet.Configuration()
 configuration.elementType = .addCard
 configuration.supportedCardBrands = [.visa, .mastercard, .unionPay] // 默认为所有可用的卡品牌
 
-let element = try await AWXUIContext.createPaymentElement(
+let element = try await PaymentElement(
     context: context,
-    delegate: self, // AWXPaymentElementDelegate
-    configuration: configuration
+    configuration: configuration,
+    delegate: self // PaymentElementDelegate
 )
 
 // 将 element 的视图添加到您的视图层级中
@@ -514,42 +502,35 @@ containerView.addSubview(paymentView)
 
 #### 处理支付组件事件
 
-实现 `AWXPaymentElementDelegate` 以接收嵌入式支付组件的生命周期回调。
+实现 `PaymentElementDelegate` 以接收嵌入式支付组件的生命周期回调。
 
 ```swift
-extension YourViewController: AWXPaymentElementDelegate {
-    // 必须实现 - 支付完成时调用
+extension YourViewController: PaymentElementDelegate {
     func paymentElement(
-        _ element: AWXPaymentElement,
-        didCompleteFor paymentMethod: String,
-        with status: AirwallexPaymentStatus,
-        error: Error?
+        _ element: PaymentElement,
+        didCompleteWith paymentMethod: String?,
+        result: AirwallexPaymentResult
     ) {
-        // call back for status success/in progress/ failure / cancel
+        switch result {
+        case .success(let paymentConsentId):
+            break
+        case .inProgress, .cancel, .failure:
+            break
+        }
     }
 
-    // 可选 - 显示/隐藏您自己的加载指示器
+    // 返回 true 表示使用自己的加载指示器。默认返回 false。
     func paymentElement(
-        _ element: AWXPaymentElement,
-        onProcessingStateChangedFor paymentMethod: String,
+        _ element: PaymentElement,
+        onProcessingStateChangedFor paymentMethod: String?,
         isProcessing: Bool
-    ) {
-        // 显示或隐藏加载指示器
+    ) -> Bool {
+        return true
     }
 
-    // 可选 - 创建 payment consent 时调用
     func paymentElement(
-        _ element: AWXPaymentElement,
-        didCompleteFor paymentMethod: String,
-        withPaymentConsentId paymentConsentId: String
-    ) {
-        // 保存 consent ID 以供后续使用
-    }
-
-    // 可选 - 将验证失败的输入框滚动到可见区域
-    func paymentElement(
-        _ element: AWXPaymentElement,
-        validationFailedFor paymentMethod: String,
+        _ element: PaymentElement,
+        validationFailedFor paymentMethod: String?,
         invalidInputView: UIView
     ) {
         let rect = invalidInputView.convert(invalidInputView.bounds, to: scrollView)

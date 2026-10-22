@@ -187,7 +187,7 @@ class CardPaymentConsentSectionControllerTests: BasePaymentSectionControllerTest
         let error = NSError(domain: "CardPaymentConsentSectionControllerTests", code: -1, userInfo: [NSLocalizedDescriptionKey: "consent failed"])
         mockFactory.mockHandler.consentPaymentResult = .failure(error)
         let resultDelegate = MockPaymentResultDelegate()
-        mockSectionProvider.paymentUIContext.delegate = resultDelegate
+        mockSectionProvider.paymentUIContext.onPaymentResult = { _, result in resultDelegate.record(result) }
         mockMethodProvider.consents.removeLast()
         mockManager.performUpdates()
         mockViewController.view.layoutIfNeeded()

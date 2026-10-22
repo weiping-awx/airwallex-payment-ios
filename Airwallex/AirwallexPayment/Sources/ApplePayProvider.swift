@@ -253,7 +253,7 @@ final class ApplePayProvider: NSObject, PaymentProvider {
 extension ApplePayProvider: @preconcurrency PKPaymentAuthorizationControllerDelegate {
 
     func presentationWindow(for controller: PKPaymentAuthorizationController) -> UIWindow? {
-        context.hostViewController?.view.window ?? UIApplication.shared.activeKeyWindow
+        context.presentingViewController?.view.window ?? UIApplication.shared.activeKeyWindow
     }
 
     func paymentAuthorizationController(_ controller: PKPaymentAuthorizationController,

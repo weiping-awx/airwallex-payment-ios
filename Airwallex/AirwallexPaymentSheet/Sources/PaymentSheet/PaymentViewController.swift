@@ -26,26 +26,34 @@ enum PaymentSectionType: Hashable {
 class PaymentViewController: UIViewController {
 
     /// The originally configured layout, before any fallback logic is applied.
-    private(set) var layout: AWXUIContext.PaymentLayout
+    private(set) var layout: PaymentSheet.Layout
 
     let paymentUIContext: PaymentSheetUIContext
 
-    /// The merchant's result delegate, stored separately because paymentUIContext.delegate is set to self.
-    private weak var paymentResultDelegate: AWXPaymentResultDelegate?
+    /// The merchant result handler, stored separately because `paymentUIContext.onPaymentResult` is replaced with the sheet intercept.
+    private let onPaymentResult: PaymentSheet.PaymentResultHandler
 
-    private(set) var methodProvider: PaymentMethodProvider!
+    let methodProvider: PaymentMethodProvider
 
-    init(paymentUIContext: PaymentSheetUIContext) {
+    init(
+        methodProvider: PaymentMethodProvider,
+        configuration: PaymentSheet.Configuration,
+        onPaymentResult: @escaping PaymentSheet.PaymentResultHandler
+    ) {
+        let paymentUIContext = PaymentSheetUIContext(
+            language: methodProvider.language,
+            onPaymentResult: onPaymentResult
+        )
+        paymentUIContext.apply(configuration)
+        self.methodProvider = methodProvider
         self.paymentUIContext = paymentUIContext
-        self.paymentResultDelegate = paymentUIContext.delegate
+        self.onPaymentResult = onPaymentResult
         self.layout = paymentUIContext.layout
         super.init(nibName: nil, bundle: nil)
-        self.paymentUIContext.viewController = self
-        self.paymentUIContext.delegate = self
-    }
-
-    func bind(methodProvider: PaymentMethodProvider) {
-        self.methodProvider = methodProvider
+        paymentUIContext.viewController = self
+        paymentUIContext.onPaymentResult = { [weak self] paymentMethod, result in
+            self?.handleSectionResult(paymentMethod: paymentMethod, result)
+        }
     }
 
     required init?(coder: NSCoder) {
@@ -53,13 +61,13 @@ class PaymentViewController: UIViewController {
     }
 
     deinit {
-        Task { @MainActor [paymentUIContext, paymentResultDelegate] in
+        Task { @MainActor [paymentUIContext, onPaymentResult] in
             if paymentUIContext.dismissAction != nil {
                 await paymentUIContext.completePaymentSession()
                 // this fallback logic handles user cancel payment by navigation stack interactions
                 // e.g. screen edge pan gesture
                 AnalyticsLogger.log(action: .paymentCanceled)
-                paymentResultDelegate?.paymentViewController(nil, didCompleteWith: .cancel, error: nil)
+                onPaymentResult(nil, .cancel)
             }
         }
     }
@@ -142,7 +150,7 @@ class PaymentViewController: UIViewController {
         Task {
             await paymentUIContext.completePaymentSession()
             AnalyticsLogger.log(action: .paymentCanceled)
-            paymentResultDelegate?.paymentViewController(self, didCompleteWith: .cancel, error: nil)
+            onPaymentResult(nil, .cancel)
         }
     }
     
@@ -166,7 +174,7 @@ class PaymentViewController: UIViewController {
                     }
                     Task {
                         await self.paymentUIContext.completePaymentSession()
-                        self.paymentResultDelegate?.paymentViewController(self, didCompleteWith: .failure, error: error)
+                        self.onPaymentResult(nil, .failure(error))
                     }
                 }
             }
@@ -174,27 +182,16 @@ class PaymentViewController: UIViewController {
     }
 }
 
-extension PaymentViewController: AWXPaymentResultDelegate {
-    public func paymentViewController(
-        _ controller: UIViewController?,
-        didCompleteWith status: AirwallexPaymentStatus,
-        error: (any Error)?
-    ) {
-        if status == .cancel {
-            // Stay in payment flow (e.g. 3DS cancel, Apple Pay cancel)
+extension PaymentViewController {
+    /// `.cancel` from 3DS or Apple Pay leaves the sheet open. Every other result dismisses, then calls the merchant handler once.
+    func handleSectionResult(paymentMethod: String?, _ result: AirwallexPaymentResult) {
+        if case .cancel = result {
             return
         }
         Task {
             await paymentUIContext.completePaymentSession()
-            paymentResultDelegate?.paymentViewController(self, didCompleteWith: status, error: error)
+            onPaymentResult(paymentMethod, result)
         }
-    }
-
-    public func paymentViewController(
-        _ controller: UIViewController?,
-        didCompleteWithPaymentConsentId paymentConsentId: String
-    ) {
-        paymentResultDelegate?.paymentViewController?(self, didCompleteWithPaymentConsentId: paymentConsentId)
     }
 }
 

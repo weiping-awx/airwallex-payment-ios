@@ -62,7 +62,7 @@ AirwallexWeChatPay (standalone, depends on AirwallexCore)
 - `Session` - Unified payment session (replaces legacy `AWXOneOffSession`, `AWXRecurringSession`)
 
 **AirwallexPaymentSheet** (`Airwallex/AirwallexPaymentSheet/Sources/`)
-- `AWXUIContext` - Entry point for launching payment UI
+- `PaymentSheet` - Entry point for launching payment UI
 - `PaymentSheet/` - Tab and accordion payment layouts
 - `CollectionViewManager/` - Section-based UI architecture
 - Section controllers: `CardPaymentConsentSectionController`, `SchemaPaymentSectionController`, etc.

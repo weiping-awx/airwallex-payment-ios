@@ -90,23 +90,21 @@ class UIIntegrationDemoViewController: IntegrationDemoListViewController {
 
 private extension UIIntegrationDemoViewController {
 
-    func launchDefaultPaymentsList(launchStyle: AWXUIContext.LaunchStyle) {
+    func launchDefaultPaymentsList(launchStyle: PaymentSheet.LaunchStyle) {
         Task {
             startLoading()
             do {
                 let session = try await createPaymentSession()
                 ExamplesKeys.configureSDKEnvironment()
-                var configuration = AWXUIContext.Configuration()
+                let configuration = PaymentSheet.Configuration()
                 configuration.layout = ExamplesKeys.paymentLayout
-                configuration.launchStyle = launchStyle
-                AWXUIContext.launchPayment(
-                    from: self,
-                    context: PaymentContext(
-                        session: session,
-                        hostViewController: self
-                    ),
+                let sheet = PaymentSheet(
+                    context: PaymentContext(session: session, hostViewController: self),
                     configuration: configuration
-                )
+                ) { [weak self] paymentMethod, result in
+                    self?.handlePaymentResult(paymentMethod, result)
+                }
+                try sheet.launch(style: launchStyle)
             } catch {
                 showAlert(message: error.localizedDescription)
             }
@@ -120,16 +118,15 @@ private extension UIIntegrationDemoViewController {
             do {
                 let session = try await createPaymentSession()
                 ExamplesKeys.configureSDKEnvironment()
-                var configuration = AWXUIContext.Configuration()
+                let configuration = PaymentSheet.Configuration()
                 configuration.layout = ExamplesKeys.paymentLayout
-                AWXUIContext.launchPayment(
-                    from: self,
-                    context: PaymentContext(
-                        session: session,
-                        hostViewController: self
-                    ),
+                let sheet = PaymentSheet(
+                    context: PaymentContext(session: session, hostViewController: self),
                     configuration: configuration
-                )
+                ) { [weak self] paymentMethod, result in
+                    self?.handlePaymentResult(paymentMethod, result)
+                }
+                try sheet.launch(style: .push)
             } catch {
                 showAlert(message: error.localizedDescription)
             }
@@ -137,24 +134,22 @@ private extension UIIntegrationDemoViewController {
         }
     }
 
-    func launchCardPayment(launchStyle: AWXUIContext.LaunchStyle) {
+    func launchCardPayment(launchStyle: PaymentSheet.LaunchStyle) {
         Task {
             startLoading()
             do {
                 let session = try await createPaymentSession()
                 ExamplesKeys.configureSDKEnvironment()
-                var configuration = AWXUIContext.Configuration()
+                let configuration = PaymentSheet.Configuration()
                 configuration.elementType = .addCard
                 configuration.supportedCardBrands = AWXCardBrand.allAvailable
-                configuration.launchStyle = launchStyle
-                AWXUIContext.launchPayment(
-                    from: self,
-                    context: PaymentContext(
-                        session: session,
-                        hostViewController: self
-                    ),
+                let sheet = PaymentSheet(
+                    context: PaymentContext(session: session, hostViewController: self),
                     configuration: configuration
-                )
+                ) { [weak self] paymentMethod, result in
+                    self?.handlePaymentResult(paymentMethod, result)
+                }
+                try sheet.launch(style: launchStyle)
             } catch {
                 showAlert(message: error.localizedDescription)
             }
@@ -171,7 +166,7 @@ private extension UIIntegrationDemoViewController {
         navigationController?.present(nav, animated: true)
     }
 
-    func launchEmbeddedElement(elementType: AWXUIContext.ElementType,
+    func launchEmbeddedElement(elementType: PaymentSheet.ElementType,
                                showsApplePayAsPrimaryButton: Bool) {
         let controller = EmbeddedIntegrationDemoViewController(
             elementType: elementType,

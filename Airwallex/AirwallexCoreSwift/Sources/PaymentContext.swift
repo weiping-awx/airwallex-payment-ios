@@ -78,11 +78,19 @@ public final class PaymentContext {
 
     package let session: Session
     private weak var storedHostViewController: UIViewController?
-    /// View controller used to present 3DS, redirects, and Apple Pay.
+    /// View controller used to present 3DS, redirects, and Apple Pay when no payment sheet is on screen.
     /// When unset, presentation uses the top-most view controller.
     public package(set) var hostViewController: UIViewController? {
         get { storedHostViewController ?? UIViewController.topMost }
         set { storedHostViewController = newValue }
+    }
+
+    /// Payment sheet view controller while that sheet is on screen. `PaymentSheet` sets and clears this.
+    package weak var paymentUIViewController: UIViewController?
+
+    /// Presents 3DS, CVC, and redirects from the payment sheet when it is on screen, otherwise from `hostViewController`.
+    package var presentingViewController: UIViewController? {
+        paymentUIViewController ?? hostViewController
     }
     public let apiClient: any APIClientProtocol
 
@@ -128,7 +136,7 @@ public final class PaymentContext {
 
     @MainActor
     package func dismissPresented(animated: Bool = true) {
-        hostViewController?.presentedViewController?.dismiss(animated: animated)
+        presentingViewController?.presentedViewController?.dismiss(animated: animated)
     }
 
     /// Ensures that a payment intent exists, creating it from the provider if necessary.

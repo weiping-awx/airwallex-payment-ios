@@ -19,7 +19,7 @@ import AirwallexPayment
 class PaymentSheetUIContext {
 
     weak var viewController: UIViewController?
-    weak var delegate: AWXPaymentResultDelegate?
+    var onPaymentResult: PaymentSheet.PaymentResultHandler?
 
     /// A block type for dismissing the payment UI.
     /// The block takes a completion handler that should be called after dismissal is complete.
@@ -27,9 +27,9 @@ class PaymentSheetUIContext {
     var dismissAction: DismissActionBlock?
 
     init(language: AWXPaymentLanguage = .english,
-         delegate: AWXPaymentResultDelegate? = nil) {
+         onPaymentResult: PaymentSheet.PaymentResultHandler? = nil) {
         self.language = language
-        self.delegate = delegate
+        self.onPaymentResult = onPaymentResult
     }
 
     func completePaymentSession() async {
@@ -48,17 +48,17 @@ class PaymentSheetUIContext {
     // MARK: - Sheet-specific
 
     /// The layout style for payment UI sections.
-    var layout: AWXUIContext.PaymentLayout = .tab
+    var layout: PaymentSheet.Layout = .tab
 
     /// Whether this context is for an embedded payment element.
     /// When true, section controllers should use zero horizontal insets.
     var isEmbedded: Bool { paymentElement != nil }
 
     /// Configuration for the Apple Pay button.
-    var applePayButtonConfiguration = AWXUIContext.Configuration.ApplePayButton()
+    var applePayButtonConfiguration = PaymentSheet.Configuration.ApplePayButton()
 
     /// Configuration for the checkout button.
-    var checkoutButtonConfiguration = AWXUIContext.Configuration.CheckoutButton()
+    var checkoutButtonConfiguration = PaymentSheet.Configuration.CheckoutButton()
 
     /// Whether the save-card toggle starts selected.
     var autoSaveCardForFuturePayments = true
@@ -69,7 +69,7 @@ class PaymentSheetUIContext {
     /// Language scoped to this payment UI instance.
     let language: AWXPaymentLanguage
 
-    func apply(_ configuration: AWXUIContext.Configuration) {
+    func apply(_ configuration: PaymentSheet.Configuration) {
         Palette.tintColor = configuration.appearance.tintColor
         layout = configuration.layout
         applePayButtonConfiguration = configuration.applePayButton
@@ -83,11 +83,8 @@ class PaymentSheetUIContext {
         applePayButtonConfiguration.showsAsPrimaryButton
     }
 
-    /// The current payment method name being processed (for delegate callbacks).
-    var currentPaymentMethod: String?
-
     /// Weak reference to the payment element for delegate callbacks (embedded only).
-    weak var paymentElement: AWXPaymentElement?
+    weak var paymentElement: PaymentElement?
 
     /// Shared image loader for payment method icons.
     private(set) lazy var imageLoader = ImageLoader()
@@ -119,29 +116,24 @@ extension PaymentSectionController {
     func confirmPayment(method: String, _ payment: @escaping () async -> AirwallexPaymentResult) {
         Task { @MainActor in
             if paymentUIContext.isEmbedded {
-                paymentUIContext.currentPaymentMethod = method
                 if let element = paymentUIContext.paymentElement,
                    !element.notifyProcessingStateChanged(for: method, isProcessing: true) {
                     // Delegate didn't handle it, use default loading indicator
                     context.startLoading(for: section)
                 }
                 let result = await payment()
-                complete(with: result)
+                complete(paymentMethod: method, result: result)
             } else {
                 paymentUIContext.viewController?.startLoading()
                 let result = await payment()
                 paymentUIContext.viewController?.stopLoading()
-                complete(with: result)
+                complete(paymentMethod: method, result: result)
             }
         }
     }
 
-    /// Forwards a terminal payment result to the sheet's result delegate.
-    func complete(with result: AirwallexPaymentResult) {
-        let viewController = paymentUIContext.viewController
-        if let consentId = result.paymentConsentId {
-            paymentUIContext.delegate?.paymentViewController?(viewController, didCompleteWithPaymentConsentId: consentId)
-        }
-        paymentUIContext.delegate?.paymentViewController(viewController, didCompleteWith: result.status, error: result.error)
+    /// Forwards a terminal payment result to the sheet or embedded element.
+    func complete(paymentMethod: String?, result: AirwallexPaymentResult) {
+        paymentUIContext.onPaymentResult?(paymentMethod, result)
     }
 }

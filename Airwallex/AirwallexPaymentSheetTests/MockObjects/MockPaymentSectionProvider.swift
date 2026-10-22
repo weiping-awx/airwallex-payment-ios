@@ -14,7 +14,7 @@ import XCTest
 
 @MainActor class MockPaymentSectionProvider {
 
-    var layout = AWXUIContext.PaymentLayout.tab
+    var layout = PaymentSheet.Layout.tab
     var preferConsentPayment = true
 
     var methodProvider: PaymentMethodProvider
@@ -25,7 +25,7 @@ import XCTest
     var mockHandlerFactory: MockPaymentSessionHandlerFactory?
 
     /// Holds a strong reference to the payment element for embedded mode testing
-    private var embeddedElement: AWXPaymentElement?
+    private var embeddedElement: PaymentElement?
 
     init(methodProvider: PaymentMethodProvider) {
         self.methodProvider = methodProvider
@@ -42,9 +42,9 @@ import XCTest
 
     /// Simulates embedded mode by creating a payment element.
     /// This sets `paymentUIContext.isEmbedded` to `true`.
-    func simulateEmbeddedMode(delegate: AWXPaymentElementDelegate? = nil) {
+    func simulateEmbeddedMode(delegate: PaymentElementDelegate? = nil) {
         let mockDelegate = delegate ?? MockPaymentResultDelegate()
-        let element = AWXPaymentElement(
+        let element = PaymentElement(
             methodProvider: methodProvider,
             delegate: mockDelegate
         )

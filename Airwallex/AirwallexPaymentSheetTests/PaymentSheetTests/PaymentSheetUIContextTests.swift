@@ -32,19 +32,21 @@ class PaymentSheetUIContextTests: XCTestCase {
 
     func testInit_DefaultValues() {
         XCTAssertNil(sut.viewController)
-        XCTAssertNil(sut.delegate)
+        XCTAssertNil(sut.onPaymentResult)
         XCTAssertNil(sut.dismissAction)
         XCTAssertEqual(sut.layout, .tab)
         XCTAssertTrue(sut.showsApplePayAsPrimaryButton)
-        XCTAssertNil(sut.currentPaymentMethod)
         XCTAssertNil(sut.paymentElement)
         XCTAssertFalse(sut.isEmbedded)
     }
 
-    func testInit_WithDelegate() {
-        let delegate = MockPaymentResultDelegate()
-        sut = PaymentSheetUIContext(delegate: delegate)
-        XCTAssertTrue(sut.delegate === delegate)
+    func testInit_WithResultHandler() {
+        var called = false
+        sut = PaymentSheetUIContext { _, _ in
+            called = true
+        }
+        sut.onPaymentResult?(nil, .cancel)
+        XCTAssertTrue(called)
     }
 
     // MARK: - Properties
@@ -57,17 +59,9 @@ class PaymentSheetUIContextTests: XCTestCase {
         XCTAssertNil(sut.viewController)
     }
 
-    func testDelegateIsWeak() {
-        var delegate: MockPaymentResultDelegate? = MockPaymentResultDelegate()
-        sut = PaymentSheetUIContext(delegate: delegate)
-        XCTAssertNotNil(sut.delegate)
-        delegate = nil
-        XCTAssertNil(sut.delegate)
-    }
-
     func testPaymentElementIsWeak() {
         let methodProvider = MockMethodProvider(methods: [], consents: [])
-        var element: AWXPaymentElement? = AWXPaymentElement(
+        var element: PaymentElement? = PaymentElement(
             methodProvider: methodProvider,
             delegate: MockPaymentResultDelegate()
         )
@@ -81,7 +75,7 @@ class PaymentSheetUIContextTests: XCTestCase {
 
     func testIsEmbedded_ReturnsTrueWhenPaymentElementSet() {
         let methodProvider = MockMethodProvider(methods: [], consents: [])
-        let element = AWXPaymentElement(
+        let element = PaymentElement(
             methodProvider: methodProvider,
             delegate: MockPaymentResultDelegate()
         )
@@ -122,12 +116,6 @@ class PaymentSheetUIContextTests: XCTestCase {
     func testCheckoutButtonConfiguration_CanSetCustomTitle() {
         sut.checkoutButtonConfiguration.title = "Subscribe"
         XCTAssertEqual(sut.checkoutButtonConfiguration.title, "Subscribe")
-    }
-
-    func testCurrentPaymentMethod_CanBeSet() {
-        XCTAssertNil(sut.currentPaymentMethod)
-        sut.currentPaymentMethod = "card"
-        XCTAssertEqual(sut.currentPaymentMethod, "card")
     }
 
     func testImageLoader_IsLazilyCreated() {

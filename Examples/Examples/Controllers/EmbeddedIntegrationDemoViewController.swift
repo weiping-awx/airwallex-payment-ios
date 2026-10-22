@@ -13,7 +13,7 @@ class EmbeddedIntegrationDemoViewController: IntegrationDemoListViewController {
 
     // MARK: - Properties
 
-    private var paymentElement: AWXPaymentElement?
+    private var paymentElement: PaymentElement?
     private lazy var keyboardHandler = KeyboardHandler()
 
     private lazy var loadingIndicator: UIActivityIndicatorView = {
@@ -24,9 +24,9 @@ class EmbeddedIntegrationDemoViewController: IntegrationDemoListViewController {
     }()
 
     let showsApplePayAsPrimaryButton: Bool
-    let elementType: AWXUIContext.ElementType
+    let elementType: PaymentSheet.ElementType
 
-    init(elementType: AWXUIContext.ElementType,
+    init(elementType: PaymentSheet.ElementType,
          showsApplePayAsPrimaryButton: Bool) {
         self.elementType = elementType
         self.showsApplePayAsPrimaryButton = showsApplePayAsPrimaryButton
@@ -111,18 +111,18 @@ private extension EmbeddedIntegrationDemoViewController {
             do {
                 let session = try await createPaymentSession()
                 ExamplesKeys.configureSDKEnvironment()
-                var configuration = AWXUIContext.Configuration()
+                let configuration = PaymentSheet.Configuration()
                 configuration.requiredBillingContactFields = getRequiredBillingContactFields()
                 configuration.layout = ExamplesKeys.paymentLayout
                 configuration.applePayButton.showsAsPrimaryButton = showsApplePayAsPrimaryButton
                 configuration.elementType = elementType
-                let element = try await AWXUIContext.createPaymentElement(
+                let element = try await PaymentElement(
                     context: PaymentContext(
                         session: session,
                         hostViewController: self
                     ),
-                    delegate: self,
-                    configuration: configuration
+                    configuration: configuration,
+                    delegate: self
                 )
                 self.paymentElement = element
 
@@ -144,36 +144,42 @@ private extension EmbeddedIntegrationDemoViewController {
     }
 }
 
-// MARK: - AWXPaymentElementDelegate
+// MARK: - PaymentElementDelegate
 
-extension EmbeddedIntegrationDemoViewController: AWXPaymentElementDelegate {
+extension EmbeddedIntegrationDemoViewController: PaymentElementDelegate {
 
     func paymentElement(
-        _ element: AWXPaymentElement,
-        onProcessingStateChangedFor paymentMethod: String,
+        _ element: PaymentElement,
+        onProcessingStateChangedFor paymentMethod: String?,
         isProcessing: Bool
-    ) {
+    ) -> Bool {
         if isProcessing {
-            print("Payment started for method: \(paymentMethod)")
+            print("Payment started for method: \(paymentMethod ?? "")")
             loadingIndicator.startAnimating()
             view.isUserInteractionEnabled = false
         } else {
             loadingIndicator.stopAnimating()
             view.isUserInteractionEnabled = true
         }
+        return true
     }
 
     func paymentElement(
-        _ element: AWXPaymentElement,
-        didCompleteFor paymentMethod: String,
-        with status: AirwallexPaymentStatus,
-        error: Error?
+        _ element: PaymentElement,
+        didCompleteWith paymentMethod: String?,
+        result: AirwallexPaymentResult
     ) {
         let action: () -> Void = {
             self.navigationController?.popViewController(animated: true)
         }
-        switch status {
-        case .success:
+        switch result {
+        case .success(let paymentConsentId):
+            if let paymentMethod {
+                print("Payment method: \(paymentMethod)")
+            }
+            if let paymentConsentId {
+                print("Payment consent created with ID: \(paymentConsentId)")
+            }
             showAlert(
                 message: "Your payment has been charged",
                 title: "Payment successful",
@@ -189,9 +195,9 @@ extension EmbeddedIntegrationDemoViewController: AWXPaymentElementDelegate {
                     stopLoading()
                 }
             }
-        case .failure:
+        case .failure(let error):
             showAlert(
-                message: error?.localizedDescription ?? "There was an error while processing your payment. Please try again.",
+                message: error.localizedDescription,
                 title: "Payment failed",
                 action: action
             )
@@ -204,16 +210,8 @@ extension EmbeddedIntegrationDemoViewController: AWXPaymentElementDelegate {
     }
 
     func paymentElement(
-        _ element: AWXPaymentElement,
-        didCompleteFor paymentMethod: String,
-        withPaymentConsentId paymentConsentId: String
-    ) {
-        print("Payment consent created for \(paymentMethod) with ID: \(paymentConsentId)")
-    }
-
-    func paymentElement(
-        _ element: AWXPaymentElement,
-        validationFailedFor paymentMethod: String,
+        _ element: PaymentElement,
+        validationFailedFor paymentMethod: String?,
         invalidInputView: UIView
     ) {
         let rect = invalidInputView.convert(invalidInputView.bounds, to: listView.scrollView)

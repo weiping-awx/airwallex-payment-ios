@@ -40,7 +40,7 @@ final class ThreeDSActionProvider: ActionProvider {
     }
 
     func present3DSFlow(url: URL) async -> (String?, Error?) {
-        guard let host = context.hostViewController else {
+        guard let host = context.presentingViewController else {
             return (
                 nil,
                 NSError(

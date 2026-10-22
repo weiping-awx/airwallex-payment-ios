@@ -1,5 +1,5 @@
 //
-//  AWXUIContext+Configuration.swift
+//  PaymentSheet+Configuration.swift
 //  AirwallexPaymentSheet
 //
 //  Created by Weiping Li on 2025/4/17.
@@ -13,7 +13,68 @@ import AirwallexCore
 import AirwallexPayment
 #endif
 
-extension AWXUIContext {
+extension PaymentSheet {
+    public enum LaunchStyle: Int {
+        case push
+        case present
+    }
+
+    /// Defines the layout style for payment method selection.
+    public enum Layout: Int, CaseIterable {
+        /// Display payment methods in an expandable accordion layout.
+        case accordion
+        /// Display payment methods in a tabbed layout.
+        case tab
+
+        public var displayName: String {
+            switch self {
+            case .accordion:
+                "accordion"
+            case .tab:
+                "tab"
+            }
+        }
+    }
+
+    public enum LaunchError: ErrorLoggable {
+        case invalidCardBrand(String)
+        case invalidViewHierarchy(String)
+        case invalidMethodFilter(String)
+        case invalidSession(underlyingError: Error)
+        case alreadyPresented
+
+        public static var errorDomain: String {
+            AWXSDKErrorDomain
+        }
+
+        public var errorUserInfo: [String: Any] {
+            [NSLocalizedDescriptionKey: errorDescription]
+        }
+
+        var errorDescription: String {
+            switch self {
+            case .invalidCardBrand(let message):
+                return "Invalid card brand: \(message)"
+            case .invalidViewHierarchy(let message):
+                return "Invalid view hierarchy: \(message)"
+            case .invalidMethodFilter(let message):
+                return "Invalid method filter: \(message)"
+            case .invalidSession(underlyingError: let error):
+                return "Invalid session: \(error.localizedDescription)"
+            case .alreadyPresented:
+                return "PaymentSheet has already been presented."
+            }
+        }
+
+        public var eventName: String {
+            "ui_launch_error"
+        }
+
+        public var eventType: String? {
+            "payment_validation_failure"
+        }
+    }
+
     /// The type of payment flow to display.
     public enum ElementType {
         /// Display all available payment methods (default).
@@ -25,7 +86,7 @@ extension AWXUIContext {
         case component
     }
 
-    /// Configuration for `AWXUIContext.launchPayment` and `AWXPaymentElement`.
+    /// Configuration for `PaymentSheet` and `PaymentElement`.
     public class Configuration {
         /// Configuration for the Apple Pay button appearance and behavior.
         public struct ApplePayButton {
@@ -35,7 +96,7 @@ extension AWXUIContext {
             ///
             /// When `true` (default), Apple Pay is displayed as a separate button at the top.
             /// When `false`, Apple Pay is grouped with other payment methods.
-            /// This applies to `AWXPaymentElement`. `AWXUIContext.launchPayment` ignores it.
+            /// This applies to `PaymentElement`. `PaymentSheet.present` ignores it.
             public var showsAsPrimaryButton: Bool = true
 
             /// Custom button type for the Apple Pay button.
@@ -80,7 +141,7 @@ extension AWXUIContext {
         ///
         /// Only applies when `elementType` is `.paymentSheet`.
         /// `.addCard` always uses `.tab`.
-        public var layout: PaymentLayout {
+        public var layout: Layout {
             get {
                 if elementType == .addCard {
                     return .tab
@@ -92,10 +153,6 @@ extension AWXUIContext {
                 _layout = newValue
             }
         }
-
-        /// Presentation style for `AWXUIContext.launchPayment`.
-        /// `AWXPaymentElement` ignores this value.
-        public var launchStyle: LaunchStyle = .push
 
         /// Configuration for the Apple Pay button.
         public var applePayButton = ApplePayButton()
@@ -141,6 +198,6 @@ extension AWXUIContext {
             }
         }
 
-        private var _layout: PaymentLayout = .tab
+        private var _layout: Layout = .tab
     }
 }

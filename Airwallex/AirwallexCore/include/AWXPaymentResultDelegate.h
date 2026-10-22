@@ -1,1 +1,0 @@
-../Sources/AWXPaymentResultDelegate.h

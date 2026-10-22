@@ -138,7 +138,7 @@ final class CardProvider: PaymentProvider {
     ///   - card: The card to collect CVC for
     ///   - consent: The associated payment consent
     @MainActor private func collectCVC(for consent: AWXPaymentConsent? = nil) async throws -> String {
-        guard let hostVC = context.hostViewController else {
+        guard let hostVC = context.presentingViewController else {
             throw "Host view controller not found".asError()
         }
         
