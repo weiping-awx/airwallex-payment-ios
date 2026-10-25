@@ -35,8 +35,8 @@ extension AWXSchema {
         var params = [String: String]()
         // flow
         if let flowField = fields.first(where: { $0.name == AWXField.Name.flow }) {
-            if flowField.candidates.contains(where: { $0.value == AWXPaymentMethodFlow.app.rawValue }) {
-                params[AWXField.Name.flow] = AWXPaymentMethodFlow.app.rawValue
+            if flowField.candidates.contains(where: { $0.value == PaymentMethodFlow.app }) {
+                params[AWXField.Name.flow] = PaymentMethodFlow.app
             } else {
                 params[AWXField.Name.flow] = flowField.candidates.first?.value
             }

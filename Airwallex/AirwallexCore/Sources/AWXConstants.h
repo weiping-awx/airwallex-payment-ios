@@ -31,11 +31,6 @@ extern AWXCardBrand const AWXCardBrandDinersClub;
 extern AWXCardBrand const AWXCardBrandUnionPay;
 extern AWXCardBrand const AWXCardBrandMaestro;
 
-typedef NSString *AWXPaymentMethodFlow NS_TYPED_EXTENSIBLE_ENUM;
-extern AWXPaymentMethodFlow const AWXPaymentMethodFlowApp;
-extern AWXPaymentMethodFlow const AWXPaymentMethodFlowWeb;
-extern AWXPaymentMethodFlow const AWXPaymentMethodFlowQrcode;
-
 FOUNDATION_EXPORT NSErrorDomain const AWXSDKErrorDomain;
 
 typedef NS_ENUM(NSInteger, AWXSDKErrorCode) {

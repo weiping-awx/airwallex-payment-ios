@@ -23,12 +23,6 @@ AWXCardBrand const AWXCardBrandDinersClub = @"diners";
 AWXCardBrand const AWXCardBrandUnionPay = @"unionpay";
 AWXCardBrand const AWXCardBrandMaestro = @"maestro";
 
-// API version 2024-02-22+ renamed the payment flow values: inapp -> mobile_app,
-// mweb -> mobile_web, webqr -> qrcode.
-AWXPaymentMethodFlow const AWXPaymentMethodFlowApp = @"mobile_app";
-AWXPaymentMethodFlow const AWXPaymentMethodFlowWeb = @"mobile_web";
-AWXPaymentMethodFlow const AWXPaymentMethodFlowQrcode = @"qrcode";
-
 NSArray<PKPaymentNetwork> *AWXApplePaySupportedNetworks(void) {
     NSArray<PKPaymentNetwork> *shared = @[
         PKPaymentNetworkVisa,

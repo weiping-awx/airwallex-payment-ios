@@ -113,7 +113,7 @@ extension LPMProvider {
 
     func applyFlowMetadata(to method: AWXPaymentMethod) {
         method.appendAdditionalParams([
-            "flow": AWXPaymentMethodFlow.app.rawValue,
+            "flow": PaymentMethodFlow.app,
             "os_type": "ios"
         ])
     }

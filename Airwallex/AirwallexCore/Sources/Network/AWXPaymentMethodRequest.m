@@ -71,7 +71,7 @@
         self.pageNum = 0;
         self.pageSize = 10;
         self.resources = YES;
-        self.flow = @"inapp"; // TODO: temporarily hardcoded to this value, update to AWXPaymentMethodFlowApp when this API get fixed and support this value
+        self.flow = @"inapp"; // TODO: temporarily hardcoded to this value, update to @"mobile_app" when this API gets fixed and supports that value
     }
     return self;
 }
@@ -122,7 +122,7 @@
 - (instancetype)init {
     self = [super init];
     if (self) {
-        self.flow = AWXPaymentMethodFlowApp;
+        self.flow = @"mobile_app";
     }
     return self;
 }
