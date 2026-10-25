@@ -70,6 +70,16 @@ public enum TextFieldType {
     case cvc
 }
 
+/// Hosts and return URLs used by the SDK.
+package enum URLStrings {
+    /// Return URL the hosted 3DS page redirects to.
+    package static let threeDSReturnURL = "https://www.airwallex.com"
+    package static let hostForDemo = "https://api-demo.airwallex.com/"
+    package static let hostForStaging = "https://api-staging.airwallex.com/"
+    package static let hostForProduction = "https://api.airwallex.com/"
+    package static let hostForPreview = "https://api.sandbox.airwallex.com/"
+}
+
 /// Payment method names used by the API.
 public enum PaymentMethodKeys {
     public static let card = "card"

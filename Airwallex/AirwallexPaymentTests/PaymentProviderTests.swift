@@ -136,7 +136,7 @@ class PaymentProviderTests: XCTestCase {
         XCTAssertEqual(request.paymentMethod, method)
         XCTAssertNil(request.paymentConsent)
         XCTAssertNotNil(request.device)
-        XCTAssertEqual(request.returnURL, AWXThreeDSReturnURL)
+        XCTAssertEqual(request.returnURL, URLStrings.threeDSReturnURL)
         XCTAssertNotNil(request.options)
         XCTAssertNil(request.consentOptions)
     }
@@ -159,7 +159,7 @@ class PaymentProviderTests: XCTestCase {
         XCTAssertEqual(request.paymentMethod, method)
         XCTAssertEqual(request.paymentConsent, consent)
         XCTAssertNotNil(request.device)
-        XCTAssertEqual(request.returnURL, AWXThreeDSReturnURL)
+        XCTAssertEqual(request.returnURL, URLStrings.threeDSReturnURL)
         XCTAssertNotNil(request.options)
         XCTAssertNil(request.consentOptions)
     }

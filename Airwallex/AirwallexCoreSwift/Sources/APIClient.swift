@@ -16,13 +16,13 @@ extension SDKMode {
     public var defaultBaseURL: URL {
         switch self {
         case .demo:
-            return URL(string: "https://api-demo.airwallex.com/")!
+            return URL(string: URLStrings.hostForDemo)!
         case .staging:
-            return URL(string: "https://api-staging.airwallex.com/")!
+            return URL(string: URLStrings.hostForStaging)!
         case .production:
-            return URL(string: "https://api.airwallex.com/")!
+            return URL(string: URLStrings.hostForProduction)!
         case .preview:
-            return URL(string: "https://api.sandbox.airwallex.com/")!
+            return URL(string: URLStrings.hostForPreview)!
         }
     }
 }

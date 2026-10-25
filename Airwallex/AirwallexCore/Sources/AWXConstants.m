@@ -14,8 +14,6 @@
 
 NSErrorDomain const AWXSDKErrorDomain = @"com.airwallex.error";
 
-NSString *const AWXThreeDSReturnURL = @"https://www.airwallex.com";
-
 AWXCardBrand const AWXCardBrandVisa = @"visa";
 AWXCardBrand const AWXCardBrandAmex = @"amex";
 AWXCardBrand const AWXCardBrandMastercard = @"mastercard";

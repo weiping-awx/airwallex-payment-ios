@@ -44,7 +44,7 @@ extension PaymentProvider {
             resolvedConsentOptions($0, for: method).encodeToJSON()
         }
         if [PaymentMethodKeys.card, PaymentMethodKeys.applePay].contains(method.type) {
-            request.returnURL = AWXThreeDSReturnURL
+            request.returnURL = URLStrings.threeDSReturnURL
         } else {
             request.returnURL = session.returnURL
         }

@@ -7,6 +7,7 @@
 //
 
 import AirwallexCore
+import AirwallexCoreSwift
 @testable import AirwallexPayment
 import PassKit
 import UIKit
@@ -33,7 +34,7 @@ class AWXSessionExtensionTests: XCTestCase {
         let session = Session(
             paymentIntent: mockPaymentIntent,
             countryCode: "AU",
-            returnURL: AWXThreeDSReturnURL
+            returnURL: URLStrings.threeDSReturnURL
         )
         XCTAssertNoThrow(try session.validate())
     }
@@ -43,7 +44,7 @@ class AWXSessionExtensionTests: XCTestCase {
             paymentIntent: mockPaymentIntent,
             countryCode: "AU",
             paymentConsentOptions: .init(nextTriggeredBy: .customer),
-            returnURL: AWXThreeDSReturnURL
+            returnURL: URLStrings.threeDSReturnURL
         )
         XCTAssertNoThrow(try session.validate())
     }
@@ -54,7 +55,7 @@ class AWXSessionExtensionTests: XCTestCase {
             paymentIntent: mockPaymentIntent,
             countryCode: "AU",
             paymentConsentOptions: .init(nextTriggeredBy: .customer),
-            returnURL: AWXThreeDSReturnURL
+            returnURL: URLStrings.threeDSReturnURL
         )
         XCTAssertThrowsError(try session.validate())
     }
@@ -64,7 +65,7 @@ class AWXSessionExtensionTests: XCTestCase {
         let session = Session(
             paymentIntent: mockPaymentIntent,
             countryCode: "AU",
-            returnURL: AWXThreeDSReturnURL
+            returnURL: URLStrings.threeDSReturnURL
         )
 
         XCTAssertThrowsError(try session.validate()) { error in
@@ -80,7 +81,7 @@ class AWXSessionExtensionTests: XCTestCase {
         let session = Session(
             paymentIntent: mockPaymentIntent,
             countryCode: "AU",
-            returnURL: AWXThreeDSReturnURL
+            returnURL: URLStrings.threeDSReturnURL
         )
         XCTAssertThrowsError(try session.validate())
     }
@@ -94,7 +95,7 @@ class AWXSessionExtensionTests: XCTestCase {
                 nextTriggeredBy: .customer,
                 termsOfUse: TermsOfUse(paymentAmountType: .fixed, paymentCurrency: "AUD")
             ),
-            returnURL: AWXThreeDSReturnURL
+            returnURL: URLStrings.threeDSReturnURL
         )
 
         XCTAssertThrowsError(try session.validate())
@@ -118,7 +119,7 @@ class AWXSessionExtensionTests: XCTestCase {
             paymentIntent: mockPaymentIntent,
             countryCode: "AU",
             paymentConsentOptions: consentOptions,
-            returnURL: AWXThreeDSReturnURL
+            returnURL: URLStrings.threeDSReturnURL
         )
 
         XCTAssertThrowsError(try session.validate()) { error in
@@ -148,7 +149,7 @@ class AWXSessionExtensionTests: XCTestCase {
             paymentIntent: mockPaymentIntent,
             countryCode: "AU",
             paymentConsentOptions: consentOptions,
-            returnURL: AWXThreeDSReturnURL
+            returnURL: URLStrings.threeDSReturnURL
         )
 
         XCTAssertNoThrow(try session.validate())
@@ -165,7 +166,7 @@ class AWXSessionExtensionTests: XCTestCase {
         let sessionWithProvider = Session(
             paymentIntentProvider: provider,
             countryCode: "AU",
-            returnURL: AWXThreeDSReturnURL
+            returnURL: URLStrings.threeDSReturnURL
         )
 
         XCTAssertTrue(sessionWithProvider.isExpressCheckout)
@@ -174,7 +175,7 @@ class AWXSessionExtensionTests: XCTestCase {
         let sessionWithIntent = Session(
             paymentIntent: mockPaymentIntent,
             countryCode: "AU",
-            returnURL: AWXThreeDSReturnURL
+            returnURL: URLStrings.threeDSReturnURL
         )
 
         XCTAssertFalse(sessionWithIntent.isExpressCheckout)
@@ -187,7 +188,7 @@ class AWXSessionExtensionTests: XCTestCase {
         let session = Session(
             paymentIntent: mockPaymentIntent,
             countryCode: "AU",
-            returnURL: AWXThreeDSReturnURL
+            returnURL: URLStrings.threeDSReturnURL
         )
 
         XCTAssertTrue(session.shouldShowPayAsCta)
@@ -198,7 +199,7 @@ class AWXSessionExtensionTests: XCTestCase {
         let session = Session(
             paymentIntent: mockPaymentIntent,
             countryCode: "AU",
-            returnURL: AWXThreeDSReturnURL
+            returnURL: URLStrings.threeDSReturnURL
         )
 
         XCTAssertFalse(session.shouldShowPayAsCta)
@@ -214,7 +215,7 @@ class AWXSessionExtensionTests: XCTestCase {
         let session = Session(
             paymentIntentProvider: provider,
             countryCode: "AU",
-            returnURL: AWXThreeDSReturnURL
+            returnURL: URLStrings.threeDSReturnURL
         )
 
         XCTAssertTrue(session.shouldShowPayAsCta)
@@ -230,7 +231,7 @@ class AWXSessionExtensionTests: XCTestCase {
         let session = Session(
             paymentIntentProvider: provider,
             countryCode: "AU",
-            returnURL: AWXThreeDSReturnURL
+            returnURL: URLStrings.threeDSReturnURL
         )
 
         XCTAssertFalse(session.shouldShowPayAsCta)
@@ -242,7 +243,7 @@ class AWXSessionExtensionTests: XCTestCase {
             paymentIntent: mockPaymentIntent,
             countryCode: "AU",
             paymentConsentOptions: .init(nextTriggeredBy: .customer),
-            returnURL: AWXThreeDSReturnURL
+            returnURL: URLStrings.threeDSReturnURL
         )
 
         XCTAssertTrue(session.shouldShowPayAsCta)

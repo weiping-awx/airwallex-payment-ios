@@ -51,7 +51,7 @@ final class ThreeDSActionProvider: ActionProvider {
             )
         }
         return await withCheckedContinuation { continuation in
-            let webViewController = ThreeDSViewController(url: url, returnURLPrefix: AWXThreeDSReturnURL) { returnURL, error in
+            let webViewController = ThreeDSViewController(url: url, returnURLPrefix: URLStrings.threeDSReturnURL) { returnURL, error in
                 continuation.resume(returning: (returnURL, error))
             }
             host.present(UINavigationController(rootViewController: webViewController), animated: true)
