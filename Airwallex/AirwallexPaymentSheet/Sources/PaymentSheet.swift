@@ -110,7 +110,7 @@ extension PaymentSheet {
         case .addCard:
             return SinglePaymentMethodProvider(
                 context: context,
-                name: AWXCardKey,
+                name: PaymentMethodKeys.card,
                 supportedCardBrands: configuration.supportedCardBrands
             )
         case .component:
@@ -131,7 +131,7 @@ extension PaymentSheet {
             try validateCardBrands(configuration.supportedCardBrands)
         case .component:
             let name = configuration.paymentMethodName!.trimmed
-            if name == AWXCardKey {
+            if name == PaymentMethodKeys.card {
                 try validateCardBrands(configuration.supportedCardBrands)
             }
         }
@@ -230,7 +230,7 @@ private extension PaymentSheet {
             AnalyticsLogger.log(action: .paymentLaunched)
         case .addCard, .component:
             let name: String = if elementType == .addCard {
-                AWXCardKey
+                PaymentMethodKeys.card
             } else {
                 configuration.paymentMethodName?.trimmed ?? "unknown"
             }

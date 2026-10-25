@@ -39,7 +39,7 @@ final class CardProvider: PaymentProvider {
             try CardProvider.validate(card: card, session: session)
             SDKLogger.info("Start payment confirm. Type: Card")
             let method = AWXPaymentMethod()
-            method.type = AWXCardKey
+            method.type = PaymentMethodKeys.card
             method.billing = billing
             method.card = card
             method.customerId = session.customerId
@@ -169,7 +169,7 @@ extension CardProvider {
         let consent = AWXPaymentConsent()
         consent.id = consentId
         let method = AWXPaymentMethod()
-        method.type = AWXCardKey
+        method.type = PaymentMethodKeys.card
         if let cvc {
             method.card = AWXCard()
             method.card?.cvc = cvc
@@ -180,7 +180,7 @@ extension CardProvider {
     func createPaymentRequestWithConsentCreation(methodId: String?, cvc: String?, consentOptions: PaymentConsentOptions) async throws -> AWXConfirmPaymentIntentRequest {
         let method = AWXPaymentMethod()
         method.id = methodId
-        method.type = AWXCardKey
+        method.type = PaymentMethodKeys.card
         if let cvc {
             method.card = AWXCard()
             method.card?.cvc = cvc
@@ -276,7 +276,7 @@ extension CardProvider {
 
     static func validateMethodTypeAndSession(paymentMethodType: AWXPaymentMethodType?, session: Session) throws {
         if let methodType = paymentMethodType {
-            guard methodType.name == AWXCardKey else {
+            guard methodType.name == PaymentMethodKeys.card else {
                 let localizedString = "Invalid payment method name %@ for card payment"
                 let message = String(format: localizedString, methodType.name)
                 throw ValidationError.invalidMethodType(message)

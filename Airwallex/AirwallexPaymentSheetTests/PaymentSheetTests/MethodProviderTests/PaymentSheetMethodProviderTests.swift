@@ -86,7 +86,7 @@ import XCTest
         }
         
         XCTAssertEqual(provider.methods.count, 13)
-        XCTAssertEqual(provider.selectedMethod?.name, provider.methods.first { $0.name != AWXApplePayKey }?.name)
+        XCTAssertEqual(provider.selectedMethod?.name, provider.methods.first { $0.name != PaymentMethodKeys.applePay }?.name)
         XCTAssertEqual(provider.consents.count, 0)// no paymentIntent
         XCTAssertTrue(provider.session === mockOneOffSession)
         XCTAssertEqual(provider.selectedMethod?.transactionMode, mockOneOffSession.transactionMode)
@@ -119,7 +119,7 @@ import XCTest
         
         XCTAssertTrue(provider.session === mockOneOffSession)
         // we only handle consents of card, consents created from other payment methods (e.g. alipayhk or applepay) should be filtered
-        XCTAssertNil(provider.consents.first(where: { $0.paymentMethod?.type != AWXCardKey }))
+        XCTAssertNil(provider.consents.first(where: { $0.paymentMethod?.type != PaymentMethodKeys.card }))
         // assert no duplicate consent
         XCTAssertEqual(
             provider.consents.reduce(into: Set<String>(), { $0.insert($1.paymentMethod?.card?.fingerprint ?? "foo") }).count,
@@ -202,7 +202,7 @@ import XCTest
         }
         
         XCTAssertEqual(provider.methods.count, 14)
-        XCTAssertEqual(provider.selectedMethod?.name, provider.methods.first { $0.name != AWXApplePayKey }?.name)
+        XCTAssertEqual(provider.selectedMethod?.name, provider.methods.first { $0.name != PaymentMethodKeys.applePay }?.name)
         XCTAssertEqual(provider.consents.count, 0)
         XCTAssertTrue(provider.session === mockOneOffSession)
         XCTAssertEqual(provider.selectedMethod?.transactionMode, mockOneOffSession.transactionMode)
@@ -236,7 +236,7 @@ import XCTest
         }
         
         XCTAssertEqual(provider.methods.count, 14)
-        XCTAssertEqual(provider.selectedMethod?.name, provider.methods.first { $0.name != AWXApplePayKey }?.name)
+        XCTAssertEqual(provider.selectedMethod?.name, provider.methods.first { $0.name != PaymentMethodKeys.applePay }?.name)
         XCTAssertEqual(provider.consents.count, 2)
         XCTAssertTrue(provider.session === mockOneOffSession)
         XCTAssertEqual(provider.selectedMethod?.transactionMode, mockOneOffSession.transactionMode)
@@ -258,7 +258,7 @@ import XCTest
             XCTFail()
         }
 
-        XCTAssertEqual(provider.selectedMethod?.name, provider.methods.first { $0.name != AWXApplePayKey }?.name)
+        XCTAssertEqual(provider.selectedMethod?.name, provider.methods.first { $0.name != PaymentMethodKeys.applePay }?.name)
         guard updates.count == 2 else {
             XCTFail("incorrect udpate count")
             return
@@ -269,7 +269,7 @@ import XCTest
             return
         }
         updates.removeAll()
-        let newSelectedMethod = provider.methods.last { $0.name != AWXApplePayKey }
+        let newSelectedMethod = provider.methods.last { $0.name != PaymentMethodKeys.applePay }
         provider.selectedMethod = newSelectedMethod
         guard let update = updates.first else {
             XCTFail("no udpate observed")
@@ -290,7 +290,7 @@ import XCTest
 
         let testProvider = makeProvider(
             isApplePaySelectable: false,
-            paymentMethods: [AWXApplePayKey, AWXCardKey],
+            paymentMethods: [PaymentMethodKeys.applePay, PaymentMethodKeys.card],
             hidePaymentConsents: true
         )
         do {
@@ -300,7 +300,7 @@ import XCTest
         }
 
         // When isApplePaySelectable is false (tab layout), select the first method not apple pay
-        XCTAssertEqual(testProvider.selectedMethod?.name, AWXCardKey)
+        XCTAssertEqual(testProvider.selectedMethod?.name, PaymentMethodKeys.card)
     }
 
     func testIsApplePaySelectable_WhenTrue_SkipsApplePayForDefaultSelection() async {
@@ -312,7 +312,7 @@ import XCTest
 
         let testProvider = makeProvider(
             isApplePaySelectable: true,
-            paymentMethods: [AWXApplePayKey, AWXCardKey],
+            paymentMethods: [PaymentMethodKeys.applePay, PaymentMethodKeys.card],
             hidePaymentConsents: true
         )
         do {
@@ -323,8 +323,8 @@ import XCTest
 
         // When isApplePaySelectable is true (accordion layout), Apple Pay is in the list
         // select apple pay
-        XCTAssertEqual(testProvider.methods.first?.name, AWXApplePayKey)
-        XCTAssertEqual(testProvider.selectedMethod?.name, AWXApplePayKey)
+        XCTAssertEqual(testProvider.methods.first?.name, PaymentMethodKeys.applePay)
+        XCTAssertEqual(testProvider.selectedMethod?.name, PaymentMethodKeys.applePay)
     }
 
     func testIsApplePaySelectable_DefaultValue_IsFalse() {

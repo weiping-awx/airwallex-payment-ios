@@ -6,14 +6,15 @@
 //  Copyright © 2025 Airwallex. All rights reserved.
 //
 
+import AirwallexCore
+import AirwallexCoreSwift
+@testable import AirwallexPaymentSheet
 import UIKit
 import XCTest
-@testable import AirwallexPaymentSheet
-import AirwallexCore
 
 class AccordionPaymentSectionControllerTests: BasePaymentSectionControllerTests {
     
-    private let mockMethodNames = [ "axs_kiosk", "alipaycn", AWXCardKey, "atome", "wechatpay"]
+    private let mockMethodNames = [ "axs_kiosk", "alipaycn", PaymentMethodKeys.card, "atome", "wechatpay"]
     
     override func setUp() {
         super.setUp()
@@ -41,7 +42,7 @@ class AccordionPaymentSectionControllerTests: BasePaymentSectionControllerTests 
     }
     
     func testMethodsForAccordionPosition_withSelectedMethod() {
-        mockMethodProvider.selectedMethod = mockMethodProvider.method(named: AWXCardKey)
+        mockMethodProvider.selectedMethod = mockMethodProvider.method(named: PaymentMethodKeys.card)
         mockManager.performUpdates()
         mockViewController.view.layoutIfNeeded()
         guard let accordionTop = mockManager.sectionControllers[PaymentSectionType.accordion(.top)] else {
@@ -53,7 +54,7 @@ class AccordionPaymentSectionControllerTests: BasePaymentSectionControllerTests 
             return
         }
         
-        let index = mockMethodNames.firstIndex(of: AWXCardKey)!
+        let index = mockMethodNames.firstIndex(of: PaymentMethodKeys.card)!
         XCTAssertEqual(accordionTop.items, Array(mockMethodNames[..<index]))
         XCTAssertEqual(accordionBot.items, Array(mockMethodNames[(index+1)...]))
     }
@@ -65,7 +66,7 @@ class AccordionPaymentSectionControllerTests: BasePaymentSectionControllerTests 
             XCTFail()
             return
         }
-        accordionTop.collectionView(didSelectItem: accordionTop.sectionItem(AWXCardKey), at: IndexPath())
+        accordionTop.collectionView(didSelectItem: accordionTop.sectionItem(PaymentMethodKeys.card), at: IndexPath())
         mockManager.performUpdates()
         XCTAssertEqual(mockManager.sections, [PaymentSectionType.accordion(.top), PaymentSectionType.cardPaymentNew, PaymentSectionType.accordion(.bottom)])
     }

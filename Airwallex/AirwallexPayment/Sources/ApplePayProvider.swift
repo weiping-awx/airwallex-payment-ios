@@ -181,7 +181,7 @@ final class ApplePayProvider: NSObject, PaymentProvider {
         SDKLogger.info()
         AnalyticsLogger.log(action: .applePayAuthorized, extraInfo: extraEventInfo)
         let method = AWXPaymentMethod()
-        method.type = AWXApplePayKey
+        method.type = PaymentMethodKeys.applePay
         method.customerId = session.customerId
 
         let billingPayload = payment.billingContact?.payloadForRequest()
@@ -303,7 +303,7 @@ extension ApplePayProvider {
 
     nonisolated static func validate(paymentMethodType: AWXPaymentMethodType?, session: Session) throws {
         if let methodType = paymentMethodType {
-            guard methodType.name == AWXApplePayKey else {
+            guard methodType.name == PaymentMethodKeys.applePay else {
                 let localizedString = "Invalid payment method name %@ for apple pay"
                 let message = String(format: localizedString, methodType.name)
                 throw ValidationError.invalidMethodType(message)

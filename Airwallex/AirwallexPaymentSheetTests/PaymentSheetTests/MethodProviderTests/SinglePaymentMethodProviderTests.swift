@@ -38,7 +38,7 @@ import XCTest
 
     private func makeProvider(
         session: Session? = nil,
-        name: String = AWXCardKey,
+        name: String = PaymentMethodKeys.card,
         supportedCardBrands: [AWXCardBrand]? = nil
     ) -> SinglePaymentMethodProvider {
         SinglePaymentMethodProvider(
@@ -122,7 +122,7 @@ import XCTest
         XCTAssertEqual(provider.selectedMethod?.transactionMode, provider.session.transactionMode)
         XCTAssertFalse(provider.isApplePayAvailable)
         XCTAssertNil(provider.applePayMethodType)
-        XCTAssertEqual(provider.method(named: AWXCardKey), provider.selectedMethod)
+        XCTAssertEqual(provider.method(named: PaymentMethodKeys.card), provider.selectedMethod)
         XCTAssertEqual(provider.selectedMethod?.cardSchemes.map { $0.name },
                        AWXCardScheme.allAvailable.map { $0.name })
     }

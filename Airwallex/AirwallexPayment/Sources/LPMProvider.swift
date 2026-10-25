@@ -96,8 +96,8 @@ extension LPMProvider {
     class func validate(name: String, paymentMethodType: AWXPaymentMethodType?, session: Session) throws {
         if let paymentMethodType {
             guard paymentMethodType.name == name,
-                  name != AWXCardKey,
-                  name != AWXApplePayKey,
+                  name != PaymentMethodKeys.card,
+                  name != PaymentMethodKeys.applePay,
                   paymentMethodType.hasSchema else {
                 let localizedString = "Invalid payment method name %@"
                 let message = String(format: localizedString, name)

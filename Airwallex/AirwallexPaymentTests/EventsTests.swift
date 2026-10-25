@@ -107,7 +107,7 @@ class EventsTests: XCTestCase {
 
         let extraInfo: [AnalyticEvent.Fields: Any] = [
             .launchType: "dropin",
-            .paymentMethod: AWXCardKey
+            .paymentMethod: PaymentMethodKeys.card
         ]
 
         let info = AnalyticsLogger.buildSessionLevelInfo(session: session, extraInfo: extraInfo)
@@ -115,7 +115,7 @@ class EventsTests: XCTestCase {
         XCTAssertEqual(info["expressCheckout"] as? Bool, false)
         XCTAssertEqual(info["transactionMode"] as? String, "oneoff")
         XCTAssertEqual(info["launchType"] as? String, "dropin")
-        XCTAssertEqual(info["paymentMethod"] as? String, AWXCardKey)
+        XCTAssertEqual(info["paymentMethod"] as? String, PaymentMethodKeys.card)
         XCTAssertEqual(info["paymentIntentId"] as? String, "int_test")
         XCTAssertEqual(info.count, 5)
     }

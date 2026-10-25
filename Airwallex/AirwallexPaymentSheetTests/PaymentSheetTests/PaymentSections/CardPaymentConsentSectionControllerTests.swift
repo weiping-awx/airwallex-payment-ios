@@ -7,6 +7,7 @@
 //
 
 import AirwallexCore
+import AirwallexCoreSwift
 @testable import AirwallexPaymentSheet
 import UIKit
 import XCTest
@@ -20,7 +21,7 @@ class CardPaymentConsentSectionControllerTests: BasePaymentSectionControllerTest
     override func setUp() {
         super.setUp()
         let methodType = AWXPaymentMethodType()
-        methodType.name = AWXCardKey
+        methodType.name = PaymentMethodKeys.card
         mockMethodProvider.methods = [methodType]
         mockMethodProvider.selectedMethod = methodType
         

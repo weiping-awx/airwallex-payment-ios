@@ -144,7 +144,7 @@ class GetPaymentConsentsViewController: UITableViewController {
                 guard !response.items.isEmpty else {
                     throw NSError.airwallexError(localizedMessage: "No consents found")
                 }
-                items = response.items.filter { $0.paymentMethod?.type == AWXCardKey }
+                items = response.items.filter { $0.paymentMethod?.type == PaymentMethodKeys.card }
                 expandedConsentIDs.removeAll()
                 performUpdates()
             } catch {

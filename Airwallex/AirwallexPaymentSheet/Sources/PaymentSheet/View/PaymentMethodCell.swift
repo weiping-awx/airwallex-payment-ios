@@ -24,9 +24,9 @@ struct PaymentMethodCellViewModel: CellViewModelIdentifiable, CardBrandViewConfi
     let imageURL: URL?
     var placeholder: UIImage? {
         switch name {
-        case AWXCardKey:
+        case PaymentMethodKeys.card:
             UIImage(named: "cardplaceholder", in: .paymentSheet)
-        case AWXApplePayKey:
+        case PaymentMethodKeys.applePay:
             UIImage(named: "applepaymark", in: .paymentSheet)
         default:
             nil

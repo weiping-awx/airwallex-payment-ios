@@ -52,7 +52,7 @@ class ProviderFactoryTests: XCTestCase {
         
         // Create mock payment method type
         let methodType = AWXPaymentMethodType()
-        methodType.name = AWXCardKey
+        methodType.name = PaymentMethodKeys.card
         methodType.displayName = "Card"
         methodType.cardSchemes = AWXCardScheme.allAvailable
         mockMethodType = methodType
@@ -74,7 +74,7 @@ class ProviderFactoryTests: XCTestCase {
     
     func testApplePayProviderWithUnifiedSession() {
         // Configure for Apple Pay
-        mockMethodType.name = AWXApplePayKey
+        mockMethodType.name = PaymentMethodKeys.applePay
         
         // Get provider
         let provider = factory.applePayProvider(
@@ -89,7 +89,7 @@ class ProviderFactoryTests: XCTestCase {
     
     func testCardProviderWithUnifiedSession() {
         // Configure for Card payment
-        mockMethodType.name = AWXCardKey
+        mockMethodType.name = PaymentMethodKeys.card
         
         // Get provider
         let provider = factory.cardProvider(
@@ -153,14 +153,14 @@ class ProviderFactoryTests: XCTestCase {
         // Verify with all provider types
         
         // Apple Pay Provider
-        mockMethodType.name = AWXApplePayKey
+        mockMethodType.name = PaymentMethodKeys.applePay
         let applePayProvider = factory.applePayProvider(
             context: PaymentContext(session: mockSession, hostViewController: mockDelegate)
         )
         XCTAssertTrue(applePayProvider is ApplePayProvider)
         
         // Card Provider
-        mockMethodType.name = AWXCardKey
+        mockMethodType.name = PaymentMethodKeys.card
         let cardProvider = factory.cardProvider(
             context: PaymentContext(session: mockSession, hostViewController: nil)
         )

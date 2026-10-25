@@ -43,11 +43,7 @@ typedef NS_ENUM(NSInteger, AWXSDKErrorCode) {
     AWXSDKErrorCodeUserCancelled = NSUserCancelledError
 };
 
-FOUNDATION_EXPORT NSString *const AWXCardKey;
 FOUNDATION_EXPORT NSString *const AWXThreeDSReturnURL;
-
-FOUNDATION_EXPORT NSString *const AWXWeChatPayKey;
-FOUNDATION_EXPORT NSString *const AWXApplePayKey;
 
 FOUNDATION_EXPORT NSString *const AWXPaymentTransactionModeOneOff;
 FOUNDATION_EXPORT NSString *const AWXPaymentTransactionModeRecurring;

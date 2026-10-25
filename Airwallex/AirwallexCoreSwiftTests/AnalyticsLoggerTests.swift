@@ -96,11 +96,11 @@ struct AnalyticsLoggerTests {
     }
 
     @Test func logPaymentView() {
-        logger.logPaymentMethodView(withName: AWXCardKey)
-        #expect(tracker.infoEvents[0].name == AWXCardKey)
+        logger.logPaymentMethodView(withName: PaymentMethodKeys.card)
+        #expect(tracker.infoEvents[0].name == PaymentMethodKeys.card)
         expectInfo(tracker.infoEvents[0].info, equals: ["eventType": "payment_method_view"])
 
-        logger.logPaymentMethodView(withName: AWXCardKey, additionalInfo: ["bank": "ABC"])
+        logger.logPaymentMethodView(withName: PaymentMethodKeys.card, additionalInfo: ["bank": "ABC"])
         expectInfo(tracker.infoEvents[1].info, equals: ["bank": "ABC", "eventType": "payment_method_view"])
     }
 
@@ -232,7 +232,7 @@ struct AnalyticsLoggerTests {
 
     @Test func logPaymentMethodViewWithBoundSession() {
         logger.bindSessionLevelInfo(["paymentIntentId": "intent_456", "layout": "accordion"])
-        logger.logPaymentMethodView(withName: AWXCardKey)
+        logger.logPaymentMethodView(withName: PaymentMethodKeys.card)
         expectInfo(
             tracker.infoEvents[0].info,
             equals: [

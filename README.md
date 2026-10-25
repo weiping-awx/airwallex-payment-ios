@@ -362,11 +362,11 @@ try sheet.launch()
 ```
 
 > [!TIP]
-> To show only card payment while still allowing saved cards, filter with `configuration.paymentMethods = [AWXCardKey]`:
+> To show only card payment while still allowing saved cards, filter with `configuration.paymentMethods = [PaymentMethodKeys.card]`:
 ```swift
 let session = Session(...)
 let configuration = PaymentSheet.Configuration()
-configuration.paymentMethods = [AWXCardKey]
+configuration.paymentMethods = [PaymentMethodKeys.card]
 
 let sheet = PaymentSheet(context: context, configuration: configuration) { paymentMethod, result in }
 try sheet.launch()

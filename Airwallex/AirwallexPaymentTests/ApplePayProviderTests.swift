@@ -51,14 +51,14 @@ class ApplePayProviderTests: XCTestCase {
 
     func testCanHandleWithValidSession() {
         let methodType = AWXPaymentMethodType()
-        methodType.name = AWXApplePayKey
+        methodType.name = PaymentMethodKeys.applePay
 
         XCTAssertTrue(ApplePayProvider.canHandle(mockSession, paymentMethod: methodType))
     }
 
     func testCanHandleWithInvalidSession() {
         let methodType = AWXPaymentMethodType()
-        methodType.name = AWXApplePayKey
+        methodType.name = PaymentMethodKeys.applePay
 
         let sessionWithoutApplePay = Session(paymentIntent: mockPaymentIntent, countryCode: "US")
         XCTAssertFalse(ApplePayProvider.canHandle(sessionWithoutApplePay, paymentMethod: methodType))

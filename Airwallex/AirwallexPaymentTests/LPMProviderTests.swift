@@ -58,12 +58,12 @@ class LPMProviderTests: XCTestCase {
     }
 
     func testCanHandleWithCardMethod() {
-        mockMethodType.name = AWXCardKey
+        mockMethodType.name = PaymentMethodKeys.card
         XCTAssertFalse(LPMProvider.canHandle(mockSession, paymentMethod: mockMethodType))
     }
 
     func testCanHandleWithApplePayMethod() {
-        mockMethodType.name = AWXApplePayKey
+        mockMethodType.name = PaymentMethodKeys.applePay
         XCTAssertFalse(LPMProvider.canHandle(mockSession, paymentMethod: mockMethodType))
     }
 
@@ -88,17 +88,17 @@ class LPMProviderTests: XCTestCase {
     }
 
     func testValidateRejectsCardAndApplePay() {
-        mockMethodType.name = AWXCardKey
+        mockMethodType.name = PaymentMethodKeys.card
         mockMethodType.resources.hasSchema = true
-        XCTAssertThrowsError(try LPMProvider.validate(name: AWXCardKey, paymentMethodType: mockMethodType, session: mockSession)) { error in
+        XCTAssertThrowsError(try LPMProvider.validate(name: PaymentMethodKeys.card, paymentMethodType: mockMethodType, session: mockSession)) { error in
             guard case LPMProvider.ValidationError.invalidMethodType = error else {
                 XCTFail("Expected invalidMethodType, but got \(error)")
                 return
             }
         }
 
-        mockMethodType.name = AWXApplePayKey
-        XCTAssertThrowsError(try LPMProvider.validate(name: AWXApplePayKey, paymentMethodType: mockMethodType, session: mockSession)) { error in
+        mockMethodType.name = PaymentMethodKeys.applePay
+        XCTAssertThrowsError(try LPMProvider.validate(name: PaymentMethodKeys.applePay, paymentMethodType: mockMethodType, session: mockSession)) { error in
             guard case LPMProvider.ValidationError.invalidMethodType = error else {
                 XCTFail("Expected invalidMethodType, but got \(error)")
                 return

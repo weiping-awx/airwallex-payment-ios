@@ -75,7 +75,7 @@ class CardPaymentConsentSectionController: PaymentSectionController {
             AnalyticsLogger.log(
                 action: .selectPayment,
                 extraInfo: [
-                    .paymentMethod: AWXCardKey,
+                    .paymentMethod: PaymentMethodKeys.card,
                     .subtype: NewCardPaymentSectionController.subType
                 ]
             )
@@ -305,7 +305,7 @@ class CardPaymentConsentSectionController: PaymentSectionController {
         AnalyticsLogger.log(
             action: .selectPayment,
             extraInfo: [
-                .paymentMethod: AWXCardKey,
+                .paymentMethod: PaymentMethodKeys.card,
                 .subtype: Self.subType,
                 .consentId: consent.id
             ]
@@ -477,7 +477,7 @@ private extension CardPaymentConsentSectionController {
         AnalyticsLogger.log(
             action: .tapPayButton,
             extraInfo: [
-                .paymentMethod: AWXCardKey,
+                .paymentMethod: PaymentMethodKeys.card,
                 .subtype: Self.subType,
                 .consentId: consent.id
             ]
@@ -514,7 +514,7 @@ private extension CardPaymentConsentSectionController {
     func confirmConsentPayment(consent: AWXPaymentConsent) {
         RiskLogger.log(.clickPaymentButton, screen: .consent)
 
-        confirmPayment(method: AWXCardKey) {
+        confirmPayment(method: PaymentMethodKeys.card) {
             await self.methodProvider.context.confirmConsentPayment(with: consent)
         }
     }

@@ -70,7 +70,7 @@ class NewCardPaymentSectionController: NSObject, PaymentSectionController {
             AnalyticsLogger.log(
                 action: .selectPayment,
                 extraInfo: [
-                    .paymentMethod: AWXCardKey,
+                    .paymentMethod: PaymentMethodKeys.card,
                     .subtype: CardPaymentConsentSectionController.subType
                 ]
             )
@@ -87,7 +87,7 @@ class NewCardPaymentSectionController: NSObject, PaymentSectionController {
          methodProvider: PaymentMethodProvider,
          paymentUIContext: PaymentSheetUIContext,
          switchToConsentPaymentAction: @escaping () -> Void) {
-        assert(cardPaymentMethod.name == AWXCardKey, "invalid method")
+        assert(cardPaymentMethod.name == PaymentMethodKeys.card, "invalid method")
         self.methodType = cardPaymentMethod
         self.methodProvider = methodProvider
         self.paymentUIContext = paymentUIContext
@@ -295,7 +295,7 @@ private extension NewCardPaymentSectionController {
         AnalyticsLogger.log(
             action: .tapPayButton,
             extraInfo: [
-                .paymentMethod: AWXCardKey,
+                .paymentMethod: PaymentMethodKeys.card,
                 .subtype: Self.subType
             ]
         )
@@ -400,7 +400,7 @@ private extension NewCardPaymentSectionController {
     }
 
     func confirmCardPayment(card: AWXCard, billing: AWXPlaceDetails) {
-        confirmPayment(method: AWXCardKey) {
+        confirmPayment(method: PaymentMethodKeys.card) {
             await self.methodProvider.context.confirmCardPayment(
                 with: card,
                 billing: billing,

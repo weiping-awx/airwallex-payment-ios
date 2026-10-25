@@ -7,6 +7,7 @@
 //
 
 import AirwallexCore
+import AirwallexCoreSwift
 @testable import AirwallexPaymentSheet
 import PassKit
 import UIKit
@@ -17,7 +18,7 @@ import XCTest
     override func setUp() {
         super.setUp()
         let applePayMethod = AWXPaymentMethodType()
-        applePayMethod.name = AWXApplePayKey
+        applePayMethod.name = PaymentMethodKeys.applePay
         mockMethodProvider.methods = [applePayMethod]
     }
     
@@ -38,7 +39,7 @@ import XCTest
     
     func testSupplementaryView() {
         let mockCardMethod = AWXPaymentMethodType()
-        mockCardMethod.name = AWXCardKey
+        mockCardMethod.name = PaymentMethodKeys.card
         mockMethodProvider.methods.append(mockCardMethod)
         mockManager.performUpdates()
         mockViewController.view.layoutIfNeeded()

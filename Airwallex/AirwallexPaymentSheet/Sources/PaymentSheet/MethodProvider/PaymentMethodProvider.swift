@@ -60,11 +60,11 @@ extension PaymentMethodProvider {
     var language: AWXPaymentLanguage { session.resolvedPaymentLanguage }
 
     var isApplePayAvailable: Bool {
-        return methods.contains { $0.name == AWXApplePayKey }
+        return methods.contains { $0.name == PaymentMethodKeys.applePay }
     }
     
     var applePayMethodType: AWXPaymentMethodType? {
-        methods.first { $0.name == AWXApplePayKey }
+        methods.first { $0.name == PaymentMethodKeys.applePay }
     }
     
     func method(named name: String) -> AWXPaymentMethodType? {

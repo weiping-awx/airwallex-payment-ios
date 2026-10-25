@@ -195,7 +195,7 @@ class PaymentSectionControllerProtocolTests: BasePaymentSectionControllerTests {
     override func setUp() {
         super.setUp()
         let methodType = AWXPaymentMethodType()
-        methodType.name = AWXCardKey
+        methodType.name = PaymentMethodKeys.card
         methodType.cardSchemes = AWXCardScheme.allAvailable
         mockMethodProvider.methods = [methodType]
         mockMethodProvider.selectedMethod = methodType

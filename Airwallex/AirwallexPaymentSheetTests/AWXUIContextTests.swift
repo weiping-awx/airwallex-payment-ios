@@ -134,9 +134,9 @@ import XCTest
     }
 
     func testLaunchPayment() throws {
-        let configuration = configuration(elementType: .addCard, paymentMethods: [AWXApplePayKey])
+        let configuration = configuration(elementType: .addCard, paymentMethods: [PaymentMethodKeys.applePay])
         try present(session: mockOneoffSession, configuration: configuration, style: .present)
-        XCTAssertEqual(configuration.paymentMethods, [AWXApplePayKey])
+        XCTAssertEqual(configuration.paymentMethods, [PaymentMethodKeys.applePay])
     }
 
     func testLaunchCardPayment() throws {
@@ -153,7 +153,7 @@ import XCTest
     func testLaunchWithComponentCardEmptyBrands() {
         let configuration = PaymentSheet.Configuration()
         configuration.elementType = .component
-        configuration.paymentMethodName = AWXCardKey
+        configuration.paymentMethodName = PaymentMethodKeys.card
         configuration.supportedCardBrands = []
 
         XCTAssertThrowsError(
@@ -169,7 +169,7 @@ import XCTest
     func testLaunchWithComponentCardInvalidBrands() {
         let configuration = PaymentSheet.Configuration()
         configuration.elementType = .component
-        configuration.paymentMethodName = AWXCardKey
+        configuration.paymentMethodName = PaymentMethodKeys.card
         configuration.supportedCardBrands = [AWXCardBrand(rawValue: "invalid_brand")]
 
         XCTAssertThrowsError(
@@ -203,7 +203,7 @@ import XCTest
     func testLaunchWithComponentNonCardMethod() throws {
         let configuration = PaymentSheet.Configuration()
         configuration.elementType = .component
-        configuration.paymentMethodName = AWXApplePayKey
+        configuration.paymentMethodName = PaymentMethodKeys.applePay
         try present(session: mockOneoffSession, configuration: configuration, style: .present)
     }
 

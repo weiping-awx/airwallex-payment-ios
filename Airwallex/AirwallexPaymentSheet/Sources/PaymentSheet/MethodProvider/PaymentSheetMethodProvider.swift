@@ -21,7 +21,7 @@ final class PaymentSheetMethodProvider: PaymentMethodProvider {
         didSet {
             if let selectedMethod {
                 if !isApplePaySelectable {
-                    assert(selectedMethod.name != AWXApplePayKey)
+                    assert(selectedMethod.name != PaymentMethodKeys.applePay)
                 }
                 updatePublisher.send(.methodSelected(selectedMethod))
             }
@@ -51,8 +51,8 @@ final class PaymentSheetMethodProvider: PaymentMethodProvider {
         let methodsResult = try await getAllMethodTypes()
         methods = filterMethods(methodsResult)
         
-        // Only fetch consents if AWXCardKey in the filtered methods
-        if methods.contains(where: { $0.name.lowercased() == AWXCardKey }) {
+        // Only fetch consents if PaymentMethodKeys.card in the filtered methods
+        if methods.contains(where: { $0.name.lowercased() == PaymentMethodKeys.card }) {
             let consentsResult = try await getAllConsents()
             let (filteredConsents, mitConsents) = filterConsents(consentsResult)
             consents = filteredConsents
@@ -67,7 +67,7 @@ final class PaymentSheetMethodProvider: PaymentMethodProvider {
             if isApplePaySelectable {
                 selectedMethod = methods.first
             } else {
-                selectedMethod = methods.first { $0.name != AWXApplePayKey }
+                selectedMethod = methods.first { $0.name != PaymentMethodKeys.applePay }
             }
         }
         updatePublisher.send(.listUpdated)
@@ -116,7 +116,7 @@ private extension PaymentSheetMethodProvider {
         }
         
         if let predefinedMethods = paymentMethods {
-            guard predefinedMethods.contains(where: { $0.lowercased() == AWXCardKey }) else {
+            guard predefinedMethods.contains(where: { $0.lowercased() == PaymentMethodKeys.card }) else {
                 return []
             }
         }
@@ -177,7 +177,7 @@ private extension PaymentSheetMethodProvider {
         var filteredConsents = [AWXPaymentConsent]()
         let foo: [(String, AWXPaymentConsent)] = consents.compactMap { consent in
             guard let method = consent.paymentMethod,
-                  method.type == AWXCardKey,
+                  method.type == PaymentMethodKeys.card,
                   method.card != nil,
                   method.id != nil,
                   let fingerprint = method.card?.fingerprint else {

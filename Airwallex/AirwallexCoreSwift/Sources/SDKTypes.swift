@@ -70,6 +70,13 @@ public enum TextFieldType {
     case cvc
 }
 
+/// Payment method names used by the API.
+public enum PaymentMethodKeys {
+    public static let card = "card"
+    public static let applePay = "applepay"
+    public static let wechatPay = "wechatpay"
+}
+
 /// Billing fields the card form collects.
 public struct RequiredBillingContactFields: OptionSet {
     public let rawValue: UInt

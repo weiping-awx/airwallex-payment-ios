@@ -42,7 +42,7 @@ class ApplePaySectionController: PaymentSectionController {
          methodType: AWXPaymentMethodType,
          methodProvider: PaymentMethodProvider,
          paymentUIContext: PaymentSheetUIContext) {
-        assert(methodType.name == AWXApplePayKey)
+        assert(methodType.name == PaymentMethodKeys.applePay)
         self.session = session
         self.methodType = methodType
         self.methodProvider = methodProvider
@@ -119,7 +119,7 @@ class ApplePaySectionController: PaymentSectionController {
     func checkout() {
         AnalyticsLogger.log(action: .tapPayButton, extraInfo: [.paymentMethod: methodType.name])
 
-        confirmPayment(method: AWXApplePayKey) {
+        confirmPayment(method: PaymentMethodKeys.applePay) {
             await self.methodProvider.context.confirmApplePay()
         }
     }
@@ -165,7 +165,7 @@ class ApplePaySectionController: PaymentSectionController {
         let group = NSCollectionLayoutGroup.vertical(layoutSize: groupSize, subitems: [item])
         let layoutSection = NSCollectionLayoutSection(group: group)
         var contentInsets = NSDirectionalEdgeInsets(horizontal: paymentUIContext.isEmbedded ? 0 : 16)
-        if methodProvider.methods.contains(where: { $0.name != AWXApplePayKey }) {
+        if methodProvider.methods.contains(where: { $0.name != PaymentMethodKeys.applePay }) {
             contentInsets.bottom = 16
             let headerSize = NSCollectionLayoutSize(
                 widthDimension: .fractionalWidth(1),

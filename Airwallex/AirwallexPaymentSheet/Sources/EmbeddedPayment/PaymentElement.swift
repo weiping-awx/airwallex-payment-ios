@@ -132,7 +132,7 @@ public final class PaymentElement {
         // Analytics
         let extraInfo: [AnalyticEvent.Fields: Any] = if configuration.elementType == .addCard {
             [.launchType: Self.launchType,
-             .paymentMethod: AWXCardKey]
+             .paymentMethod: PaymentMethodKeys.card]
         } else {
             [.launchType: Self.launchType,
              .showsApplePayAsPrimaryButton: configuration.applePayButton.showsAsPrimaryButton,
@@ -167,9 +167,9 @@ extension PaymentElement: CollectionViewSectionProvider {
             let methodName = methodProvider.selectedMethod?.name ?? ""
             // hide method tab when only apple pay or add card available
             switch methodName {
-            case AWXApplePayKey:
+            case PaymentMethodKeys.applePay:
                 return !paymentUIContext.showsApplePayAsPrimaryButton
-            case AWXCardKey:
+            case PaymentMethodKeys.card:
                 return !methodProvider.consents.isEmpty
             default:
                 return true
@@ -194,10 +194,10 @@ extension PaymentElement: CollectionViewSectionProvider {
         }
         //  display selected payment method
         if let selectedMethodType = methodProvider.selectedMethod {
-            if selectedMethodType.name == AWXApplePayKey && !paymentUIContext.showsApplePayAsPrimaryButton {
+            if selectedMethodType.name == PaymentMethodKeys.applePay && !paymentUIContext.showsApplePayAsPrimaryButton {
                 // Apple Pay selected from tab list (only when not prioritized)
                 sections.append(.applePay)
-            } else if selectedMethodType.name == AWXCardKey {
+            } else if selectedMethodType.name == PaymentMethodKeys.card {
                 if preferConsentPayment && !methodProvider.consents.isEmpty {
                     sections.append(.cardPaymentConsent)
                 } else {
@@ -225,10 +225,10 @@ extension PaymentElement: CollectionViewSectionProvider {
         }
 
         if let selectedMethodType = methodProvider.selectedMethod {
-            if selectedMethodType.name == AWXApplePayKey && !excludeApplePay {
+            if selectedMethodType.name == PaymentMethodKeys.applePay && !excludeApplePay {
                 // Apple Pay selected from accordion (only when not prioritized)
                 sections.append(.applePay)
-            } else if selectedMethodType.name == AWXCardKey {
+            } else if selectedMethodType.name == PaymentMethodKeys.card {
                 if preferConsentPayment && !methodProvider.consents.isEmpty {
                     sections.append(.cardPaymentConsent)
                 } else {
@@ -277,7 +277,7 @@ extension PaymentElement: CollectionViewSectionProvider {
             return controller.anySectionController()
         case .cardPaymentConsent:
             let controller = CardPaymentConsentSectionController(
-                methodType: methodProvider.method(named: AWXCardKey)!,
+                methodType: methodProvider.method(named: PaymentMethodKeys.card)!,
                 methodProvider: methodProvider,
                 paymentUIContext: paymentUIContext,
                 addNewCardAction: { [weak self] in
@@ -289,7 +289,7 @@ extension PaymentElement: CollectionViewSectionProvider {
             return controller.anySectionController()
         case .cardPaymentNew:
             let controller = NewCardPaymentSectionController(
-                cardPaymentMethod: methodProvider.method(named: AWXCardKey)!,
+                cardPaymentMethod: methodProvider.method(named: PaymentMethodKeys.card)!,
                 methodProvider: methodProvider,
                 paymentUIContext: paymentUIContext,
                 switchToConsentPaymentAction: { [weak self] in

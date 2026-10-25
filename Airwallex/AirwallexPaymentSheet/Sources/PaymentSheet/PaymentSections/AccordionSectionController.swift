@@ -60,7 +60,7 @@ class AccordionSectionController: SectionController {
     
     func cell(for sectionItem: SectionItem, at indexPath: IndexPath) -> UICollectionViewCell {
         let methodName = sectionItem.item
-        let cellClass = (methodName == AWXCardKey ? AccordionCardMethodCell.self : AccordionPaymentMethodCell.self)
+        let cellClass = (methodName == PaymentMethodKeys.card ? AccordionCardMethodCell.self : AccordionPaymentMethodCell.self)
         let cell = context.dequeueReusableCell(cellClass, for: sectionItem, indexPath: indexPath)
         if let viewModel = viewModels[safe: indexPath.item] {
             cell.setup(viewModel)
@@ -173,12 +173,12 @@ extension PaymentMethodProvider {
               let index = methods.firstIndex(where: { $0.name == selectedMethod.name }) else {
             switch position {
             case .top:
-                return methods.filter { !excludeApplePay || $0.name != AWXApplePayKey }
+                return methods.filter { !excludeApplePay || $0.name != PaymentMethodKeys.applePay }
             case .bottom:
                 return []
             }
         }
         let methodSlice = (position == .top) ? methods[..<index] : methods[(index+1)...]
-        return Array(methodSlice.filter { !excludeApplePay || $0.name != AWXApplePayKey })
+        return Array(methodSlice.filter { !excludeApplePay || $0.name != PaymentMethodKeys.applePay })
     }
 }

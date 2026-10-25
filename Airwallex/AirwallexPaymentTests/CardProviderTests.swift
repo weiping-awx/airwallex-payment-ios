@@ -48,7 +48,7 @@ class CardProviderTests: XCTestCase {
         
         // Create mock payment method type
         let methodType = AWXPaymentMethodType()
-        methodType.name = AWXCardKey
+        methodType.name = PaymentMethodKeys.card
         
         // Create card schemes
         let visaScheme = AWXCardScheme()
@@ -90,7 +90,7 @@ class CardProviderTests: XCTestCase {
     func testCanHandleWithInvalidPaymentMethod() {
         // Test with invalid payment method
         let methodType = AWXPaymentMethodType()
-        methodType.name = AWXApplePayKey // Not a card method
+        methodType.name = PaymentMethodKeys.applePay // Not a card method
         
         XCTAssertFalse(CardProvider.canHandle(mockSession, paymentMethod: methodType))
     }
@@ -221,7 +221,7 @@ class CardProviderTests: XCTestCase {
         
         let method = AWXPaymentMethod()
         method.id = "method_123"
-        method.type = AWXCardKey
+        method.type = PaymentMethodKeys.card
         
         let card = AWXCard()
         card.cvc = "123"
@@ -252,7 +252,7 @@ class CardProviderTests: XCTestCase {
         
         let method = AWXPaymentMethod()
         method.id = "method_123"
-        method.type = AWXCardKey
+        method.type = PaymentMethodKeys.card
         
         consent.paymentMethod = method
         
@@ -294,7 +294,7 @@ class CardProviderTests: XCTestCase {
         
         let method = AWXPaymentMethod()
         method.id = "method_123"
-        method.type = AWXCardKey
+        method.type = PaymentMethodKeys.card
         
         let card = AWXCard()
         card.numberType = "PAN"
@@ -332,7 +332,7 @@ class CardProviderTests: XCTestCase {
         
         let method = AWXPaymentMethod()
         method.id = "method_123"
-        method.type = AWXCardKey
+        method.type = PaymentMethodKeys.card
         
         let card = AWXCard()
         card.numberType = "PAN"
@@ -515,7 +515,7 @@ class CardProviderTests: XCTestCase {
 
         // Verify the request properties
         XCTAssertEqual(request2.paymentConsent?.id, "consent_123")
-        XCTAssertEqual(request2.paymentMethod?.type, AWXCardKey)
+        XCTAssertEqual(request2.paymentMethod?.type, PaymentMethodKeys.card)
         XCTAssertEqual(request2.paymentMethod?.card?.cvc, "123")
         XCTAssertEqual(request2.intentId, mockPaymentIntent.id)
         XCTAssertNotNil(request2.options)
@@ -524,7 +524,7 @@ class CardProviderTests: XCTestCase {
     func testCreateRequestForConsentConversion() async throws {
         // Configure a CardProvider
         let methodType = AWXPaymentMethodType()
-        methodType.name = AWXCardKey
+        methodType.name = PaymentMethodKeys.card
 
         let provider = makeProvider()
 
@@ -537,7 +537,7 @@ class CardProviderTests: XCTestCase {
 
         // Verify the request properties
         XCTAssertEqual(request1.paymentMethod?.id, "method_123")
-        XCTAssertEqual(request1.paymentMethod?.type, AWXCardKey)
+        XCTAssertEqual(request1.paymentMethod?.type, PaymentMethodKeys.card)
         XCTAssertNil(request1.paymentMethod?.card?.cvc)
         XCTAssertEqual(request1.intentId, mockPaymentIntent.id)
         XCTAssertNil(request1.paymentConsent)
@@ -555,7 +555,7 @@ class CardProviderTests: XCTestCase {
 
         // Verify the request properties
         XCTAssertEqual(request2.paymentMethod?.id, "method_123")
-        XCTAssertEqual(request2.paymentMethod?.type, AWXCardKey)
+        XCTAssertEqual(request2.paymentMethod?.type, PaymentMethodKeys.card)
         XCTAssertEqual(request2.paymentMethod?.card?.cvc, "123")
         XCTAssertEqual(request2.intentId, mockPaymentIntent.id)
         XCTAssertNil(request2.paymentConsent)

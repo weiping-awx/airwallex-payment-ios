@@ -46,7 +46,7 @@ class SchemaPaymentSectionController: NSObject, PaymentSectionController {
     init(methodType: AWXPaymentMethodType,
          methodProvider: PaymentMethodProvider,
          paymentUIContext: PaymentSheetUIContext) {
-        assert(methodType.name != AWXCardKey && methodType.name != AWXApplePayKey && methodType.hasSchema)
+        assert(methodType.name != PaymentMethodKeys.card && methodType.name != PaymentMethodKeys.applePay && methodType.hasSchema)
         self.methodType = methodType
         self.name = methodType.name
         self.section = PaymentSectionType.schemaPayment(name)

@@ -361,11 +361,11 @@ try sheet.launch()
 ```
 
 > [!TIP]
-> 如需仅展示卡支付并仍支持已保存的卡，可通过 `configuration.paymentMethods = [AWXCardKey]` 过滤：
+> 如需仅展示卡支付并仍支持已保存的卡，可通过 `configuration.paymentMethods = [PaymentMethodKeys.card]` 过滤：
 ```swift
 let session = Session(...)
 let configuration = PaymentSheet.Configuration()
-configuration.paymentMethods = [AWXCardKey]
+configuration.paymentMethods = [PaymentMethodKeys.card]
 
 let sheet = PaymentSheet(context: context, configuration: configuration) { paymentMethod, result in }
 try sheet.launch()

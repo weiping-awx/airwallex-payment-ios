@@ -78,7 +78,7 @@ extension MockPaymentSectionProvider: CollectionViewSectionProvider {
             }
             //  display selected payment method
             if let selectedMethodType = methodProvider.selectedMethod {
-                if selectedMethodType.name == AWXCardKey {
+                if selectedMethodType.name == PaymentMethodKeys.card {
                     if preferConsentPayment && !methodProvider.consents.isEmpty {
                         sections.append(.cardPaymentConsent)
                     } else {
@@ -91,7 +91,7 @@ extension MockPaymentSectionProvider: CollectionViewSectionProvider {
         case .accordion:
             if !paymentUIContext.isEmbedded &&
                 methodProvider.isApplePayAvailable &&
-                methodProvider.selectedMethod?.name != AWXApplePayKey {
+                methodProvider.selectedMethod?.name != PaymentMethodKeys.applePay {
                 // Add applepay for payment sheet
                 sections.append(.applePay)
             }
@@ -101,10 +101,10 @@ extension MockPaymentSectionProvider: CollectionViewSectionProvider {
             }
             
             if let selectedMethodType = methodProvider.selectedMethod {
-                if selectedMethodType.name == AWXApplePayKey {
+                if selectedMethodType.name == PaymentMethodKeys.applePay {
                     // Add applepay for embedded element
                     sections.append(.applePay)
-                } else if selectedMethodType.name == AWXCardKey {
+                } else if selectedMethodType.name == PaymentMethodKeys.card {
                     if preferConsentPayment && !methodProvider.consents.isEmpty {
                         sections.append(.cardPaymentConsent)
                     } else {
@@ -143,7 +143,7 @@ extension MockPaymentSectionProvider: CollectionViewSectionProvider {
             return controller.anySectionController()
         case .cardPaymentConsent:
             let controller = CardPaymentConsentSectionController(
-                methodType: methodProvider.method(named: AWXCardKey)!,
+                methodType: methodProvider.method(named: PaymentMethodKeys.card)!,
                 methodProvider: methodProvider,
                 paymentUIContext: paymentUIContext,
                 addNewCardAction: { [weak self] in

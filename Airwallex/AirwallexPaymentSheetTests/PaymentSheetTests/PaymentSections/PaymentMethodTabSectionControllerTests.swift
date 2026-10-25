@@ -7,6 +7,7 @@
 //
 
 import AirwallexCore
+import AirwallexCoreSwift
 @testable import AirwallexPaymentSheet
 import UIKit
 import XCTest
@@ -17,7 +18,7 @@ class PaymentMethodTabSectionControllerTests: BasePaymentSectionControllerTests 
         super.setUp()
         // Set up with multiple payment methods to enable method list
         let cardMethod = AWXPaymentMethodType()
-        cardMethod.name = AWXCardKey
+        cardMethod.name = PaymentMethodKeys.card
 
         let alipayMethod = AWXPaymentMethodType()
         alipayMethod.name = "alipayhk"
@@ -178,7 +179,7 @@ class PaymentMethodTabSectionControllerTests: BasePaymentSectionControllerTests 
     func testFilteredMethods_excludesApplePayWhenPrioritized() {
         // Add Apple Pay to methods
         let applePayMethod = AWXPaymentMethodType()
-        applePayMethod.name = AWXApplePayKey
+        applePayMethod.name = PaymentMethodKeys.applePay
 
         mockMethodProvider.methods.insert(applePayMethod, at: 0)
         mockSectionProvider.paymentUIContext.applePayButtonConfiguration.showsAsPrimaryButton = true
@@ -193,7 +194,7 @@ class PaymentMethodTabSectionControllerTests: BasePaymentSectionControllerTests 
         }
 
         // Apple Pay should be excluded when showsApplePayAsPrimaryButton is true
-        XCTAssertFalse(sectionController.items.contains(AWXApplePayKey))
+        XCTAssertFalse(sectionController.items.contains(PaymentMethodKeys.applePay))
         XCTAssertTrue(sectionController.items.contains("card"))
         XCTAssertTrue(sectionController.items.contains("alipayhk"))
     }
@@ -201,7 +202,7 @@ class PaymentMethodTabSectionControllerTests: BasePaymentSectionControllerTests 
     func testFilteredMethods_includesApplePayWhenNotPrioritized() {
         // Add Apple Pay to methods
         let applePayMethod = AWXPaymentMethodType()
-        applePayMethod.name = AWXApplePayKey
+        applePayMethod.name = PaymentMethodKeys.applePay
 
         mockMethodProvider.methods.insert(applePayMethod, at: 0)
         mockMethodProvider.isApplePaySelectable = true
@@ -217,7 +218,7 @@ class PaymentMethodTabSectionControllerTests: BasePaymentSectionControllerTests 
         }
 
         // Apple Pay should be included when showsApplePayAsPrimaryButton is false
-        XCTAssertTrue(sectionController.items.contains(AWXApplePayKey))
+        XCTAssertTrue(sectionController.items.contains(PaymentMethodKeys.applePay))
         XCTAssertTrue(sectionController.items.contains("card"))
         XCTAssertTrue(sectionController.items.contains("alipayhk"))
     }

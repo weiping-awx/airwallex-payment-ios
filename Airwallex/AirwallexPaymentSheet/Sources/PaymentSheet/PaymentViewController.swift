@@ -206,7 +206,7 @@ extension PaymentViewController: CollectionViewSectionProvider {
         // Payment sheet:
         if methodProvider.methods.count == 1,
               let selectedMethod = methodProvider.selectedMethod,
-              selectedMethod.name == AWXCardKey,
+              selectedMethod.name == PaymentMethodKeys.card,
               methodProvider.consents.isEmpty {
             // Use the display name only when Add New Card is the only option available.
             return selectedMethod.displayName
@@ -230,9 +230,9 @@ extension PaymentViewController: CollectionViewSectionProvider {
             let methodName = methodProvider.selectedMethod?.name ?? ""
             // hide method tab when only apple pay or add card available
             switch methodName {
-            case AWXApplePayKey:
+            case PaymentMethodKeys.applePay:
                 return false
-            case AWXCardKey:
+            case PaymentMethodKeys.card:
                 return !methodProvider.consents.isEmpty
             default:
                 return true
@@ -263,7 +263,7 @@ extension PaymentViewController: CollectionViewSectionProvider {
             }
             //  display selected payment method
             if let selectedMethodType = methodProvider.selectedMethod {
-                if selectedMethodType.name == AWXCardKey {
+                if selectedMethodType.name == PaymentMethodKeys.card {
                     if preferConsentPayment && !methodProvider.consents.isEmpty {
                         sections.append(.cardPaymentConsent)
                     } else {
@@ -279,7 +279,7 @@ extension PaymentViewController: CollectionViewSectionProvider {
             }
             
             if let selectedMethodType = methodProvider.selectedMethod {
-                if selectedMethodType.name == AWXCardKey {
+                if selectedMethodType.name == PaymentMethodKeys.card {
                     if preferConsentPayment && !methodProvider.consents.isEmpty {
                         sections.append(.cardPaymentConsent)
                     } else {
@@ -339,7 +339,7 @@ extension PaymentViewController: CollectionViewSectionProvider {
             return controller.anySectionController()
         case .cardPaymentConsent:
             let controller = CardPaymentConsentSectionController(
-                methodType: methodProvider.method(named: AWXCardKey)!,
+                methodType: methodProvider.method(named: PaymentMethodKeys.card)!,
                 methodProvider: methodProvider,
                 paymentUIContext: paymentUIContext,
                 addNewCardAction: { [weak self] in
@@ -351,7 +351,7 @@ extension PaymentViewController: CollectionViewSectionProvider {
             return controller.anySectionController()
         case .cardPaymentNew:
             let controller = NewCardPaymentSectionController(
-                cardPaymentMethod: methodProvider.method(named: AWXCardKey)!,
+                cardPaymentMethod: methodProvider.method(named: PaymentMethodKeys.card)!,
                 methodProvider: methodProvider,
                 paymentUIContext: paymentUIContext,
                 switchToConsentPaymentAction: { [weak self] in

@@ -148,7 +148,7 @@ class PaymentContextCheckoutTests: XCTestCase {
     func testCanHandleWithCardPayment() {
         // Setup card payment method
         let methodType = AWXPaymentMethodType()
-        methodType.name = AWXCardKey
+        methodType.name = PaymentMethodKeys.card
         methodType.displayName = "Card"
         methodType.transactionMode = AWXPaymentTransactionModeOneOff
         methodType.cardSchemes = AWXCardScheme.allAvailable
@@ -171,7 +171,7 @@ class PaymentContextCheckoutTests: XCTestCase {
     func testCanHandleWithApplePay() {
         // Setup Apple Pay method
         let methodType = AWXPaymentMethodType()
-        methodType.name = AWXApplePayKey
+        methodType.name = PaymentMethodKeys.applePay
         methodType.displayName = "Apple Pay"
         methodType.transactionMode = AWXPaymentTransactionModeOneOff
         
@@ -198,7 +198,7 @@ class PaymentContextCheckoutTests: XCTestCase {
     func testCanHandleWithWeChatPay() {
         // Setup WeChat Pay method
         let methodType = AWXPaymentMethodType()
-        methodType.name = AWXWeChatPayKey
+        methodType.name = PaymentMethodKeys.wechatPay
         methodType.displayName = "WeChat Pay"
         methodType.transactionMode = AWXPaymentTransactionModeOneOff
         methodType.resources = AWXResources()

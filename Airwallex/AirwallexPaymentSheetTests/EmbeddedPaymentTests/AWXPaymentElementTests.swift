@@ -136,7 +136,7 @@ final class PaymentElementTests: XCTestCase {
 
     func testCreate_AppliesCheckoutButtonConfiguration() {
         let cardMethod = AWXPaymentMethodType()
-        cardMethod.name = AWXCardKey
+        cardMethod.name = PaymentMethodKeys.card
         mockMethodProvider.methods = [cardMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
@@ -175,7 +175,7 @@ final class PaymentElementTests: XCTestCase {
 
     func testCreate_AppliesAppearanceColorBrand() {
         let cardMethod = AWXPaymentMethodType()
-        cardMethod.name = AWXCardKey
+        cardMethod.name = PaymentMethodKeys.card
         mockMethodProvider.methods = [cardMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
@@ -253,7 +253,7 @@ final class PaymentElementTests: XCTestCase {
 
     func testInit_WithMockProvider_ReturnsElement() {
         let cardMethod = AWXPaymentMethodType()
-        cardMethod.name = AWXCardKey
+        cardMethod.name = PaymentMethodKeys.card
         mockMethodProvider.methods = [cardMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
@@ -287,7 +287,7 @@ final class PaymentElementTests: XCTestCase {
 
     func testInit_WithAccordionConfiguration_AppliesLayout() {
         let cardMethod = AWXPaymentMethodType()
-        cardMethod.name = AWXCardKey
+        cardMethod.name = PaymentMethodKeys.card
 
         let alipayMethod = AWXPaymentMethodType()
         alipayMethod.name = "alipayhk"
@@ -315,7 +315,7 @@ final class PaymentElementTests: XCTestCase {
 
     func testInit_WithDefaultConfiguration_UsesTabLayout() {
         let cardMethod = AWXPaymentMethodType()
-        cardMethod.name = AWXCardKey
+        cardMethod.name = PaymentMethodKeys.card
 
         let alipayMethod = AWXPaymentMethodType()
         alipayMethod.name = "alipayhk"
@@ -343,7 +343,7 @@ final class PaymentElementTests: XCTestCase {
 
     func testInit_PaymentUIContext_IsEmbeddedTrue() {
         let cardMethod = AWXPaymentMethodType()
-        cardMethod.name = AWXCardKey
+        cardMethod.name = PaymentMethodKeys.card
         mockMethodProvider.methods = [cardMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
@@ -357,7 +357,7 @@ final class PaymentElementTests: XCTestCase {
 
     func testInit_PaymentUIContext_DefaultLayoutIsTab() {
         let cardMethod = AWXPaymentMethodType()
-        cardMethod.name = AWXCardKey
+        cardMethod.name = PaymentMethodKeys.card
         mockMethodProvider.methods = [cardMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
@@ -371,7 +371,7 @@ final class PaymentElementTests: XCTestCase {
 
     func testInit_PaymentUIContext_LayoutFromConfiguration() {
         let cardMethod = AWXPaymentMethodType()
-        cardMethod.name = AWXCardKey
+        cardMethod.name = PaymentMethodKeys.card
         mockMethodProvider.methods = [cardMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
@@ -389,7 +389,7 @@ final class PaymentElementTests: XCTestCase {
 
     func testInit_PaymentUIContext_DelegateIsSet() {
         let cardMethod = AWXPaymentMethodType()
-        cardMethod.name = AWXCardKey
+        cardMethod.name = PaymentMethodKeys.card
         mockMethodProvider.methods = [cardMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
@@ -405,7 +405,7 @@ final class PaymentElementTests: XCTestCase {
 
     func testInit_PaymentUIContext_PaymentElementIsSet() {
         let cardMethod = AWXPaymentMethodType()
-        cardMethod.name = AWXCardKey
+        cardMethod.name = PaymentMethodKeys.card
         mockMethodProvider.methods = [cardMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
@@ -421,7 +421,7 @@ final class PaymentElementTests: XCTestCase {
 
     func testView_IsNotNil() async {
         let cardMethod = AWXPaymentMethodType()
-        cardMethod.name = AWXCardKey
+        cardMethod.name = PaymentMethodKeys.card
         mockMethodProvider.methods = [cardMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
@@ -442,7 +442,7 @@ final class PaymentElementTests: XCTestCase {
 
     func testSections_TabLayout_WithCardOnly_ReturnsCardSection() {
         let cardMethod = AWXPaymentMethodType()
-        cardMethod.name = AWXCardKey
+        cardMethod.name = PaymentMethodKeys.card
         mockMethodProvider.methods = [cardMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
@@ -460,7 +460,7 @@ final class PaymentElementTests: XCTestCase {
 
     func testSections_TabLayout_WithApplePay_IncludesApplePaySection() {
         let applePayMethod = AWXPaymentMethodType()
-        applePayMethod.name = AWXApplePayKey
+        applePayMethod.name = PaymentMethodKeys.applePay
         mockMethodProvider.methods = [applePayMethod]
 
         let element = PaymentElement(
@@ -494,7 +494,7 @@ final class PaymentElementTests: XCTestCase {
 
     func testSections_TabLayout_WithCardConsents_ReturnsConsentSection() {
         let cardMethod = AWXPaymentMethodType()
-        cardMethod.name = AWXCardKey
+        cardMethod.name = PaymentMethodKeys.card
         mockMethodProvider.methods = [cardMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
@@ -502,7 +502,7 @@ final class PaymentElementTests: XCTestCase {
         let consent = AWXPaymentConsent()
         consent.id = "consent_id"
         let paymentMethod = AWXPaymentMethod()
-        paymentMethod.type = AWXCardKey
+        paymentMethod.type = PaymentMethodKeys.card
         consent.paymentMethod = paymentMethod
         mockMethodProvider.consents = [consent]
 
@@ -519,7 +519,7 @@ final class PaymentElementTests: XCTestCase {
 
     func testSections_TabLayout_WithMultipleMethods_IncludesMethodList() {
         let cardMethod = AWXPaymentMethodType()
-        cardMethod.name = AWXCardKey
+        cardMethod.name = PaymentMethodKeys.card
 
         let alipayMethod = AWXPaymentMethodType()
         alipayMethod.name = "alipayhk"
@@ -543,10 +543,10 @@ final class PaymentElementTests: XCTestCase {
 
     func testSections_TabLayout_WithApplePayAndOneOther_ExcludesMethodList() {
         let applePayMethod = AWXPaymentMethodType()
-        applePayMethod.name = AWXApplePayKey
+        applePayMethod.name = PaymentMethodKeys.applePay
 
         let cardMethod = AWXPaymentMethodType()
-        cardMethod.name = AWXCardKey
+        cardMethod.name = PaymentMethodKeys.card
 
         mockMethodProvider.methods = [applePayMethod, cardMethod]
         mockMethodProvider.selectedMethod = cardMethod
@@ -564,10 +564,10 @@ final class PaymentElementTests: XCTestCase {
 
     func testSections_TabLayout_WithApplePayAndTwoOthers_IncludesMethodList() {
         let applePayMethod = AWXPaymentMethodType()
-        applePayMethod.name = AWXApplePayKey
+        applePayMethod.name = PaymentMethodKeys.applePay
 
         let cardMethod = AWXPaymentMethodType()
-        cardMethod.name = AWXCardKey
+        cardMethod.name = PaymentMethodKeys.card
 
         let alipayMethod = AWXPaymentMethodType()
         alipayMethod.name = "alipayhk"
@@ -591,10 +591,10 @@ final class PaymentElementTests: XCTestCase {
 
     func testSections_TabLayout_ShowsApplePayAsPrimaryButton_ShowsApplePayAtTop() {
         let applePayMethod = AWXPaymentMethodType()
-        applePayMethod.name = AWXApplePayKey
+        applePayMethod.name = PaymentMethodKeys.applePay
 
         let cardMethod = AWXPaymentMethodType()
-        cardMethod.name = AWXCardKey
+        cardMethod.name = PaymentMethodKeys.card
 
         mockMethodProvider.methods = [applePayMethod, cardMethod]
         mockMethodProvider.selectedMethod = cardMethod
@@ -620,10 +620,10 @@ final class PaymentElementTests: XCTestCase {
 
     func testSections_TabLayout_ShowsApplePayAsPrimaryButtonFalse_IncludesApplePayInMethodListWhenSelected() {
         let applePayMethod = AWXPaymentMethodType()
-        applePayMethod.name = AWXApplePayKey
+        applePayMethod.name = PaymentMethodKeys.applePay
 
         let cardMethod = AWXPaymentMethodType()
-        cardMethod.name = AWXCardKey
+        cardMethod.name = PaymentMethodKeys.card
 
         mockMethodProvider.methods = [applePayMethod, cardMethod]
         mockMethodProvider.selectedMethod = applePayMethod
@@ -655,7 +655,7 @@ final class PaymentElementTests: XCTestCase {
         method1.name = "method1"
 
         let cardMethod = AWXPaymentMethodType()
-        cardMethod.name = AWXCardKey
+        cardMethod.name = PaymentMethodKeys.card
 
         let method3 = AWXPaymentMethodType()
         method3.name = "method3"
@@ -702,10 +702,10 @@ final class PaymentElementTests: XCTestCase {
 
     func testSections_AccordionLayout_ExcludesMethodList() {
         let applePayMethod = AWXPaymentMethodType()
-        applePayMethod.name = AWXApplePayKey
+        applePayMethod.name = PaymentMethodKeys.applePay
 
         let cardMethod = AWXPaymentMethodType()
-        cardMethod.name = AWXCardKey
+        cardMethod.name = PaymentMethodKeys.card
 
         let alipayMethod = AWXPaymentMethodType()
         alipayMethod.name = "alipayhk"
@@ -733,10 +733,10 @@ final class PaymentElementTests: XCTestCase {
 
     func testSections_AccordionLayout_ApplePaySelected_ShowsApplePaySection() {
         let applePayMethod = AWXPaymentMethodType()
-        applePayMethod.name = AWXApplePayKey
+        applePayMethod.name = PaymentMethodKeys.applePay
 
         let cardMethod = AWXPaymentMethodType()
-        cardMethod.name = AWXCardKey
+        cardMethod.name = PaymentMethodKeys.card
 
         let alipayMethod = AWXPaymentMethodType()
         alipayMethod.name = "alipayhk"
@@ -763,13 +763,13 @@ final class PaymentElementTests: XCTestCase {
 
     func testSections_AccordionLayout_ShowsApplePayAsPrimaryButton_ShowsApplePayAtTopBeforeAccordion() {
         let applePayMethod = AWXPaymentMethodType()
-        applePayMethod.name = AWXApplePayKey
+        applePayMethod.name = PaymentMethodKeys.applePay
 
         let wechatMethod = AWXPaymentMethodType()
         wechatMethod.name = "wechatpay"
 
         let cardMethod = AWXPaymentMethodType()
-        cardMethod.name = AWXCardKey
+        cardMethod.name = PaymentMethodKeys.card
 
         let alipayMethod = AWXPaymentMethodType()
         alipayMethod.name = "alipayhk"
@@ -802,7 +802,7 @@ final class PaymentElementTests: XCTestCase {
 
     func testSections_AccordionLayout_CardWithoutConsents_ShowsCardPaymentNew() {
         let cardMethod = AWXPaymentMethodType()
-        cardMethod.name = AWXCardKey
+        cardMethod.name = PaymentMethodKeys.card
 
         let alipayMethod = AWXPaymentMethodType()
         alipayMethod.name = "alipayhk"
@@ -826,7 +826,7 @@ final class PaymentElementTests: XCTestCase {
 
     func testSections_AccordionLayout_CardWithConsents_ShowsCardPaymentConsent() {
         let cardMethod = AWXPaymentMethodType()
-        cardMethod.name = AWXCardKey
+        cardMethod.name = PaymentMethodKeys.card
 
         let alipayMethod = AWXPaymentMethodType()
         alipayMethod.name = "alipayhk"
@@ -837,7 +837,7 @@ final class PaymentElementTests: XCTestCase {
         let consent = AWXPaymentConsent()
         consent.id = "consent_id"
         let paymentMethod = AWXPaymentMethod()
-        paymentMethod.type = AWXCardKey
+        paymentMethod.type = PaymentMethodKeys.card
         consent.paymentMethod = paymentMethod
         mockMethodProvider.consents = [consent]
 
@@ -857,7 +857,7 @@ final class PaymentElementTests: XCTestCase {
 
     func testSections_AccordionLayout_SchemaMethodSelected_ShowsSchemaPayment() {
         let cardMethod = AWXPaymentMethodType()
-        cardMethod.name = AWXCardKey
+        cardMethod.name = PaymentMethodKeys.card
 
         let alipayMethod = AWXPaymentMethodType()
         alipayMethod.name = "alipayhk"
@@ -885,7 +885,7 @@ final class PaymentElementTests: XCTestCase {
 
     func testSections_CardElementType_OnlyReturnsCardPaymentNew() {
         let cardMethod = AWXPaymentMethodType()
-        cardMethod.name = AWXCardKey
+        cardMethod.name = PaymentMethodKeys.card
         mockMethodProvider.methods = [cardMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
@@ -906,10 +906,10 @@ final class PaymentElementTests: XCTestCase {
 
     func testSections_CardElementType_ExcludesApplePay() {
         let applePayMethod = AWXPaymentMethodType()
-        applePayMethod.name = AWXApplePayKey
+        applePayMethod.name = PaymentMethodKeys.applePay
 
         let cardMethod = AWXPaymentMethodType()
-        cardMethod.name = AWXCardKey
+        cardMethod.name = PaymentMethodKeys.card
 
         mockMethodProvider.methods = [applePayMethod, cardMethod]
         mockMethodProvider.selectedMethod = cardMethod
@@ -932,7 +932,7 @@ final class PaymentElementTests: XCTestCase {
 
     func testSections_CardElementType_ExcludesMethodList() {
         let cardMethod = AWXPaymentMethodType()
-        cardMethod.name = AWXCardKey
+        cardMethod.name = PaymentMethodKeys.card
 
         let alipayMethod = AWXPaymentMethodType()
         alipayMethod.name = "alipayhk"
@@ -958,7 +958,7 @@ final class PaymentElementTests: XCTestCase {
 
     func testSections_CardElementType_ExcludesConsents() {
         let cardMethod = AWXPaymentMethodType()
-        cardMethod.name = AWXCardKey
+        cardMethod.name = PaymentMethodKeys.card
         mockMethodProvider.methods = [cardMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
@@ -966,7 +966,7 @@ final class PaymentElementTests: XCTestCase {
         let consent = AWXPaymentConsent()
         consent.id = "consent_id"
         let paymentMethod = AWXPaymentMethod()
-        paymentMethod.type = AWXCardKey
+        paymentMethod.type = PaymentMethodKeys.card
         consent.paymentMethod = paymentMethod
         mockMethodProvider.consents = [consent]
 
@@ -990,7 +990,7 @@ final class PaymentElementTests: XCTestCase {
 
     func testDisplayMethodList_SingleApplePay_HidesMethodList() {
         let applePayMethod = AWXPaymentMethodType()
-        applePayMethod.name = AWXApplePayKey
+        applePayMethod.name = PaymentMethodKeys.applePay
         mockMethodProvider.methods = [applePayMethod]
         mockMethodProvider.selectedMethod = applePayMethod
 
@@ -1006,7 +1006,7 @@ final class PaymentElementTests: XCTestCase {
 
     func testDisplayMethodList_SingleApplePayWithShowsApplePayAsPrimaryButtonFalse_ShowsMethodList() {
         let applePayMethod = AWXPaymentMethodType()
-        applePayMethod.name = AWXApplePayKey
+        applePayMethod.name = PaymentMethodKeys.applePay
         mockMethodProvider.methods = [applePayMethod]
         mockMethodProvider.selectedMethod = applePayMethod
         mockMethodProvider.isApplePaySelectable = true
@@ -1028,7 +1028,7 @@ final class PaymentElementTests: XCTestCase {
 
     func testDisplayMethodList_SingleCardWithoutConsents_HidesMethodList() {
         let cardMethod = AWXPaymentMethodType()
-        cardMethod.name = AWXCardKey
+        cardMethod.name = PaymentMethodKeys.card
         mockMethodProvider.methods = [cardMethod]
         mockMethodProvider.selectedMethod = cardMethod
         mockMethodProvider.consents = []
@@ -1045,14 +1045,14 @@ final class PaymentElementTests: XCTestCase {
 
     func testDisplayMethodList_SingleCardWithConsents_ShowsMethodList() {
         let cardMethod = AWXPaymentMethodType()
-        cardMethod.name = AWXCardKey
+        cardMethod.name = PaymentMethodKeys.card
         mockMethodProvider.methods = [cardMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
         let consent = AWXPaymentConsent()
         consent.id = "consent_id"
         let paymentMethod = AWXPaymentMethod()
-        paymentMethod.type = AWXCardKey
+        paymentMethod.type = PaymentMethodKeys.card
         consent.paymentMethod = paymentMethod
         mockMethodProvider.consents = [consent]
 
@@ -1086,7 +1086,7 @@ final class PaymentElementTests: XCTestCase {
 
     func testDisplayMethodList_MultipleMethods_ShowsMethodList() {
         let cardMethod = AWXPaymentMethodType()
-        cardMethod.name = AWXCardKey
+        cardMethod.name = PaymentMethodKeys.card
 
         let alipayMethod = AWXPaymentMethodType()
         alipayMethod.name = "alipayhk"
@@ -1108,7 +1108,7 @@ final class PaymentElementTests: XCTestCase {
 
     func testDisplayMethodList_AccordionLayout_NeverShowsMethodList() {
         let cardMethod = AWXPaymentMethodType()
-        cardMethod.name = AWXCardKey
+        cardMethod.name = PaymentMethodKeys.card
 
         let alipayMethod = AWXPaymentMethodType()
         alipayMethod.name = "alipayhk"
@@ -1136,7 +1136,7 @@ final class PaymentElementTests: XCTestCase {
 
     func testSectionController_WithUnexpectedSectionType_ReturnsFallbackController() {
         let cardMethod = AWXPaymentMethodType()
-        cardMethod.name = AWXCardKey
+        cardMethod.name = PaymentMethodKeys.card
         mockMethodProvider.methods = [cardMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
@@ -1157,7 +1157,7 @@ final class PaymentElementTests: XCTestCase {
 
     func testPaymentViewController_didCompleteWithStatus_bridgesToDelegate() {
         let cardMethod = AWXPaymentMethodType()
-        cardMethod.name = AWXCardKey
+        cardMethod.name = PaymentMethodKeys.card
         mockMethodProvider.methods = [cardMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
@@ -1175,7 +1175,7 @@ final class PaymentElementTests: XCTestCase {
 
     func testPaymentViewController_didCompleteWithStatusAndError_bridgesToDelegate() {
         let cardMethod = AWXPaymentMethodType()
-        cardMethod.name = AWXCardKey
+        cardMethod.name = PaymentMethodKeys.card
         mockMethodProvider.methods = [cardMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
@@ -1195,7 +1195,7 @@ final class PaymentElementTests: XCTestCase {
 
     func testPaymentViewController_didCompleteWithStatus_passesNilWhenNoCurrentPaymentMethod() {
         let cardMethod = AWXPaymentMethodType()
-        cardMethod.name = AWXCardKey
+        cardMethod.name = PaymentMethodKeys.card
         mockMethodProvider.methods = [cardMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
@@ -1212,7 +1212,7 @@ final class PaymentElementTests: XCTestCase {
 
     func testPaymentViewController_didCompleteWithConsentId_bridgesToDelegate() {
         let cardMethod = AWXPaymentMethodType()
-        cardMethod.name = AWXCardKey
+        cardMethod.name = PaymentMethodKeys.card
         mockMethodProvider.methods = [cardMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
@@ -1230,7 +1230,7 @@ final class PaymentElementTests: XCTestCase {
 
     func testPaymentViewController_didCompleteWithConsentId_passesNilWhenNoCurrentPaymentMethod() {
         let cardMethod = AWXPaymentMethodType()
-        cardMethod.name = AWXCardKey
+        cardMethod.name = PaymentMethodKeys.card
         mockMethodProvider.methods = [cardMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
@@ -1250,7 +1250,7 @@ final class PaymentElementTests: XCTestCase {
 
     func testNotifyProcessingStateChanged_WhenDelegateImplementsMethod_ReturnsTrue() {
         let cardMethod = AWXPaymentMethodType()
-        cardMethod.name = AWXCardKey
+        cardMethod.name = PaymentMethodKeys.card
         mockMethodProvider.methods = [cardMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
@@ -1271,7 +1271,7 @@ final class PaymentElementTests: XCTestCase {
 
     func testNotifyProcessingStateChanged_WhenDelegateDoesNotImplementMethod_ReturnsFalse() {
         let cardMethod = AWXPaymentMethodType()
-        cardMethod.name = AWXCardKey
+        cardMethod.name = PaymentMethodKeys.card
         mockMethodProvider.methods = [cardMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
@@ -1288,7 +1288,7 @@ final class PaymentElementTests: XCTestCase {
 
     func testNotifyProcessingStateChanged_WhenDelegateIsNil_ReturnsFalse() {
         let cardMethod = AWXPaymentMethodType()
-        cardMethod.name = AWXCardKey
+        cardMethod.name = PaymentMethodKeys.card
         mockMethodProvider.methods = [cardMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
@@ -1307,7 +1307,7 @@ final class PaymentElementTests: XCTestCase {
 
     func testNotifyProcessingStateChanged_PassesCorrectIsProcessingValue() {
         let cardMethod = AWXPaymentMethodType()
-        cardMethod.name = AWXCardKey
+        cardMethod.name = PaymentMethodKeys.card
         mockMethodProvider.methods = [cardMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
@@ -1327,7 +1327,7 @@ final class PaymentElementTests: XCTestCase {
 
     func testPaymentViewControllerDidComplete_NotifiesProcessingStateEnded() {
         let cardMethod = AWXPaymentMethodType()
-        cardMethod.name = AWXCardKey
+        cardMethod.name = PaymentMethodKeys.card
         mockMethodProvider.methods = [cardMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
@@ -1350,7 +1350,7 @@ final class PaymentElementTests: XCTestCase {
 
     func testNotifyValidationFailed_WhenDelegateImplementsMethod_CallsDelegate() {
         let cardMethod = AWXPaymentMethodType()
-        cardMethod.name = AWXCardKey
+        cardMethod.name = PaymentMethodKeys.card
         mockMethodProvider.methods = [cardMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
@@ -1374,7 +1374,7 @@ final class PaymentElementTests: XCTestCase {
 
     func testNotifyValidationFailed_WhenDelegateDoesNotImplementMethod_DoesNotCrash() {
         let cardMethod = AWXPaymentMethodType()
-        cardMethod.name = AWXCardKey
+        cardMethod.name = PaymentMethodKeys.card
         mockMethodProvider.methods = [cardMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
@@ -1394,7 +1394,7 @@ final class PaymentElementTests: XCTestCase {
 
     func testNotifyValidationFailed_WhenDelegateIsNil_DoesNotCrash() {
         let cardMethod = AWXPaymentMethodType()
-        cardMethod.name = AWXCardKey
+        cardMethod.name = PaymentMethodKeys.card
         mockMethodProvider.methods = [cardMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
@@ -1415,7 +1415,7 @@ final class PaymentElementTests: XCTestCase {
 
     func testNotifyValidationFailed_PassesCorrectPaymentMethod() {
         let cardMethod = AWXPaymentMethodType()
-        cardMethod.name = AWXCardKey
+        cardMethod.name = PaymentMethodKeys.card
         mockMethodProvider.methods = [cardMethod]
         mockMethodProvider.selectedMethod = cardMethod
 

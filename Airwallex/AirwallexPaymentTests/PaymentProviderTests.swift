@@ -69,7 +69,7 @@ class PaymentProviderTests: XCTestCase {
         
         // Create a card payment method
         let cardMethod = AWXPaymentMethod()
-        cardMethod.type = AWXCardKey
+        cardMethod.type = PaymentMethodKeys.card
         
         // Test creating options for card payment
         let options = provider.createPaymentMethodOptions(cardMethod)
@@ -88,7 +88,7 @@ class PaymentProviderTests: XCTestCase {
         
         // Create an Apple Pay payment method
         let applePayMethod = AWXPaymentMethod()
-        applePayMethod.type = AWXApplePayKey
+        applePayMethod.type = PaymentMethodKeys.applePay
         
         // Test creating options for Apple Pay
         let options = provider.createPaymentMethodOptions(applePayMethod)
@@ -125,7 +125,7 @@ class PaymentProviderTests: XCTestCase {
         
         // Create a payment method
         let method = AWXPaymentMethod()
-        method.type = AWXCardKey
+        method.type = PaymentMethodKeys.card
         
         // Test creating confirm intent request with method
         let request = try await provider.createConfirmIntentRequest(method: method, consent: nil, consentOptions: nil)
@@ -148,7 +148,7 @@ class PaymentProviderTests: XCTestCase {
         )
         
         let method = AWXPaymentMethod()
-        method.type = AWXCardKey
+        method.type = PaymentMethodKeys.card
         let consent = AWXPaymentConsent()
         consent.id = "test_consent_id"
         
@@ -171,7 +171,7 @@ class PaymentProviderTests: XCTestCase {
         )
         
         let method = AWXPaymentMethod()
-        method.type = AWXCardKey
+        method.type = PaymentMethodKeys.card
         let consent = AWXPaymentConsent()
         consent.id = "test_consent_id"
         
@@ -235,7 +235,7 @@ class PaymentProviderTests: XCTestCase {
         )
 
         let method = AWXPaymentMethod()
-        method.type = AWXApplePayKey
+        method.type = PaymentMethodKeys.applePay
 
         let request = try await provider.createConfirmIntentRequest(
             method: method,

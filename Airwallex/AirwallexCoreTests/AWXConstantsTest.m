@@ -18,10 +18,6 @@
 
 @implementation AWXConstantsTest
 
-- (void)testApplePayKey {
-    XCTAssertEqualObjects(AWXApplePayKey, @"applepay");
-}
-
 - (void)testApplePaySupportedNetworks {
     XCTAssertTrue([AWXApplePaySupportedNetworks() containsObject:PKPaymentNetworkVisa]);
     XCTAssertTrue([AWXApplePaySupportedNetworks() containsObject:PKPaymentNetworkMasterCard]);

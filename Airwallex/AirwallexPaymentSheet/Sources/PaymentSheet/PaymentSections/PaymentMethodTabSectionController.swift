@@ -40,7 +40,7 @@ class PaymentMethodTabSectionController: SectionController {
         excludeApplePay: Bool
     ) -> [AWXPaymentMethodType] {
         if excludeApplePay {
-            return provider.methods.filter { $0.name != AWXApplePayKey }
+            return provider.methods.filter { $0.name != PaymentMethodKeys.applePay }
         }
         return provider.methods
     }

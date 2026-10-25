@@ -33,13 +33,13 @@ public func canHandle(methodType: AWXPaymentMethodType, session: Session) -> Boo
         return false
     }
 
-    if methodType.name == AWXCardKey {
+    if methodType.name == PaymentMethodKeys.card {
         return CardProvider.canHandle(session, paymentMethod: methodType)
     }
-    if methodType.name == AWXApplePayKey {
+    if methodType.name == PaymentMethodKeys.applePay {
         return ApplePayProvider.canHandle(session, paymentMethod: methodType)
     }
-    if methodType.name == AWXWeChatPayKey {
+    if methodType.name == PaymentMethodKeys.wechatPay {
         guard loadWeChatPayActionProviderClass() != nil else {
             return false
         }
@@ -52,7 +52,7 @@ public func canHandle(methodType: AWXPaymentMethodType, session: Session) -> Boo
 public extension PaymentContext {
     /// Initiates an Apple Pay transaction.
     func startApplePay() async -> PaymentResult {
-        logPaymentLaunched(AWXApplePayKey)
+        logPaymentLaunched(PaymentMethodKeys.applePay)
         return await confirmApplePay()
     }
 
@@ -61,19 +61,19 @@ public extension PaymentContext {
     func startCardPayment(with card: AWXCard,
                           billing: AWXPlaceDetails?,
                           saveCard: Bool = false) async -> PaymentResult {
-        logPaymentLaunched(AWXCardKey)
+        logPaymentLaunched(PaymentMethodKeys.card)
         return await confirmCardPayment(with: card, billing: billing, saveCard: saveCard)
     }
 
     /// Initiates a consent-based payment using a previously obtained payment consent object.
     func startConsentPayment(with consent: AWXPaymentConsent) async -> PaymentResult {
-        logPaymentLaunched(AWXCardKey, extraInfo: [.consentId: consent.id])
+        logPaymentLaunched(PaymentMethodKeys.card, extraInfo: [.consentId: consent.id])
         return await confirmConsentPayment(with: consent)
     }
 
     /// Initiates a consent-based subsequent one-off payment using a consent identifier with optional CVC requirement.
     func startConsentPayment(withId consentId: String, requiresCVC: Bool = false) async -> PaymentResult {
-        logPaymentLaunched(AWXCardKey, extraInfo: [.consentId: consentId])
+        logPaymentLaunched(PaymentMethodKeys.card, extraInfo: [.consentId: consentId])
         return await confirmConsentPayment(withId: consentId, requiresCVC: requiresCVC)
     }
 
@@ -90,7 +90,7 @@ package extension PaymentContext {
     func confirmApplePay() async -> PaymentResult {
         let provider = providerFactory.applePayProvider(context: self)
         let result = await provider.startPayment()
-        logPaymentComplete(methodName: AWXApplePayKey, result: result)
+        logPaymentComplete(methodName: PaymentMethodKeys.applePay, result: result)
         return result
     }
 
@@ -103,14 +103,14 @@ package extension PaymentContext {
             billing: billing,
             saveCard: saveCard
         )
-        logPaymentComplete(methodName: AWXCardKey, result: result)
+        logPaymentComplete(methodName: PaymentMethodKeys.card, result: result)
         return result
     }
 
     func confirmConsentPayment(with consent: AWXPaymentConsent) async -> PaymentResult {
         let cardProvider = providerFactory.cardProvider(context: self)
         let result = await cardProvider.confirmIntentWithConsent(consent)
-        logPaymentComplete(methodName: AWXCardKey, result: result)
+        logPaymentComplete(methodName: PaymentMethodKeys.card, result: result)
         return result
     }
 
@@ -118,7 +118,7 @@ package extension PaymentContext {
         assert(session.paymentConsentOptions == nil, "If you want to generate a new consent from an existing one, confirm using the payment consent object instead of just the consent ID.")
         let cardProvider = providerFactory.cardProvider(context: self)
         let result = await cardProvider.confirmIntentWithConsent(consentId, requiresCVC: requiresCVC)
-        logPaymentComplete(methodName: AWXCardKey, result: result)
+        logPaymentComplete(methodName: PaymentMethodKeys.card, result: result)
         return result
     }
 

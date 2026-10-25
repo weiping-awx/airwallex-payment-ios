@@ -52,9 +52,9 @@ class SinglePaymentMethodProvider: PaymentMethodProvider {
         method.transactionMode = session.transactionMode
         method.resources = AWXResources()
         switch name {
-        case AWXApplePayKey:
+        case PaymentMethodKeys.applePay:
             method.displayName = NSLocalizedString("Apple Pay", bundle: .paymentSheet.language(language), comment: "")
-        case AWXCardKey:
+        case PaymentMethodKeys.card:
             method.displayName = NSLocalizedString("Card", bundle: .paymentSheet.language(language), comment: "")
             var brands = supportedCardBrands ?? AWXCardBrand.allAvailable
             // Maestro is offered wherever Mastercard is supported.

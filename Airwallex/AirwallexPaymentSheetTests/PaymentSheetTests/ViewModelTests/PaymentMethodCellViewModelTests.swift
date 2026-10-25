@@ -7,6 +7,7 @@
 //
 
 import AirwallexCore
+import AirwallexCoreSwift
 @testable import AirwallexPaymentSheet
 import UIKit
 import XCTest
@@ -24,7 +25,7 @@ class PaymentMethodCellViewModelTests: XCTestCase {
 
     func testPlaceholder_ForCard_ReturnsImage() {
         let viewModel = PaymentMethodCellViewModel(
-            name: AWXCardKey,
+            name: PaymentMethodKeys.card,
             displayName: "Credit Card",
             imageURL: nil,
             isSelected: false,
@@ -37,7 +38,7 @@ class PaymentMethodCellViewModelTests: XCTestCase {
 
     func testPlaceholder_ForApplePay_ReturnsImage() {
         let viewModel = PaymentMethodCellViewModel(
-            name: AWXApplePayKey,
+            name: PaymentMethodKeys.applePay,
             displayName: "Apple Pay",
             imageURL: nil,
             isSelected: false,

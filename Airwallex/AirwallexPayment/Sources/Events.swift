@@ -11,6 +11,9 @@ import Foundation
 #if canImport(AirwallexCore)
 import AirwallexCore
 #endif
+#if canImport(AirwallexCoreSwift)
+import AirwallexCoreSwift
+#endif
 
 package enum AnalyticEvent {
     
@@ -44,8 +47,8 @@ package enum AnalyticEvent {
     }
     
     package struct PaymentMethodView: RawRepresentable {
-        package static let applePay = PaymentMethodView(rawValue: AWXApplePayKey)
-        package static let card = PaymentMethodView(rawValue: AWXCardKey)
+        package static let applePay = PaymentMethodView(rawValue: PaymentMethodKeys.applePay)
+        package static let card = PaymentMethodView(rawValue: PaymentMethodKeys.card)
         
         public let rawValue: String
         public init(rawValue: String) {
