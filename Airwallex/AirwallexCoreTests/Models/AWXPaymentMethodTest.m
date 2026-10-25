@@ -29,7 +29,7 @@
     AWXPaymentMethodType *paymentMethodType = [AWXPaymentMethodType decodeFromJSON:[AWXTestUtils jsonNamed:@"PaymentMethodType"]];
     XCTAssertEqualObjects(paymentMethodType.name, @"card");
     XCTAssertEqualObjects(paymentMethodType.displayName, @"Card");
-    XCTAssertEqualObjects(paymentMethodType.transactionMode, AWXPaymentTransactionModeOneOff);
+    XCTAssertEqualObjects(paymentMethodType.transactionMode, @"oneoff");
     XCTAssertEqual(paymentMethodType.flows, [NSArray new]);
     NSArray *currencies = @[@"CHF", @"MXN", @"*", @"NOK", @"EGP"];
     XCTAssertEqualObjects(paymentMethodType.transactionCurrencies, currencies);

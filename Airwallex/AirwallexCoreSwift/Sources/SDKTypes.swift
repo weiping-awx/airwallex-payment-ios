@@ -80,6 +80,12 @@ package enum URLStrings {
     package static let hostForPreview = "https://api.sandbox.airwallex.com/"
 }
 
+/// Transaction modes sent as `transaction_mode`.
+public enum TransactionMode {
+    public static let oneOff = "oneoff"
+    public static let recurring = "recurring"
+}
+
 /// Payment method names used by the API.
 public enum PaymentMethodKeys {
     public static let card = "card"

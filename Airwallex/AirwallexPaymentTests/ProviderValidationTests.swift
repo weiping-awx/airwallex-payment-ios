@@ -306,7 +306,7 @@ class ProviderValidationTests: XCTestCase {
         // Setup Apple Pay method type
         mockMethodType.name = PaymentMethodKeys.applePay
         mockMethodType.displayName = "Apple Pay"
-        mockMethodType.transactionMode = AWXPaymentTransactionModeRecurring
+        mockMethodType.transactionMode = TransactionMode.recurring
         
         mockApplePayOptions.supportedNetworks = [.visa, .masterCard]
         let recurringSession = TestSessionFactory.recurringSession(
@@ -328,7 +328,7 @@ class ProviderValidationTests: XCTestCase {
         // Setup Apple Pay method type
         mockMethodType.name = PaymentMethodKeys.applePay
         mockMethodType.displayName = "Apple Pay"
-        mockMethodType.transactionMode = AWXPaymentTransactionModeRecurring
+        mockMethodType.transactionMode = TransactionMode.recurring
         
         mockPaymentIntent.customerId = "mock_customer_id"
         // Create Session with recurring options and CIT

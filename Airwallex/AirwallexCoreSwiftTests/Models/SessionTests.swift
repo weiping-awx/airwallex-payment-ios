@@ -212,7 +212,7 @@ final class SessionTests: XCTestCase {
             returnURL: mockReturnURL
         )
         
-        XCTAssertEqual(session.transactionMode, AWXPaymentTransactionModeOneOff)
+        XCTAssertEqual(session.transactionMode, TransactionMode.oneOff)
     }
     
     func testTransactionMode_recurring() {
@@ -224,7 +224,7 @@ final class SessionTests: XCTestCase {
             returnURL: mockReturnURL
         )
 
-        XCTAssertEqual(session.transactionMode, AWXPaymentTransactionModeRecurring)
+        XCTAssertEqual(session.transactionMode, TransactionMode.recurring)
     }
 
     func testCustomerId_withProvider() {
@@ -304,7 +304,7 @@ final class SessionTests: XCTestCase {
             returnURL: mockReturnURL
         )
 
-        XCTAssertEqual(session.transactionMode, AWXPaymentTransactionModeOneOff)
+        XCTAssertEqual(session.transactionMode, TransactionMode.oneOff)
     }
 
     func testTransactionMode_withProvider_recurring() {
@@ -322,6 +322,6 @@ final class SessionTests: XCTestCase {
             returnURL: mockReturnURL
         )
 
-        XCTAssertEqual(session.transactionMode, AWXPaymentTransactionModeRecurring)
+        XCTAssertEqual(session.transactionMode, TransactionMode.recurring)
     }
 }

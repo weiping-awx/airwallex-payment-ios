@@ -262,7 +262,7 @@ extension CardProvider {
 
     static func validate(consentId: String, session: Session) throws {
         try validateMethodTypeAndSession(paymentMethodType: nil, session: session)
-        guard session.transactionMode == AWXPaymentTransactionModeOneOff else {
+        guard session.transactionMode == TransactionMode.oneOff else {
             throw ValidationError.invalidSession(
                 underlyingError: "transaction mode should be one-off for consent payment with consent Id".asError()
             )

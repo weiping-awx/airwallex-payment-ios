@@ -29,9 +29,6 @@ AWXPaymentMethodFlow const AWXPaymentMethodFlowApp = @"mobile_app";
 AWXPaymentMethodFlow const AWXPaymentMethodFlowWeb = @"mobile_web";
 AWXPaymentMethodFlow const AWXPaymentMethodFlowQrcode = @"qrcode";
 
-NSString *const AWXPaymentTransactionModeOneOff = @"oneoff";
-NSString *const AWXPaymentTransactionModeRecurring = @"recurring";
-
 NSArray<PKPaymentNetwork> *AWXApplePaySupportedNetworks(void) {
     NSArray<PKPaymentNetwork> *shared = @[
         PKPaymentNetworkVisa,

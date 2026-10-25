@@ -282,7 +282,7 @@ class NewCardPaymentSectionController: NSObject, PaymentSectionController {
 private extension NewCardPaymentSectionController {
     
     var supportCardSaving: Bool {
-        guard session.transactionMode == AWXPaymentTransactionModeOneOff,
+        guard session.transactionMode == TransactionMode.oneOff,
            let customerId = session.customerId,
            !customerId.isEmpty else {
             return false

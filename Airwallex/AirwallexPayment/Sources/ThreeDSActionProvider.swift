@@ -94,7 +94,7 @@ final class ThreeDSActionProvider: ActionProvider {
                 )
             )
         }
-        if context.session.transactionMode == AWXPaymentTransactionModeRecurring {
+        if context.session.transactionMode == TransactionMode.recurring {
             return await retrieveIntent()
         } else {
             return .success(consentId: nil)

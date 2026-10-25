@@ -96,7 +96,7 @@ class PaymentContextCheckoutTests: XCTestCase {
         let methodType = AWXPaymentMethodType()
         methodType.name = "test_method"
         methodType.displayName = "Test Method"
-        methodType.transactionMode = AWXPaymentTransactionModeRecurring
+        methodType.transactionMode = TransactionMode.recurring
         
         // Session is oneoff by default
         let session = Session(
@@ -114,7 +114,7 @@ class PaymentContextCheckoutTests: XCTestCase {
         let methodType = AWXPaymentMethodType()
         methodType.name = "test_method"
         methodType.displayName = "" // Empty display name
-        methodType.transactionMode = AWXPaymentTransactionModeOneOff
+        methodType.transactionMode = TransactionMode.oneOff
         
         // Create matching session
         let session = Session(
@@ -132,7 +132,7 @@ class PaymentContextCheckoutTests: XCTestCase {
         let methodType = AWXPaymentMethodType()
         methodType.name = "" // Empty method name
         methodType.displayName = "Test Method"
-        methodType.transactionMode = AWXPaymentTransactionModeOneOff
+        methodType.transactionMode = TransactionMode.oneOff
         
         // Create matching session
         let session = Session(
@@ -150,7 +150,7 @@ class PaymentContextCheckoutTests: XCTestCase {
         let methodType = AWXPaymentMethodType()
         methodType.name = PaymentMethodKeys.card
         methodType.displayName = "Card"
-        methodType.transactionMode = AWXPaymentTransactionModeOneOff
+        methodType.transactionMode = TransactionMode.oneOff
         methodType.cardSchemes = AWXCardScheme.allAvailable
         
         // Create matching session
@@ -173,7 +173,7 @@ class PaymentContextCheckoutTests: XCTestCase {
         let methodType = AWXPaymentMethodType()
         methodType.name = PaymentMethodKeys.applePay
         methodType.displayName = "Apple Pay"
-        methodType.transactionMode = AWXPaymentTransactionModeOneOff
+        methodType.transactionMode = TransactionMode.oneOff
         
         // Create matching session with Apple Pay options
         let options = AWXApplePayOptions(merchantIdentifier: "merchant_id")
@@ -200,7 +200,7 @@ class PaymentContextCheckoutTests: XCTestCase {
         let methodType = AWXPaymentMethodType()
         methodType.name = PaymentMethodKeys.wechatPay
         methodType.displayName = "WeChat Pay"
-        methodType.transactionMode = AWXPaymentTransactionModeOneOff
+        methodType.transactionMode = TransactionMode.oneOff
         methodType.resources = AWXResources()
         methodType.resources.hasSchema = true
         
@@ -220,7 +220,7 @@ class PaymentContextCheckoutTests: XCTestCase {
         let methodType = AWXPaymentMethodType()
         methodType.name = "some_other_method"
         methodType.displayName = "Other Payment Method"
-        methodType.transactionMode = AWXPaymentTransactionModeOneOff
+        methodType.transactionMode = TransactionMode.oneOff
         methodType.resources = AWXResources()
         methodType.resources.hasSchema = true
         

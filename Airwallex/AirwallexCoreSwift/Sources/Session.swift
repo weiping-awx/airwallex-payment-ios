@@ -218,7 +218,7 @@ public extension Session {
     /// The transaction mode, based on the presence of recurring options.
     /// `"recurring"` for recurring payments, `"oneoff"` for one-time payments.
     var transactionMode: String {
-        paymentConsentOptions == nil ? AWXPaymentTransactionModeOneOff : AWXPaymentTransactionModeRecurring
+        paymentConsentOptions == nil ? TransactionMode.oneOff : TransactionMode.recurring
     }
 
     /// Next trigger by. Used for recurring payments.
