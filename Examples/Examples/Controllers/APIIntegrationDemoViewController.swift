@@ -127,7 +127,7 @@ private extension APIIntegrationDemoViewController {
                 let card = try await confirmCardInfo(testCard)
                 let session = try await createPaymentSession(force3DS: force3DS)
                 ExamplesKeys.configureSDKEnvironment()
-                let context = PaymentContext(
+                let context = try PaymentContext(
                     session: session,
                     hostViewController: self
                 )
@@ -150,7 +150,7 @@ private extension APIIntegrationDemoViewController {
             do {
                 let session = try await createPaymentSession()
                 ExamplesKeys.configureSDKEnvironment()
-                let context = PaymentContext(
+                let context = try PaymentContext(
                     session: session,
                     hostViewController: self
                 )
@@ -182,7 +182,7 @@ private extension APIIntegrationDemoViewController {
             do {
                 let session = try await createPaymentSession()
                 ExamplesKeys.configureSDKEnvironment()
-                let context = PaymentContext(
+                let context = try PaymentContext(
                     session: session,
                     hostViewController: self
                 )

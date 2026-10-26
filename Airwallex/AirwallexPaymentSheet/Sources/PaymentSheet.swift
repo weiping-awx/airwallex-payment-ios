@@ -34,7 +34,7 @@ public final class PaymentSheet {
 
     public init(
         context: PaymentContext,
-        configuration: Configuration,
+        configuration: Configuration = Configuration(),
         onPaymentResult: @escaping PaymentResultHandler
     ) {
         self.context = context

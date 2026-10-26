@@ -35,14 +35,9 @@ public final class PaymentContext {
     /// Set with `configure(mode:baseURL:)`.
     public private(set) static var mode: SDKMode = .production
 
-    /// Optional API host. When nil, `resolvedBaseURL` uses the host for `mode`.
+    /// Optional API host. When nil, requests use the host for `mode`.
     /// Set with `configure(mode:baseURL:)`.
     public private(set) static var baseURL: URL?
-
-    /// Host for API requests. Uses `baseURL` when set, otherwise the host for `mode`.
-    public static var resolvedBaseURL: URL {
-        resolveBaseURL(mode: mode, baseURL: baseURL)
-    }
 
     private static var didInitialize = false
 
@@ -94,7 +89,10 @@ public final class PaymentContext {
     }
     public let apiClient: any APIClientProtocol
 
-    public convenience init(session: Session, hostViewController: UIViewController? = nil) {
+    public convenience init(session: Session, hostViewController: UIViewController? = nil) throws {
+        guard !session.isCheckoutSession else {
+            throw Session.ValidationError.invalidCheckoutSession("session.paymentIntent or session.paymentIntentProvider required")
+        }
         self.init(session: session, hostViewController: hostViewController, apiClient: nil)
     }
 
@@ -106,31 +104,21 @@ public final class PaymentContext {
         self.session = session
         self.storedHostViewController = hostViewController
         Self.initializeIfNeeded()
-        if session.paymentIntent?.clientSecret != nil {
-            ClientSecret.update(session.paymentIntent?.clientSecret)
+        if let secret = session.clientSecret {
+            ClientSecret.update(secret)
         }
         self.apiClient = apiClient ?? APIClient(
-            baseURL: Self.resolvedBaseURL,
+            baseURL: Self.resolveHost(Self.mode.defaultBaseURL, override: Self.baseURL),
+            checkoutBaseURL: Self.resolveHost(Self.mode.checkoutBaseURL, override: Self.baseURL),
             credential: { [session] kind in
                 switch kind {
                 case .clientSecret:
-                    return session.paymentIntent?.clientSecret
+                    return session.clientSecret
                 case .checkoutToken:
                     return session.checkoutToken
                 }
             },
-            onAPIError: { request, errorResponse, url, statusCode, networkError in
-                AnalyticsLogger.shared.logRequestFailure(
-                    name: request.eventName(),
-                    failure: HTTPErrorLog(
-                        requestID: request.requestId,
-                        url: url,
-                        statusCode: statusCode,
-                        errorResponse: errorResponse,
-                        networkError: networkError
-                    )
-                )
-            }
+            onAPIError: Self.logAPIError
         )
     }
 
@@ -182,11 +170,63 @@ public final class PaymentContext {
         return intent
     }
 
-    private static func resolveBaseURL(mode: SDKMode, baseURL: URL?) -> URL {
-        if let baseURL {
-            return baseURL.appendingPathComponent("")
+    package static func resolveHost(_ defaultURL: URL, override: URL?) -> URL {
+        if let override {
+            return override.appendingPathComponent("")
         }
-        return mode.defaultBaseURL
+        return defaultURL
+    }
+
+    private static func logAPIError(
+        request: AWXRequest,
+        errorResponse: AWXAPIErrorResponse,
+        url: URL?,
+        statusCode: Int,
+        networkError: Error?
+    ) {
+        AnalyticsLogger.shared.logRequestFailure(
+            name: request.eventName(),
+            failure: HTTPErrorLog(
+                requestID: request.requestId,
+                url: url,
+                statusCode: statusCode,
+                errorResponse: errorResponse,
+                networkError: networkError
+            )
+        )
+    }
+}
+
+extension PaymentContext {
+    /// Loads `POST /checkout_sessions/request` and stores the response on `checkoutSession`.
+    public convenience init(checkoutSession: Session, hostViewController: UIViewController? = nil) async throws {
+        try await self.init(checkoutSession: checkoutSession, hostViewController: hostViewController, apiClient: nil)
+    }
+
+    package convenience init(
+        checkoutSession: Session,
+        hostViewController: UIViewController? = nil,
+        apiClient: (any CheckoutSessionRequesting)? = nil
+    ) async throws {
+        guard checkoutSession.isCheckoutSession else {
+            throw Session.ValidationError.invalidCheckoutSession("Checkout token required")
+        }
+        let client: any CheckoutSessionRequesting = apiClient ?? APIClient(
+            baseURL: Self.resolveHost(Self.mode.defaultBaseURL, override: Self.baseURL),
+            checkoutBaseURL: Self.resolveHost(Self.mode.checkoutBaseURL, override: Self.baseURL),
+            credential: { [checkoutSession] kind in
+                switch kind {
+                case .clientSecret:
+                    return checkoutSession.clientSecret
+                case .checkoutToken:
+                    return checkoutSession.checkoutToken
+                }
+            },
+            onAPIError: Self.logAPIError
+        )
+        let response = try await client.requestCheckoutSession(checkoutToken: checkoutSession.checkoutToken ?? "")
+        checkoutSession.apply(response)
+        self.init(session: checkoutSession, hostViewController: hostViewController, apiClient: client)
     }
 }
 

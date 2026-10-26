@@ -25,18 +25,51 @@ extension SDKMode {
             return URL(string: URLStrings.hostForPreview)!
         }
     }
+
+    /// Checkout payer host for this environment.
+    public var checkoutBaseURL: URL {
+        switch self {
+        case .demo:
+            return URL(string: URLStrings.checkoutHostForDemo)!
+        case .staging:
+            return URL(string: URLStrings.checkoutHostForStaging)!
+        case .production:
+            return URL(string: URLStrings.checkoutHostForProduction)!
+        case .preview:
+            return URL(string: URLStrings.checkoutHostForPreview)!
+        }
+    }
 }
 
-/// Which session secret a request sends in the `client-secret` header.
+/// Which session secret a request sends.
 package enum APICredential: Sendable {
     case clientSecret
     case checkoutToken
 }
 
-/// Declares which session secret an `AWXRequest` sends.
-/// Requests that do not conform use `.clientSecret`.
-package protocol APICredentialProviding: AWXRequest {
+/// Host a request is resolved against.
+package enum APIBaseURL: Sendable {
+    case payment
+    case checkout
+}
+
+/// How a successful response body is decoded.
+package enum APIDecoding: Sendable {
+    case legacy
+    case decodable
+}
+
+/// Describes how `APIClient` sends a request and decodes its success body.
+/// Requests that do not conform use `.clientSecret`, the PA host, and `AWXResponse.parse`.
+package protocol APIRequestDescribing: AWXRequest {
     var credential: APICredential { get }
+    var baseURL: APIBaseURL { get }
+    var decoding: APIDecoding { get }
+}
+
+extension APIRequestDescribing {
+    var baseURL: APIBaseURL { .payment }
+    var decoding: APIDecoding { .legacy }
 }
 
 /// Payment API used by `PaymentContext`. Each method sends one `AWXRequest` type.
@@ -50,54 +83,64 @@ public protocol APIClientProtocol: AnyObject {
     func getAvailableBanks(_ request: AWXGetAvailableBanksRequest) async throws -> AWXGetAvailableBanksResponse
 }
 
+/// Checkout payer calls. Separate from `APIClientProtocol` because the response type is package-visible.
+package protocol CheckoutSessionRequesting: APIClientProtocol {
+    func requestCheckoutSession(checkoutToken: String) async throws -> RequestCheckoutResponse
+}
+
 /// Sends `AWXRequest` values. `PaymentContext` creates this for a session.
 package final class APIClient {
     private let baseURL: URL
+    private let checkoutBaseURL: URL
     private let credentialProvider: (APICredential) -> String?
     private let onAPIError: ((AWXRequest, AWXAPIErrorResponse, URL?, Int, Error?) -> Void)?
     private let urlSession: URLSession
 
-    /// Creates a client that sends requests to `baseURL`.
+    /// Creates a client that sends PA requests to `baseURL` and checkout payer requests to `checkoutBaseURL`.
     /// `credential` is read at send time. `onAPIError` is called when the body parses as `AWXAPIErrorResponse`.
     package init(
         baseURL: URL,
+        checkoutBaseURL: URL,
         credential: @escaping (APICredential) -> String?,
         onAPIError: ((AWXRequest, AWXAPIErrorResponse, URL?, Int, Error?) -> Void)? = nil,
         urlSessionConfiguration: URLSessionConfiguration = .default
     ) {
         self.baseURL = baseURL
+        self.checkoutBaseURL = checkoutBaseURL
         self.credentialProvider = credential
         self.onAPIError = onAPIError
         self.urlSession = URLSession(configuration: urlSessionConfiguration)
-        SDKLogger.info("Current connected domain:\(baseURL)")
+        SDKLogger.info("Current connected domain:\(baseURL) checkout:\(checkoutBaseURL)")
     }
 
-    /// Sends `request` and decodes the success body with `responseClass.parse`.
-    /// The `client-secret` value comes from `request.credential` when `request` conforms to `APICredentialProviding`, and from the payment-intent client secret otherwise.
-    package func send(_ request: AWXRequest) async throws -> AWXResponse {
-        let urlRequest = try makeURLRequest(for: request)
-        let requestURL = urlRequest.url
-        let onAPIError = onAPIError
-        return try await withCheckedThrowingContinuation { continuation in
-            let task = urlSession.dataTask(with: urlRequest) { data, response, error in
-                let result = Self.parse(
-                    request: request,
-                    payload: ResponsePayload(
-                        data: data,
-                        response: response,
-                        networkError: error,
-                        url: requestURL
-                    ),
-                    onAPIError: onAPIError
-                )
-                continuation.resume(with: result)
-            }
-            task.resume()
+    /// Sends `request` and decodes a `.legacy` success body with `responseClass.parse`.
+    package func send<Response: AWXResponse>(_ request: AWXRequest) async throws -> Response {
+        let data = try await load(request)
+        guard let responseType = request.responseClass() as? AWXResponse.Type,
+              let response = responseType.parse(data) as? Response else {
+            throw NSError(
+                domain: AWXSDKErrorDomain,
+                code: -1,
+                userInfo: [
+                    NSLocalizedDescriptionKey: "failed to parse response for \(request.path())"
+                ]
+            )
         }
+        return response
+    }
+
+    /// Sends `request` and decodes a `.decodable` success body with `JSONDecoder`.
+    func send<Response: Decodable>(_ request: AWXRequest) async throws -> Response {
+        let data = try await load(request)
+        return try JSONDecoder().decode(Response.self, from: data)
+    }
+
+    private func description(for request: AWXRequest) -> (any APIRequestDescribing)? {
+        request as? any APIRequestDescribing
     }
 
     private func credential(for request: AWXRequest) -> APICredential {
-        (request as? any APICredentialProviding)?.credential ?? .clientSecret
+        description(for: request)?.credential ?? .clientSecret
     }
 
     private func secret(for credential: APICredential) -> String? {
@@ -119,14 +162,17 @@ package final class APIClient {
             guard let field = key as? String else { continue }
             urlRequest.setValue("\(value)", forHTTPHeaderField: field)
         }
-        let credential = credential(for: request)
-        if let secret = secret(for: credential) {
-            urlRequest.setValue(secret, forHTTPHeaderField: "client-secret")
-        } else {
-            switch credential {
-            case .clientSecret:
+        switch credential(for: request) {
+        case .clientSecret:
+            if let secret = secret(for: .clientSecret) {
+                urlRequest.setValue(secret, forHTTPHeaderField: "client-secret")
+            } else {
                 SDKLogger.error("Client secret is not set!")
-            case .checkoutToken:
+            }
+        case .checkoutToken:
+            if let token = secret(for: .checkoutToken) {
+                urlRequest.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+            } else {
                 SDKLogger.error("Checkout token is not set!")
             }
         }
@@ -143,7 +189,8 @@ package final class APIClient {
     }
 
     private func makeURL(for request: AWXRequest) -> URL? {
-        guard let url = URL(string: request.path(), relativeTo: baseURL)?.absoluteURL else {
+        let root = description(for: request)?.baseURL == .checkout ? checkoutBaseURL : baseURL
+        guard let url = URL(string: request.path(), relativeTo: root)?.absoluteURL else {
             return nil
         }
         guard request.method() == AWXHTTPMethodGET,
@@ -158,90 +205,89 @@ package final class APIClient {
         return components.url
     }
 
-    private struct ResponsePayload {
-        let data: Data?
-        let response: URLResponse?
-        let networkError: Error?
-        let url: URL?
-    }
-
-    private static func parse(
-        request: AWXRequest,
-        payload: ResponsePayload,
-        onAPIError: ((AWXRequest, AWXAPIErrorResponse, URL?, Int, Error?) -> Void)?
-    ) -> Result<AWXResponse, Error> {
-        guard let data = payload.data, let responseType = request.responseClass() as? AWXResponse.Type else {
-            return .failure(payload.networkError ?? Self.emptyError)
-        }
-        let statusCode = (payload.response as? HTTPURLResponse)?.statusCode ?? -1
-        if (200..<300).contains(statusCode) {
-            let parsed = responseType.parse(data)
-            if let networkError = payload.networkError {
-                return .failure(networkError)
+    private func load(_ request: AWXRequest) async throws -> Data {
+        let urlRequest = try makeURLRequest(for: request)
+        let requestURL = urlRequest.url
+        let onAPIError = onAPIError
+        return try await withCheckedThrowingContinuation { continuation in
+            let task = urlSession.dataTask(with: urlRequest) { data, response, error in
+                let statusCode = (response as? HTTPURLResponse)?.statusCode ?? -1
+                if let data, (200..<300).contains(statusCode) {
+                    if let error {
+                        continuation.resume(throwing: error)
+                    } else {
+                        continuation.resume(returning: data)
+                    }
+                    return
+                }
+                if let data, let errorResponse = AWXResponse.parseError(data) as? AWXAPIErrorResponse {
+                    onAPIError?(request, errorResponse, requestURL, statusCode, error)
+                    continuation.resume(throwing: errorResponse.error)
+                    return
+                }
+                if let error, data == nil {
+                    continuation.resume(throwing: error)
+                    return
+                }
+                continuation.resume(throwing: NSError(
+                    domain: AWXSDKErrorDomain,
+                    code: statusCode,
+                    userInfo: [NSLocalizedDescriptionKey: "Couldn't parse response."]
+                ))
             }
-            return .success(parsed)
+            task.resume()
         }
-        if let errorResponse = responseType.parseError(data) as? AWXAPIErrorResponse {
-            onAPIError?(request, errorResponse, payload.url, statusCode, payload.networkError)
-            return .failure(errorResponse.error)
-        }
-        return .failure(
-            NSError(
-                domain: AWXSDKErrorDomain,
-                code: statusCode,
-                userInfo: [NSLocalizedDescriptionKey: "Couldn't parse response."]
-            )
-        )
-    }
-
-    private static var emptyError: NSError {
-        NSError(
-            domain: AWXSDKErrorDomain,
-            code: -1,
-            userInfo: [NSLocalizedDescriptionKey: "Empty response."]
-        )
     }
 }
 
-extension APIClient: APIClientProtocol {
+extension APIClient: APIClientProtocol, CheckoutSessionRequesting {
     public func confirmPaymentIntent(_ request: AWXConfirmPaymentIntentRequest) async throws -> AWXConfirmPaymentIntentResponse {
-        try await send(request, as: AWXConfirmPaymentIntentResponse.self)
+        try await send(request)
     }
 
     public func retrievePaymentIntent(_ request: AWXRetrievePaymentIntentRequest) async throws -> AWXGetPaymentIntentResponse {
-        try await send(request, as: AWXGetPaymentIntentResponse.self)
+        try await send(request)
     }
 
     public func getPaymentMethodTypes(_ request: AWXGetPaymentMethodTypesRequest) async throws -> AWXGetPaymentMethodTypesResponse {
-        try await send(request, as: AWXGetPaymentMethodTypesResponse.self)
+        try await send(request)
     }
 
     public func getPaymentMethodSchema(_ request: AWXGetPaymentMethodTypeRequest) async throws -> AWXGetPaymentMethodTypeResponse {
-        try await send(request, as: AWXGetPaymentMethodTypeResponse.self)
+        try await send(request)
     }
 
     public func getPaymentConsents(_ request: AWXGetPaymentConsentsRequest) async throws -> AWXGetPaymentConsentsResponse {
-        try await send(request, as: AWXGetPaymentConsentsResponse.self)
+        try await send(request)
     }
 
     public func disablePaymentConsent(_ request: AWXDisablePaymentConsentRequest) async throws {
-        _ = try await send(request)
+        let _: AWXDisablePaymentConsentResponse = try await send(request)
     }
 
     public func getAvailableBanks(_ request: AWXGetAvailableBanksRequest) async throws -> AWXGetAvailableBanksResponse {
-        try await send(request, as: AWXGetAvailableBanksResponse.self)
+        try await send(request)
     }
 
-    private func send<Response: AWXResponse>(_ request: AWXRequest, as _: Response.Type) async throws -> Response {
-        guard let response = try await send(request) as? Response else {
-            throw NSError(
-                domain: AWXSDKErrorDomain,
-                code: -1,
-                userInfo: [
-                    NSLocalizedDescriptionKey: "failed to parse response for \(request.path())"
-                ]
-            )
-        }
-        return response
+    package func requestCheckoutSession(checkoutToken _: String) async throws -> RequestCheckoutResponse {
+        try await send(RequestCheckoutSessionRequest())
+    }
+}
+
+package final class RequestCheckoutSessionRequest: AWXRequest, APIRequestDescribing {
+    package var credential: APICredential { .checkoutToken }
+    package var baseURL: APIBaseURL { .checkout }
+    package var decoding: APIDecoding { .decodable }
+
+    package override func path() -> String {
+        "/api/v1/payer/checkout_sessions/request"
+    }
+
+    package override func method() -> AWXHTTPMethod {
+        AWXHTTPMethodPOST
+    }
+
+    package override func responseClass() -> AnyClass? {
+        nil
     }
 }

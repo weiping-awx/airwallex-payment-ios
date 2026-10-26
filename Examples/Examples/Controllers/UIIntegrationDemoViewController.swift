@@ -99,7 +99,7 @@ private extension UIIntegrationDemoViewController {
                 let configuration = PaymentSheet.Configuration()
                 configuration.layout = ExamplesKeys.paymentLayout
                 let sheet = PaymentSheet(
-                    context: PaymentContext(session: session, hostViewController: self),
+                    context: try PaymentContext(session: session, hostViewController: self),
                     configuration: configuration
                 ) { [weak self] paymentMethod, result in
                     self?.handlePaymentResult(paymentMethod, result)
@@ -121,7 +121,7 @@ private extension UIIntegrationDemoViewController {
                 let configuration = PaymentSheet.Configuration()
                 configuration.layout = ExamplesKeys.paymentLayout
                 let sheet = PaymentSheet(
-                    context: PaymentContext(session: session, hostViewController: self),
+                    context: try PaymentContext(session: session, hostViewController: self),
                     configuration: configuration
                 ) { [weak self] paymentMethod, result in
                     self?.handlePaymentResult(paymentMethod, result)
@@ -144,7 +144,7 @@ private extension UIIntegrationDemoViewController {
                 configuration.elementType = .addCard
                 configuration.supportedCardBrands = AWXCardBrand.allAvailable
                 let sheet = PaymentSheet(
-                    context: PaymentContext(session: session, hostViewController: self),
+                    context: try PaymentContext(session: session, hostViewController: self),
                     configuration: configuration
                 ) { [weak self] paymentMethod, result in
                     self?.handlePaymentResult(paymentMethod, result)

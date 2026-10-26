@@ -72,13 +72,13 @@ class ProviderFactoryTests: XCTestCase {
     
     // MARK: - Apple Pay Provider Tests
     
-    func testApplePayProviderWithUnifiedSession() {
+    func testApplePayProviderWithUnifiedSession() throws {
         // Configure for Apple Pay
         mockMethodType.name = PaymentMethodKeys.applePay
         
         // Get provider
         let provider = factory.applePayProvider(
-            context: PaymentContext(session: mockSession, hostViewController: mockDelegate)
+            context: try PaymentContext(session: mockSession, hostViewController: mockDelegate)
         )
         
         // Verify correct provider type
@@ -87,13 +87,13 @@ class ProviderFactoryTests: XCTestCase {
     
     // MARK: - Card Provider Tests
     
-    func testCardProviderWithUnifiedSession() {
+    func testCardProviderWithUnifiedSession() throws {
         // Configure for Card payment
         mockMethodType.name = PaymentMethodKeys.card
         
         // Get provider
         let provider = factory.cardProvider(
-            context: PaymentContext(session: mockSession, hostViewController: nil)
+            context: try PaymentContext(session: mockSession, hostViewController: nil)
         )
         
         // Verify correct provider type
@@ -102,7 +102,7 @@ class ProviderFactoryTests: XCTestCase {
     
     // MARK: - Redirect Provider Tests
     
-    func testRedirectProviderWithUnifiedSession() {
+    func testRedirectProviderWithUnifiedSession() throws {
         // Configure for redirect payment
         mockMethodType.name = "paypal"
         mockMethodType.resources = AWXResources()
@@ -110,7 +110,7 @@ class ProviderFactoryTests: XCTestCase {
         
         // Get provider
         let provider = factory.redirectProvider(
-            context: PaymentContext(session: mockSession, hostViewController: nil)
+            context: try PaymentContext(session: mockSession, hostViewController: nil)
         )
         
         XCTAssertTrue(provider is LPMProvider)
@@ -118,29 +118,29 @@ class ProviderFactoryTests: XCTestCase {
     
     // MARK: - Edge Cases
     
-    func testProviderFactoryWithNilMethodType() {
+    func testProviderFactoryWithNilMethodType() throws {
         // Test with nil method type
         
         // Apple Pay Provider
         let applePayProvider = factory.applePayProvider(
-            context: PaymentContext(session: mockSession, hostViewController: mockDelegate)
+            context: try PaymentContext(session: mockSession, hostViewController: mockDelegate)
         )
         XCTAssertNotNil(applePayProvider)
         
         // Card Provider
         let cardProvider = factory.cardProvider(
-            context: PaymentContext(session: mockSession, hostViewController: nil)
+            context: try PaymentContext(session: mockSession, hostViewController: nil)
         )
         XCTAssertNotNil(cardProvider)
         
         // Redirect Provider
         let redirectProvider = factory.redirectProvider(
-            context: PaymentContext(session: mockSession, hostViewController: nil)
+            context: try PaymentContext(session: mockSession, hostViewController: nil)
         )
         XCTAssertNotNil(redirectProvider)
     }
     
-    func testProviderFactoryWithRecurringSession() {
+    func testProviderFactoryWithRecurringSession() throws {
         // Setup recurring session
         let consentOptions = PaymentConsentOptions(nextTriggeredBy: .merchant)
         mockSession = Session(
@@ -155,21 +155,21 @@ class ProviderFactoryTests: XCTestCase {
         // Apple Pay Provider
         mockMethodType.name = PaymentMethodKeys.applePay
         let applePayProvider = factory.applePayProvider(
-            context: PaymentContext(session: mockSession, hostViewController: mockDelegate)
+            context: try PaymentContext(session: mockSession, hostViewController: mockDelegate)
         )
         XCTAssertTrue(applePayProvider is ApplePayProvider)
         
         // Card Provider
         mockMethodType.name = PaymentMethodKeys.card
         let cardProvider = factory.cardProvider(
-            context: PaymentContext(session: mockSession, hostViewController: nil)
+            context: try PaymentContext(session: mockSession, hostViewController: nil)
         )
         XCTAssertTrue(cardProvider is CardProvider)
         
         // Redirect Provider
         mockMethodType.name = "paypal"
         let redirectProvider = factory.redirectProvider(
-            context: PaymentContext(session: mockSession, hostViewController: nil)
+            context: try PaymentContext(session: mockSession, hostViewController: nil)
         )
         XCTAssertTrue(redirectProvider is LPMProvider)
     }

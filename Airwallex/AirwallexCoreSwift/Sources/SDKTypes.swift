@@ -44,6 +44,22 @@ public enum NextTriggerBy: String, Encodable {
     case merchant
 }
 
+extension NextTriggerBy: Decodable {
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.singleValueContainer()
+        let raw = try container.decode(String.self)
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .lowercased()
+        guard let value = NextTriggerBy(rawValue: raw) else {
+            throw DecodingError.dataCorruptedError(
+                in: container,
+                debugDescription: "Unknown nextTriggeredBy value."
+            )
+        }
+        self = value
+    }
+}
+
 /// Why the merchant triggers the next payment. `.undefined` is omitted from the API payload.
 public enum MerchantTriggerReason: String, Encodable {
     case undefined
@@ -78,6 +94,10 @@ package enum URLStrings {
     package static let hostForStaging = "https://api-staging.airwallex.com/"
     package static let hostForProduction = "https://api.airwallex.com/"
     package static let hostForPreview = "https://api.sandbox.airwallex.com/"
+    package static let checkoutHostForDemo = "https://checkout-demo.airwallex.com/"
+    package static let checkoutHostForStaging = "https://checkout-staging.airwallex.com/"
+    package static let checkoutHostForProduction = "https://checkout.airwallex.com/"
+    package static let checkoutHostForPreview = "https://checkout.sandbox.airwallex.com/"
 }
 
 /// Payment flow values sent as `flow`.

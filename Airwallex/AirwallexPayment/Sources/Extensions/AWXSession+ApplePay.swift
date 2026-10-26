@@ -42,7 +42,7 @@ extension Session {
 
         let totalPriceItem = PKPaymentSummaryItem()
         totalPriceItem.type = .final
-        totalPriceItem.amount = amount
+        totalPriceItem.amount = NSDecimalNumber(decimal: amount)
         totalPriceItem.label = options.totalPriceLabel ?? ""
 
         if let additionalItems = options.additionalPaymentSummaryItems, !additionalItems.isEmpty {

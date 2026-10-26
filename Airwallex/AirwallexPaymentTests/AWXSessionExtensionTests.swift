@@ -7,7 +7,7 @@
 //
 
 import AirwallexCore
-import AirwallexCoreSwift
+@testable import AirwallexCoreSwift
 @testable import AirwallexPayment
 import PassKit
 import UIKit
@@ -86,19 +86,35 @@ class AWXSessionExtensionTests: XCTestCase {
         XCTAssertThrowsError(try session.validate())
     }
     
-    func testValidateSessionWithoutPaymentIntentOrProvider() {
-        // Test line 91: Session has neither paymentIntent nor paymentIntentProvider
-        let session = Session(
-            checkoutToken: "checkout-token",
-            countryCode: "AU",
-            paymentConsentOptions: PaymentConsentOptions(
-                nextTriggeredBy: .customer,
-                termsOfUse: TermsOfUse(paymentAmountType: .fixed, paymentCurrency: "AUD")
-            ),
-            returnURL: URLStrings.threeDSReturnURL
-        )
+    func testValidateCheckoutSessionWithoutClientSecret() {
+        let session = Session(checkoutToken: "checkout-token", countryCode: "AU")
+        session.apply(makeCheckoutResponse(currency: "AUD", ipCountryCode: "AU"))
 
-        XCTAssertThrowsError(try session.validate())
+        XCTAssertThrowsError(try session.validate()) { error in
+            guard case Session.ValidationError.invalidPaymentIntent = error else {
+                XCTFail("Expected invalidPaymentIntent error, got: \(error.localizedDescription)")
+                return
+            }
+        }
+    }
+
+    func testValidateCheckoutSessionWithoutToken() {
+        let session = Session(checkoutToken: "", countryCode: "AU")
+        session.apply(makeCheckoutResponse(currency: "AUD", ipCountryCode: "AU", clientSecret: "pa-secret"))
+
+        XCTAssertFalse(session.isCheckoutSession)
+        XCTAssertThrowsError(try session.validate()) { error in
+            guard case Session.ValidationError.invalidData = error else {
+                XCTFail("Expected invalidData error, got: \(error.localizedDescription)")
+                return
+            }
+        }
+    }
+
+    func testValidateCheckoutSession() {
+        let session = Session(checkoutToken: "checkout-token", countryCode: "AU")
+        session.apply(makeCheckoutResponse(currency: "AUD", ipCountryCode: "AU", clientSecret: "pa-secret"))
+        XCTAssertNoThrow(try session.validate())
     }
 
     func testValidateSessionWithCurrencyMismatch() {
@@ -269,4 +285,29 @@ class AWXSessionExtensionTests: XCTestCase {
         let session = Session(paymentIntent: mockPaymentIntent, countryCode: "AU")
         XCTAssertThrowsError(try session.makePaymentRequestOrError())
     }
+}
+
+private func makeCheckoutResponse(
+    currency: String? = nil,
+    ipCountryCode: String? = nil,
+    clientSecret: String? = nil
+) -> RequestCheckoutResponse {
+    RequestCheckoutResponse(
+        sellerId: "seller",
+        uiMode: "HOSTED",
+        mode: .payment,
+        status: .requested,
+        expiresAt: "2026-10-26T00:00:00Z",
+        currency: currency,
+        ipCountryCode: ipCountryCode,
+        clientSecret: clientSecret,
+        configuration: .init(),
+        dataCollection: .init(
+            billingAddress: false,
+            name: false,
+            email: false,
+            phoneNumber: false,
+            taxId: false
+        )
+    )
 }

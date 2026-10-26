@@ -17,15 +17,15 @@ class WeChatPayActionProviderTests: XCTestCase {
 
     private var provider: WeChatPayActionProvider!
 
-    override func setUp() {
-        super.setUp()
+    override func setUpWithError() throws {
+        try super.setUpWithError()
         let session = Session(
             paymentIntent: AWXPaymentIntent(),
             countryCode: "AU",
             returnURL: "https://example.com/return"
         )
         provider = WeChatPayActionProvider(
-            context: PaymentContext(
+            context: try PaymentContext(
                 session: session,
                 hostViewController: nil
             )

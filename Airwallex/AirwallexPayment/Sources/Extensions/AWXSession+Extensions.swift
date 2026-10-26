@@ -37,39 +37,11 @@ package extension Session {
 
     /// Formatted session amount with currency code (e.g. for CVC total label).
     var totalAmountText: String {
-        amount.string(withCurrencyCode: currency)
+        NSDecimalNumber(decimal: amount).string(withCurrencyCode: currency)
     }
 }
 
 public extension Session {
-    enum ValidationError: LocalizedError, CustomNSError {
-        case invalidPaymentIntent(String)
-        case invalidCustomerId(String)
-        case invalidData(String)
-        case invalidAmount(String)
-
-        public static var errorDomain: String {
-            AWXSDKErrorDomain
-        }
-
-        public var errorUserInfo: [String: Any] {
-            [NSLocalizedDescriptionKey: errorDescription]
-        }
-
-        var errorDescription: String {
-            switch self {
-            case .invalidPaymentIntent(let message):
-                return message
-            case .invalidCustomerId(let message):
-                return message
-            case .invalidData(let message):
-                return message
-            case .invalidAmount(let message):
-                return message
-            }
-        }
-    }
-
     func validate() throws {
         guard NSLocale.isoCountryCodes.contains(countryCode) else {
             throw ValidationError.invalidData(
@@ -83,9 +55,11 @@ public extension Session {
             )
         }
 
-        guard paymentIntent != nil || paymentIntentProvider != nil else {
+        let hasCheckoutSession = !(checkoutToken?.isEmpty ?? true)
+            && !(clientSecret?.isEmpty ?? true)
+        guard paymentIntent != nil || paymentIntentProvider != nil || hasCheckoutSession else {
             throw ValidationError.invalidPaymentIntent(
-                "Payment intent or intent provider should exist"
+                "Payment intent, intent provider, or checkout token and client secret should exist"
             )
         }
         if let paymentIntent {
@@ -145,6 +119,6 @@ public extension Session {
     }
 
     var shouldShowPayAsCta: Bool {
-        amount.doubleValue > 0
+        amount > 0
     }
 }

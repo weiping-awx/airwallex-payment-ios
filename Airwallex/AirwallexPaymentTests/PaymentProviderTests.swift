@@ -49,9 +49,9 @@ class PaymentProviderTests: XCTestCase {
     
     // MARK: - Initialization Tests
     
-    func testInitWithValidParameters() {
+    func testInitWithValidParameters() throws {
         // Test initialization with valid parameters
-        let context = PaymentContext(session: mockSession, hostViewController: nil)
+        let context = try PaymentContext(session: mockSession, hostViewController: nil)
         let provider = PaymentProviderStub(context: context)
 
         // Verify properties are correctly initialized
@@ -61,10 +61,10 @@ class PaymentProviderTests: XCTestCase {
     
     // MARK: - Helper Method Tests
     
-    func testCreatePaymentMethodOptionsForCard() {
+    func testCreatePaymentMethodOptionsForCard() throws {
         // Create a provider
         let provider = PaymentProviderStub(
-            context: PaymentContext(session: mockSession, hostViewController: nil)
+            context: try PaymentContext(session: mockSession, hostViewController: nil)
         )
         
         // Create a card payment method
@@ -80,10 +80,10 @@ class PaymentProviderTests: XCTestCase {
         XCTAssertEqual(options?.cardOptions?.autoCapture, mockSession.autoCapture)
     }
     
-    func testCreatePaymentMethodOptionsForApplePay() {
+    func testCreatePaymentMethodOptionsForApplePay() throws {
         // Create a provider
         let provider = PaymentProviderStub(
-            context: PaymentContext(session: mockSession, hostViewController: nil)
+            context: try PaymentContext(session: mockSession, hostViewController: nil)
         )
         
         // Create an Apple Pay payment method
@@ -100,10 +100,10 @@ class PaymentProviderTests: XCTestCase {
         XCTAssertNil(options?.cardOptions?.threeDs) // No 3DS for Apple Pay
     }
     
-    func testCreatePaymentMethodOptionsForUnsupportedMethod() {
+    func testCreatePaymentMethodOptionsForUnsupportedMethod() throws {
         // Create a provider
         let provider = PaymentProviderStub(
-            context: PaymentContext(session: mockSession, hostViewController: nil)
+            context: try PaymentContext(session: mockSession, hostViewController: nil)
         )
         
         // Create an unsupported payment method
@@ -120,7 +120,7 @@ class PaymentProviderTests: XCTestCase {
     func testCreateConfirmIntentRequestWithMethod() async throws {
         // Create a provider
         let provider = PaymentProviderStub(
-            context: PaymentContext(session: mockSession, hostViewController: nil)
+            context: try PaymentContext(session: mockSession, hostViewController: nil)
         )
         
         // Create a payment method
@@ -144,7 +144,7 @@ class PaymentProviderTests: XCTestCase {
     func testCreateConfirmIntentRequestWithConsent() async throws {
         // Create a provider
         let provider = PaymentProviderStub(
-            context: PaymentContext(session: mockSession, hostViewController: nil)
+            context: try PaymentContext(session: mockSession, hostViewController: nil)
         )
         
         let method = AWXPaymentMethod()
@@ -167,7 +167,7 @@ class PaymentProviderTests: XCTestCase {
     func testCreateConfirmIntentRequestWithConsentOptions() async throws {
         // Create a provider
         let provider = PaymentProviderStub(
-            context: PaymentContext(session: mockSession, hostViewController: nil)
+            context: try PaymentContext(session: mockSession, hostViewController: nil)
         )
         
         let method = AWXPaymentMethod()
@@ -192,7 +192,7 @@ class PaymentProviderTests: XCTestCase {
 
     func testCreateConfirmIntentRequestForLPMForcesMerchantTrigger() async throws {
         let provider = PaymentProviderStub(
-            context: PaymentContext(session: mockSession, hostViewController: nil)
+            context: try PaymentContext(session: mockSession, hostViewController: nil)
         )
 
         let method = AWXPaymentMethod()
@@ -210,7 +210,7 @@ class PaymentProviderTests: XCTestCase {
 
     func testCreateConfirmIntentRequestForLPMPreservesMerchantTriggerReason() async throws {
         let provider = PaymentProviderStub(
-            context: PaymentContext(session: mockSession, hostViewController: nil)
+            context: try PaymentContext(session: mockSession, hostViewController: nil)
         )
 
         let method = AWXPaymentMethod()
@@ -231,7 +231,7 @@ class PaymentProviderTests: XCTestCase {
 
     func testCreateConfirmIntentRequestForApplePayKeepsCustomerTrigger() async throws {
         let provider = PaymentProviderStub(
-            context: PaymentContext(session: mockSession, hostViewController: nil)
+            context: try PaymentContext(session: mockSession, hostViewController: nil)
         )
 
         let method = AWXPaymentMethod()
@@ -248,7 +248,7 @@ class PaymentProviderTests: XCTestCase {
 
     func testCreateConfirmIntentRequestForLPMUsesSessionReturnURL() async throws {
         let provider = PaymentProviderStub(
-            context: PaymentContext(session: mockSession, hostViewController: nil)
+            context: try PaymentContext(session: mockSession, hostViewController: nil)
         )
 
         let method = AWXPaymentMethod()
@@ -262,7 +262,7 @@ class PaymentProviderTests: XCTestCase {
     }
 
     func testHandlePaymentResponseSuccessReturnsConsentId() async throws {
-        let provider = makeProvider()
+        let provider = try makeProvider()
         let response = try confirmResponse([
             "status": "SUCCEEDED",
             "payment_consent_id": "cst_from_confirm"
@@ -276,7 +276,7 @@ class PaymentProviderTests: XCTestCase {
     }
 
     func testHandlePaymentResponseSuccessWithoutConsentId() async throws {
-        let provider = makeProvider()
+        let provider = try makeProvider()
         let response = try confirmResponse([
             "status": "SUCCEEDED"
         ])
@@ -289,7 +289,7 @@ class PaymentProviderTests: XCTestCase {
     }
 
     func testHandlePaymentResponseUnknownNextActionFailsWithoutConsent() async throws {
-        let provider = makeProvider()
+        let provider = try makeProvider()
         let response = try confirmResponse([
             "status": "REQUIRES_CUSTOMER_ACTION",
             "payment_consent_id": "cst_ignored",
@@ -304,7 +304,7 @@ class PaymentProviderTests: XCTestCase {
     }
 
     func testHandlePaymentResponseCallSDKWithoutWeChatFails() async throws {
-        let provider = makeProvider()
+        let provider = try makeProvider()
         let response = try confirmResponse([
             "status": "REQUIRES_CUSTOMER_ACTION",
             "payment_consent_id": "cst_ignored",
@@ -319,7 +319,7 @@ class PaymentProviderTests: XCTestCase {
     }
 
     func testHandlePaymentResponseRedirectWithoutURLFails() async throws {
-        let provider = makeProvider()
+        let provider = try makeProvider()
         let response = try confirmResponse([
             "status": "REQUIRES_CUSTOMER_ACTION",
             "next_action": ["type": "redirect"]
@@ -333,7 +333,7 @@ class PaymentProviderTests: XCTestCase {
     }
 
     func testHandlePaymentResponseWithErrorDoesNotStartNextAction() async throws {
-        let provider = makeProvider()
+        let provider = try makeProvider()
         let error = NSError(domain: AWXSDKErrorDomain, code: -1, userInfo: [
             NSLocalizedDescriptionKey: "network failed"
         ])
@@ -351,9 +351,9 @@ class PaymentProviderTests: XCTestCase {
 
     // MARK: - Helpers
 
-    private func makeProvider() -> PaymentProviderStub {
+    private func makeProvider() throws -> PaymentProviderStub {
         PaymentProviderStub(
-            context: PaymentContext(session: mockSession, hostViewController: nil)
+            context: try PaymentContext(session: mockSession, hostViewController: nil)
         )
     }
 

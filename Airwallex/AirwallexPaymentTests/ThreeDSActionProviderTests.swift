@@ -21,8 +21,8 @@ class ThreeDSActionProviderTests: XCTestCase {
     private var session: Session!
     private var provider: ThreeDSActionProvider!
 
-    override func setUp() {
-        super.setUp()
+    override func setUpWithError() throws {
+        try super.setUpWithError()
         host = MockProviderDelegate()
         let intent = AWXPaymentIntent()
         intent.id = "int_123"
@@ -34,7 +34,7 @@ class ThreeDSActionProviderTests: XCTestCase {
             returnURL: "https://www.airwallex.com"
         )
         provider = ThreeDSActionProvider(
-            context: PaymentContext(
+            context: try PaymentContext(
                 session: session,
                 hostViewController: host
             )
@@ -87,14 +87,14 @@ class ThreeDSActionProviderTests: XCTestCase {
         XCTAssertEqual((result.error as NSError?)?.localizedDescription, "Missing 3DS redirect URL.")
     }
 
-    func testFactoryResolvesProvider() {
+    func testFactoryResolvesProvider() throws {
         let nextAction = AWXConfirmPaymentNextAction.decode(fromJSON: [
             "type": "redirect_iframe",
             "url": "https://example.com"
         ]) as! AWXConfirmPaymentNextAction
         let resolved = ActionProviderFactory.make(
             for: nextAction,
-            context: PaymentContext(session: session, hostViewController: host)
+            context: try PaymentContext(session: session, hostViewController: host)
         )
         XCTAssertTrue(resolved is ThreeDSActionProvider)
     }
@@ -151,9 +151,9 @@ class ThreeDSActionProviderTests: XCTestCase {
         XCTAssertNil(result.consentId)
     }
 
-    func testHandleReturnURL_withSuccessURL_recurringRetrievesIntent() async {
+    func testHandleReturnURL_withSuccessURL_recurringRetrievesIntent() async throws {
         provider = ThreeDSActionProvider(
-            context: PaymentContext(
+            context: try PaymentContext(
                 session: TestSessionFactory.recurringSession(),
                 hostViewController: host
             )

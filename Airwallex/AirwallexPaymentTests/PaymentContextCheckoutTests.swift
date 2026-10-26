@@ -27,8 +27,8 @@ class PaymentContextCheckoutTests: XCTestCase {
     
     private var context: PaymentContext!
     
-    override func setUp() {
-        super.setUp()
+    override func setUpWithError() throws {
+        try super.setUpWithError()
         // Put setup code here. This method is called before the invocation of each test method in the class.
         mockPaymentResultDelegate = MockPaymentResultDelegate()
         
@@ -46,7 +46,7 @@ class PaymentContextCheckoutTests: XCTestCase {
         mockAddress.street = "123 Main St"
         mockAddress.postcode = "2000"
         
-        context = PaymentContext(session: mockSession, hostViewController: mockPaymentResultDelegate)
+        context = try PaymentContext(session: mockSession, hostViewController: mockPaymentResultDelegate)
     }
 
     func testStartApplePayNilApplePayOptions() async {
@@ -58,13 +58,13 @@ class PaymentContextCheckoutTests: XCTestCase {
         }
     }
     
-    func testStartApplePayWithInvalidMerchantID() async {
+    func testStartApplePayWithInvalidMerchantID() async throws {
         let session = Session(
             paymentIntent: mockPaymentIntent,
             countryCode: "AU",
             applePayOptions: AWXApplePayOptions(merchantIdentifier: "")
         )
-        let context = PaymentContext(session: session, hostViewController: mockPaymentResultDelegate)
+        let context = try PaymentContext(session: session, hostViewController: mockPaymentResultDelegate)
         let result = await context.startApplePay()
         guard case .failure(let error) = result,
               case ApplePayProvider.ValidationError.invalidApplePayOptions = error else {
@@ -73,7 +73,7 @@ class PaymentContextCheckoutTests: XCTestCase {
         }
     }
     
-    func testStartApplePayWithInvalidPaymentNetwork() async {
+    func testStartApplePayWithInvalidPaymentNetwork() async throws {
         let options = AWXApplePayOptions(merchantIdentifier: "merchant_id")
         options.supportedNetworks = [PKPaymentNetwork.eftpos]
         let session = Session(
@@ -81,7 +81,7 @@ class PaymentContextCheckoutTests: XCTestCase {
             countryCode: "AU",
             applePayOptions: options
         )
-        let context = PaymentContext(session: session, hostViewController: mockPaymentResultDelegate)
+        let context = try PaymentContext(session: session, hostViewController: mockPaymentResultDelegate)
         let result = await context.startApplePay()
         guard case .failure(let error) = result,
               case ApplePayProvider.ValidationError.invalidApplePayOptions = error else {
@@ -238,7 +238,7 @@ class PaymentContextCheckoutTests: XCTestCase {
     
     // MARK: - Apple Pay Happy Path Test
     
-    func testApplePayHappyPath() async {
+    func testApplePayHappyPath() async throws {
         let options = AWXApplePayOptions(merchantIdentifier: "merchant.id")
         options.supportedNetworks = [.visa, .masterCard]
         mockSession = Session(
@@ -246,7 +246,7 @@ class PaymentContextCheckoutTests: XCTestCase {
             countryCode: "AU",
             applePayOptions: options
         )
-        context = PaymentContext(session: mockSession, hostViewController: mockPaymentResultDelegate)
+        context = try PaymentContext(session: mockSession, hostViewController: mockPaymentResultDelegate)
         
         // Create mock provider factory with a success-returning MockApplePayProvider
         let mockFactory = MockProviderFactory()
@@ -389,7 +389,7 @@ class PaymentContextCheckoutTests: XCTestCase {
         XCTAssertEqual(mockRedirectProvider.lastAdditionalInfoUsed, ["key": "value"])
     }
 
-    func testRedirectPaymentRecurringUsesRedirectProviderOnly() async {
+    func testRedirectPaymentRecurringUsesRedirectProviderOnly() async throws {
         mockPaymentIntent.customerId = mockCustomerId
         let session = Session(
             paymentIntent: mockPaymentIntent,
@@ -397,7 +397,7 @@ class PaymentContextCheckoutTests: XCTestCase {
             paymentConsentOptions: PaymentConsentOptions(nextTriggeredBy: .merchant),
             returnURL: "https://example.com"
         )
-        let context = PaymentContext(session: session, hostViewController: mockPaymentResultDelegate)
+        let context = try PaymentContext(session: session, hostViewController: mockPaymentResultDelegate)
         let mockFactory = MockProviderFactory()
         let mockRedirectProvider = MockRedirectProvider(
             session: session,

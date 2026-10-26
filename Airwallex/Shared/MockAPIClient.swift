@@ -24,7 +24,7 @@ final class MockRequestHandler<Request, Response> {
     }
 }
 
-package final class MockAPIClient: APIClientProtocol {
+package final class MockAPIClient: APIClientProtocol, CheckoutSessionRequesting {
     package static func unexpectedRequest(_ name: String) -> NSError {
         NSError(
             domain: AWXSDKErrorDomain,
@@ -40,6 +40,7 @@ package final class MockAPIClient: APIClientProtocol {
     let getPaymentConsents = MockRequestHandler<AWXGetPaymentConsentsRequest, AWXGetPaymentConsentsResponse>(name: "getPaymentConsents")
     let disablePaymentConsent = MockRequestHandler<AWXDisablePaymentConsentRequest, Void>(name: "disablePaymentConsent")
     let getAvailableBanks = MockRequestHandler<AWXGetAvailableBanksRequest, AWXGetAvailableBanksResponse>(name: "getAvailableBanks")
+    let checkoutSessionRequest = MockRequestHandler<String, RequestCheckoutResponse>(name: "requestCheckoutSession")
 
     public func confirmPaymentIntent(_ request: AWXConfirmPaymentIntentRequest) async throws -> AWXConfirmPaymentIntentResponse {
         try await confirmPaymentIntent.call(request)
@@ -67,5 +68,9 @@ package final class MockAPIClient: APIClientProtocol {
 
     public func getAvailableBanks(_ request: AWXGetAvailableBanksRequest) async throws -> AWXGetAvailableBanksResponse {
         try await getAvailableBanks.call(request)
+    }
+
+    package func requestCheckoutSession(checkoutToken: String) async throws -> RequestCheckoutResponse {
+        try await checkoutSessionRequest.call(checkoutToken)
     }
 }

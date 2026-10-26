@@ -21,12 +21,12 @@ class RedirectActionProviderTests: XCTestCase {
     private var provider: RedirectActionProvider!
     private var hostViewController: MockHostViewController!
 
-    override func setUp() {
-        super.setUp()
+    override func setUpWithError() throws {
+        try super.setUpWithError()
         session = TestSessionFactory.session(returnURL: "https://example.com")
         hostViewController = MockHostViewController()
         provider = RedirectActionProvider(
-            context: PaymentContext(
+            context: try PaymentContext(
                 session: session,
                 hostViewController: hostViewController
             )
@@ -40,25 +40,25 @@ class RedirectActionProviderTests: XCTestCase {
         super.tearDown()
     }
 
-    func testFactoryResolvesProvider() {
+    func testFactoryResolvesProvider() throws {
         let nextAction = AWXConfirmPaymentNextAction.decode(fromJSON: [
             "type": "redirect",
             "url": "https://example.com"
         ]) as! AWXConfirmPaymentNextAction
         let resolved = ActionProviderFactory.make(
             for: nextAction,
-            context: PaymentContext(session: session, hostViewController: nil)
+            context: try PaymentContext(session: session, hostViewController: nil)
         )
         XCTAssertTrue(resolved is RedirectActionProvider)
     }
 
-    func testFactoryCallSDKWithoutWeChatReturnsUnknown() {
+    func testFactoryCallSDKWithoutWeChatReturnsUnknown() throws {
         let nextAction = AWXConfirmPaymentNextAction.decode(fromJSON: [
             "type": "call_sdk"
         ]) as! AWXConfirmPaymentNextAction
         let resolved = ActionProviderFactory.make(
             for: nextAction,
-            context: PaymentContext(session: session, hostViewController: nil)
+            context: try PaymentContext(session: session, hostViewController: nil)
         )
         XCTAssertTrue(resolved is UnknownActionProvider)
     }

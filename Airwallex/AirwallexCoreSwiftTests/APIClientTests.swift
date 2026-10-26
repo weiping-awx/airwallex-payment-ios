@@ -56,7 +56,31 @@ final class APIClientTests: XCTestCase {
         let checkoutRequest = try client.makeURLRequest(for: CheckoutTokenPaymentMethodTypesRequest())
 
         XCTAssertEqual(intentRequest.value(forHTTPHeaderField: "client-secret"), "intent-secret")
-        XCTAssertEqual(checkoutRequest.value(forHTTPHeaderField: "client-secret"), "checkout-token")
+        XCTAssertEqual(intentRequest.url?.host, "api-demo.airwallex.com")
+        XCTAssertNil(checkoutRequest.value(forHTTPHeaderField: "client-secret"))
+        XCTAssertEqual(checkoutRequest.value(forHTTPHeaderField: "Authorization"), "Bearer checkout-token")
+    }
+
+    func testCheckoutRequestUsesCheckoutHostAndBearerToken() throws {
+        let client = makeClient(
+            baseURL: URL(string: "https://api-staging.airwallex.com/")!,
+            checkoutBaseURL: URL(string: "https://checkout-staging.airwallex.com/")!
+        ) { kind in
+            kind == .checkoutToken ? "jwt.tok" : "should-not-be-sent"
+        }
+        let urlRequest = try client.makeURLRequest(for: RequestCheckoutSessionRequest())
+
+        XCTAssertEqual(
+            urlRequest.url?.absoluteString,
+            "https://checkout-staging.airwallex.com/api/v1/payer/checkout_sessions/request"
+        )
+        XCTAssertEqual(urlRequest.httpMethod, "POST")
+        XCTAssertEqual(urlRequest.value(forHTTPHeaderField: "Authorization"), "Bearer jwt.tok")
+        XCTAssertNil(urlRequest.value(forHTTPHeaderField: "client-secret"))
+        XCTAssertEqual(urlRequest.value(forHTTPHeaderField: "x-api-version"), "2026-08-21")
+        XCTAssertEqual(urlRequest.value(forHTTPHeaderField: "Content-Type"), "application/json")
+        XCTAssertEqual(urlRequest.value(forHTTPHeaderField: "User-Agent"), "Airwallex-iOS-SDK")
+        XCTAssertNil(urlRequest.httpBody)
     }
 
     func testEnsurePaymentIntentUpdatesOnlyClientSecret() async throws {
@@ -74,6 +98,7 @@ final class APIClientTests: XCTestCase {
 
         let checkoutRequest = try client.makeURLRequest(for: CheckoutTokenPaymentMethodTypesRequest())
         XCTAssertNil(checkoutRequest.value(forHTTPHeaderField: "client-secret"))
+        XCTAssertNil(checkoutRequest.value(forHTTPHeaderField: "Authorization"))
 
         _ = try await context.ensurePaymentIntent()
 
@@ -81,6 +106,7 @@ final class APIClientTests: XCTestCase {
         let checkoutRequestAfter = try client.makeURLRequest(for: CheckoutTokenPaymentMethodTypesRequest())
         XCTAssertEqual(intentRequest.value(forHTTPHeaderField: "client-secret"), "replaced-intent-secret")
         XCTAssertNil(checkoutRequestAfter.value(forHTTPHeaderField: "client-secret"))
+        XCTAssertNil(checkoutRequestAfter.value(forHTTPHeaderField: "Authorization"))
     }
 
     func testMissingCheckoutTokenOmitsClientSecretHeader() throws {
@@ -96,20 +122,23 @@ final class APIClientTests: XCTestCase {
         let urlRequest = try client.makeURLRequest(for: CheckoutTokenPaymentMethodTypesRequest())
 
         XCTAssertNil(urlRequest.value(forHTTPHeaderField: "client-secret"))
+        XCTAssertNil(urlRequest.value(forHTTPHeaderField: "Authorization"))
     }
 
     private func makeClient(
         baseURL: URL = URL(string: "https://api-demo.airwallex.com/")!,
+        checkoutBaseURL: URL = URL(string: "https://checkout-demo.airwallex.com/")!,
         credential: @escaping (APICredential) -> String?
     ) -> APIClient {
         APIClient(
             baseURL: baseURL,
+            checkoutBaseURL: checkoutBaseURL,
             credential: credential
         )
     }
 }
 
-private final class CheckoutTokenPaymentMethodTypesRequest: AWXGetPaymentMethodTypesRequest, APICredentialProviding {
+private final class CheckoutTokenPaymentMethodTypesRequest: AWXGetPaymentMethodTypesRequest, APIRequestDescribing {
     var credential: APICredential { .checkoutToken }
 }
 
