@@ -164,93 +164,30 @@ public final class Session {
     /// Language, billing, and return URL are filled only when they are still nil.
     public init(
         checkoutToken: String,
-        countryCode: String = currentCountryCode,
-        applePayOptions: AWXApplePayOptions? = nil,
-        billing: AWXPlaceDetails? = nil,
-        lang: String? = nil,
-        returnURL: String? = nil
+        applePayOptions: AWXApplePayOptions? = nil
     ) {
-        self.paymentIntent = nil
-        self.paymentIntentProvider = nil
-        self.paymentConsentOptions = nil
-        self.autoCapture = true
-        self.countryCode = countryCode
-        self.lang = lang
-        self.billing = billing
-        self.applePayOptions = applePayOptions
-        self.returnURL = returnURL
         self.checkoutToken = checkoutToken
-        self.checkoutSession = nil
+        self.applePayOptions = applePayOptions
+        self.autoCapture = true
+        self.countryCode = Self.currentCountryCode
     }
 
     /// Stores the payer `checkout_sessions/request` response on this session.
     package func apply(_ response: RequestCheckoutResponse) {
         checkoutSession = response
-        paymentConsentOptions = Self.consentOptions(from: response)
+        paymentConsentOptions = response.paymentConsentOptions
         autoCapture = response.configuration.paymentMethodOptions?.autoCapture ?? true
-        if let shopperCountryCode = response.shopperCountryCode, !shopperCountryCode.isEmpty {
+        if let shopperCountryCode = response.shopperCountryCode {
             countryCode = shopperCountryCode
         }
-        if lang == nil {
-            lang = response.preferredLocale
-        }
-        if billing == nil {
-            billing = Self.billing(from: response.customer)
-        }
-        if returnURL == nil {
-            returnURL = response.returnURL?.absoluteString
-        }
+        lang = response.preferredLocale
+        billing = response.billingDetails
+        returnURL = response.returnURL?.absoluteString
     }
 
     /// ISO country code of the current locale. Empty when the locale has no region.
     public static var currentCountryCode: String {
         (Locale.current as NSLocale).countryCode ?? ""
-    }
-
-    private static func consentOptions(from response: RequestCheckoutResponse) -> PaymentConsentOptions? {
-        switch response.mode {
-        case .subscription, .setup:
-            let nextTriggeredBy = response.configuration.paymentOptions?.paymentMethodSave?.nextTriggeredBy ?? .customer
-            return PaymentConsentOptions(nextTriggeredBy: nextTriggeredBy)
-        case .payment:
-            return nil
-        }
-    }
-
-    private static func billing(from customer: RequestCheckoutResponse.Customer?) -> AWXPlaceDetails? {
-        guard let customer else { return nil }
-        let nameParts = customer.name?
-            .split(whereSeparator: \.isWhitespace)
-            .map(String.init) ?? []
-        let firstName = nameParts.first ?? ""
-        let lastName = nameParts.dropFirst().joined(separator: " ")
-        let address = address(from: customer.address)
-        let hasContact = !firstName.isEmpty
-            || !lastName.isEmpty
-            || !(customer.email ?? "").isEmpty
-            || !(customer.phoneNumber ?? "").isEmpty
-            || address != nil
-        guard hasContact else { return nil }
-        let billing = AWXPlaceDetails()
-        billing.firstName = firstName
-        billing.lastName = lastName
-        billing.email = customer.email
-        billing.phoneNumber = customer.phoneNumber
-        billing.address = address
-        return billing
-    }
-
-    private static func address(from address: RequestCheckoutResponse.Address?) -> AWXAddress? {
-        guard let address else { return nil }
-        let fields = [address.countryCode, address.state, address.city, address.street, address.postcode]
-        guard fields.contains(where: { ($0 ?? "").isEmpty == false }) else { return nil }
-        let value = AWXAddress()
-        value.countryCode = address.countryCode
-        value.state = address.state
-        value.city = address.city
-        value.street = address.street
-        value.postcode = address.postcode
-        return value
     }
 }
 

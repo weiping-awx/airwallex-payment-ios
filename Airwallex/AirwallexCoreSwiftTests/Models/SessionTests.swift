@@ -111,35 +111,13 @@ final class SessionTests: XCTestCase {
     }
 
     func testCheckoutCountryUsesShopperCountry() {
-        let session = makeCheckoutSession(
-            countryCode: "AU",
-            response: makeCheckoutResponse(ipCountryCode: "CN")
-        )
+        let session = makeCheckoutSession(response: makeCheckoutResponse(ipCountryCode: "CN"))
         XCTAssertEqual(session.countryCode, "CN")
     }
 
     func testCheckoutCountryKeepsInitialValueWhenShopperCountryIsMissing() {
-        let session = makeCheckoutSession(
-            countryCode: "AU",
-            response: makeCheckoutResponse(ipCountryCode: "XX")
-        )
-        XCTAssertEqual(session.countryCode, "AU")
-    }
-
-    func testCheckoutBillingStaysMerchantValue() {
-        let billing = AWXPlaceDetails()
-        billing.firstName = "Merchant"
-        let session = Session(
-            checkoutToken: "checkout-token",
-            countryCode: "AU",
-            billing: billing
-        )
-        session.apply(
-            makeCheckoutResponse(
-                customer: RequestCheckoutResponse.Customer(name: "Jane Doe", email: "jane@example.com")
-            )
-        )
-        XCTAssertEqual(session.billing?.firstName, "Merchant")
+        let session = makeCheckoutSession(response: makeCheckoutResponse(ipCountryCode: "XX"))
+        XCTAssertEqual(session.countryCode, Session.currentCountryCode)
     }
 
     func testInit_checkoutSubscriptionUsesMerchantTrigger() {
@@ -163,15 +141,7 @@ final class SessionTests: XCTestCase {
         XCTAssertEqual(session.paymentConsentOptions?.nextTriggeredBy, .customer)
     }
 
-    func testCheckoutReturnURLPrefersMerchantValue() {
-        let session = makeCheckoutSession(
-            returnURL: "merchant://return",
-            response: makeCheckoutResponse(returnURL: URL(string: "https://checkout.example/return"))
-        )
-        XCTAssertEqual(session.returnURL, "merchant://return")
-    }
-
-    func testCheckoutReturnURLUsesResponseWhenMerchantValueIsNil() {
+    func testCheckoutReturnURLUsesResponse() {
         let session = makeCheckoutSession(
             response: makeCheckoutResponse(returnURL: URL(string: "https://checkout.example/return"))
         )
@@ -593,15 +563,9 @@ final class SessionTests: XCTestCase {
 
     private func makeCheckoutSession(
         checkoutToken: String = "checkout-token",
-        countryCode: String = "US",
-        returnURL: String? = nil,
         response: RequestCheckoutResponse
     ) -> Session {
-        let session = Session(
-            checkoutToken: checkoutToken,
-            countryCode: countryCode,
-            returnURL: returnURL
-        )
+        let session = Session(checkoutToken: checkoutToken)
         session.apply(response)
         return session
     }

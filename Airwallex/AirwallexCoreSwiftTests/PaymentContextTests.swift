@@ -122,7 +122,7 @@ final class PaymentContextTests: XCTestCase {
     }
 
     func testEnsurePaymentIntentRequiresIntentOrProvider() async {
-        let session = Session(checkoutToken: "checkout-token", countryCode: "US")
+        let session = Session(checkoutToken: "checkout-token")
         session.apply(makeCheckoutResponse(ipCountryCode: "AU", clientSecret: "pa-secret"))
         let context = PaymentContext(session: session, apiClient: nil)
         do {
@@ -153,7 +153,7 @@ final class PaymentContextTests: XCTestCase {
             return response
         }
 
-        let session = Session(checkoutToken: "checkout-token", countryCode: "US")
+        let session = Session(checkoutToken: "checkout-token")
         let context = try await PaymentContext(checkoutSession: session, apiClient: mock)
 
         XCTAssertEqual(context.session.checkoutToken, "checkout-token")
@@ -171,7 +171,7 @@ final class PaymentContextTests: XCTestCase {
             throw NSError(domain: AWXSDKErrorDomain, code: 401, userInfo: nil)
         }
         do {
-            let session = Session(checkoutToken: "checkout-token", countryCode: "US")
+            let session = Session(checkoutToken: "checkout-token")
             _ = try await PaymentContext(checkoutSession: session, apiClient: mock)
             XCTFail("Expected the checkout request to fail")
         } catch let error as NSError {

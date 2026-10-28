@@ -87,7 +87,7 @@ class AWXSessionExtensionTests: XCTestCase {
     }
     
     func testValidateCheckoutSessionWithoutClientSecret() {
-        let session = Session(checkoutToken: "checkout-token", countryCode: "AU")
+        let session = Session(checkoutToken: "checkout-token")
         session.apply(makeCheckoutResponse(currency: "AUD", ipCountryCode: "AU"))
 
         XCTAssertThrowsError(try session.validate()) { error in
@@ -99,7 +99,7 @@ class AWXSessionExtensionTests: XCTestCase {
     }
 
     func testValidateCheckoutSessionWithoutToken() {
-        let session = Session(checkoutToken: "", countryCode: "AU")
+        let session = Session(checkoutToken: "")
         session.apply(makeCheckoutResponse(currency: "AUD", ipCountryCode: "AU", clientSecret: "pa-secret"))
 
         XCTAssertFalse(session.isCheckoutSession)
@@ -112,7 +112,7 @@ class AWXSessionExtensionTests: XCTestCase {
     }
 
     func testValidateCheckoutSession() {
-        let session = Session(checkoutToken: "checkout-token", countryCode: "AU")
+        let session = Session(checkoutToken: "checkout-token")
         session.apply(makeCheckoutResponse(currency: "AUD", ipCountryCode: "AU", clientSecret: "pa-secret"))
         XCTAssertNoThrow(try session.validate())
     }

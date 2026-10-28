@@ -43,7 +43,7 @@ final class APIClientTests: XCTestCase {
         let intent = AWXPaymentIntent()
         intent.clientSecret = "intent-secret"
         let intentSession = Session(paymentIntent: intent, countryCode: "AU")
-        let checkoutSession = Session(checkoutToken: "checkout-token", countryCode: "AU")
+        let checkoutSession = Session(checkoutToken: "checkout-token")
         let client = makeClient { kind in
             switch kind {
             case .clientSecret:
