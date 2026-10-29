@@ -13,7 +13,7 @@ import AirwallexCore
 
 public extension AWXPlaceDetails {
     var fullName: String {
-        (firstName + " " + lastName).trimmed
+        ((firstName ?? "") + " " + (lastName ?? "")).trimmed
     }
 }
 

@@ -415,9 +415,10 @@ private extension NewCardPaymentSectionController {
         if let viewModelForCardholderName {
             let name = viewModelForCardholderName.text?.trimmed ?? ""
             let components = name.components(separatedBy: " ")
-            billingInfo.firstName = components.first ?? ""
+            let firstName = components.first ?? ""
+            billingInfo.firstName = firstName
             if components.count > 1 {
-                billingInfo.lastName = String(name.dropFirst(billingInfo.firstName.count)).trimmed
+                billingInfo.lastName = String(name.dropFirst(firstName.count)).trimmed
             }
         }
         // update email

@@ -89,8 +89,8 @@
 		A1125A010000000000000001 /* SDKLogger.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1125A020000000000000001 /* SDKLogger.swift */; };
 		A1126R010000000000000001 /* Risk.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1126R020000000000000001 /* Risk.swift */; };
 		A1C0E5010000000000000001 /* RequestCheckoutResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C0E5020000000000000001 /* RequestCheckoutResponse.swift */; };
-		A1C0E5310000000000000001 /* RequestCheckoutResponse+Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C0E5320000000000000001 /* RequestCheckoutResponse+Models.swift */; };
 		A1C0E5030000000000000001 /* MockAPIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8FA10A12F90000100000001 /* MockAPIClient.swift */; };
+		A1C0E5310000000000000001 /* RequestCheckoutResponse+Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C0E5320000000000000001 /* RequestCheckoutResponse+Models.swift */; };
 		A1FA77400400000000000002 /* SubdivisionSelectionViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1FA77400300000000000002 /* SubdivisionSelectionViewModel.swift */; };
 		A1FA77400400000000000003 /* SearchableListViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1FA77400300000000000003 /* SearchableListViewController.swift */; };
 		A1FA77400400000000000004 /* SubdivisionListViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1FA77400300000000000004 /* SubdivisionListViewController.swift */; };
@@ -722,14 +722,14 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		D8235D36301AEABF005EE91D /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+		D8235D36301AEABF005EE91D /* Exceptions for "AirwallexPaymentTests" folder in "AirwallexPaymentTests" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				NSLayoutConstraintExtensionTests.swift,
 			);
 			target = D81983472D6F120B008008A3 /* AirwallexPaymentTests */;
 		};
-		D85C1E362EC34C8500465FC8 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+		D85C1E362EC34C8500465FC8 /* Exceptions for "AirwallexPaymentTests" folder in "AirwallexPaymentSheetTests" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				MockObjects/MockPaymentIntentProvider.swift,
@@ -737,7 +737,7 @@
 			);
 			target = D85041C32DA7957A0074BA7F /* AirwallexPaymentSheetTests */;
 		};
-		D8E1100530594680001D8141 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+		D8E1100530594680001D8141 /* Exceptions for "AirwallexWeChatPayTests" folder in "AirwallexWeChatPayTests" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Info.plist,
@@ -747,10 +747,53 @@
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		5775CE6B26E5D86100C6AFE3 /* AirwallexWeChatPayTests */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (D8E1100530594680001D8141 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = AirwallexWeChatPayTests; sourceTree = "<group>"; };
-		A1124C020000000000000001 /* AirwallexCoreSwiftTests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = AirwallexCoreSwiftTests; sourceTree = "<group>"; };
-		D8D371412E60566A005618D4 /* AirwallexPaymentTests */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (D8235D36301AEABF005EE91D /* PBXFileSystemSynchronizedBuildFileExceptionSet */, D85C1E362EC34C8500465FC8 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = AirwallexPaymentTests; sourceTree = "<group>"; };
-		D8D371942E605670005618D4 /* AirwallexPaymentSheetTests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = AirwallexPaymentSheetTests; sourceTree = "<group>"; };
+		5775CE6B26E5D86100C6AFE3 /* AirwallexWeChatPayTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				D8E1100530594680001D8141 /* Exceptions for "AirwallexWeChatPayTests" folder in "AirwallexWeChatPayTests" target */,
+			);
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = AirwallexWeChatPayTests;
+			sourceTree = "<group>";
+		};
+		A1124C020000000000000001 /* AirwallexCoreSwiftTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = AirwallexCoreSwiftTests;
+			sourceTree = "<group>";
+		};
+		D8D371412E60566A005618D4 /* AirwallexPaymentTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				D8235D36301AEABF005EE91D /* Exceptions for "AirwallexPaymentTests" folder in "AirwallexPaymentTests" target */,
+				D85C1E362EC34C8500465FC8 /* Exceptions for "AirwallexPaymentTests" folder in "AirwallexPaymentSheetTests" target */,
+			);
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = AirwallexPaymentTests;
+			sourceTree = "<group>";
+		};
+		D8D371942E605670005618D4 /* AirwallexPaymentSheetTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = AirwallexPaymentSheetTests;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -1989,13 +2032,9 @@
 			inputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-AirwallexCoreTests/Pods-AirwallexCoreTests-frameworks-${CONFIGURATION}-input-files.xcfilelist",
 			);
-			inputPaths = (
-			);
 			name = "[CP] Embed Pods Frameworks";
 			outputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-AirwallexCoreTests/Pods-AirwallexCoreTests-frameworks-${CONFIGURATION}-output-files.xcfilelist",
-			);
-			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;

@@ -57,8 +57,6 @@
     card.country = json[@"country"];
     card.funding = json[@"funding"];
     card.fingerprint = json[@"fingerprint"];
-    card.cvcCheck = json[@"cvc_check"];
-    card.avsCheck = json[@"avs_check"];
     card.numberType = json[@"number_type"];
     // The API reports Maestro cards under the Mastercard brand; correct it locally from the BIN.
     if ([card.brand caseInsensitiveCompare:AWXCardBrandMastercard] == NSOrderedSame && card.bin.length > 0) {

@@ -6,10 +6,10 @@
 //  Copyright © 2025 Airwallex. All rights reserved.
 //
 
+import AirwallexCore
+@testable import AirwallexPaymentSheet
 import UIKit
 import XCTest
-@testable import AirwallexPaymentSheet
-import AirwallexCore
 
 class CardInfoCollectorCellViewModelTests: XCTestCase {
     
@@ -32,7 +32,7 @@ class CardInfoCollectorCellViewModelTests: XCTestCase {
         let viewModel = CardInfoCollectorCellViewModel(
             itemIdentifier: itemIdentifier,
             cardSchemes: AWXCardScheme.allAvailable,
-            returnActionHandler: { item, responder in
+            returnActionHandler: { item, _ in
                 XCTAssertEqual(item, itemIdentifier)
                 called = true
                 return false
@@ -41,7 +41,7 @@ class CardInfoCollectorCellViewModelTests: XCTestCase {
             cardNumberDidEndEditing: {}
         )
         viewModel.cardNumberConfigurer.text = mockCard.number
-        viewModel.expireDataConfigurer.text = "\(mockCard.expiryMonth)/\(mockCard.expiryYear.suffix(2))"
+        viewModel.expireDataConfigurer.text = "\(mockCard.expiryMonth!)/\(mockCard.expiryYear!.suffix(2))"
         viewModel.cvcConfigurer.text = mockCard.cvc
         
         let cell = CardInfoCollectorCell()
@@ -56,9 +56,9 @@ class CardInfoCollectorCellViewModelTests: XCTestCase {
             from: numberField.textField.endOfDocument,
             to: numberField.textField.endOfDocument
         )
-        let _ = viewModel.cardNumberConfigurer.textField(
+        _ = viewModel.cardNumberConfigurer.textField(
             numberField.textField,
-            shouldChangeCharactersIn: NSRange(location: mockCard.number.count, length: 0),
+            shouldChangeCharactersIn: NSRange(location: mockCard.number!.count, length: 0),
             replacementString: "1"
         )
         XCTAssertFalse(called)
@@ -72,7 +72,7 @@ class CardInfoCollectorCellViewModelTests: XCTestCase {
             from: expiryField.textField.endOfDocument,
             to: expiryField.textField.endOfDocument
         )
-        let _ = viewModel.expireDataConfigurer.textField(
+        _ = viewModel.expireDataConfigurer.textField(
             expiryField.textField,
             shouldChangeCharactersIn: NSRange(location: 5, length: 0),
             replacementString: "1"
@@ -86,7 +86,7 @@ class CardInfoCollectorCellViewModelTests: XCTestCase {
             from: cvcField.textField.endOfDocument,
             to: cvcField.textField.endOfDocument
         )
-        let _ = viewModel.cvcConfigurer.textField(
+        _ = viewModel.cvcConfigurer.textField(
             cvcField.textField,
             shouldChangeCharactersIn: NSRange(location: mockCard.cvc!.count, length: 0),
             replacementString: "1"
@@ -96,7 +96,7 @@ class CardInfoCollectorCellViewModelTests: XCTestCase {
     
     func testReconfigureHandler() {
         let itemIdentifier = "card_info"
-        var handlerCalled: (String, Bool)? = nil
+        var handlerCalled: (String, Bool)?
         let viewModel = CardInfoCollectorCellViewModel(
             itemIdentifier: itemIdentifier,
             cardSchemes: AWXCardScheme.allAvailable,
@@ -107,7 +107,7 @@ class CardInfoCollectorCellViewModelTests: XCTestCase {
             cardNumberDidEndEditing: {}
         )
         viewModel.cardNumberConfigurer.text = mockCard.number
-        viewModel.expireDataConfigurer.text = "\(mockCard.expiryMonth)/\(mockCard.expiryYear.suffix(2))"
+        viewModel.expireDataConfigurer.text = "\(mockCard.expiryMonth!)/\(mockCard.expiryYear!.suffix(2))"
         viewModel.cvcConfigurer.text = mockCard.cvc
         
         let cell = CardInfoCollectorCell()
@@ -119,7 +119,7 @@ class CardInfoCollectorCellViewModelTests: XCTestCase {
             return
         }
         
-        let _ = viewModel.cardNumberConfigurer.textField(
+        _ = viewModel.cardNumberConfigurer.textField(
             numberField.textField,
             shouldChangeCharactersIn: NSRange(location: 0, length: 1),
             replacementString: "4"
@@ -133,7 +133,7 @@ class CardInfoCollectorCellViewModelTests: XCTestCase {
             return
         }
         handlerCalled = nil
-        let _ = viewModel.expireDataConfigurer.textField(
+        _ = viewModel.expireDataConfigurer.textField(
             expiryField.textField,
             shouldChangeCharactersIn: NSRange(location: 0, length: 1),
             replacementString: ""
@@ -149,7 +149,7 @@ class CardInfoCollectorCellViewModelTests: XCTestCase {
             XCTFail()
             return
         }
-        let _ = viewModel.cvcConfigurer.textField(
+        _ = viewModel.cvcConfigurer.textField(
             cvcField.textField,
             shouldChangeCharactersIn: NSRange(location: 0, length: 1),
             replacementString: ""
@@ -166,7 +166,7 @@ class CardInfoCollectorCellViewModelTests: XCTestCase {
             itemIdentifier: itemIdentifier,
             cardSchemes: AWXCardScheme.allAvailable,
             returnActionHandler: nil,
-            reconfigureHandler: { _,_ in },
+            reconfigureHandler: { _, _ in },
             cardNumberDidEndEditing: {}
         )
         // all empty
@@ -181,7 +181,7 @@ class CardInfoCollectorCellViewModelTests: XCTestCase {
         XCTAssertEqual(viewModel.errorHintForCardFields, viewModel.expireDataConfigurer.errorHint)
         
         // fill with expiry
-        viewModel.expireDataConfigurer.text = "\(mockCard.expiryMonth)/\(mockCard.expiryYear.suffix(2))"
+        viewModel.expireDataConfigurer.text = "\(mockCard.expiryMonth!)/\(mockCard.expiryYear!.suffix(2))"
         viewModel.updateValidStatusForCheckout()
         XCTAssertNotNil(viewModel.errorHintForCardFields)
         XCTAssertEqual(viewModel.errorHintForCardFields, viewModel.cvcConfigurer.errorHint)
@@ -199,7 +199,7 @@ class CardInfoCollectorCellViewModelTests: XCTestCase {
             itemIdentifier: itemIdentifier,
             cardSchemes: AWXCardScheme.allAvailable,
             returnActionHandler: nil,
-            reconfigureHandler: { _,_ in
+            reconfigureHandler: { _, _ in
                 called = true
             },
             cardNumberDidEndEditing: {}
@@ -209,7 +209,7 @@ class CardInfoCollectorCellViewModelTests: XCTestCase {
         XCTAssertFalse(called)
         
         viewModel.cardNumberConfigurer.text = mockCard.number
-        viewModel.expireDataConfigurer.text = "\(mockCard.expiryMonth)/\(mockCard.expiryYear.suffix(2))"
+        viewModel.expireDataConfigurer.text = "\(mockCard.expiryMonth!)/\(mockCard.expiryYear!.suffix(2))"
         viewModel.cvcConfigurer.text = mockCard.cvc
         
         XCTAssertNoThrow(try viewModel.validate())
@@ -222,12 +222,12 @@ class CardInfoCollectorCellViewModelTests: XCTestCase {
             itemIdentifier: itemIdentifier,
             cardSchemes: AWXCardScheme.allAvailable,
             returnActionHandler: nil,
-            reconfigureHandler: { _,_ in },
+            reconfigureHandler: { _, _ in },
             cardNumberDidEndEditing: {}
         )
         
         viewModel.cardNumberConfigurer.text = mockCard.number
-        viewModel.expireDataConfigurer.text = "\(mockCard.expiryMonth)/\(mockCard.expiryYear.suffix(2))"
+        viewModel.expireDataConfigurer.text = "\(mockCard.expiryMonth!)/\(mockCard.expiryYear!.suffix(2))"
         viewModel.cvcConfigurer.text = mockCard.cvc
         
         let card = viewModel.cardFromCollectedInfo()

@@ -21,6 +21,12 @@ end
 # DocC catalog is not part of the podspec; add it to the Airwallex pod target so
 # `xcodebuild docbuild` works after a fresh `pod install` (local and CI).
 post_install do |installer|
+  installer.pods_project.targets.each do |target|
+    target.build_configurations.each do |config|
+      config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'
+    end
+  end
+
   docc_path = File.expand_path('Airwallex.docc', __dir__)
   next unless File.directory?(docc_path)
 

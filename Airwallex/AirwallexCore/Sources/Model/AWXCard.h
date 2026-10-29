@@ -17,17 +17,17 @@
 /**
  Card number.
  */
-@property (nonatomic, copy, nonnull) NSString *number;
+@property (nonatomic, copy, nullable) NSString *number;
 
 /**
  Two digit number representing the card’s expiration month. Example: 12.
  */
-@property (nonatomic, copy, nonnull) NSString *expiryMonth;
+@property (nonatomic, copy, nullable) NSString *expiryMonth;
 
 /**
  Four digit number representing the card’s expiration year. Example: 2030.
  */
-@property (nonatomic, copy, nonnull) NSString *expiryYear;
+@property (nonatomic, copy, nullable) NSString *expiryYear;
 
 /**
  Card holder name.
@@ -68,16 +68,6 @@
  Fingerprint of the card.
  */
 @property (nonatomic, copy, nullable) NSString *fingerprint;
-
-/**
- Whether CVC pass the check.
- */
-@property (nonatomic, copy, nullable) NSString *cvcCheck;
-
-/**
- Whether address pass the check.
- */
-@property (nonatomic, copy, nullable) NSString *avsCheck;
 
 /**
  Type of the number. One of PAN, EXTERNAL_NETWORK_TOKEN, AIRWALLEX_NETWORK_TOKEN.

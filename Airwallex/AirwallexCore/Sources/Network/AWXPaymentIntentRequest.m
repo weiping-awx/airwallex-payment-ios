@@ -83,23 +83,3 @@
 }
 
 @end
-
-@implementation AWXGetPaResRequest
-
-- (NSString *)path {
-    return @"/pa/webhook/cybs/paresCache";
-}
-
-- (AWXHTTPMethod)method {
-    return AWXHTTPMethodGET;
-}
-
-- (nullable NSDictionary *)parameters {
-    return @{@"paResId": self.paResId};
-}
-
-- (Class)responseClass {
-    return AWXGetPaResResponse.class;
-}
-
-@end

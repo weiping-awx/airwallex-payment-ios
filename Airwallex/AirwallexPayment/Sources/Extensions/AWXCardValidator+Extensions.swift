@@ -31,7 +31,7 @@ package extension AWXCardValidator {
         
         do {
             // it's safe to force-unwrap here since `validate(number: card.number)` passed
-            let brand = AWXCardValidator.shared().brand(forCardNumber: card.number)
+            let brand = AWXCardValidator.shared().brand(forCardNumber: card.number ?? "")
             try validate(cvc: card.cvc, requiredLength: Self.cvcLength(for: brand.type), language: language)
         } catch {
             throw NSLocalizedString("Invalid CVC / CVV", bundle: .payment.language(language), comment: "card validator error message").asError()

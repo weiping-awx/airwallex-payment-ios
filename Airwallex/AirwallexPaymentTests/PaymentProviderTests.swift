@@ -97,7 +97,6 @@ class PaymentProviderTests: XCTestCase {
         XCTAssertNotNil(options)
         XCTAssertNotNil(options?.cardOptions)
         XCTAssertEqual(options?.cardOptions?.autoCapture, mockSession.autoCapture)
-        XCTAssertNil(options?.cardOptions?.threeDs) // No 3DS for Apple Pay
     }
     
     func testCreatePaymentMethodOptionsForUnsupportedMethod() throws {

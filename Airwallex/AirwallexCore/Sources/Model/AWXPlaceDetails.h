@@ -20,12 +20,12 @@ NS_ASSUME_NONNULL_BEGIN
 /**
  First name of the customer.
  */
-@property (nonatomic, copy) NSString *firstName;
+@property (nonatomic, copy, nullable) NSString *firstName;
 
 /**
  Last name of the customer.
  */
-@property (nonatomic, copy) NSString *lastName;
+@property (nonatomic, copy, nullable) NSString *lastName;
 
 /**
  Email address of the customer, optional.

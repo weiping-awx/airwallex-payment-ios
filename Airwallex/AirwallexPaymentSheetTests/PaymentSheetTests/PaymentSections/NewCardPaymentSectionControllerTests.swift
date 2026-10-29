@@ -315,7 +315,7 @@ class NewCardPaymentSectionControllerTests: BasePaymentSectionControllerTests {
 
         // Invalid card number should show inline error (not alert)
         cardInfoCell.viewModel?.cardNumberConfigurer.text = "4111"
-        cardInfoCell.viewModel?.expireDataConfigurer.text = "\(mockCard.expiryMonth)/\(mockCard.expiryYear.suffix(2))"
+        cardInfoCell.viewModel?.expireDataConfigurer.text = "\(mockCard.expiryMonth!)/\(mockCard.expiryYear!.suffix(2))"
         cardInfoCell.viewModel?.cvcConfigurer.text = mockCard.cvc
         checkoutButtonCell.viewModel?.checkoutAction()
         // Validation failures now show inline errors instead of alerts
@@ -338,7 +338,7 @@ class NewCardPaymentSectionControllerTests: BasePaymentSectionControllerTests {
 
         // Set valid card info
         cardInfoCell.viewModel?.cardNumberConfigurer.text = mockCard.number
-        cardInfoCell.viewModel?.expireDataConfigurer.text = "\(mockCard.expiryMonth)/\(mockCard.expiryYear.suffix(2))"
+        cardInfoCell.viewModel?.expireDataConfigurer.text = "\(mockCard.expiryMonth!)/\(mockCard.expiryYear!.suffix(2))"
         cardInfoCell.viewModel?.cvcConfigurer.text = mockCard.cvc
 
         guard let checkoutButtonCell = sectionController.context.cellForItem(sectionController.sectionItem(.checkoutButton)) as? CheckoutButtonCell else {
@@ -368,7 +368,7 @@ class NewCardPaymentSectionControllerTests: BasePaymentSectionControllerTests {
             return
         }
         cardInfoCell.viewModel?.cardNumberConfigurer.text = mockCard.number
-        cardInfoCell.viewModel?.expireDataConfigurer.text = "\(mockCard.expiryMonth)/\(mockCard.expiryYear.suffix(2))"
+        cardInfoCell.viewModel?.expireDataConfigurer.text = "\(mockCard.expiryMonth!)/\(mockCard.expiryYear!.suffix(2))"
         cardInfoCell.viewModel?.cvcConfigurer.text = mockCard.cvc
 
         guard let checkoutButtonCell = sectionController.context.cellForItem(sectionController.sectionItem(.checkoutButton)) as? CheckoutButtonCell else {
@@ -401,7 +401,7 @@ class NewCardPaymentSectionControllerTests: BasePaymentSectionControllerTests {
 
         // Set valid card info
         cardInfoCell.viewModel?.cardNumberConfigurer.text = mockCard.number
-        cardInfoCell.viewModel?.expireDataConfigurer.text = "\(mockCard.expiryMonth)/\(mockCard.expiryYear.suffix(2))"
+        cardInfoCell.viewModel?.expireDataConfigurer.text = "\(mockCard.expiryMonth!)/\(mockCard.expiryYear!.suffix(2))"
         cardInfoCell.viewModel?.cvcConfigurer.text = mockCard.cvc
 
         guard let checkoutButtonCell = sectionController.context.cellForItem(sectionController.sectionItem(.checkoutButton)) as? CheckoutButtonCell else {
@@ -431,7 +431,7 @@ class NewCardPaymentSectionControllerTests: BasePaymentSectionControllerTests {
 
         // Set invalid card info to trigger validation failure
         cardInfoCell.viewModel?.cardNumberConfigurer.text = "4111"
-        cardInfoCell.viewModel?.expireDataConfigurer.text = "\(mockCard.expiryMonth)/\(mockCard.expiryYear.suffix(2))"
+        cardInfoCell.viewModel?.expireDataConfigurer.text = "\(mockCard.expiryMonth!)/\(mockCard.expiryYear!.suffix(2))"
         cardInfoCell.viewModel?.cvcConfigurer.text = mockCard.cvc
 
         guard let checkoutButtonCell = sectionController.context.cellForItem(sectionController.sectionItem(.checkoutButton)) as? CheckoutButtonCell else {
