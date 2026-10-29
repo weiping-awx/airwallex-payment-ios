@@ -206,12 +206,12 @@ extension PaymentContext {
     package convenience init(
         checkoutSession: Session,
         hostViewController: UIViewController? = nil,
-        apiClient: (any CheckoutSessionRequesting)? = nil
+        apiClient: (any APIClientProtocol)? = nil
     ) async throws {
         guard checkoutSession.isCheckoutSession else {
             throw Session.ValidationError.invalidCheckoutSession("Checkout token required")
         }
-        let client: any CheckoutSessionRequesting = apiClient ?? APIClient(
+        let client: any APIClientProtocol = apiClient ?? APIClient(
             baseURL: Self.resolveHost(Self.mode.defaultBaseURL, override: Self.baseURL),
             checkoutBaseURL: Self.resolveHost(Self.mode.checkoutBaseURL, override: Self.baseURL),
             credential: { [checkoutSession] kind in
@@ -224,7 +224,7 @@ extension PaymentContext {
             },
             onAPIError: Self.logAPIError
         )
-        let response = try await client.requestCheckoutSession(checkoutToken: checkoutSession.checkoutToken ?? "")
+        let response = try await client.requestCheckoutSession()
         checkoutSession.apply(response)
         self.init(session: checkoutSession, hostViewController: hostViewController, apiClient: client)
     }

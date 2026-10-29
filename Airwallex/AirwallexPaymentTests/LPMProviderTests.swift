@@ -167,8 +167,56 @@ class LPMProviderTests: XCTestCase {
         XCTAssertTrue(result.isSuccess)
         let request = apiClient.confirmPaymentIntent.requests.last
         XCTAssertEqual(request?.path(), "/api/v1/pa/payment_intents/test_intent_id/confirm")
-        XCTAssertEqual(request?.consentOptions?["next_triggered_by"] as? String, "merchant")
-        XCTAssertNil(request?.consentOptions?["merchant_trigger_reason"])
+        XCTAssertEqual(request?.consentOptions?.nextTriggeredBy, .merchant)
+        XCTAssertEqual(request?.consentOptions?.merchantTriggerReason, .undefined)
+    }
+
+    // MARK: - Checkout Session confirm
+
+    func testCheckoutSessionConfirmSucceeds() async {
+        let checkoutSession = Session(checkoutToken: "checkout-token")
+        checkoutSession.apply(makeCheckoutResponse(mode: .subscription))
+        mockSession = checkoutSession
+        let provider = makeProvider()
+
+        let confirmResponse = makeCheckoutResponse(
+            mode: .subscription,
+            paymentConsentId: "cst_lpm_checkout",
+            paymentIntent: .init(id: "int_lpm_checkout", status: "SUCCEEDED")
+        )
+        apiClient.confirmCheckoutSession.handler = { _ in confirmResponse }
+
+        let result = await provider.confirmPaymentIntent(with: "paypal", additionalInfo: ["shopper_name": "John"])
+
+        XCTAssertTrue(result.isSuccess)
+        XCTAssertEqual(result.consentId, "cst_lpm_checkout")
+        XCTAssertEqual(checkoutSession.paymentIntentId, "int_lpm_checkout")
+        let request = apiClient.confirmCheckoutSession.requests.last
+        XCTAssertEqual(request?.path(), "/api/v1/payer/checkout_sessions/confirm")
+        XCTAssertEqual(request?.consentOptions?.nextTriggeredBy, .merchant)
+        XCTAssertTrue(apiClient.confirmPaymentIntent.requests.isEmpty)
+    }
+
+    func testCheckoutSessionConfirmHandlesNextAction() async {
+        let checkoutSession = Session(checkoutToken: "checkout-token")
+        checkoutSession.apply(makeCheckoutResponse())
+        mockSession = checkoutSession
+        let provider = makeProvider()
+
+        let confirmResponse = makeCheckoutResponse(
+            paymentIntent: .init(
+                id: "int_lpm_redirect",
+                status: "REQUIRES_CUSTOMER_ACTION",
+                nextAction: NextAction(type: "redirect")
+            )
+        )
+        apiClient.confirmCheckoutSession.handler = { _ in confirmResponse }
+
+        let result = await provider.confirmPaymentIntent(with: "paypal", additionalInfo: nil)
+
+        XCTAssertTrue(result.isFailure)
+        XCTAssertEqual(result.error?.localizedDescription, "Missing redirect URL.")
+        XCTAssertEqual(checkoutSession.paymentIntentId, "int_lpm_redirect")
     }
 
     // MARK: - Helpers
@@ -176,6 +224,30 @@ class LPMProviderTests: XCTestCase {
     private func makeProvider() -> LPMProvider {
         LPMProvider(
             context: PaymentContext(session: mockSession, hostViewController: nil, apiClient: apiClient)
+        )
+    }
+
+    private func makeCheckoutResponse(
+        mode: RequestCheckoutResponse.Mode = .payment,
+        paymentConsentId: String? = nil,
+        paymentIntent: RequestCheckoutResponse.PaymentIntent? = nil
+    ) -> RequestCheckoutResponse {
+        RequestCheckoutResponse(
+            sellerId: "seller",
+            uiMode: "HOSTED",
+            mode: mode,
+            status: .requested,
+            expiresAt: "2026-10-26T00:00:00Z",
+            amount: Decimal(string: "10.00"),
+            currency: "USD",
+            ipCountryCode: "US",
+            clientSecret: "pa-secret",
+            customerId: "cus_123",
+            paymentConsentId: paymentConsentId,
+            configuration: .init(),
+            dataCollection: .init(),
+            paymentIntent: paymentIntent,
+            returnURL: URL(string: "https://example.com/return")
         )
     }
 }

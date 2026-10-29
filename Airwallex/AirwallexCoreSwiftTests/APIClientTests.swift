@@ -125,6 +125,219 @@ final class APIClientTests: XCTestCase {
         XCTAssertNil(urlRequest.value(forHTTPHeaderField: "Authorization"))
     }
 
+    func testConfirmCheckoutSessionRequestUsesCheckoutHostBearerTokenAndCamelCaseBody() throws {
+        let client = makeClient(
+            baseURL: URL(string: "https://api-staging.airwallex.com/")!,
+            checkoutBaseURL: URL(string: "https://checkout-staging.airwallex.com/")!
+        ) { kind in
+            kind == .checkoutToken ? "jwt.tok" : "should-not-be-sent"
+        }
+
+        let request = ConfirmPaymentRequest()
+        request.requestId = "req_123"
+        request.customerId = "cus_456"
+        request.returnURL = "https://www.airwallex.com"
+        request.paymentConsent = PaymentConsent(id: "cst_789")
+        request.paymentMethod = PaymentMethod(
+            type: "card",
+            id: "mtd_111",
+            customerId: "cus_456",
+            card: Card(
+                number: "4242424242424242",
+                expiryMonth: "12",
+                expiryYear: "2030",
+                name: "Jane Buyer",
+                cvc: "123",
+                billing: ContactInfo(
+                    firstName: "Jane",
+                    lastName: "Buyer",
+                    email: "buyer@example.com",
+                    phoneNumber: "+14155550100",
+                    address: Address(
+                        countryCode: "US",
+                        state: "CA",
+                        city: "San Francisco",
+                        street: "1 Market St",
+                        postcode: "94105"
+                    )
+                )
+            )
+        )
+        request.options = PaymentMethodOptions(card: .init(autoCapture: true))
+        request.device = Device(deviceId: "dev_999")
+        request.consentOptions = PaymentConsentOptions(
+            nextTriggeredBy: .merchant,
+            merchantTriggerReason: .scheduled
+        )
+
+        let urlRequest = try client.makeURLRequest(for: request)
+        XCTAssertEqual(
+            urlRequest.url?.absoluteString,
+            "https://checkout-staging.airwallex.com/api/v1/payer/checkout_sessions/confirm"
+        )
+        XCTAssertEqual(urlRequest.httpMethod, "POST")
+        XCTAssertEqual(urlRequest.value(forHTTPHeaderField: "Authorization"), "Bearer jwt.tok")
+        XCTAssertNil(urlRequest.value(forHTTPHeaderField: "client-secret"))
+        XCTAssertNil(request.responseClass())
+
+        let bodyData = try XCTUnwrap(urlRequest.httpBody)
+        let json = try XCTUnwrap(JSONSerialization.jsonObject(with: bodyData) as? [String: Any])
+
+        XCTAssertEqual(json["requestId"] as? String, "req_123")
+        XCTAssertEqual(json["customerId"] as? String, "cus_456")
+        XCTAssertEqual(json["paymentConsentId"] as? String, "cst_789")
+        XCTAssertEqual(json["returnUrl"] as? String, "https://www.airwallex.com")
+
+        let methodJSON = try XCTUnwrap(json["paymentMethod"] as? [String: Any])
+        XCTAssertEqual(methodJSON["type"] as? String, "card")
+        XCTAssertEqual(methodJSON["id"] as? String, "mtd_111")
+        XCTAssertEqual(methodJSON["customerId"] as? String, "cus_456")
+
+        let cardJSON = try XCTUnwrap(methodJSON["card"] as? [String: Any])
+        XCTAssertEqual(cardJSON["number"] as? String, "4242424242424242")
+        XCTAssertEqual(cardJSON["expiryMonth"] as? String, "12")
+        XCTAssertEqual(cardJSON["expiryYear"] as? String, "2030")
+        XCTAssertEqual(cardJSON["name"] as? String, "Jane Buyer")
+        XCTAssertEqual(cardJSON["cvc"] as? String, "123")
+
+        let billingJSON = try XCTUnwrap(cardJSON["billing"] as? [String: Any])
+        XCTAssertEqual(billingJSON["firstName"] as? String, "Jane")
+        XCTAssertEqual(billingJSON["lastName"] as? String, "Buyer")
+        XCTAssertEqual(billingJSON["email"] as? String, "buyer@example.com")
+        XCTAssertEqual(billingJSON["phoneNumber"] as? String, "+14155550100")
+
+        let addressJSON = try XCTUnwrap(billingJSON["address"] as? [String: Any])
+        XCTAssertEqual(addressJSON["countryCode"] as? String, "US")
+        XCTAssertEqual(addressJSON["state"] as? String, "CA")
+        XCTAssertEqual(addressJSON["city"] as? String, "San Francisco")
+        XCTAssertEqual(addressJSON["street"] as? String, "1 Market St")
+        XCTAssertEqual(addressJSON["postcode"] as? String, "94105")
+
+        let optionsJSON = try XCTUnwrap(json["paymentMethodOptions"] as? [String: Any])
+        let optionsCardJSON = try XCTUnwrap(optionsJSON["card"] as? [String: Any])
+        XCTAssertEqual(optionsCardJSON["autoCapture"] as? Bool, true)
+
+        let deviceJSON = try XCTUnwrap(json["deviceData"] as? [String: Any])
+        XCTAssertEqual(deviceJSON["deviceId"] as? String, "dev_999")
+        let mobileJSON = try XCTUnwrap(deviceJSON["mobile"] as? [String: Any])
+        XCTAssertNotNil(mobileJSON["osType"])
+        XCTAssertNotNil(mobileJSON["deviceModel"])
+        XCTAssertNotNil(mobileJSON["osVersion"])
+
+        let integrationJSON = try XCTUnwrap(json["integrationData"] as? [String: Any])
+        XCTAssertEqual(integrationJSON["type"] as? String, "mobile_sdk")
+        XCTAssertEqual(integrationJSON["version"] as? String, "ios-release-\(AWXSDKVersion())")
+
+        let consentJSON = try XCTUnwrap(json["paymentConsent"] as? [String: Any])
+        XCTAssertEqual(consentJSON["nextTriggeredBy"] as? String, "merchant")
+        XCTAssertEqual(consentJSON["merchantTriggerReason"] as? String, "scheduled")
+    }
+
+    func testConfirmPaymentIntentRequestUsesPaymentHostClientSecretAndSnakeCaseBody() throws {
+        let client = makeClient(
+            baseURL: URL(string: "https://api-staging.airwallex.com/")!,
+            checkoutBaseURL: URL(string: "https://checkout-staging.airwallex.com/")!
+        ) { kind in
+            kind == .clientSecret ? "pa-secret" : "should-not-be-sent"
+        }
+
+        let request = ConfirmPaymentRequest()
+        request.paymentIntentId = "int_123"
+        request.requestId = "req_123"
+        request.customerId = "cus_456"
+        request.returnURL = "https://www.airwallex.com"
+        request.paymentConsent = PaymentConsent(id: "cst_789")
+        request.paymentMethod = PaymentMethod(
+            type: "card",
+            id: "mtd_111",
+            customerId: "cus_456",
+            card: Card(
+                number: "4242424242424242",
+                expiryMonth: "12",
+                expiryYear: "2030",
+                name: "Jane Buyer",
+                cvc: "123",
+                billing: ContactInfo(
+                    firstName: "Jane",
+                    lastName: "Buyer",
+                    address: Address(countryCode: "")
+                )
+            )
+        )
+        request.options = PaymentMethodOptions(card: .init(autoCapture: false))
+        request.consentOptions = PaymentConsentOptions(
+            nextTriggeredBy: .merchant,
+            merchantTriggerReason: .scheduled
+        )
+
+        let urlRequest = try client.makeURLRequest(for: request)
+        XCTAssertEqual(
+            urlRequest.url?.absoluteString,
+            "https://api-staging.airwallex.com/api/v1/pa/payment_intents/int_123/confirm"
+        )
+        XCTAssertEqual(urlRequest.httpMethod, "POST")
+        XCTAssertEqual(urlRequest.value(forHTTPHeaderField: "client-secret"), "pa-secret")
+        XCTAssertNil(urlRequest.value(forHTTPHeaderField: "Authorization"))
+        XCTAssertTrue(request.responseClass() === AWXConfirmPaymentIntentResponse.self)
+
+        let bodyData = try XCTUnwrap(urlRequest.httpBody)
+        let json = try XCTUnwrap(JSONSerialization.jsonObject(with: bodyData) as? [String: Any])
+
+        XCTAssertEqual(json["request_id"] as? String, "req_123")
+        XCTAssertEqual(json["customer_id"] as? String, "cus_456")
+        XCTAssertEqual(json["payment_consent_id"] as? String, "cst_789")
+        XCTAssertEqual(json["return_url"] as? String, "https://www.airwallex.com")
+
+        let methodJSON = try XCTUnwrap(json["payment_method"] as? [String: Any])
+        XCTAssertEqual(methodJSON["customer_id"] as? String, "cus_456")
+        let cardJSON = try XCTUnwrap(methodJSON["card"] as? [String: Any])
+        XCTAssertEqual(cardJSON["expiry_month"] as? String, "12")
+        XCTAssertEqual(cardJSON["expiry_year"] as? String, "2030")
+        let billingJSON = try XCTUnwrap(cardJSON["billing"] as? [String: Any])
+        XCTAssertEqual(billingJSON["first_name"] as? String, "Jane")
+        XCTAssertNil(billingJSON["address"])
+
+        let optionsJSON = try XCTUnwrap(json["payment_method_options"] as? [String: Any])
+        let optionsCardJSON = try XCTUnwrap(optionsJSON["card"] as? [String: Any])
+        XCTAssertEqual(optionsCardJSON["auto_capture"] as? Bool, false)
+
+        let consentJSON = try XCTUnwrap(json["payment_consent"] as? [String: Any])
+        XCTAssertEqual(consentJSON["next_triggered_by"] as? String, "merchant")
+        XCTAssertEqual(consentJSON["merchant_trigger_reason"] as? String, "scheduled")
+    }
+
+    func testConfirmCheckoutSessionRequestEncodesAdditionalParamsInCamelCaseAndOmitsEmptyIds() throws {
+        let request = ConfirmPaymentRequest()
+        request.customerId = ""
+        let emptyConsent = AWXPaymentConsent()
+        emptyConsent.id = ""
+        request.paymentConsent = PaymentConsent(emptyConsent)
+
+        let awxMethod = AWXPaymentMethod()
+        awxMethod.type = "online_banking"
+        awxMethod.additionalParams = [
+            "bank_name": "INGBNL2A",
+            "shopper_name": "Jane Buyer",
+            "billing": ["first_name": "Jane", "address": ["country_code": "NL"]]
+        ]
+        request.paymentMethod = PaymentMethod(awxMethod)
+
+        let data = try XCTUnwrap(request.postData())
+        let json = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        XCTAssertNil(json["customerId"])
+        XCTAssertNil(json["paymentConsentId"])
+
+        let methodJSON = try XCTUnwrap(json["paymentMethod"] as? [String: Any])
+        XCTAssertEqual(methodJSON["type"] as? String, "online_banking")
+        let lpmJSON = try XCTUnwrap(methodJSON["onlineBanking"] as? [String: Any])
+        XCTAssertEqual(lpmJSON["bankName"] as? String, "INGBNL2A")
+        XCTAssertEqual(lpmJSON["shopperName"] as? String, "Jane Buyer")
+        let billingJSON = try XCTUnwrap(lpmJSON["billing"] as? [String: Any])
+        XCTAssertEqual(billingJSON["firstName"] as? String, "Jane")
+        let addressJSON = try XCTUnwrap(billingJSON["address"] as? [String: Any])
+        XCTAssertEqual(addressJSON["countryCode"] as? String, "NL")
+    }
+
     private func makeClient(
         baseURL: URL = URL(string: "https://api-demo.airwallex.com/")!,
         checkoutBaseURL: URL = URL(string: "https://checkout-demo.airwallex.com/")!,
@@ -140,6 +353,7 @@ final class APIClientTests: XCTestCase {
 
 private final class CheckoutTokenPaymentMethodTypesRequest: AWXGetPaymentMethodTypesRequest, APIRequestDescribing {
     var credential: APICredential { .checkoutToken }
+    var baseURL: APIBaseURL { .payment }
 }
 
 private final class FixedSecretIntentProvider: NSObject, PaymentIntentProvider {

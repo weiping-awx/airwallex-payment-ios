@@ -53,39 +53,24 @@ package enum APIBaseURL: Sendable {
     case checkout
 }
 
-/// How a successful response body is decoded.
-package enum APIDecoding: Sendable {
-    case legacy
-    case decodable
-}
-
-/// Describes how `APIClient` sends a request and decodes its success body.
-/// Requests that do not conform use `.clientSecret`, the PA host, and `AWXResponse.parse`.
-package protocol APIRequestDescribing: AWXRequest {
+/// Describes how `APIClient` sends a request.
+/// Requests that do not conform use `.clientSecret` and the PA host.
+package protocol APIRequestDescribing {
     var credential: APICredential { get }
     var baseURL: APIBaseURL { get }
-    var decoding: APIDecoding { get }
-}
-
-extension APIRequestDescribing {
-    var baseURL: APIBaseURL { .payment }
-    var decoding: APIDecoding { .legacy }
 }
 
 /// Payment API used by `PaymentContext`. Each method sends one `AWXRequest` type.
 public protocol APIClientProtocol: AnyObject {
-    func confirmPaymentIntent(_ request: AWXConfirmPaymentIntentRequest) async throws -> AWXConfirmPaymentIntentResponse
+    func confirmPaymentIntent(_ request: ConfirmPaymentRequest) async throws -> AWXConfirmPaymentIntentResponse
+    func confirmCheckoutSession(_ request: ConfirmPaymentRequest) async throws -> RequestCheckoutResponse
     func retrievePaymentIntent(_ request: AWXRetrievePaymentIntentRequest) async throws -> AWXGetPaymentIntentResponse
     func getPaymentMethodTypes(_ request: AWXGetPaymentMethodTypesRequest) async throws -> AWXGetPaymentMethodTypesResponse
     func getPaymentMethodSchema(_ request: AWXGetPaymentMethodTypeRequest) async throws -> AWXGetPaymentMethodTypeResponse
     func getPaymentConsents(_ request: AWXGetPaymentConsentsRequest) async throws -> AWXGetPaymentConsentsResponse
     func disablePaymentConsent(_ request: AWXDisablePaymentConsentRequest) async throws
     func getAvailableBanks(_ request: AWXGetAvailableBanksRequest) async throws -> AWXGetAvailableBanksResponse
-}
-
-/// Checkout payer calls. Separate from `APIClientProtocol` because the response type is package-visible.
-package protocol CheckoutSessionRequesting: APIClientProtocol {
-    func requestCheckoutSession(checkoutToken: String) async throws -> RequestCheckoutResponse
+    func requestCheckoutSession() async throws -> RequestCheckoutResponse
 }
 
 /// Sends `AWXRequest` values. `PaymentContext` creates this for a session.
@@ -240,8 +225,12 @@ package final class APIClient {
     }
 }
 
-extension APIClient: APIClientProtocol, CheckoutSessionRequesting {
-    public func confirmPaymentIntent(_ request: AWXConfirmPaymentIntentRequest) async throws -> AWXConfirmPaymentIntentResponse {
+extension APIClient: APIClientProtocol {
+    public func confirmPaymentIntent(_ request: ConfirmPaymentRequest) async throws -> AWXConfirmPaymentIntentResponse {
+        try await send(request)
+    }
+
+    public func confirmCheckoutSession(_ request: ConfirmPaymentRequest) async throws -> RequestCheckoutResponse {
         try await send(request)
     }
 
@@ -269,7 +258,7 @@ extension APIClient: APIClientProtocol, CheckoutSessionRequesting {
         try await send(request)
     }
 
-    package func requestCheckoutSession(checkoutToken _: String) async throws -> RequestCheckoutResponse {
+    public func requestCheckoutSession() async throws -> RequestCheckoutResponse {
         try await send(RequestCheckoutSessionRequest())
     }
 }
@@ -277,7 +266,6 @@ extension APIClient: APIClientProtocol, CheckoutSessionRequesting {
 package final class RequestCheckoutSessionRequest: AWXRequest, APIRequestDescribing {
     package var credential: APICredential { .checkoutToken }
     package var baseURL: APIBaseURL { .checkout }
-    package var decoding: APIDecoding { .decodable }
 
     package override func path() -> String {
         "/api/v1/payer/checkout_sessions/request"

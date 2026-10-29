@@ -22,26 +22,29 @@ extension PaymentProvider {
     var session: Session { context.session }
     var apiClient: any APIClientProtocol { context.apiClient }
 
-    /// Confirms a payment intent by sending a request with the provided payment method and consent information.
+    /// Creates a request to confirm a payment intent or checkout session with the provided payment method and consent information.
     /// - Parameters:
-    ///   - method: The payment method to use for confirming the intent.
+    ///   - method: The payment method to use for confirming the payment.
     ///   - consent: The payment consent information. Optional.
     ///   - consentOptions: The associated PaymentConsent to set up along with the PaymentIntent. Optional
     /// - Returns: request object
     /// - Throws: An error if the payment intent cannot be ensured
     @MainActor func createConfirmIntentRequest(method: AWXPaymentMethod,
                                                consent: AWXPaymentConsent?,
-                                               consentOptions: PaymentConsentOptions?) async throws -> AWXConfirmPaymentIntentRequest {
-        // Ensure payment intent exists
-        let intent = try await context.ensurePaymentIntent()
-        let request = AWXConfirmPaymentIntentRequest()
-        request.intentId = intent.id
-        request.customerId = intent.customerId
-        request.paymentMethod = method
-        request.paymentConsent = consent
-        request.device = AWXDevice.withRiskSessionId()
+                                               consentOptions: PaymentConsentOptions?) async throws -> ConfirmPaymentRequest {
+        let request = ConfirmPaymentRequest()
+        if session.isCheckoutSession {
+            request.customerId = session.customerId
+        } else {
+            let intent = try await context.ensurePaymentIntent()
+            request.paymentIntentId = intent.id
+            request.customerId = intent.customerId
+        }
+        request.paymentMethod = PaymentMethod(method)
+        request.paymentConsent = consent.map(PaymentConsent.init)
+        request.device = .withRiskSessionId()
         request.consentOptions = consentOptions.map {
-            resolvedConsentOptions($0, for: method).encodeToJSON()
+            resolvedConsentOptions($0, for: method)
         }
         if [PaymentMethodKeys.card, PaymentMethodKeys.applePay].contains(method.type) {
             request.returnURL = URLStrings.threeDSReturnURL
@@ -69,19 +72,14 @@ extension PaymentProvider {
         return .success(consentId: response?.consentId)
     }
 
-    func createPaymentMethodOptions(_ paymentMethod: AWXPaymentMethod) -> AWXPaymentMethodOptions? {
+    func createPaymentMethodOptions(_ paymentMethod: AWXPaymentMethod) -> PaymentMethodOptions? {
         guard [PaymentMethodKeys.applePay, PaymentMethodKeys.card].contains(paymentMethod.type) else {
             return nil
         }
-        let cardOptions = AWXCardOptions()
-        cardOptions.autoCapture = session.autoCapture
         // API version 2024-06-14+ (effortless 3DS): the three_ds node is no longer sent in
         // the confirm request. The return URL is provided at the top level (request.returnURL)
         // and the backend drives the 3DS redirect/challenge itself.
-
-        let options = AWXPaymentMethodOptions()
-        options.cardOptions = cardOptions
-        return options
+        return PaymentMethodOptions(card: .init(autoCapture: session.autoCapture))
     }
 
     /// Card and Apple Pay keep the caller-supplied trigger. LPM consents are always merchant-triggered,

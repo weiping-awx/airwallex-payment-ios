@@ -112,6 +112,55 @@ class ApplePayProviderTests: XCTestCase {
         }
     }
 
+    func testDidAuthorizeCheckoutSessionPaymentSuccess() async throws {
+        let applePayOptions = AWXApplePayOptions(merchantIdentifier: "merchant.com.test")
+        let checkoutSession = Session(checkoutToken: "checkout-token", applePayOptions: applePayOptions)
+        checkoutSession.apply(makeCheckoutResponse(paymentConsentId: "cst_applepay"))
+        mockSession = checkoutSession
+
+        let confirmResponse = makeCheckoutResponse(
+            paymentConsentId: "cst_applepay",
+            paymentIntent: .init(id: "int_checkout_123", status: "SUCCEEDED")
+        )
+        apiClient.confirmCheckoutSession.handler = { _ in confirmResponse }
+
+        try await withSheet { sheet in
+            let authorization = await sheet.provider.handleControllerDidAuthorize(payment: MockPKPayment())
+            XCTAssertEqual(authorization.status, .success)
+            let result = await sheet.finish()
+            XCTAssertTrue(result.isSuccess)
+            XCTAssertEqual(result.consentId, "cst_applepay")
+            XCTAssertEqual(checkoutSession.paymentIntentId, "int_checkout_123")
+            XCTAssertEqual(self.apiClient.confirmCheckoutSession.requests.count, 1)
+            XCTAssertTrue(self.apiClient.confirmPaymentIntent.requests.isEmpty)
+        }
+    }
+
+    func testDidAuthorizeCheckoutSessionPaymentWithNextAction() async throws {
+        let applePayOptions = AWXApplePayOptions(merchantIdentifier: "merchant.com.test")
+        let checkoutSession = Session(checkoutToken: "checkout-token", applePayOptions: applePayOptions)
+        checkoutSession.apply(makeCheckoutResponse())
+        mockSession = checkoutSession
+
+        let confirmResponse = makeCheckoutResponse(
+            paymentIntent: .init(
+                id: "int_checkout_3ds",
+                status: "REQUIRES_CUSTOMER_ACTION",
+                nextAction: NextAction(type: "redirect_iframe")
+            )
+        )
+        apiClient.confirmCheckoutSession.handler = { _ in confirmResponse }
+
+        try await withSheet { sheet in
+            let authorization = await sheet.provider.handleControllerDidAuthorize(payment: MockPKPayment())
+            XCTAssertEqual(authorization.status, .success)
+            let result = await sheet.finish()
+            XCTAssertTrue(result.isFailure)
+            XCTAssertEqual(result.error?.localizedDescription, "Missing 3DS redirect URL.")
+            XCTAssertEqual(checkoutSession.paymentIntentId, "int_checkout_3ds")
+        }
+    }
+
     func testDidAuthorizePaymentFailure() async throws {
         try await withSheet { sheet in
             let authorization = await sheet.provider.handleControllerDidAuthorize(payment: MockPKPayment())
@@ -244,6 +293,28 @@ class ApplePayProviderTests: XCTestCase {
             PKPaymentSummaryItem(label: "Test", amount: NSDecimalNumber(string: "10.00"))
         ]
         return dummyRequest
+    }
+
+    private func makeCheckoutResponse(
+        paymentConsentId: String? = nil,
+        paymentIntent: RequestCheckoutResponse.PaymentIntent? = nil
+    ) -> RequestCheckoutResponse {
+        RequestCheckoutResponse(
+            sellerId: "seller",
+            uiMode: "HOSTED",
+            mode: .payment,
+            status: .requested,
+            expiresAt: "2026-10-26T00:00:00Z",
+            amount: Decimal(string: "10.00"),
+            currency: "USD",
+            ipCountryCode: "US",
+            clientSecret: "pa-secret",
+            customerId: "cus_123",
+            paymentConsentId: paymentConsentId,
+            configuration: .init(),
+            dataCollection: .init(),
+            paymentIntent: paymentIntent
+        )
     }
 
     private func stateName(_ state: ApplePayProvider.PaymentState) -> String {

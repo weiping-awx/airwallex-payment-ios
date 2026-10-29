@@ -73,7 +73,7 @@ final class CardProvider: PaymentProvider {
                card.numberType == "PAN" && (cvc ?? "").isEmpty {
                 cvc = try await collectCVC(for: consent)
             }
-            let request: AWXConfirmPaymentIntentRequest
+            let request: ConfirmPaymentRequest
             if let methodId {
                 if let options = session.paymentConsentOptions {
                     // Create consent & confirm payment with existing payment method
@@ -123,9 +123,16 @@ final class CardProvider: PaymentProvider {
         }
     }
 
-    private func sendConfirm(_ request: AWXConfirmPaymentIntentRequest) async -> PaymentResult {
+    private func sendConfirm(_ request: ConfirmPaymentRequest) async -> PaymentResult {
         do {
-            let response = try await apiClient.confirmPaymentIntent(request)
+            let response: any PaymentResultResponse
+            if session.isCheckoutSession {
+                let checkoutResponse = try await apiClient.confirmCheckoutSession(request)
+                session.apply(checkoutResponse)
+                response = checkoutResponse
+            } else {
+                response = try await apiClient.confirmPaymentIntent(request)
+            }
             let actionResult = await handlePaymentResponse(response, error: nil)
             return actionResult
         } catch {
@@ -165,7 +172,7 @@ final class CardProvider: PaymentProvider {
 
 extension CardProvider {
     
-    func createPaymentRequestWithExistingConsent(consentId: String, cvc: String?) async throws -> AWXConfirmPaymentIntentRequest {
+    func createPaymentRequestWithExistingConsent(consentId: String, cvc: String?) async throws -> ConfirmPaymentRequest {
         let consent = AWXPaymentConsent()
         consent.id = consentId
         let method = AWXPaymentMethod()
@@ -177,7 +184,7 @@ extension CardProvider {
         return try await createConfirmIntentRequest(method: method, consent: consent, consentOptions: nil)
     }
 
-    func createPaymentRequestWithConsentCreation(methodId: String?, cvc: String?, consentOptions: PaymentConsentOptions) async throws -> AWXConfirmPaymentIntentRequest {
+    func createPaymentRequestWithConsentCreation(methodId: String?, cvc: String?, consentOptions: PaymentConsentOptions) async throws -> ConfirmPaymentRequest {
         let method = AWXPaymentMethod()
         method.id = methodId
         method.type = PaymentMethodKeys.card

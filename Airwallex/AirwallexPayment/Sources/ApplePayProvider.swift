@@ -56,7 +56,7 @@ final class ApplePayProvider: NSObject, PaymentProvider {
         /// payment authorized but payment intent not confirmed
         case pending
         /// payment intent confirmed (success or failure)
-        case complete(AWXConfirmPaymentIntentResponse?, Error?)
+        case complete((any PaymentResultResponse)?, Error?)
     }
     
     /// Indicates whether the apple pay sheet dismiss in .pending status
@@ -194,7 +194,14 @@ final class ApplePayProvider: NSObject, PaymentProvider {
                 consent: nil,
                 consentOptions: session.paymentConsentOptions
             )
-            let response = try await apiClient.confirmPaymentIntent(request)
+            let response: any PaymentResultResponse
+            if session.isCheckoutSession {
+                let checkoutResponse = try await apiClient.confirmCheckoutSession(request)
+                session.apply(checkoutResponse)
+                response = checkoutResponse
+            } else {
+                response = try await apiClient.confirmPaymentIntent(request)
+            }
             paymentState = .complete(response, nil)
             if didDismissWhilePending {
                 AnalyticsLogger.log(action: .applePayFinished, extraInfo: extraEventInfo)

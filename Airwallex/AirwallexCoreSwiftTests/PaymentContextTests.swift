@@ -148,8 +148,7 @@ final class PaymentContextTests: XCTestCase {
             clientSecret: "pa-secret",
             customerId: "cus_1"
         )
-        mock.checkoutSessionRequest.handler = { token in
-            XCTAssertEqual(token, "checkout-token")
+        mock.checkoutSessionRequest.handler = { _ in
             return response
         }
 

@@ -59,9 +59,16 @@ class LPMProvider: PaymentProvider {
         }
     }
 
-    private func sendConfirm(_ request: AWXConfirmPaymentIntentRequest) async -> PaymentResult {
+    private func sendConfirm(_ request: ConfirmPaymentRequest) async -> PaymentResult {
         do {
-            let response = try await apiClient.confirmPaymentIntent(request)
+            let response: any PaymentResultResponse
+            if session.isCheckoutSession {
+                let checkoutResponse = try await apiClient.confirmCheckoutSession(request)
+                session.apply(checkoutResponse)
+                response = checkoutResponse
+            } else {
+                response = try await apiClient.confirmPaymentIntent(request)
+            }
             let actionResult = await handlePaymentResponse(response, error: nil)
             return actionResult
         } catch {

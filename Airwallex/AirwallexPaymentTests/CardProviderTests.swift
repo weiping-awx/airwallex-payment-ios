@@ -507,7 +507,7 @@ class CardProviderTests: XCTestCase {
         // Verify the request properties
         XCTAssertEqual(request1.paymentConsent?.id, "consent_123")
         XCTAssertNotNil(request1.paymentMethod)
-        XCTAssertEqual(request1.intentId, mockPaymentIntent.id)
+        XCTAssertEqual(request1.paymentIntentId, mockPaymentIntent.id)
         XCTAssertNotNil(request1.options)
 
         // Test with CVC
@@ -517,7 +517,7 @@ class CardProviderTests: XCTestCase {
         XCTAssertEqual(request2.paymentConsent?.id, "consent_123")
         XCTAssertEqual(request2.paymentMethod?.type, PaymentMethodKeys.card)
         XCTAssertEqual(request2.paymentMethod?.card?.cvc, "123")
-        XCTAssertEqual(request2.intentId, mockPaymentIntent.id)
+        XCTAssertEqual(request2.paymentIntentId, mockPaymentIntent.id)
         XCTAssertNotNil(request2.options)
     }
     
@@ -539,9 +539,9 @@ class CardProviderTests: XCTestCase {
         XCTAssertEqual(request1.paymentMethod?.id, "method_123")
         XCTAssertEqual(request1.paymentMethod?.type, PaymentMethodKeys.card)
         XCTAssertNil(request1.paymentMethod?.card?.cvc)
-        XCTAssertEqual(request1.intentId, mockPaymentIntent.id)
+        XCTAssertEqual(request1.paymentIntentId, mockPaymentIntent.id)
         XCTAssertNil(request1.paymentConsent)
-        XCTAssertEqual(request1.consentOptions?["next_triggered_by"] as? String, "customer")
+        XCTAssertEqual(request1.consentOptions?.nextTriggeredBy, .customer)
 
         // Test with CVC
         let request2 = try await provider.createPaymentRequestWithConsentCreation(
@@ -557,9 +557,110 @@ class CardProviderTests: XCTestCase {
         XCTAssertEqual(request2.paymentMethod?.id, "method_123")
         XCTAssertEqual(request2.paymentMethod?.type, PaymentMethodKeys.card)
         XCTAssertEqual(request2.paymentMethod?.card?.cvc, "123")
-        XCTAssertEqual(request2.intentId, mockPaymentIntent.id)
+        XCTAssertEqual(request2.paymentIntentId, mockPaymentIntent.id)
         XCTAssertNil(request2.paymentConsent)
-        XCTAssertEqual(request2.consentOptions?["next_triggered_by"] as? String, "merchant")
-        XCTAssertEqual(request2.consentOptions?["merchant_trigger_reason"] as? String, "unscheduled")
+        XCTAssertEqual(request2.consentOptions?.nextTriggeredBy, .merchant)
+        XCTAssertEqual(request2.consentOptions?.merchantTriggerReason, .unscheduled)
+    }
+
+    // MARK: - Checkout Session Confirm Tests
+
+    func testConfirmCheckoutSessionWithCard() async {
+        let checkoutSession = makeCheckoutSession()
+        let provider = makeProvider(session: checkoutSession)
+
+        let confirmResponse = makeCheckoutResponse(
+            paymentConsentId: "cst_checkout_card",
+            paymentIntent: .init(id: "int_checkout_card", status: "SUCCEEDED")
+        )
+        apiClient.confirmCheckoutSession.handler = { _ in confirmResponse }
+
+        let card = AWXCard()
+        card.number = "4242424242424242"
+        card.expiryMonth = "12"
+        card.expiryYear = "2030"
+        card.cvc = "123"
+
+        let result = await provider.confirmIntentWithCard(card, saveCard: true)
+
+        XCTAssertTrue(result.isSuccess)
+        XCTAssertEqual(result.consentId, "cst_checkout_card")
+        XCTAssertEqual(checkoutSession.paymentIntentId, "int_checkout_card")
+        XCTAssertEqual(apiClient.confirmCheckoutSession.requests.count, 1)
+        XCTAssertEqual(apiClient.confirmCheckoutSession.requests.first?.consentOptions?.nextTriggeredBy, .customer)
+        XCTAssertTrue(apiClient.confirmPaymentIntent.requests.isEmpty)
+    }
+
+    func testConfirmCheckoutSessionWithConsentId() async {
+        let checkoutSession = makeCheckoutSession()
+        let provider = makeProvider(session: checkoutSession)
+
+        let confirmResponse = makeCheckoutResponse(
+            paymentIntent: .init(id: "int_checkout_consent", status: "SUCCEEDED")
+        )
+        apiClient.confirmCheckoutSession.handler = { _ in confirmResponse }
+
+        let result = await provider.confirmIntentWithConsent("cst_existing", requiresCVC: false)
+
+        XCTAssertTrue(result.isSuccess)
+        XCTAssertEqual(apiClient.confirmCheckoutSession.requests.count, 1)
+        XCTAssertEqual(apiClient.confirmCheckoutSession.requests.first?.paymentConsent?.id, "cst_existing")
+        XCTAssertTrue(apiClient.confirmPaymentIntent.requests.isEmpty)
+    }
+
+    func testConfirmCheckoutSessionWithCardHandlesNextAction() async {
+        let checkoutSession = makeCheckoutSession()
+        let provider = makeProvider(session: checkoutSession)
+
+        let confirmResponse = makeCheckoutResponse(
+            paymentIntent: .init(
+                id: "int_checkout_3ds",
+                status: "REQUIRES_CUSTOMER_ACTION",
+                nextAction: NextAction(type: "unknown_action")
+            )
+        )
+        apiClient.confirmCheckoutSession.handler = { _ in confirmResponse }
+
+        let card = AWXCard()
+        card.number = "4242424242424242"
+        card.expiryMonth = "12"
+        card.expiryYear = "2030"
+        card.cvc = "123"
+
+        let result = await provider.confirmIntentWithCard(card, saveCard: false)
+        guard case .failure(let error) = result else {
+            XCTFail("Expected failure, got \(result)")
+            return
+        }
+        XCTAssertEqual(error.localizedDescription, "Unknown next action type.")
+        XCTAssertEqual(checkoutSession.paymentIntentId, "int_checkout_3ds")
+    }
+
+    private func makeCheckoutSession() -> Session {
+        let session = Session(checkoutToken: "checkout-token")
+        session.apply(makeCheckoutResponse())
+        return session
+    }
+
+    private func makeCheckoutResponse(
+        paymentConsentId: String? = nil,
+        paymentIntent: RequestCheckoutResponse.PaymentIntent? = nil
+    ) -> RequestCheckoutResponse {
+        RequestCheckoutResponse(
+            sellerId: "seller",
+            uiMode: "HOSTED",
+            mode: .payment,
+            status: .requested,
+            expiresAt: "2026-10-26T00:00:00Z",
+            amount: Decimal(string: "10.00"),
+            currency: "USD",
+            ipCountryCode: "US",
+            clientSecret: "pa-secret",
+            customerId: "cus_123",
+            paymentConsentId: paymentConsentId,
+            configuration: .init(),
+            dataCollection: .init(),
+            paymentIntent: paymentIntent
+        )
     }
 }
