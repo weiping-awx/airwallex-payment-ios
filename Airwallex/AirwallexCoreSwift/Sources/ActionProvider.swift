@@ -33,7 +33,7 @@ package final class UnknownActionProvider: ActionProvider {
 }
 
 /// API responses that can finish a payment (or hand off a `next_action`).
-package protocol PaymentResultResponse: AnyObject {
+package protocol PaymentResultResponse {
     var nextAction: AWXConfirmPaymentNextAction? { get }
     var consentId: String? { get }
 }

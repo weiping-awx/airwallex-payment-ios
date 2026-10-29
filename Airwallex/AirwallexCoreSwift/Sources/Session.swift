@@ -70,7 +70,7 @@ public final class Session {
 
     /// Payer payload for a session created from `POST /checkout_sessions/request`.
     /// Nil until `apply(_:)` stores the response.
-    package var checkoutSession: RequestCheckoutResponse?
+    package private(set) var checkoutSession: RequestCheckoutResponse?
 
     /// Creates a new unified Session for payment processing.
     ///
@@ -262,7 +262,10 @@ public extension Session {
 
     /// The payment intent ID, or `nil` if not available.
     var paymentIntentId: String? {
-        paymentIntent?.id
+        if isCheckoutSession {
+            return checkoutSession?.paymentIntent?.id
+        }
+        return paymentIntent?.id
     }
 
     /// The PA client secret for this session.

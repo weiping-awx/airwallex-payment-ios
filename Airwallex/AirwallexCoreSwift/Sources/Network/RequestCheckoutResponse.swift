@@ -7,60 +7,66 @@
 
 import Foundation
 
-/// Payload from `POST /api/v1/payer/checkout_sessions/request`.
+/// Payload from `POST /api/v1/payer/checkout_sessions/request` and `POST /api/v1/payer/checkout_sessions/confirm`.
 ///
 /// Wire keys are camelCase. Unknown keys are ignored.
-package struct RequestCheckoutResponse: Decodable, Equatable {
+public struct RequestCheckoutResponse: Decodable, Equatable {
     /// Seller id. Required.
-    package let sellerId: String
+    public let sellerId: String
     /// Hosted UI mode. Required.
-    package let uiMode: String
+    public let uiMode: String
     /// `SUBSCRIPTION`, `PAYMENT`, or `SETUP`. Required.
-    package let mode: Mode
+    public let mode: Mode
     /// `OPEN`, `REQUESTED`, `PENDING`, `COMPLETED`, `CANCELLED`, or `EXPIRED`. Required.
-    package let status: Status
+    public let status: Status
     /// ISO-8601 instant. Required.
-    package let expiresAt: String
+    public let expiresAt: String
     /// Checkout locale. Optional.
-    package let locale: String?
+    public let locale: String?
     /// Current shopper payable amount. May include surcharge or a currency-switcher quote. Optional.
-    package let amount: Decimal?
+    public let amount: Decimal?
     /// Current shopper payment currency. Optional.
-    package let currency: String?
+    public let currency: String?
     /// Shopper country from checkout UI.
-    package let ipCountryCode: String?
+    public let ipCountryCode: String?
     /// PA client secret used by checkout.
-    package let clientSecret: String?
+    public let clientSecret: String?
     /// PA customer id. Optional.
-    package let customerId: String?
+    public let customerId: String?
+    /// Unique identifier of the Payment Consent related to this Payment Intent.
+    public let paymentConsentId: String?
     /// Hosted checkout options. Optional.
-    package let uiOptions: UIOptions?
+    public let uiOptions: UIOptions?
     /// Payment-method availability, country restrictions, and payment options. Required.
-    package let configuration: Configuration
+    public let configuration: Configuration
     /// Backend-resolved collection requirements. Required. Inner booleans are always present.
-    package let dataCollection: DataCollection
+    public let dataCollection: DataCollection
     /// Prefilled and resolved customer information. Optional.
-    package let customer: Customer?
+    public let customer: ContactInfo?
     /// Payment-mode details. Optional.
-    package let paymentModeDetails: ModeDetails?
+    public let paymentModeDetails: ModeDetails?
     /// Subscription-mode details. Optional.
-    package let subscriptionModeDetails: ModeDetails?
+    public let subscriptionModeDetails: ModeDetails?
+    /// Payment Intent state after confirmation. Optional.
+    public let paymentIntent: PaymentIntent?
+    /// Associated Payment Consent state after confirmation. Optional.
+    public let paymentConsent: PaymentConsent?
     /// Catalog methods after the checkout is `REQUESTED`. Optional.
-    package let availablePaymentMethods: [PaymentMethodTypeConfig]?
+    public let availablePaymentMethods: [PaymentMethodTypeConfig]?
     /// Saved consents. Optional.
-    package let paymentConsentList: [PaymentConsent]?
+    public let paymentConsentList: [PaymentConsent]?
     /// Redirect return URL
-    package let returnURL: URL?
+    public let returnURL: URL?
 
     /// Checkout mode from the payer response.
-    package enum Mode: String, Decodable, Equatable {
+    public enum Mode: String, Decodable, Equatable {
         case subscription = "SUBSCRIPTION"
         case payment = "PAYMENT"
         case setup = "SETUP"
     }
 
     /// Checkout session status from the payer response.
-    package enum Status: String, Decodable, Equatable {
+    public enum Status: String, Decodable, Equatable {
         case open = "OPEN"
         case requested = "REQUESTED"
         case pending = "PENDING"
@@ -69,155 +75,63 @@ package struct RequestCheckoutResponse: Decodable, Equatable {
         case expired = "EXPIRED"
     }
 
-    /// Prefilled customer. Every field is optional.
-    package struct Customer: Decodable, Equatable {
-        /// Customer name. Optional.
-        package let name: String?
-        /// Customer email. Optional.
-        package let email: String?
-        /// Customer phone number. Optional.
-        package let phoneNumber: String?
-        /// Customer address. Optional.
-        package let address: Address?
+    /// PA Payment Intent state returned by `checkout_sessions/confirm`.
+    public struct PaymentIntent: Decodable, Equatable {
+        /// Unique identifier for the Payment Intent.
+        public let id: String
+        /// Status of the Payment Intent (for example `REQUIRES_PAYMENT_METHOD`, `REQUIRES_CUSTOMER_ACTION`, `PENDING_REVIEW`, `REQUIRES_CAPTURE`, `PENDING`, `SUCCEEDED`, `CANCELLED`).
+        public let status: String?
+        /// Next action for merchant.
+        public let nextAction: NextAction?
+        /// Payment amount. This is the order amount you would like to charge your customer.
+        public let amount: Decimal?
+        /// Base amount before surcharge or FX quote.
+        public let baseAmount: Decimal?
+        /// Amount currency.
+        public let currency: String?
+        /// The unique identifier of the Customer who is paying for this Payment Intent.
+        public let customerId: String?
 
-        package init(
-            name: String? = nil,
-            email: String? = nil,
-            phoneNumber: String? = nil,
-            address: Address? = nil
-        ) {
-            self.name = name
-            self.email = email
-            self.phoneNumber = phoneNumber
-            self.address = address
-        }
-    }
-
-    /// Customer address. Every field is optional.
-    package struct Address: Decodable, Equatable {
-        /// ISO country code. Optional.
-        package let countryCode: String?
-        /// State or province. Optional.
-        package let state: String?
-        /// City. Optional.
-        package let city: String?
-        /// Street. Optional.
-        package let street: String?
-        /// Postcode. Optional.
-        package let postcode: String?
-
-        package init(
-            countryCode: String? = nil,
-            state: String? = nil,
-            city: String? = nil,
-            street: String? = nil,
-            postcode: String? = nil
-        ) {
-            self.countryCode = countryCode
-            self.state = state
-            self.city = city
-            self.street = street
-            self.postcode = postcode
-        }
-    }
-
-    /// Payment method stored on a consent. `type` is required when the object is present.
-    package struct PaymentMethod: Decodable, Equatable {
-        /// Payment method type, for example `card`. Required.
-        package let type: String
-        /// Payment method id. Optional.
-        package let id: String?
-        /// Card details. Optional.
-        package let card: Card?
-
-        package init(type: String, id: String? = nil, card: Card? = nil) {
-            self.type = type
-            self.id = id
-            self.card = card
-        }
-    }
-
-    /// Card details on a saved consent. Every field is optional.
-    package struct Card: Decodable, Equatable {
-        /// Bank identification number. Optional.
-        package let bin: String?
-        /// Card brand. Optional.
-        package let brand: String?
-        /// Last four digits. Optional.
-        package let last4: String?
-        /// `PAN`, `EXTERNAL_NETWORK_TOKEN`, or `AIRWALLEX_NETWORK_TOKEN`. Optional.
-        package let numberType: String?
-        /// Expiration month. Optional.
-        package let expiryMonth: String?
-        /// Expiration year. Optional.
-        package let expiryYear: String?
-        /// Cardholder name. Optional.
-        package let name: String?
-
-        package init(
-            bin: String? = nil,
-            brand: String? = nil,
-            last4: String? = nil,
-            numberType: String? = nil,
-            expiryMonth: String? = nil,
-            expiryYear: String? = nil,
-            name: String? = nil
-        ) {
-            self.bin = bin
-            self.brand = brand
-            self.last4 = last4
-            self.numberType = numberType
-            self.expiryMonth = expiryMonth
-            self.expiryYear = expiryYear
-            self.name = name
-        }
-    }
-
-    /// One saved consent. Every field is optional.
-    package struct PaymentConsent: Decodable, Equatable {
-        /// Consent id. Optional.
-        package let id: String?
-        /// `customer` or `merchant`. Optional.
-        package let nextTriggeredBy: String?
-        /// Consent status. Optional.
-        package let status: String?
-        /// Saved payment method for this consent. Optional.
-        package let paymentMethod: PaymentMethod?
-
-        package init(
-            id: String? = nil,
-            nextTriggeredBy: String? = nil,
+        public init(
+            id: String,
             status: String? = nil,
-            paymentMethod: PaymentMethod? = nil
+            nextAction: NextAction? = nil,
+            amount: Decimal? = nil,
+            baseAmount: Decimal? = nil,
+            currency: String? = nil,
+            customerId: String? = nil
         ) {
             self.id = id
-            self.nextTriggeredBy = nextTriggeredBy
             self.status = status
-            self.paymentMethod = paymentMethod
+            self.nextAction = nextAction
+            self.amount = amount
+            self.baseAmount = baseAmount
+            self.currency = currency
+            self.customerId = customerId
         }
     }
 
     /// Hosted checkout options. Only `locale` and `colorBrand` are read.
-    package struct UIOptions: Decodable, Equatable {
+    public struct UIOptions: Decodable, Equatable {
         /// UI locale. Optional.
-        package let locale: String?
+        public let locale: String?
         /// Brand color, for example `#FC2EFF`. Optional.
-        package let colorBrand: String?
+        public let colorBrand: String?
 
-        package init(locale: String? = nil, colorBrand: String? = nil) {
+        public init(locale: String? = nil, colorBrand: String? = nil) {
             self.locale = locale
             self.colorBrand = colorBrand
         }
     }
 
     /// Payment-method availability and payment options. Required on the response. Does not include `uiOptions`.
-    package struct Configuration: Decodable, Equatable {
+    public struct Configuration: Decodable, Equatable {
         /// Card capture and 3DS options. Optional.
-        package let paymentMethodOptions: PaymentMethodOptions?
+        public let paymentMethodOptions: PaymentMethodOptions?
         /// Save-card and authorization options. Optional.
-        package let paymentOptions: PaymentOptions?
+        public let paymentOptions: PaymentOptions?
 
-        package init(
+        public init(
             paymentMethodOptions: PaymentMethodOptions? = nil,
             paymentOptions: PaymentOptions? = nil
         ) {
@@ -226,26 +140,16 @@ package struct RequestCheckoutResponse: Decodable, Equatable {
         }
     }
 
-    /// Card payment options nested under `configuration`.
-    package struct PaymentMethodOptions: Decodable, Equatable {
-        /// Whether card payments are captured automatically. Optional.
-        package let autoCapture: Bool?
-
-        package init(autoCapture: Bool? = nil) {
-            self.autoCapture = autoCapture
-        }
-    }
-
     /// Consent and authorization options nested under `configuration`.
-    package struct PaymentOptions: Decodable, Equatable {
+    public struct PaymentOptions: Decodable, Equatable {
         /// `FINAL_AUTH` or `PRE_AUTH`. Optional.
-        package let authorizationType: AuthorizationType?
+        public let authorizationType: AuthorizationType?
         /// Card networks the shopper can pay with. Optional.
-        package let supportedCardNetworks: [String]?
+        public let supportedCardNetworks: [String]?
         /// Saved-payment-method behavior. Optional.
-        package let paymentMethodSave: PaymentMethodSave?
+        public let paymentMethodSave: PaymentMethodSave?
 
-        package init(
+        public init(
             authorizationType: AuthorizationType? = nil,
             supportedCardNetworks: [String]? = nil,
             paymentMethodSave: PaymentMethodSave? = nil
@@ -256,26 +160,39 @@ package struct RequestCheckoutResponse: Decodable, Equatable {
         }
 
         /// Card authorization type.
-        package enum AuthorizationType: String, Decodable, Equatable {
+        public enum AuthorizationType: String, Decodable, Equatable {
             case finalAuth = "FINAL_AUTH"
             case preAuth = "PRE_AUTH"
         }
     }
 
     /// Saved-payment-method behavior. Optional.
-    package struct PaymentMethodSave: Decodable, Equatable {
+    public struct PaymentMethodSave: Decodable, Equatable {
         /// `ENABLED`, `DISABLED`, or `COLLECT_CONSENT`. Optional.
-        package let mode: Mode?
+        public let mode: Mode?
         /// `customer` or `merchant`. Optional.
-        package let nextTriggeredBy: NextTriggerBy?
+        public let nextTriggeredBy: NextTriggerBy?
 
-        package init(mode: Mode? = nil, nextTriggeredBy: NextTriggerBy? = nil) {
+        public init(mode: Mode? = nil, nextTriggeredBy: NextTriggerBy? = nil) {
             self.mode = mode
             self.nextTriggeredBy = nextTriggeredBy
         }
 
+        private enum CodingKeys: String, CodingKey {
+            case mode
+            case nextTriggeredBy
+        }
+
+        public init(from decoder: any Decoder) throws {
+            let container = try decoder.container(keyedBy: CodingKeys.self)
+            self.init(
+                mode: try container.decodeIfPresent(Mode.self, forKey: .mode),
+                nextTriggeredBy: try? container.decodeIfPresent(NextTriggerBy.self, forKey: .nextTriggeredBy)
+            )
+        }
+
         /// Whether the shopper can save a payment method.
-        package enum Mode: String, Decodable, Equatable {
+        public enum Mode: String, Decodable, Equatable {
             case enabled = "ENABLED"
             case disabled = "DISABLED"
             case collectConsent = "COLLECT_CONSENT"
@@ -283,42 +200,56 @@ package struct RequestCheckoutResponse: Decodable, Equatable {
     }
 
     /// Mode-specific ids. The object itself is optional.
-    package struct ModeDetails: Decodable, Equatable {
+    public struct ModeDetails: Decodable, Equatable {
         /// PA customer id for this mode. Optional.
-        package let paymentCustomerId: String?
+        public let paymentCustomerId: String?
         /// Billing customer id on a subscription. Optional.
-        package let billingCustomerExternalId: String?
+        public let billingCustomerExternalId: String?
     }
 
     /// One catalog payment method. `name`, `transactionCurrencies`, and `countryCodes` are required.
-    package struct PaymentMethodTypeConfig: Decodable, Equatable {
+    public struct PaymentMethodTypeConfig: Decodable, Equatable {
         /// Payment method type, for example `card` or `ideal`. Required.
-        package let name: String
+        public let name: String
         /// Catalog transaction currencies. Required.
-        package let transactionCurrencies: [String]?
+        public let transactionCurrencies: [String]?
         /// Catalog countries for this method. Required.
-        package let countryCodes: [String]?
+        public let countryCodes: [String]?
         /// Present for `card`. Optional.
-        package let cardSchemes: [String]?
+        public let cardSchemes: [String]?
         /// Present for methods such as SEPA. Optional.
-        package let verificationMethods: [String]?
+        public let verificationMethods: [String]?
     }
 
     /// Backend-resolved fields the payer must provide. The object is required.
-    package struct DataCollection: Decodable, Equatable {
+    public struct DataCollection: Decodable, Equatable {
         /// Whether a billing address is required.
-        package let billingAddress: Bool
+        public let billingAddress: Bool
         /// Whether a name is required.
-        package let name: Bool
+        public let name: Bool
         /// Whether an email is required.
-        package let email: Bool
+        public let email: Bool
         /// Whether a phone number is required.
-        package let phoneNumber: Bool
+        public let phoneNumber: Bool
         /// Whether a tax id is required.
-        package let taxId: Bool
+        public let taxId: Bool
+
+        public init(
+            billingAddress: Bool = false,
+            name: Bool = false,
+            email: Bool = false,
+            phoneNumber: Bool = false,
+            taxId: Bool = false
+        ) {
+            self.billingAddress = billingAddress
+            self.name = name
+            self.email = email
+            self.phoneNumber = phoneNumber
+            self.taxId = taxId
+        }
     }
 
-    package init(
+    public init(
         sellerId: String,
         uiMode: String,
         mode: Mode,
@@ -330,12 +261,15 @@ package struct RequestCheckoutResponse: Decodable, Equatable {
         ipCountryCode: String? = nil,
         clientSecret: String? = nil,
         customerId: String? = nil,
+        paymentConsentId: String? = nil,
         uiOptions: UIOptions? = nil,
         configuration: Configuration,
         dataCollection: DataCollection,
-        customer: Customer? = nil,
+        customer: ContactInfo? = nil,
         paymentModeDetails: ModeDetails? = nil,
         subscriptionModeDetails: ModeDetails? = nil,
+        paymentIntent: PaymentIntent? = nil,
+        paymentConsent: PaymentConsent? = nil,
         availablePaymentMethods: [PaymentMethodTypeConfig]? = nil,
         paymentConsentList: [PaymentConsent]? = nil,
         returnURL: URL? = nil
@@ -351,12 +285,15 @@ package struct RequestCheckoutResponse: Decodable, Equatable {
         self.ipCountryCode = ipCountryCode
         self.clientSecret = clientSecret
         self.customerId = customerId
+        self.paymentConsentId = paymentConsentId
         self.uiOptions = uiOptions
         self.configuration = configuration
         self.dataCollection = dataCollection
         self.customer = customer
         self.paymentModeDetails = paymentModeDetails
         self.subscriptionModeDetails = subscriptionModeDetails
+        self.paymentIntent = paymentIntent
+        self.paymentConsent = paymentConsent
         self.availablePaymentMethods = availablePaymentMethods
         self.paymentConsentList = paymentConsentList
         self.returnURL = returnURL

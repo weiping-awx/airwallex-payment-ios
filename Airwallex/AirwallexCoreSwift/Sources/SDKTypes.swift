@@ -39,29 +39,13 @@ public enum SDKMode: String {
 }
 
 /// Party that triggers the next payment on a consent.
-public enum NextTriggerBy: String, Encodable {
+public enum NextTriggerBy: String, Codable, Sendable {
     case customer
     case merchant
 }
 
-extension NextTriggerBy: Decodable {
-    public init(from decoder: Decoder) throws {
-        let container = try decoder.singleValueContainer()
-        let raw = try container.decode(String.self)
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-            .lowercased()
-        guard let value = NextTriggerBy(rawValue: raw) else {
-            throw DecodingError.dataCorruptedError(
-                in: container,
-                debugDescription: "Unknown nextTriggeredBy value."
-            )
-        }
-        self = value
-    }
-}
-
 /// Why the merchant triggers the next payment. `.undefined` is omitted from the API payload.
-public enum MerchantTriggerReason: String, Encodable {
+public enum MerchantTriggerReason: String, Codable, Sendable {
     case undefined
     case installments
     case unscheduled

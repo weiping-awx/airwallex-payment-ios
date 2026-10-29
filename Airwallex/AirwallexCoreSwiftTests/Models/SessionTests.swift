@@ -69,13 +69,13 @@ final class SessionTests: XCTestCase {
             customerId: "cus_1",
             uiOptions: RequestCheckoutResponse.UIOptions(locale: "en"),
             configuration: RequestCheckoutResponse.Configuration(
-                paymentMethodOptions: RequestCheckoutResponse.PaymentMethodOptions(autoCapture: false)
+                paymentMethodOptions: PaymentMethodOptions(autoCapture: false)
             ),
-            customer: RequestCheckoutResponse.Customer(
+            customer: ContactInfo(
                 name: "Jane Doe",
                 email: "jane@example.com",
                 phoneNumber: "+61 400",
-                address: RequestCheckoutResponse.Address(
+                address: Address(
                     countryCode: "au",
                     state: "NSW",
                     city: "Sydney",
@@ -227,20 +227,6 @@ final class SessionTests: XCTestCase {
         XCTAssertNil(response.uiOptions?.locale)
     }
 
-    func testDecodeNextTriggeredByIgnoresCase() throws {
-        let data = Data("""
-        {
-          \(requiredCheckoutJSON),
-          "configuration": { "paymentOptions": { "paymentMethodSave": { "nextTriggeredBy": "MERCHANT" } } }
-        }
-        """.utf8)
-        let response = try JSONDecoder().decode(RequestCheckoutResponse.self, from: data)
-        XCTAssertEqual(
-            response.configuration.paymentOptions?.paymentMethodSave?.nextTriggeredBy,
-            .merchant
-        )
-    }
-
     func testDecodePaymentOptions() throws {
         let data = Data("""
         {
@@ -249,7 +235,7 @@ final class SessionTests: XCTestCase {
             "paymentOptions": {
               "authorizationType": "PRE_AUTH",
               "supportedCardNetworks": ["visa", "mastercard"],
-              "paymentMethodSave": { "mode": "COLLECT_CONSENT", "nextTriggeredBy": "CUSTOMER" }
+              "paymentMethodSave": { "mode": "COLLECT_CONSENT", "nextTriggeredBy": "customer" }
             }
           }
         }
@@ -487,6 +473,28 @@ final class SessionTests: XCTestCase {
         XCTAssertNil(session.paymentIntentId)
     }
 
+    func testPaymentIntentId_withCheckoutSession() {
+        let session = Session(checkoutToken: "checkout-token")
+        XCTAssertNil(session.paymentIntentId)
+
+        var response = makeCheckoutResponse()
+        session.apply(response)
+        XCTAssertNil(session.paymentIntentId)
+
+        response = RequestCheckoutResponse(
+            sellerId: "seller",
+            uiMode: "HOSTED",
+            mode: .payment,
+            status: .requested,
+            expiresAt: "2026-10-26T00:00:00Z",
+            configuration: .init(),
+            dataCollection: .init(),
+            paymentIntent: .init(id: "int_from_checkout")
+        )
+        session.apply(response)
+        XCTAssertEqual(session.paymentIntentId, "int_from_checkout")
+    }
+
     func testTransactionMode_withProvider_oneOff() {
         let provider = MockPaymentIntentProvider(
             customerId: mockCustomerId,
@@ -532,7 +540,7 @@ final class SessionTests: XCTestCase {
         customerId: String? = nil,
         uiOptions: RequestCheckoutResponse.UIOptions? = nil,
         configuration: RequestCheckoutResponse.Configuration = .init(),
-        customer: RequestCheckoutResponse.Customer? = nil,
+        customer: ContactInfo? = nil,
         returnURL: URL? = nil
     ) -> RequestCheckoutResponse {
         RequestCheckoutResponse(

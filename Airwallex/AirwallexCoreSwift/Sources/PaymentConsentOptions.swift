@@ -11,14 +11,14 @@ import AirwallexCore
 #endif
 import Foundation
 
-/// Options for payment consents
+/// The associated Payment Consent to set up along with the Payment Intent.
 public final class PaymentConsentOptions: NSObject {
     /// The party to trigger subsequent payments. One of `merchant`, `customer`.
     public let nextTriggeredBy: NextTriggerBy
 
-    /// indicate whether the subsequent payments are scheduled.
-    /// Only applicable when next_triggered_by is merchant. One of `.undefined`, `scheduled`, `unscheduled`, `installments`. Default: `.undefined`
-    /// Note: Automatically set to `.undefined` when nextTriggeredBy is `.customer`
+    /// Indicate whether the subsequent payments are scheduled.
+    /// Only applicable when `next_triggered_by` is `merchant`. One of `.undefined`, `scheduled`, `unscheduled`, `installments`. Default: `.undefined`
+    /// Note: Automatically set to `.undefined` when `nextTriggeredBy` is `.customer`
     public let merchantTriggerReason: MerchantTriggerReason
 
     /// Terms to specify how this Payment Consent will be used.

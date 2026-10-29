@@ -91,6 +91,15 @@
 		A1C0E5010000000000000001 /* RequestCheckoutResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C0E5020000000000000001 /* RequestCheckoutResponse.swift */; };
 		A1C0E5030000000000000001 /* MockAPIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8FA10A12F90000100000001 /* MockAPIClient.swift */; };
 		A1C0E5310000000000000001 /* RequestCheckoutResponse+Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C0E5320000000000000001 /* RequestCheckoutResponse+Models.swift */; };
+		A1C0E5510000000000000001 /* Address.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C0E5520000000000000001 /* Address.swift */; };
+		A1C0E5530000000000000001 /* ContactInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C0E5540000000000000001 /* ContactInfo.swift */; };
+		A1C0E5550000000000000001 /* Card.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C0E5560000000000000001 /* Card.swift */; };
+		A1C0E5590000000000000001 /* Device.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C0E55A0000000000000001 /* Device.swift */; };
+		A1C0E55B0000000000000001 /* JSONValue.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C0E55C0000000000000001 /* JSONValue.swift */; };
+		A1C0E55D0000000000000001 /* NextAction.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C0E55E0000000000000001 /* NextAction.swift */; };
+		A1C0E55F0000000000000001 /* PaymentConsent.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C0E5600000000000000001 /* PaymentConsent.swift */; };
+		A1C0E5610000000000000001 /* PaymentMethod.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C0E5620000000000000001 /* PaymentMethod.swift */; };
+		A1C0E5630000000000000001 /* PaymentMethodOptions.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C0E5640000000000000001 /* PaymentMethodOptions.swift */; };
 		A1FA77400400000000000002 /* SubdivisionSelectionViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1FA77400300000000000002 /* SubdivisionSelectionViewModel.swift */; };
 		A1FA77400400000000000003 /* SearchableListViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1FA77400300000000000003 /* SearchableListViewController.swift */; };
 		A1FA77400400000000000004 /* SubdivisionListViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1FA77400300000000000004 /* SubdivisionListViewController.swift */; };
@@ -532,6 +541,15 @@
 		A1126R020000000000000001 /* Risk.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Risk.swift; sourceTree = "<group>"; };
 		A1C0E5020000000000000001 /* RequestCheckoutResponse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RequestCheckoutResponse.swift; sourceTree = "<group>"; };
 		A1C0E5320000000000000001 /* RequestCheckoutResponse+Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RequestCheckoutResponse+Models.swift"; sourceTree = "<group>"; };
+		A1C0E5520000000000000001 /* Address.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Address.swift; sourceTree = "<group>"; };
+		A1C0E5540000000000000001 /* ContactInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContactInfo.swift; sourceTree = "<group>"; };
+		A1C0E5560000000000000001 /* Card.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Card.swift; sourceTree = "<group>"; };
+		A1C0E55A0000000000000001 /* Device.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Device.swift; sourceTree = "<group>"; };
+		A1C0E55C0000000000000001 /* JSONValue.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JSONValue.swift; sourceTree = "<group>"; };
+		A1C0E55E0000000000000001 /* NextAction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NextAction.swift; sourceTree = "<group>"; };
+		A1C0E5600000000000000001 /* PaymentConsent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaymentConsent.swift; sourceTree = "<group>"; };
+		A1C0E5620000000000000001 /* PaymentMethod.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaymentMethod.swift; sourceTree = "<group>"; };
+		A1C0E5640000000000000001 /* PaymentMethodOptions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaymentMethodOptions.swift; sourceTree = "<group>"; };
 		A1FA77400200000000000001 /* address.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = address.json; sourceTree = "<group>"; };
 		A1FA77400300000000000001 /* AddressRule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddressRule.swift; sourceTree = "<group>"; };
 		A1FA77400300000000000002 /* SubdivisionSelectionViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubdivisionSelectionViewModel.swift; sourceTree = "<group>"; };
@@ -1130,6 +1148,32 @@
 			name = Frameworks;
 			sourceTree = "<group>";
 		};
+		A1C0E5700000000000000001 /* Model */ = {
+			isa = PBXGroup;
+			children = (
+				A1C0E5520000000000000001 /* Address.swift */,
+				A1C0E5540000000000000001 /* ContactInfo.swift */,
+				A1C0E5560000000000000001 /* Card.swift */,
+				A1C0E55A0000000000000001 /* Device.swift */,
+				A1C0E55C0000000000000001 /* JSONValue.swift */,
+				A1C0E55E0000000000000001 /* NextAction.swift */,
+				A1C0E5600000000000000001 /* PaymentConsent.swift */,
+				A1C0E5620000000000000001 /* PaymentMethod.swift */,
+				A1C0E5640000000000000001 /* PaymentMethodOptions.swift */,
+			);
+			path = Model;
+			sourceTree = "<group>";
+		};
+		A1C0E5710000000000000001 /* Network */ = {
+			isa = PBXGroup;
+			children = (
+				D8C5003130594680001D8141 /* APIClient.swift */,
+				A1C0E5020000000000000001 /* RequestCheckoutResponse.swift */,
+				A1C0E5320000000000000001 /* RequestCheckoutResponse+Models.swift */,
+			);
+			path = Network;
+			sourceTree = "<group>";
+		};
 		D829FE132F0D11450056EE6E /* EmbeddedPayment */ = {
 			isa = PBXGroup;
 			children = (
@@ -1232,14 +1276,13 @@
 		D8C5000F30594680001D8141 /* Sources */ = {
 			isa = PBXGroup;
 			children = (
+				A1C0E5700000000000000001 /* Model */,
+				A1C0E5710000000000000001 /* Network */,
 				A1124A020000000000000001 /* AnalyticsLogger.swift */,
 				A1125A020000000000000001 /* SDKLogger.swift */,
 				A1SDKT020000000000000001 /* SDKTypes.swift */,
 				D8D36E6D2E5C5CAC005618D4 /* ErrorMessage.swift */,
 				D8C5000230594680001D8141 /* ActionProvider.swift */,
-				D8C5003130594680001D8141 /* APIClient.swift */,
-				A1C0E5020000000000000001 /* RequestCheckoutResponse.swift */,
-				A1C0E5320000000000000001 /* RequestCheckoutResponse+Models.swift */,
 				D8C5004230594680001D8141 /* PaymentContext.swift */,
 				A1126R020000000000000001 /* Risk.swift */,
 				D8D36E652E5C5CAC005618D4 /* PaymentConsentOptions.swift */,
@@ -2330,6 +2373,15 @@
 				D8C5003030594680001D8141 /* APIClient.swift in Sources */,
 				A1C0E5010000000000000001 /* RequestCheckoutResponse.swift in Sources */,
 				A1C0E5310000000000000001 /* RequestCheckoutResponse+Models.swift in Sources */,
+				A1C0E5510000000000000001 /* Address.swift in Sources */,
+				A1C0E5530000000000000001 /* ContactInfo.swift in Sources */,
+				A1C0E5550000000000000001 /* Card.swift in Sources */,
+				A1C0E5590000000000000001 /* Device.swift in Sources */,
+				A1C0E55B0000000000000001 /* JSONValue.swift in Sources */,
+				A1C0E55D0000000000000001 /* NextAction.swift in Sources */,
+				A1C0E55F0000000000000001 /* PaymentConsent.swift in Sources */,
+				A1C0E5610000000000000001 /* PaymentMethod.swift in Sources */,
+				A1C0E5630000000000000001 /* PaymentMethodOptions.swift in Sources */,
 				D8C5004130594680001D8141 /* PaymentContext.swift in Sources */,
 				A1126R010000000000000001 /* Risk.swift in Sources */,
 				D8D36E812E5C5CAC005618D4 /* PaymentConsentOptions.swift in Sources */,
