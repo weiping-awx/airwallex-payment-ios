@@ -50,8 +50,7 @@ class AWXSchemaExtensionTests: XCTestCase {
 
     func testParametersForHiddenFields() {
         let countryCode = "AU"
-        let session = AWXOneOffSession()
-        session.countryCode = countryCode
+        let session = TestSessionFactory.session(countryCode: countryCode)
         let params = mockSchema.parametersForHiddenFields(session: session)
         XCTAssertEqual(params[AWXField.Name.countryCode] as? String, countryCode)
         XCTAssertNil(params[AWXField.Name.shipping])
@@ -62,8 +61,7 @@ class AWXSchemaExtensionTests: XCTestCase {
         let billing = AWXPlaceDetails()
         billing.firstName = "Jason"
         billing.lastName = "Wang"
-        let session = AWXOneOffSession()
-        session.billing = billing
+        let session = TestSessionFactory.session(billing: billing)
 
         let params = schema.parametersForHiddenFields(session: session)
         let shipping = params[AWXField.Name.shipping] as? NSDictionary
@@ -73,7 +71,7 @@ class AWXSchemaExtensionTests: XCTestCase {
 
     func testParametersForHiddenFieldsOmitsShippingWhenBillingIsNil() {
         let schema = schema(hiddenFieldName: AWXField.Name.shipping)
-        let params = schema.parametersForHiddenFields(session: AWXOneOffSession())
+        let params = schema.parametersForHiddenFields(session: TestSessionFactory.session())
 
         XCTAssertNil(params[AWXField.Name.shipping])
     }
