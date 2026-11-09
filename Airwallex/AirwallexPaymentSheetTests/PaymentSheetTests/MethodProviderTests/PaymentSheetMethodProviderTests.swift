@@ -54,13 +54,13 @@ import XCTest
     }
 
     private func makeProvider(
-        isApplePaySelectable: Bool = false,
+        isApplePayShownAsPrimaryButton: Bool = true,
         paymentMethods: [String]? = nil,
         hidePaymentConsents: Bool = false
     ) -> PaymentSheetMethodProvider {
         PaymentSheetMethodProvider(
             context: PaymentContext(session: mockOneOffSession, hostViewController: nil, apiClient: apiClient),
-            isApplePaySelectable: isApplePaySelectable,
+            isApplePayShownAsPrimaryButton: isApplePayShownAsPrimaryButton,
             paymentMethods: paymentMethods,
             hidePaymentConsents: hidePaymentConsents
         )
@@ -281,7 +281,7 @@ import XCTest
         }
     }
 
-    func testIsApplePaySelectable_WhenFalse_SelectsFirstNonApplePayMethod() async {
+    func testIsApplePayShownAsPrimaryButton_WhenTrue_SelectsFirstNonApplePayMethod() async {
         mockOneOffSession = Session(
             paymentIntent: mockPaymentIntent,
             countryCode: "AU",
@@ -289,7 +289,7 @@ import XCTest
         )
 
         let testProvider = makeProvider(
-            isApplePaySelectable: false,
+            isApplePayShownAsPrimaryButton: true,
             paymentMethods: [PaymentMethodKeys.applePay, PaymentMethodKeys.card],
             hidePaymentConsents: true
         )
@@ -299,11 +299,11 @@ import XCTest
             XCTFail()
         }
 
-        // When isApplePaySelectable is false (tab layout), select the first method not apple pay
+        // Apple Pay is the primary button, so the default selection skips it
         XCTAssertEqual(testProvider.selectedMethod?.name, PaymentMethodKeys.card)
     }
 
-    func testIsApplePaySelectable_WhenTrue_SkipsApplePayForDefaultSelection() async {
+    func testIsApplePayShownAsPrimaryButton_WhenFalse_SelectsApplePay() async {
         mockOneOffSession = Session(
             paymentIntent: mockPaymentIntent,
             countryCode: "AU",
@@ -311,7 +311,7 @@ import XCTest
         )
 
         let testProvider = makeProvider(
-            isApplePaySelectable: true,
+            isApplePayShownAsPrimaryButton: false,
             paymentMethods: [PaymentMethodKeys.applePay, PaymentMethodKeys.card],
             hidePaymentConsents: true
         )
@@ -321,16 +321,14 @@ import XCTest
             XCTFail()
         }
 
-        // When isApplePaySelectable is true (accordion layout), Apple Pay is in the list
-        // select apple pay
+        // Apple Pay stays in the method list and is the default selection
         XCTAssertEqual(testProvider.methods.first?.name, PaymentMethodKeys.applePay)
         XCTAssertEqual(testProvider.selectedMethod?.name, PaymentMethodKeys.applePay)
     }
 
-    func testIsApplePaySelectable_DefaultValue_IsFalse() {
-        // The default value of isApplePaySelectable should be false
+    func testIsApplePayShownAsPrimaryButton_DefaultValue_IsTrue() {
         let testProvider = makeProvider()
 
-        XCTAssertFalse(testProvider.isApplePaySelectable)
+        XCTAssertTrue(testProvider.isApplePayShownAsPrimaryButton)
     }
 }

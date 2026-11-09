@@ -20,7 +20,7 @@ final class PaymentSheetMethodProvider: PaymentMethodProvider {
     var selectedMethod: AWXPaymentMethodType? {
         didSet {
             if let selectedMethod {
-                if !isApplePaySelectable {
+                if isApplePayShownAsPrimaryButton {
                     assert(selectedMethod.name != PaymentMethodKeys.applePay)
                 }
                 updatePublisher.send(.methodSelected(selectedMethod))
@@ -30,7 +30,7 @@ final class PaymentSheetMethodProvider: PaymentMethodProvider {
     
     var methods = [AWXPaymentMethodType]()
     var consents = [AWXPaymentConsent]()
-    let isApplePaySelectable: Bool
+    let isApplePayShownAsPrimaryButton: Bool
     var paymentMethods: [String]?
     var hidePaymentConsents: Bool
 
@@ -38,11 +38,11 @@ final class PaymentSheetMethodProvider: PaymentMethodProvider {
     private var mitConsents = [String: AWXPaymentConsent]()
 
     init(context: PaymentContext,
-         isApplePaySelectable: Bool = false,
+         isApplePayShownAsPrimaryButton: Bool = true,
          paymentMethods: [String]? = nil,
          hidePaymentConsents: Bool = false) {
         self.context = context
-        self.isApplePaySelectable = isApplePaySelectable
+        self.isApplePayShownAsPrimaryButton = isApplePayShownAsPrimaryButton
         self.paymentMethods = paymentMethods
         self.hidePaymentConsents = hidePaymentConsents
     }
@@ -64,10 +64,10 @@ final class PaymentSheetMethodProvider: PaymentMethodProvider {
         if let old = selectedMethod, let new = methods.first(where: { $0.name == old.name }) {
             selectedMethod = new
         } else {
-            if isApplePaySelectable {
-                selectedMethod = methods.first
-            } else {
+            if isApplePayShownAsPrimaryButton {
                 selectedMethod = methods.first { $0.name != PaymentMethodKeys.applePay }
+            } else {
+                selectedMethod = methods.first
             }
         }
         updatePublisher.send(.listUpdated)

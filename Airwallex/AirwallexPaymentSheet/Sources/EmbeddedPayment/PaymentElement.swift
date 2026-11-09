@@ -88,7 +88,7 @@ public final class PaymentElement {
             let methodProvider = try PaymentSheet.makeMethodProvider(
                 context: context,
                 configuration: configuration,
-                isApplePaySelectable: !configuration.applePayButton.showsAsPrimaryButton
+                isApplePayShownAsPrimaryButton: configuration.applePayButton.showsAsPrimaryButton
             )
             try await methodProvider.getPaymentMethodTypes()
             self.init(methodProvider: methodProvider, delegate: delegate, configuration: configuration)

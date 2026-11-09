@@ -57,7 +57,7 @@ class MockMethodProvider: PaymentMethodProvider {
     
     var consents: [AWXPaymentConsent]
 
-    var isApplePaySelectable: Bool = false
+    var isApplePayShownAsPrimaryButton: Bool = true
 
     var mockSchemaDetails: AWXGetPaymentMethodTypeResponse?
     

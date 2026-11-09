@@ -96,14 +96,14 @@ extension PaymentSheet {
     static func makeMethodProvider(context: PaymentContext,
                                    configuration: Configuration,
                                    elementType: ElementType? = nil,
-                                   isApplePaySelectable: Bool = false) throws -> PaymentMethodProvider {
+                                   isApplePayShownAsPrimaryButton: Bool = true) throws -> PaymentMethodProvider {
         let elementType = elementType ?? configuration.resolvedElementType
         try validateElementConfiguration(configuration, elementType: elementType)
         switch elementType {
         case .paymentSheet:
             return PaymentSheetMethodProvider(
                 context: context,
-                isApplePaySelectable: isApplePaySelectable,
+                isApplePayShownAsPrimaryButton: isApplePayShownAsPrimaryButton,
                 paymentMethods: configuration.paymentMethods,
                 hidePaymentConsents: configuration.hidePaymentConsents
             )

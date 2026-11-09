@@ -50,13 +50,13 @@ final class PaymentElementTests: XCTestCase {
     }
 
     func testConfiguration_CanSetAccordionLayout() {
-        let configuration = PaymentSheet.Configuration()
+        var configuration = PaymentSheet.Configuration()
         configuration.layout = .accordion
         XCTAssertEqual(configuration.layout, .accordion)
     }
 
     func testConfiguration_AddCardElementType_AlwaysReturnsTabLayout() {
-        let configuration = PaymentSheet.Configuration()
+        var configuration = PaymentSheet.Configuration()
         configuration.elementType = .addCard
         XCTAssertEqual(configuration.layout, .tab)
 
@@ -65,7 +65,7 @@ final class PaymentElementTests: XCTestCase {
     }
 
     func testConfiguration_AddCardElementType_PreservesLayoutAfterSwitchingBack() {
-        let configuration = PaymentSheet.Configuration()
+        var configuration = PaymentSheet.Configuration()
         configuration.layout = .accordion
         configuration.elementType = .addCard
         XCTAssertEqual(configuration.layout, .tab, "addCard should force tab layout")
@@ -80,7 +80,7 @@ final class PaymentElementTests: XCTestCase {
     }
 
     func testConfiguration_CanSetCardElementType() {
-        let configuration = PaymentSheet.Configuration()
+        var configuration = PaymentSheet.Configuration()
         configuration.elementType = .addCard
         XCTAssertEqual(configuration.elementType, .addCard)
     }
@@ -91,7 +91,7 @@ final class PaymentElementTests: XCTestCase {
     }
 
     func testConfiguration_CanSetSupportedCardBrands() {
-        let configuration = PaymentSheet.Configuration()
+        var configuration = PaymentSheet.Configuration()
         configuration.supportedCardBrands = [.visa, .mastercard]
         XCTAssertEqual(configuration.supportedCardBrands, [.visa, .mastercard])
     }
@@ -102,7 +102,7 @@ final class PaymentElementTests: XCTestCase {
     }
 
     func testConfiguration_CanSetShowsApplePayAsPrimaryButtonToFalse() {
-        let configuration = PaymentSheet.Configuration()
+        var configuration = PaymentSheet.Configuration()
         configuration.applePayButton.showsAsPrimaryButton = false
         XCTAssertFalse(configuration.applePayButton.showsAsPrimaryButton)
     }
@@ -113,7 +113,7 @@ final class PaymentElementTests: XCTestCase {
     }
 
     func testConfiguration_CanSetApplePayButtonType() {
-        let configuration = PaymentSheet.Configuration()
+        var configuration = PaymentSheet.Configuration()
         configuration.applePayButton.buttonType = .buy
         XCTAssertEqual(configuration.applePayButton.buttonType, .buy)
     }
@@ -129,7 +129,7 @@ final class PaymentElementTests: XCTestCase {
     }
 
     func testConfiguration_CanSetCheckoutButtonTitle() {
-        let configuration = PaymentSheet.Configuration()
+        var configuration = PaymentSheet.Configuration()
         configuration.checkoutButton.title = "Subscribe"
         XCTAssertEqual(configuration.checkoutButton.title, "Subscribe")
     }
@@ -140,7 +140,7 @@ final class PaymentElementTests: XCTestCase {
         mockMethodProvider.methods = [cardMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
-        let configuration = PaymentSheet.Configuration()
+        var configuration = PaymentSheet.Configuration()
         configuration.checkoutButton.title = "Subscribe"
 
         let element = PaymentElement(
@@ -168,7 +168,7 @@ final class PaymentElementTests: XCTestCase {
     }
 
     func testConfiguration_CanSetCustomColorBrand() {
-        let configuration = PaymentSheet.Configuration()
+        var configuration = PaymentSheet.Configuration()
         configuration.appearance.tintColor = .systemRed
         XCTAssertEqual(configuration.appearance.tintColor, .systemRed)
     }
@@ -179,7 +179,7 @@ final class PaymentElementTests: XCTestCase {
         mockMethodProvider.methods = [cardMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
-        let configuration = PaymentSheet.Configuration()
+        var configuration = PaymentSheet.Configuration()
         let customColor = UIColor.systemPurple
         configuration.appearance.tintColor = customColor
 
@@ -196,7 +196,7 @@ final class PaymentElementTests: XCTestCase {
 
     func testMakeMethodProvider_StandardElementType_ReturnsPaymentSheetMethodProvider() throws {
         let session = makeTestSession()
-        let configuration = PaymentSheet.Configuration()
+        var configuration = PaymentSheet.Configuration()
         configuration.elementType = .paymentSheet
 
         let context = PaymentContext(session: session, hostViewController: nil)
@@ -207,7 +207,7 @@ final class PaymentElementTests: XCTestCase {
 
     func testMakeMethodProvider_AddCardElementType_ReturnsSinglePaymentMethodProvider() throws {
         let session = makeTestSession()
-        let configuration = PaymentSheet.Configuration()
+        var configuration = PaymentSheet.Configuration()
         configuration.elementType = .addCard
         configuration.supportedCardBrands = [.visa, .mastercard]
 
@@ -219,7 +219,7 @@ final class PaymentElementTests: XCTestCase {
 
     func testMakeMethodProvider_AddCardWithEmptyBrands_ThrowsError() throws {
         let session = makeTestSession()
-        let configuration = PaymentSheet.Configuration()
+        var configuration = PaymentSheet.Configuration()
         configuration.elementType = .addCard
         configuration.supportedCardBrands = []
 
@@ -235,7 +235,7 @@ final class PaymentElementTests: XCTestCase {
 
     func testMakeMethodProvider_AddCardWithInvalidBrands_ThrowsError() throws {
         let session = makeTestSession()
-        let configuration = PaymentSheet.Configuration()
+        var configuration = PaymentSheet.Configuration()
         configuration.elementType = .addCard
         configuration.supportedCardBrands = [.visa, .init(rawValue: "unknown")]
 
@@ -295,7 +295,7 @@ final class PaymentElementTests: XCTestCase {
         mockMethodProvider.methods = [cardMethod, alipayMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
-        let configuration = PaymentSheet.Configuration()
+        var configuration = PaymentSheet.Configuration()
         configuration.layout = .accordion
 
         let element = PaymentElement(
@@ -375,7 +375,7 @@ final class PaymentElementTests: XCTestCase {
         mockMethodProvider.methods = [cardMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
-        let configuration = PaymentSheet.Configuration()
+        var configuration = PaymentSheet.Configuration()
         configuration.layout = .accordion
 
         let element = PaymentElement(
@@ -600,7 +600,7 @@ final class PaymentElementTests: XCTestCase {
         mockMethodProvider.selectedMethod = cardMethod
 
         // Default configuration has showsApplePayAsPrimaryButton = true
-        let configuration = PaymentSheet.Configuration()
+        var configuration = PaymentSheet.Configuration()
         configuration.layout = .tab
 
         let element = PaymentElement(
@@ -627,9 +627,9 @@ final class PaymentElementTests: XCTestCase {
 
         mockMethodProvider.methods = [applePayMethod, cardMethod]
         mockMethodProvider.selectedMethod = applePayMethod
-        mockMethodProvider.isApplePaySelectable = true
+        mockMethodProvider.isApplePayShownAsPrimaryButton = false
 
-        let configuration = PaymentSheet.Configuration()
+        var configuration = PaymentSheet.Configuration()
         configuration.layout = .tab
         configuration.applePayButton.showsAsPrimaryButton = false
 
@@ -663,7 +663,7 @@ final class PaymentElementTests: XCTestCase {
         mockMethodProvider.methods = [method1, cardMethod, method3]
         mockMethodProvider.selectedMethod = cardMethod
 
-        let configuration = PaymentSheet.Configuration()
+        var configuration = PaymentSheet.Configuration()
         configuration.layout = .accordion
         let element = PaymentElement(
             methodProvider: mockMethodProvider,
@@ -713,7 +713,7 @@ final class PaymentElementTests: XCTestCase {
         mockMethodProvider.methods = [applePayMethod, cardMethod, alipayMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
-        let configuration = PaymentSheet.Configuration()
+        var configuration = PaymentSheet.Configuration()
         configuration.layout = .accordion
         configuration.applePayButton.showsAsPrimaryButton = false  // Apple Pay integrated in accordion
 
@@ -744,7 +744,7 @@ final class PaymentElementTests: XCTestCase {
         mockMethodProvider.methods = [applePayMethod, cardMethod, alipayMethod]
         mockMethodProvider.selectedMethod = applePayMethod
 
-        let configuration = PaymentSheet.Configuration()
+        var configuration = PaymentSheet.Configuration()
         configuration.layout = .accordion
         configuration.applePayButton.showsAsPrimaryButton = false  // Apple Pay integrated in accordion
 
@@ -781,7 +781,7 @@ final class PaymentElementTests: XCTestCase {
         mockMethodProvider.selectedMethod = cardMethod
 
         // Default configuration has showsApplePayAsPrimaryButton = true
-        let configuration = PaymentSheet.Configuration()
+        var configuration = PaymentSheet.Configuration()
         configuration.layout = .accordion
 
         let element = PaymentElement(
@@ -810,7 +810,7 @@ final class PaymentElementTests: XCTestCase {
         mockMethodProvider.methods = [cardMethod, alipayMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
-        let configuration = PaymentSheet.Configuration()
+        var configuration = PaymentSheet.Configuration()
         configuration.layout = .accordion
 
         let element = PaymentElement(
@@ -841,7 +841,7 @@ final class PaymentElementTests: XCTestCase {
         consent.paymentMethod = paymentMethod
         mockMethodProvider.consents = [consent]
 
-        let configuration = PaymentSheet.Configuration()
+        var configuration = PaymentSheet.Configuration()
         configuration.layout = .accordion
 
         let element = PaymentElement(
@@ -867,7 +867,7 @@ final class PaymentElementTests: XCTestCase {
         mockMethodProvider.methods = [cardMethod, alipayMethod]
         mockMethodProvider.selectedMethod = alipayMethod
 
-        let configuration = PaymentSheet.Configuration()
+        var configuration = PaymentSheet.Configuration()
         configuration.layout = .accordion
 
         let element = PaymentElement(
@@ -889,7 +889,7 @@ final class PaymentElementTests: XCTestCase {
         mockMethodProvider.methods = [cardMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
-        let configuration = PaymentSheet.Configuration()
+        var configuration = PaymentSheet.Configuration()
         configuration.elementType = .addCard
 
         let element = PaymentElement(
@@ -914,7 +914,7 @@ final class PaymentElementTests: XCTestCase {
         mockMethodProvider.methods = [applePayMethod, cardMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
-        let configuration = PaymentSheet.Configuration()
+        var configuration = PaymentSheet.Configuration()
         configuration.elementType = .addCard
 
         let element = PaymentElement(
@@ -940,7 +940,7 @@ final class PaymentElementTests: XCTestCase {
         mockMethodProvider.methods = [cardMethod, alipayMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
-        let configuration = PaymentSheet.Configuration()
+        var configuration = PaymentSheet.Configuration()
         configuration.elementType = .addCard
 
         let element = PaymentElement(
@@ -970,7 +970,7 @@ final class PaymentElementTests: XCTestCase {
         consent.paymentMethod = paymentMethod
         mockMethodProvider.consents = [consent]
 
-        let configuration = PaymentSheet.Configuration()
+        var configuration = PaymentSheet.Configuration()
         configuration.elementType = .addCard
 
         let element = PaymentElement(
@@ -1009,9 +1009,9 @@ final class PaymentElementTests: XCTestCase {
         applePayMethod.name = PaymentMethodKeys.applePay
         mockMethodProvider.methods = [applePayMethod]
         mockMethodProvider.selectedMethod = applePayMethod
-        mockMethodProvider.isApplePaySelectable = true
+        mockMethodProvider.isApplePayShownAsPrimaryButton = false
 
-        let configuration = PaymentSheet.Configuration()
+        var configuration = PaymentSheet.Configuration()
         configuration.layout = .tab
         configuration.applePayButton.showsAsPrimaryButton = false
 
@@ -1118,7 +1118,7 @@ final class PaymentElementTests: XCTestCase {
         mockMethodProvider.methods = [cardMethod, alipayMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
-        let configuration = PaymentSheet.Configuration()
+        var configuration = PaymentSheet.Configuration()
         configuration.layout = .accordion
 
         let element = PaymentElement(

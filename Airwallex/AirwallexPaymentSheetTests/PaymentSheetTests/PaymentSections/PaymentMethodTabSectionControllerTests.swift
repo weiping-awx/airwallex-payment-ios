@@ -205,7 +205,7 @@ class PaymentMethodTabSectionControllerTests: BasePaymentSectionControllerTests 
         applePayMethod.name = PaymentMethodKeys.applePay
 
         mockMethodProvider.methods.insert(applePayMethod, at: 0)
-        mockMethodProvider.isApplePaySelectable = true
+        mockMethodProvider.isApplePayShownAsPrimaryButton = false
         mockSectionProvider.paymentUIContext.applePayButtonConfiguration.showsAsPrimaryButton = false
 
         mockManager.performUpdates()

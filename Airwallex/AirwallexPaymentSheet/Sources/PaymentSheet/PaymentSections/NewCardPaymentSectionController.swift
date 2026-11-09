@@ -99,7 +99,7 @@ class NewCardPaymentSectionController: NSObject, PaymentSectionController {
             addressRuleProvider.isValid($0)
         } ?? false
         createViewModelForRequiredFields()
-        self.shouldSaveCard = supportCardSaving && paymentUIContext.autoSaveCardForFuturePayments
+        self.shouldSaveCard = resolvedShouldSaveCard()
     }
     
     // MARK: - SectionController
@@ -131,11 +131,11 @@ class NewCardPaymentSectionController: NSObject, PaymentSectionController {
             }
         }
     
-        if supportCardSaving {
+        if shouldShowSaveCardToggle {
             items.append(.saveCardToggle)
-            if shouldSaveCard && viewModelForCardInfo.cardNumberConfigurer.currentBrand == .unionPay {
-                items.append(.unionPayWarning)
-            }
+        }
+        if shouldSaveCard && viewModelForCardInfo.cardNumberConfigurer.currentBrand == .unionPay {
+            items.append(.unionPayWarning)
         }
     
         items.append(.checkoutButton)
@@ -281,13 +281,37 @@ class NewCardPaymentSectionController: NSObject, PaymentSectionController {
     
 private extension NewCardPaymentSectionController {
     
-    var supportCardSaving: Bool {
+    var shouldShowSaveCardToggle: Bool {
+        guard canOfferCardSaving else { return false }
+        guard session.isCheckoutSession else { return true }
+        return checkoutPaymentMethodSaveMode == .collectConsent
+    }
+
+    var canOfferCardSaving: Bool {
         guard session.transactionMode == TransactionMode.oneOff,
-           let customerId = session.customerId,
-           !customerId.isEmpty else {
+              let customerId = session.customerId,
+              !customerId.isEmpty else {
             return false
         }
         return true
+    }
+
+    var checkoutPaymentMethodSaveMode: CheckoutSessionResponse.PaymentMethodSave.Mode {
+        session.checkoutSession?.configuration.paymentOptions?.paymentMethodSave?.mode ?? .collectConsent
+    }
+
+    func resolvedShouldSaveCard() -> Bool {
+        guard session.isCheckoutSession else {
+            return canOfferCardSaving && paymentUIContext.autoSaveCardForFuturePayments
+        }
+        switch checkoutPaymentMethodSaveMode {
+        case .enabled:
+            return canOfferCardSaving
+        case .disabled, .unknown:
+            return false
+        case .collectConsent:
+            return canOfferCardSaving && paymentUIContext.autoSaveCardForFuturePayments
+        }
     }
     
     func checkout() {

@@ -7,6 +7,7 @@
 //
 
 import AirwallexCore
+import AirwallexCoreSwift
 @testable import AirwallexPayment
 @testable import AirwallexPaymentSheet
 import UIKit
@@ -414,6 +415,162 @@ class NewCardPaymentSectionControllerTests: BasePaymentSectionControllerTests {
 
         XCTAssertTrue(mockProviders.confirmCardPaymentCalled)
         XCTAssertEqual(mockProviders.confirmCardPaymentSaveCard, true)
+    }
+
+    func testCheckoutSession_EnabledDoesNotSaveThroughTheToggle() async {
+        await assertCheckoutSave(
+            mode: .enabled,
+            autoSave: false,
+            showsToggle: false,
+            saveCard: false
+        )
+    }
+
+    func testCheckoutSession_DisabledDoesNotSave() async {
+        await assertCheckoutSave(
+            mode: .disabled,
+            autoSave: true,
+            showsToggle: false,
+            saveCard: false
+        )
+    }
+
+    func testCheckoutSession_MissingSaveModeCollectsConsent() async {
+        await assertCheckoutSave(
+            mode: nil,
+            autoSave: true,
+            showsToggle: true,
+            saveCard: true
+        )
+    }
+
+    func testCheckoutSession_CollectConsentStartsUnselectedWhenAutoSaveIsOff() async {
+        await assertCheckoutSave(
+            mode: .collectConsent,
+            autoSave: false,
+            showsToggle: true,
+            saveCard: false
+        )
+    }
+
+    func testCheckoutSession_CollectConsentStartsSelectedWhenAutoSaveIsOn() async {
+        await assertCheckoutSave(
+            mode: .collectConsent,
+            autoSave: true,
+            showsToggle: true,
+            saveCard: true
+        )
+    }
+
+    func testCheckoutSession_EnabledWithoutCustomerDoesNotSave() async {
+        await assertCheckoutSave(
+            mode: .enabled,
+            customerId: nil,
+            autoSave: true,
+            showsToggle: false,
+            saveCard: false
+        )
+    }
+
+    func testCheckoutSession_EnabledRecurringDoesNotSave() async {
+        await assertCheckoutSave(
+            checkoutMode: .subscription,
+            mode: .enabled,
+            autoSave: true,
+            showsToggle: false,
+            saveCard: false
+        )
+    }
+
+    func testCheckoutSession_CollectConsentShowsUnionPayWarningWithToggle() {
+        mockSectionProvider.paymentUIContext.autoSaveCardForFuturePayments = true
+        mockSectionProvider.paymentUIContext.requiredBillingContactFields = []
+        mockMethodProvider.session = makeCheckoutSession(saveMode: .collectConsent)
+        mockManager.performUpdates()
+        mockViewController.view.layoutIfNeeded()
+
+        guard let sectionController = getCardSectionController() else { XCTFail(); return }
+        XCTAssertTrue(sectionController.items.contains(.saveCardToggle))
+        guard let cardInfoCell = sectionController.context.cellForItem(sectionController.sectionItem(.cardInfo)) as? CardInfoCollectorCell else {
+            XCTFail()
+            return
+        }
+        let textField = UITextField()
+        _ = cardInfoCell.viewModel?.cardNumberConfigurer.textField(
+            textField,
+            shouldChangeCharactersIn: NSRange(location: 0, length: 0),
+            replacementString: "62"
+        )
+        (cardInfoCell.allFields.first as? CardNumberTextField)?.editingDidEnd(textField)
+        XCTAssertTrue(sectionController.items.contains(.unionPayWarning))
+    }
+
+    private func assertCheckoutSave(
+        checkoutMode: CheckoutSessionResponse.Mode = .payment,
+        mode: CheckoutSessionResponse.PaymentMethodSave.Mode?,
+        customerId: String? = "cus_checkout",
+        autoSave: Bool,
+        showsToggle: Bool,
+        saveCard: Bool
+    ) async {
+        let mockProviders = mockSectionProvider.configureMockCheckoutProviders()
+        mockSectionProvider.paymentUIContext.autoSaveCardForFuturePayments = autoSave
+        mockSectionProvider.paymentUIContext.requiredBillingContactFields = []
+        mockMethodProvider.session = makeCheckoutSession(
+            checkoutMode: checkoutMode,
+            customerId: customerId,
+            saveMode: mode
+        )
+        mockManager.performUpdates()
+        mockViewController.view.layoutIfNeeded()
+
+        guard let sectionController = getCardSectionController() else { XCTFail(); return }
+        XCTAssertEqual(sectionController.items.contains(.saveCardToggle), showsToggle)
+        if showsToggle {
+            guard let cell = sectionController.context.cellForItem(sectionController.sectionItem(.saveCardToggle)) as? CheckBoxCell else {
+                XCTFail()
+                return
+            }
+            XCTAssertEqual(cell.viewModel?.isSelected, autoSave)
+        }
+
+        guard let cardInfoCell = sectionController.context.cellForItem(sectionController.sectionItem(.cardInfo)) as? CardInfoCollectorCell,
+              let checkoutButtonCell = sectionController.context.cellForItem(sectionController.sectionItem(.checkoutButton)) as? CheckoutButtonCell else {
+            XCTFail()
+            return
+        }
+        cardInfoCell.viewModel?.cardNumberConfigurer.text = mockCard.number
+        cardInfoCell.viewModel?.expireDataConfigurer.text = "\(mockCard.expiryMonth!)/\(mockCard.expiryYear!.suffix(2))"
+        cardInfoCell.viewModel?.cvcConfigurer.text = mockCard.cvc
+        checkoutButtonCell.viewModel?.checkoutAction()
+        await waitUntilTrue { mockProviders.confirmCardPaymentCalled }
+        XCTAssertEqual(mockProviders.confirmCardPaymentSaveCard, saveCard)
+    }
+
+    private func makeCheckoutSession(
+        checkoutMode: CheckoutSessionResponse.Mode = .payment,
+        customerId: String? = "cus_checkout",
+        saveMode: CheckoutSessionResponse.PaymentMethodSave.Mode?
+    ) -> Session {
+        let response = CheckoutSessionResponse(
+            sellerId: "seller",
+            uiMode: "HOSTED",
+            mode: checkoutMode,
+            status: .requested,
+            expiresAt: "2026-10-26T00:00:00Z",
+            configuration: .init(
+                paymentOptions: .init(
+                    paymentMethodSave: saveMode.map { CheckoutSessionResponse.PaymentMethodSave(mode: $0) }
+                )
+            ),
+            dataCollection: .init(),
+            currency: "AUD",
+            clientSecret: "secret",
+            customerId: customerId
+        )
+        let session = Session(checkoutToken: "checkout-token")
+        session.apply(response)
+        return session
     }
 
     func testCheckout_Embedded_InvalidCard_NotifiesDelegateOfValidationFailure() {
