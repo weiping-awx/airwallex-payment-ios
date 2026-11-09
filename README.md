@@ -335,7 +335,7 @@ let session = Session(
 Add the `Airwallex` or `AirwallexPaymentSheet` dependency. At checkout, create a `PaymentSheet` and present the payment method picker.
 
 ```swift
-let configuration = PaymentSheet.Configuration()
+var configuration = PaymentSheet.Configuration()
 configuration.layout = .tab // or .accordion
 
 let sheet = PaymentSheet(context: context, configuration: configuration) { paymentMethod, result in
@@ -353,7 +353,7 @@ We provide `tab` and `accordion` layouts for the payment sheet:
 
 #### Launch Card Payment Directly
 ```swift
-let configuration = PaymentSheet.Configuration()
+var configuration = PaymentSheet.Configuration()
 configuration.elementType = .addCard
 configuration.supportedCardBrands = [.visa, .mastercard, .unionPay]
 
@@ -365,7 +365,7 @@ try sheet.launch()
 > To show only card payment while still allowing saved cards, filter with `configuration.paymentMethods = [PaymentMethodKeys.card]`:
 ```swift
 let session = Session(...)
-let configuration = PaymentSheet.Configuration()
+var configuration = PaymentSheet.Configuration()
 configuration.paymentMethods = [PaymentMethodKeys.card]
 
 let sheet = PaymentSheet(context: context, configuration: configuration) { paymentMethod, result in }
@@ -374,7 +374,7 @@ try sheet.launch()
 
 #### Launch Payment Method by Name
 ```swift
-let configuration = PaymentSheet.Configuration()
+var configuration = PaymentSheet.Configuration()
 configuration.elementType = .component
 configuration.paymentMethodName = "payment method name"
 
@@ -451,7 +451,7 @@ Tab and accordion layouts are available for the embedded payment sheet:
 Display a list of available payment methods inside your own view hierarchy.
 
 ```swift
-let configuration = PaymentSheet.Configuration()
+var configuration = PaymentSheet.Configuration()
 configuration.layout = .tab // or .accordion
 
 let element = try await PaymentElement(
@@ -471,7 +471,7 @@ containerView.addSubview(paymentView)
 Display only the card payment form for adding new cards.
 
 ```swift
-let configuration = PaymentSheet.Configuration()
+var configuration = PaymentSheet.Configuration()
 configuration.elementType = .addCard
 configuration.supportedCardBrands = [.visa, .mastercard, .unionPay] // defaults to all available brands
 

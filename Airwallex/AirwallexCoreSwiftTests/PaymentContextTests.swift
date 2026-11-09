@@ -7,59 +7,58 @@
 
 import AirwallexCore
 @testable import AirwallexCoreSwift
-import XCTest
+import Testing
 
-final class PaymentContextTests: XCTestCase {
-    override func setUp() {
-        super.setUp()
+@Suite(.serialized)
+struct PaymentContextTests {
+    private let isolation = LoggingTestIsolation()
+
+    init() {
+        _ = isolation
         PaymentContext.resetConfigurationForTesting()
     }
 
-    override func tearDown() {
-        PaymentContext.resetConfigurationForTesting()
-        super.tearDown()
-    }
-
-    func testResolvedBaseURLUsesMode() throws {
+    @Test func resolvedBaseURLUsesMode() throws {
         try PaymentContext.configure(mode: .demo)
-        XCTAssertEqual(paHost(), "https://api-demo.airwallex.com/")
-        XCTAssertEqual(checkoutHost(), "https://checkout-demo.airwallex.com/")
+        #expect(paHost() == "https://api-demo.airwallex.com/")
+        #expect(checkoutHost() == "https://checkout-demo.airwallex.com/")
         try PaymentContext.configure(mode: .staging)
-        XCTAssertEqual(paHost(), "https://api-staging.airwallex.com/")
+        #expect(paHost() == "https://api-staging.airwallex.com/")
         try PaymentContext.configure(mode: .production)
-        XCTAssertEqual(paHost(), "https://api.airwallex.com/")
+        #expect(paHost() == "https://api.airwallex.com/")
         try PaymentContext.configure(mode: .preview)
-        XCTAssertEqual(paHost(), "https://api.sandbox.airwallex.com/")
-        XCTAssertEqual(checkoutHost(), "https://checkout.sandbox.airwallex.com/")
+        #expect(paHost() == "https://api.sandbox.airwallex.com/")
+        #expect(checkoutHost() == "https://checkout.sandbox.airwallex.com/")
     }
 
-    func testResolvedCheckoutBaseURLUsesCustomHost() throws {
+    @Test func resolvedCheckoutBaseURLUsesCustomHost() throws {
         try PaymentContext.configure(mode: .staging, baseURL: URL(string: "https://example.test"))
-        XCTAssertEqual(paHost(), "https://example.test/")
-        XCTAssertEqual(checkoutHost(), "https://example.test/")
+        #expect(paHost() == "https://example.test/")
+        #expect(checkoutHost() == "https://example.test/")
     }
 
-    func testResolvedBaseURLPrefersCustomHost() throws {
+    @Test func resolvedBaseURLPrefersCustomHost() throws {
         try PaymentContext.configure(mode: .production, baseURL: URL(string: "https://example.test"))
-        XCTAssertEqual(paHost(), "https://example.test/")
+        #expect(paHost() == "https://example.test/")
     }
 
-    func testConfigureReplacesValuesBeforeInitialization() throws {
+    @Test func configureReplacesValuesBeforeInitialization() throws {
         try PaymentContext.configure(mode: .demo)
         try PaymentContext.configure(mode: .staging, baseURL: URL(string: "https://example.test"))
-        XCTAssertEqual(PaymentContext.mode, .staging)
-        XCTAssertEqual(paHost(), "https://example.test/")
+        #expect(PaymentContext.mode == .staging)
+        #expect(paHost() == "https://example.test/")
     }
 
-    func testConfigureThrowsAfterInitialization() throws {
-        _ = try PaymentContext(session: Session(paymentIntent: AWXPaymentIntent(), countryCode: "AU"))
-        XCTAssertThrowsError(try PaymentContext.configure(mode: .demo)) { error in
-            XCTAssertEqual(error as? PaymentContext.ConfigurationError, .alreadyInitialized)
+    @Test func configureThrowsAfterInitialization() throws {
+        _ = PaymentContext(session: Session(paymentIntent: AWXPaymentIntent(), countryCode: "AU"))
+        let error = #expect(throws: PaymentContext.ConfigurationError.self) {
+            try PaymentContext.configure(mode: .demo)
         }
-        XCTAssertEqual(PaymentContext.mode, .production)
+        #expect(error == .alreadyInitialized)
+        #expect(PaymentContext.mode == .production)
     }
 
-    func testEnsurePaymentIntentReturnsExistingIntentWithoutBindingIt() async throws {
+    @Test func ensurePaymentIntentReturnsExistingIntentWithoutBindingIt() async throws {
         let intent = AWXPaymentIntent()
         intent.id = "intent_existing"
         intent.clientSecret = "existing-secret"
@@ -72,12 +71,12 @@ final class PaymentContextTests: XCTestCase {
         let context = PaymentContext(session: session, apiClient: nil)
 
         let ensured = try await context.ensurePaymentIntent()
-        XCTAssertEqual(ensured, intent)
+        #expect(ensured === intent)
         logger.logAction(withName: "after_ensure")
-        XCTAssertNil(tracker.infoEvents[0].info["paymentIntentId"])
+        #expect(tracker.infoEvents[0].info["paymentIntentId"] == nil)
     }
 
-    func testEnsurePaymentIntentCreatesAndBindsPaymentIntentId() async throws {
+    @Test func ensurePaymentIntentCreatesAndBindsPaymentIntentId() async throws {
         let provider = MockPaymentIntentProvider(
             customerId: "customer",
             currency: "AUD",
@@ -91,54 +90,49 @@ final class PaymentContextTests: XCTestCase {
         logger.recordsWhileTesting = true
         let context = PaymentContext(session: session, apiClient: nil)
 
-        XCTAssertNil(session.paymentIntent)
+        #expect(session.paymentIntent == nil)
         let intent = try await context.ensurePaymentIntent()
-        XCTAssertEqual(intent.customerId, "customer")
-        XCTAssertEqual(intent.currency, "AUD")
-        XCTAssertEqual(intent.amount, NSDecimalNumber(value: 100))
-        XCTAssertEqual(session.paymentIntent, intent)
+        #expect(intent.customerId == "customer")
+        #expect(intent.currency == "AUD")
+        #expect(intent.amount == NSDecimalNumber(value: 100))
+        #expect(session.paymentIntent === intent)
 
         logger.logAction(withName: "after_create")
-        XCTAssertEqual(tracker.infoEvents[0].info["paymentIntentId"] as? String, intent.id)
+        #expect(tracker.infoEvents[0].info["paymentIntentId"] as? String == intent.id)
 
         let cached = try await context.ensurePaymentIntent()
-        XCTAssertEqual(cached, intent)
+        #expect(cached === intent)
         logger.logAction(withName: "after_cache")
-        XCTAssertEqual(tracker.infoEvents[1].info["paymentIntentId"] as? String, intent.id)
+        #expect(tracker.infoEvents[1].info["paymentIntentId"] as? String == intent.id)
     }
 
-    func testEnsurePaymentIntentPropagatesProviderError() async {
+    @Test func ensurePaymentIntentPropagatesProviderError() async {
         let session = Session(
             paymentIntentProvider: MockPaymentIntentProviderWithError(),
             countryCode: "AU"
         )
-        do {
-            let context = try PaymentContext(session: session)
+        let context = PaymentContext(session: session)
+        await #expect(throws: (any Error).self) {
             _ = try await context.ensurePaymentIntent()
-            XCTFail("Should throw error when provider fails")
-        } catch {
-            XCTAssertNotNil(error)
         }
     }
 
-    func testEnsurePaymentIntentRequiresIntentOrProvider() async {
+    @Test func ensurePaymentIntentRequiresIntentOrProvider() async throws {
         let session = Session(checkoutToken: "checkout-token")
         session.apply(makeCheckoutResponse(ipCountryCode: "AU", clientSecret: "pa-secret"))
         let context = PaymentContext(session: session, apiClient: nil)
-        do {
-            _ = try await context.ensurePaymentIntent()
-            XCTFail("Should throw error when both intent and provider are nil")
-        } catch let error as NSError {
-            XCTAssertEqual(error.domain, AWXSDKErrorDomain)
-            XCTAssertEqual(error.code, -1)
-            XCTAssertEqual(
-                error.userInfo[NSLocalizedDescriptionKey] as? String,
-                "Payment intent not available. Either provide a payment intent or a provider."
-            )
+        let error = await #expect(throws: NSError.self) {
+            try await context.ensurePaymentIntent()
         }
+        #expect(error?.domain == AWXSDKErrorDomain)
+        #expect(error?.code == -1)
+        #expect(
+            error?.userInfo[NSLocalizedDescriptionKey] as? String
+                == "Payment intent not available. Either provide a payment intent or a provider."
+        )
     }
 
-    func testCheckoutTokenInitBuildsSessionFromResponse() async throws {
+    @Test func ensureCheckoutSessionLoadsResponseOnce() async throws {
         let mock = MockAPIClient()
         let response = makeCheckoutResponse(
             mode: .payment,
@@ -148,58 +142,71 @@ final class PaymentContextTests: XCTestCase {
             clientSecret: "pa-secret",
             customerId: "cus_1"
         )
-        mock.checkoutSessionRequest.handler = { _ in
-            return response
-        }
+        mock.checkoutSessionRequest.handler = { _ in response }
 
         let session = Session(checkoutToken: "checkout-token")
-        let context = try await PaymentContext(checkoutSession: session, apiClient: mock)
+        let context = PaymentContext(session: session, apiClient: mock)
+        let loaded = try await context.ensureCheckoutSession()
 
-        XCTAssertEqual(context.session.checkoutToken, "checkout-token")
-        XCTAssertEqual(context.session.checkoutSession, response)
-        XCTAssertEqual(context.session.currency, "AUD")
-        XCTAssertEqual(context.session.amount, Decimal(string: "10"))
-        XCTAssertEqual(context.session.customerId, "cus_1")
-        XCTAssertEqual(context.session.countryCode, "AU")
-        XCTAssertTrue(context.apiClient is MockAPIClient)
+        #expect(loaded == response)
+        #expect(context.session.checkoutToken == "checkout-token")
+        #expect(context.session.checkoutSession == response)
+        #expect(context.session.currency == "AUD")
+        #expect(context.session.amount == Decimal(string: "10"))
+        #expect(context.session.customerId == "cus_1")
+        #expect(context.session.countryCode == "AU")
+        #expect(context.apiClient is MockAPIClient)
+        #expect(mock.checkoutSessionRequest.requests.count == 1)
+
+        let cached = try await context.ensureCheckoutSession()
+        #expect(cached == response)
+        #expect(mock.checkoutSessionRequest.requests.count == 1)
     }
 
-    func testCheckoutTokenInitThrowsWhenRequestFails() async {
+    @Test func ensureCheckoutSessionRejectsUnsupportedTypeAndMode() async throws {
+        let mock = MockAPIClient()
+        let response = makeCheckoutResponse(mode: .subscription, type: .billing)
+        mock.checkoutSessionRequest.handler = { _ in response }
+        let session = Session(checkoutToken: "checkout-token")
+        let context = PaymentContext(session: session, apiClient: mock)
+        let error = await #expect(throws: Session.ValidationError.self) {
+            try await context.ensureCheckoutSession()
+        }
+        guard case .invalidCheckoutSession(let message) = error else { return }
+        #expect(message == "Checkout type BILLING and mode SUBSCRIPTION is not currently supported by this SDK")
+        #expect(session.checkoutSession == nil)
+    }
+
+    @Test func ensureCheckoutSessionThrowsWhenRequestFails() async {
         let mock = MockAPIClient()
         mock.checkoutSessionRequest.handler = { _ in
             throw NSError(domain: AWXSDKErrorDomain, code: 401, userInfo: nil)
         }
-        do {
-            let session = Session(checkoutToken: "checkout-token")
-            _ = try await PaymentContext(checkoutSession: session, apiClient: mock)
-            XCTFail("Expected the checkout request to fail")
-        } catch let error as NSError {
-            XCTAssertEqual(error.domain, AWXSDKErrorDomain)
-            XCTAssertEqual(error.code, 401)
+        let session = Session(checkoutToken: "checkout-token")
+        let context = PaymentContext(session: session, apiClient: mock)
+        let error = await #expect(throws: NSError.self) {
+            try await context.ensureCheckoutSession()
         }
+        #expect(error?.domain == AWXSDKErrorDomain)
+        #expect(error?.code == 401)
+        #expect(session.checkoutSession == nil)
     }
 
-    func testCheckoutSessionInitRejectsIntentSession() async {
+    @Test func ensureCheckoutSessionRejectsIntentSession() async throws {
         let mock = MockAPIClient()
-        var requested = false
-        mock.checkoutSessionRequest.handler = { _ in
-            requested = true
-            return self.makeCheckoutResponse()
-        }
+        let response = makeCheckoutResponse()
+        mock.checkoutSessionRequest.handler = { _ in response }
         let intent = AWXPaymentIntent()
         intent.clientSecret = "secret"
         let session = Session(paymentIntent: intent, countryCode: "AU")
-        do {
-            _ = try await PaymentContext(checkoutSession: session, apiClient: mock)
-            XCTFail("Expected a non-checkout session to be rejected")
-        } catch let error as Session.ValidationError {
-            guard case .invalidCheckoutSession = error else {
-                return XCTFail("Expected invalidCheckoutSession, got \(error)")
-            }
-            XCTAssertFalse(requested)
-        } catch {
-            XCTFail("Expected invalidCheckoutSession, got \(error)")
+        let context = PaymentContext(session: session, apiClient: mock)
+        let error = await #expect(throws: Session.ValidationError.self) {
+            try await context.ensureCheckoutSession()
         }
+        guard case .invalidCheckoutSession(let message) = error else { return }
+        #expect(message == "Checkout token required")
+        #expect(mock.checkoutSessionRequest.requests.isEmpty)
+        #expect(session.checkoutSession == nil)
     }
 
     private func paHost() -> String {
@@ -212,6 +219,7 @@ final class PaymentContextTests: XCTestCase {
 
     private func makeCheckoutResponse(
         mode: CheckoutSessionResponse.Mode = .payment,
+        type: CheckoutSessionResponse.CheckoutType = .payment,
         amount: Decimal? = nil,
         currency: String? = nil,
         ipCountryCode: String? = nil,
@@ -232,6 +240,7 @@ final class PaymentContextTests: XCTestCase {
                 phoneNumber: false,
                 taxId: false
             ),
+            type: type,
             amount: amount,
             currency: currency,
             ipCountryCode: ipCountryCode,

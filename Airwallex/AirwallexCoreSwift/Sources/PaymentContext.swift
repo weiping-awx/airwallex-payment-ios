@@ -45,12 +45,19 @@ public final class PaymentContext {
     ///
     /// Calling this again before any `PaymentContext` is created replaces `mode` and `baseURL`.
     /// Calling it after `initializeIfNeeded()` has run throws `ConfigurationError.alreadyInitialized`.
-    public static func configure(mode: SDKMode, baseURL: URL? = nil) throws {
+    public static func configure(
+        mode: SDKMode,
+        baseURL: URL? = nil,
+        isAnalyticsEnabled: Bool = true,
+        isLocalLogFileEnabled: Bool = false
+    ) throws {
         if didInitialize {
             throw ConfigurationError.alreadyInitialized
         }
         self.mode = mode
         self.baseURL = baseURL
+        self.isAnalyticsEnabled = isAnalyticsEnabled
+        self.isLocalLogFileEnabled = isLocalLogFileEnabled
     }
 
     /// Starts the analytics tracker and Risk SDK once, using `mode`.
@@ -89,10 +96,10 @@ public final class PaymentContext {
     }
     public let apiClient: any APIClientProtocol
 
-    public convenience init(session: Session, hostViewController: UIViewController? = nil) throws {
-        guard !session.isCheckoutSession else {
-            throw Session.ValidationError.invalidCheckoutSession("session.paymentIntent or session.paymentIntentProvider required")
-        }
+    /// Creates a payment context for an intent session or a checkout session.
+    ///
+    /// A checkout session stays unloaded until the first confirm call or payment UI load.
+    public convenience init(session: Session, hostViewController: UIViewController? = nil) {
         self.init(session: session, hostViewController: hostViewController, apiClient: nil)
     }
 
@@ -129,9 +136,17 @@ public final class PaymentContext {
 
     /// Ensures that a payment intent exists, creating it from the provider if necessary.
     ///
+    /// A checkout session throws. It does not create a payment intent.
     /// When this creates a new intent, `paymentIntentId` is merged into the analytics session info.
     @discardableResult
     package func ensurePaymentIntent() async throws -> AWXPaymentIntent {
+        guard !session.isCheckoutSession else {
+            throw NSError(
+                domain: AWXSDKErrorDomain,
+                code: -1,
+                userInfo: [NSLocalizedDescriptionKey: "Payment intent not available. Either provide a payment intent or a provider."]
+            )
+        }
         if let paymentIntent = session.paymentIntent {
             ClientSecret.update(paymentIntent.clientSecret)
             return paymentIntent
@@ -170,6 +185,25 @@ public final class PaymentContext {
         return intent
     }
 
+    /// Loads `POST /checkout_sessions/request` once and stores the response on `session`.
+    ///
+    /// Throws when the session has no checkout token. An already loaded checkout session returns the stored response.
+    /// A failed request leaves `checkoutSession` nil so the next call can retry.
+    @discardableResult
+    package func ensureCheckoutSession() async throws -> CheckoutSessionResponse {
+        guard session.isCheckoutSession else {
+            throw Session.ValidationError.invalidCheckoutSession("Checkout token required")
+        }
+        if let checkoutSession = session.checkoutSession {
+            return checkoutSession
+        }
+        let response = try await apiClient.requestCheckoutSession()
+        try response.validateSupportedCheckout()
+        session.apply(response)
+        ClientSecret.update(response.clientSecret)
+        return response
+    }
+
     package static func resolveHost(_ defaultURL: URL, override: URL?) -> URL {
         if let override {
             return override.appendingPathComponent("")
@@ -194,39 +228,6 @@ public final class PaymentContext {
                 networkError: networkError
             )
         )
-    }
-}
-
-extension PaymentContext {
-    /// Loads `POST /checkout_sessions/request` and stores the response on `checkoutSession`.
-    public convenience init(checkoutSession: Session, hostViewController: UIViewController? = nil) async throws {
-        try await self.init(checkoutSession: checkoutSession, hostViewController: hostViewController, apiClient: nil)
-    }
-
-    package convenience init(
-        checkoutSession: Session,
-        hostViewController: UIViewController? = nil,
-        apiClient: (any APIClientProtocol)? = nil
-    ) async throws {
-        guard checkoutSession.isCheckoutSession else {
-            throw Session.ValidationError.invalidCheckoutSession("Checkout token required")
-        }
-        let client: any APIClientProtocol = apiClient ?? APIClient(
-            baseURL: Self.resolveHost(Self.mode.defaultBaseURL, override: Self.baseURL),
-            checkoutBaseURL: Self.resolveHost(Self.mode.checkoutBaseURL, override: Self.baseURL),
-            credential: { [checkoutSession] kind in
-                switch kind {
-                case .clientSecret:
-                    return checkoutSession.clientSecret
-                case .checkoutToken:
-                    return checkoutSession.checkoutToken
-                }
-            },
-            onAPIError: Self.logAPIError
-        )
-        let response = try await client.requestCheckoutSession()
-        checkoutSession.apply(response)
-        self.init(session: checkoutSession, hostViewController: hostViewController, apiClient: client)
     }
 }
 

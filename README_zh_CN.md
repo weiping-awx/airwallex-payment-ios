@@ -334,7 +334,7 @@ let session = Session(
 
 请添加 `Airwallex` 或 `AirwallexPaymentSheet` 依赖。结账时创建 `PaymentSheet` 并展示支付方式列表。
 ```swift
-let configuration = PaymentSheet.Configuration()
+var configuration = PaymentSheet.Configuration()
 configuration.layout = .tab // or .accordion
 
 let sheet = PaymentSheet(context: context, configuration: configuration) { paymentMethod, result in
@@ -352,7 +352,7 @@ try sheet.launch(style: .push) // 省略 style 时默认为 .present
 
 #### 仅展示卡支付
 ```swift
-let configuration = PaymentSheet.Configuration()
+var configuration = PaymentSheet.Configuration()
 configuration.elementType = .addCard
 configuration.supportedCardBrands = [.visa, .mastercard, .unionPay]
 
@@ -364,7 +364,7 @@ try sheet.launch()
 > 如需仅展示卡支付并仍支持已保存的卡，可通过 `configuration.paymentMethods = [PaymentMethodKeys.card]` 过滤：
 ```swift
 let session = Session(...)
-let configuration = PaymentSheet.Configuration()
+var configuration = PaymentSheet.Configuration()
 configuration.paymentMethods = [PaymentMethodKeys.card]
 
 let sheet = PaymentSheet(context: context, configuration: configuration) { paymentMethod, result in }
@@ -372,7 +372,7 @@ try sheet.launch()
 ```
 #### 按名称启动支付方式
 ```swift
-let configuration = PaymentSheet.Configuration()
+var configuration = PaymentSheet.Configuration()
 configuration.elementType = .component
 configuration.paymentMethodName = "payment method name"
 
@@ -449,7 +449,7 @@ try sheet.launch(style: .push)
 在您自己的视图层级中展示可用的支付方式列表。
 
 ```swift
-let configuration = PaymentSheet.Configuration()
+var configuration = PaymentSheet.Configuration()
 configuration.layout = .tab // or .accordion
 
 let element = try await PaymentElement(
@@ -469,7 +469,7 @@ containerView.addSubview(paymentView)
 仅展示卡支付表单，用于添加新卡。
 
 ```swift
-let configuration = PaymentSheet.Configuration()
+var configuration = PaymentSheet.Configuration()
 configuration.elementType = .addCard
 configuration.supportedCardBrands = [.visa, .mastercard, .unionPay] // 默认为所有可用的卡品牌
 

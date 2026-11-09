@@ -26,7 +26,7 @@ class RedirectActionProviderTests: XCTestCase {
         session = TestSessionFactory.session(returnURL: "https://example.com")
         hostViewController = MockHostViewController()
         provider = RedirectActionProvider(
-            context: try PaymentContext(
+            context: PaymentContext(
                 session: session,
                 hostViewController: hostViewController
             )
@@ -47,7 +47,7 @@ class RedirectActionProviderTests: XCTestCase {
         ]) as! AWXConfirmPaymentNextAction
         let resolved = ActionProviderFactory.make(
             for: nextAction,
-            context: try PaymentContext(session: session, hostViewController: nil)
+            context: PaymentContext(session: session, hostViewController: nil)
         )
         XCTAssertTrue(resolved is RedirectActionProvider)
     }
@@ -58,7 +58,7 @@ class RedirectActionProviderTests: XCTestCase {
         ]) as! AWXConfirmPaymentNextAction
         let resolved = ActionProviderFactory.make(
             for: nextAction,
-            context: try PaymentContext(session: session, hostViewController: nil)
+            context: PaymentContext(session: session, hostViewController: nil)
         )
         XCTAssertTrue(resolved is UnknownActionProvider)
     }

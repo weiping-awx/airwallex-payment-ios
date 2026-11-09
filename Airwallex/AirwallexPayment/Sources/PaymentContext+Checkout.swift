@@ -88,6 +88,7 @@ public extension PaymentContext {
 @MainActor
 package extension PaymentContext {
     func confirmApplePay() async -> PaymentResult {
+        if let failure = await ensureCheckoutSessionIfNecessary() { return failure }
         let provider = providerFactory.applePayProvider(context: self)
         let result = await provider.startPayment()
         logPaymentComplete(methodName: PaymentMethodKeys.applePay, result: result)
@@ -97,6 +98,7 @@ package extension PaymentContext {
     func confirmCardPayment(with card: AWXCard,
                             billing: AWXPlaceDetails?,
                             saveCard: Bool = false) async -> PaymentResult {
+        if let failure = await ensureCheckoutSessionIfNecessary() { return failure }
         let provider = providerFactory.cardProvider(context: self)
         let result = await provider.confirmIntentWithCard(
             card,
@@ -108,6 +110,7 @@ package extension PaymentContext {
     }
 
     func confirmConsentPayment(with consent: AWXPaymentConsent) async -> PaymentResult {
+        if let failure = await ensureCheckoutSessionIfNecessary() { return failure }
         let cardProvider = providerFactory.cardProvider(context: self)
         let result = await cardProvider.confirmIntentWithConsent(consent)
         logPaymentComplete(methodName: PaymentMethodKeys.card, result: result)
@@ -115,6 +118,7 @@ package extension PaymentContext {
     }
 
     func confirmConsentPayment(withId consentId: String, requiresCVC: Bool = false) async -> PaymentResult {
+        if let failure = await ensureCheckoutSessionIfNecessary() { return failure }
         assert(session.paymentConsentOptions == nil, "If you want to generate a new consent from an existing one, confirm using the payment consent object instead of just the consent ID.")
         let cardProvider = providerFactory.cardProvider(context: self)
         let result = await cardProvider.confirmIntentWithConsent(consentId, requiresCVC: requiresCVC)
@@ -123,6 +127,7 @@ package extension PaymentContext {
     }
 
     func confirmRedirectPayment(with name: String, additionalInfo: [String: String]?) async -> PaymentResult {
+        if let failure = await ensureCheckoutSessionIfNecessary() { return failure }
         let redirectAction = providerFactory.redirectProvider(context: self)
         let result = await redirectAction.confirmPaymentIntent(with: name, additionalInfo: additionalInfo)
         logPaymentComplete(methodName: name, result: result)
@@ -130,6 +135,7 @@ package extension PaymentContext {
     }
 
     func confirmRedirectPayment(with paymentMethod: AWXPaymentMethod) async -> PaymentResult {
+        if let failure = await ensureCheckoutSessionIfNecessary() { return failure }
         let redirectAction = providerFactory.redirectProvider(context: self)
         let result = await redirectAction.confirmPaymentIntent(with: paymentMethod)
         logPaymentComplete(methodName: paymentMethod.type, result: result)
@@ -138,6 +144,16 @@ package extension PaymentContext {
 }
 
 private extension PaymentContext {
+    func ensureCheckoutSessionIfNecessary() async -> PaymentResult? {
+        guard session.isCheckoutSession else { return nil }
+        do {
+            try await ensureCheckoutSession()
+            return nil
+        } catch {
+            return .failure(error)
+        }
+    }
+
     func logPaymentLaunched(_ methodName: String, extraInfo: [AnalyticEvent.Fields: Any]? = nil) {
         AnalyticsLogger.bindSession(
             session: session,

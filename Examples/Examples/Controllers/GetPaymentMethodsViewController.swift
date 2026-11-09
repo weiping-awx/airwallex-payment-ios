@@ -28,7 +28,7 @@ class GetPaymentMethodsViewController: UITableViewController {
     private func configCell(_ cell: UITableViewCell, methodType: AWXPaymentMethodType) {
         cell.textLabel?.textColor = .awxColor(.textPrimary)
         cell.textLabel?.text = methodType.displayName
-        cell.detailTextLabel?.text = methodType.transactionCurrencies.joined(separator: ", ")
+        cell.detailTextLabel?.text = methodType.transactionMode
         guard let logoURL = methodType.resources.logoURL,
               let imageView = cell.imageView else {
             cell.imageView?.image = nil
@@ -153,8 +153,7 @@ class GetPaymentMethodsViewController: UITableViewController {
             paymentIntent: intent,
             countryCode: ExamplesKeys.countryCode
         )
-        ExamplesKeys.configureSDKEnvironment()
-        let context = try PaymentContext(
+        let context = PaymentContext(
             session: session,
             hostViewController: self
         )
@@ -185,13 +184,6 @@ class GetPaymentMethodsViewController: UITableViewController {
         output += "- Name: \(methodType.name)\n"
         output += "- Display Name: \(methodType.displayName)\n"
         output += "- Transaction Mode: \(methodType.transactionMode)\n"
-        
-        let flowsDescription = methodType.flows.isEmpty ? "N/A" : methodType.flows.joined(separator: ", ")
-        output += "- Flows: \(flowsDescription)\n"
-        
-        let currenciesDescription = methodType.transactionCurrencies.isEmpty ? "N/A" : methodType.transactionCurrencies.joined(separator: ", ")
-        output += "- Transaction Currencies: \(currenciesDescription)\n"
-        
         output += "- Active: \(methodType.active)\n"
         output += "- Resources-logoURL: \(methodType.resources.logoURL?.absoluteString ?? "N/A")\n"
         output += "- Resources-hasSchema: \(methodType.resources.hasSchema)\n"

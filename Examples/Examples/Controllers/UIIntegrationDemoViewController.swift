@@ -95,11 +95,10 @@ private extension UIIntegrationDemoViewController {
             startLoading()
             do {
                 let session = try await createPaymentSession()
-                ExamplesKeys.configureSDKEnvironment()
                 let configuration = PaymentSheet.Configuration()
                 configuration.layout = ExamplesKeys.paymentLayout
                 let sheet = PaymentSheet(
-                    context: try PaymentContext(session: session, hostViewController: self),
+                    context: PaymentContext(session: session, hostViewController: self),
                     configuration: configuration
                 ) { [weak self] paymentMethod, result in
                     self?.handlePaymentResult(paymentMethod, result)
@@ -117,11 +116,10 @@ private extension UIIntegrationDemoViewController {
             startLoading()
             do {
                 let session = try await createPaymentSession()
-                ExamplesKeys.configureSDKEnvironment()
                 let configuration = PaymentSheet.Configuration()
                 configuration.layout = ExamplesKeys.paymentLayout
                 let sheet = PaymentSheet(
-                    context: try PaymentContext(session: session, hostViewController: self),
+                    context: PaymentContext(session: session, hostViewController: self),
                     configuration: configuration
                 ) { [weak self] paymentMethod, result in
                     self?.handlePaymentResult(paymentMethod, result)
@@ -139,12 +137,11 @@ private extension UIIntegrationDemoViewController {
             startLoading()
             do {
                 let session = try await createPaymentSession()
-                ExamplesKeys.configureSDKEnvironment()
                 let configuration = PaymentSheet.Configuration()
                 configuration.elementType = .addCard
                 configuration.supportedCardBrands = AWXCardBrand.allAvailable
                 let sheet = PaymentSheet(
-                    context: try PaymentContext(session: session, hostViewController: self),
+                    context: PaymentContext(session: session, hostViewController: self),
                     configuration: configuration
                 ) { [weak self] paymentMethod, result in
                     self?.handlePaymentResult(paymentMethod, result)

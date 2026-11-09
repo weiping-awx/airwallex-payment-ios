@@ -83,8 +83,6 @@
     method.name = json[@"name"];
     method.displayName = json[@"display_name"] ?: @"";
     method.transactionMode = json[@"transaction_mode"];
-    method.flows = json[@"flows"];
-    method.transactionCurrencies = json[@"transaction_currencies"];
     method.active = [json[@"active"] boolValue];
     method.resources = [AWXResources decodeFromJSON:json[@"resources"]];
     NSMutableArray<AWXCardScheme *> *cardSchemes = [NSMutableArray array];

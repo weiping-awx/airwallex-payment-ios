@@ -199,7 +199,7 @@ final class PaymentElementTests: XCTestCase {
         let configuration = PaymentSheet.Configuration()
         configuration.elementType = .paymentSheet
 
-        let context = try PaymentContext(session: session, hostViewController: nil)
+        let context = PaymentContext(session: session, hostViewController: nil)
         let provider = try PaymentSheet.makeMethodProvider(context: context, configuration: configuration)
 
         XCTAssertTrue(provider is PaymentSheetMethodProvider)
@@ -211,7 +211,7 @@ final class PaymentElementTests: XCTestCase {
         configuration.elementType = .addCard
         configuration.supportedCardBrands = [.visa, .mastercard]
 
-        let context = try PaymentContext(session: session, hostViewController: nil)
+        let context = PaymentContext(session: session, hostViewController: nil)
         let provider = try PaymentSheet.makeMethodProvider(context: context, configuration: configuration)
 
         XCTAssertTrue(provider is SinglePaymentMethodProvider)
@@ -223,7 +223,7 @@ final class PaymentElementTests: XCTestCase {
         configuration.elementType = .addCard
         configuration.supportedCardBrands = []
 
-        let context = try PaymentContext(session: session, hostViewController: nil)
+        let context = PaymentContext(session: session, hostViewController: nil)
         XCTAssertThrowsError(try PaymentSheet.makeMethodProvider(context: context, configuration: configuration)) { error in
             guard case PaymentSheet.LaunchError.invalidCardBrand(let message) = error else {
                 XCTFail("Expected invalidCardBrand error")
@@ -239,7 +239,7 @@ final class PaymentElementTests: XCTestCase {
         configuration.elementType = .addCard
         configuration.supportedCardBrands = [.visa, .init(rawValue: "unknown")]
 
-        let context = try PaymentContext(session: session, hostViewController: nil)
+        let context = PaymentContext(session: session, hostViewController: nil)
         XCTAssertThrowsError(try PaymentSheet.makeMethodProvider(context: context, configuration: configuration)) { error in
             guard case PaymentSheet.LaunchError.invalidCardBrand(let message) = error else {
                 XCTFail("Expected invalidCardBrand error")
@@ -276,7 +276,7 @@ final class PaymentElementTests: XCTestCase {
 
         do {
             _ = try await PaymentElement(
-                context: try PaymentContext(session: invalidSession, hostViewController: nil),
+                context: PaymentContext(session: invalidSession, hostViewController: nil),
                 delegate: mockViewController
             )
             XCTFail("Expected error to be thrown")

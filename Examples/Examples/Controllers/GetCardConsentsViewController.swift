@@ -180,8 +180,7 @@ class GetPaymentConsentsViewController: UITableViewController {
             paymentIntent: intent,
             countryCode: ExamplesKeys.countryCode
         )
-        ExamplesKeys.configureSDKEnvironment()
-        let context = try PaymentContext(
+        let context = PaymentContext(
             session: session,
             hostViewController: self
         )
@@ -289,8 +288,7 @@ class GetPaymentConsentsViewController: UITableViewController {
                     paymentIntent: paymentIntent,
                     countryCode: ExamplesKeys.countryCode
                 )
-                ExamplesKeys.configureSDKEnvironment()
-                let context = try PaymentContext(
+                let context = PaymentContext(
                     session: session,
                     hostViewController: self
                 )

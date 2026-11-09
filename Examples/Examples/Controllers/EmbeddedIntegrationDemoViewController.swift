@@ -110,8 +110,7 @@ private extension EmbeddedIntegrationDemoViewController {
             loadingIndicator.startAnimating()
             do {
                 let session = try await createPaymentSession()
-                ExamplesKeys.configureSDKEnvironment()
-                let configuration = PaymentSheet.Configuration()
+                var configuration = PaymentSheet.Configuration()
                 configuration.requiredBillingContactFields = getRequiredBillingContactFields()
                 configuration.layout = ExamplesKeys.paymentLayout
                 configuration.applePayButton.showsAsPrimaryButton = showsApplePayAsPrimaryButton

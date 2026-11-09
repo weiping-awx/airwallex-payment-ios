@@ -25,7 +25,7 @@ class WeChatPayActionProviderTests: XCTestCase {
             returnURL: "https://example.com/return"
         )
         provider = WeChatPayActionProvider(
-            context: try PaymentContext(
+            context: PaymentContext(
                 session: session,
                 hostViewController: nil
             )

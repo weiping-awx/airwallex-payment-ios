@@ -210,7 +210,7 @@ import XCTest
     func testSecondPresentWhileOnScreenThrows() throws {
         let configuration = PaymentSheet.Configuration()
         let sheet = PaymentSheet(
-            context: try PaymentContext(session: mockOneoffSession, hostViewController: mockViewController),
+            context: PaymentContext(session: mockOneoffSession, hostViewController: mockViewController),
             configuration: configuration
         ) { _, _ in }
         try sheet.launch(style: .present)
@@ -256,7 +256,7 @@ import XCTest
         style: PaymentSheet.LaunchStyle
     ) throws {
         let sheet = PaymentSheet(
-            context: try PaymentContext(session: session, hostViewController: mockViewController),
+            context: PaymentContext(session: session, hostViewController: mockViewController),
             configuration: configuration
         ) { [weak self] _, result in
             self?.mockViewController.record(result)

@@ -91,16 +91,6 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, copy) NSString *transactionMode;
 
 /**
- flows of the payment method.
- */
-@property (nonatomic, copy) NSArray<NSString *> *flows;
-
-/**
- transaction_currencies of the payment method.  "*", "AUD", "CHF", "HKD", "SGD", "JPY", "EUR", "GBP", "USD", "CAD", "NZD", "CNY"
- */
-@property (nonatomic, copy) NSArray<NSString *> *transactionCurrencies;
-
-/**
  Whether payment method is active.
  */
 @property (nonatomic, assign) BOOL active;

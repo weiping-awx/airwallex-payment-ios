@@ -46,7 +46,7 @@ class PaymentContextCheckoutTests: XCTestCase {
         mockAddress.street = "123 Main St"
         mockAddress.postcode = "2000"
         
-        context = try PaymentContext(session: mockSession, hostViewController: mockPaymentResultDelegate)
+        context = PaymentContext(session: mockSession, hostViewController: mockPaymentResultDelegate)
     }
 
     func testStartApplePayNilApplePayOptions() async {
@@ -64,7 +64,7 @@ class PaymentContextCheckoutTests: XCTestCase {
             countryCode: "AU",
             applePayOptions: AWXApplePayOptions(merchantIdentifier: "")
         )
-        let context = try PaymentContext(session: session, hostViewController: mockPaymentResultDelegate)
+        let context = PaymentContext(session: session, hostViewController: mockPaymentResultDelegate)
         let result = await context.startApplePay()
         guard case .failure(let error) = result,
               case ApplePayProvider.ValidationError.invalidApplePayOptions = error else {
@@ -81,7 +81,7 @@ class PaymentContextCheckoutTests: XCTestCase {
             countryCode: "AU",
             applePayOptions: options
         )
-        let context = try PaymentContext(session: session, hostViewController: mockPaymentResultDelegate)
+        let context = PaymentContext(session: session, hostViewController: mockPaymentResultDelegate)
         let result = await context.startApplePay()
         guard case .failure(let error) = result,
               case ApplePayProvider.ValidationError.invalidApplePayOptions = error else {
@@ -246,7 +246,7 @@ class PaymentContextCheckoutTests: XCTestCase {
             countryCode: "AU",
             applePayOptions: options
         )
-        context = try PaymentContext(session: mockSession, hostViewController: mockPaymentResultDelegate)
+        context = PaymentContext(session: mockSession, hostViewController: mockPaymentResultDelegate)
         
         // Create mock provider factory with a success-returning MockApplePayProvider
         let mockFactory = MockProviderFactory()
@@ -397,7 +397,7 @@ class PaymentContextCheckoutTests: XCTestCase {
             paymentConsentOptions: PaymentConsentOptions(nextTriggeredBy: .merchant),
             returnURL: "https://example.com"
         )
-        let context = try PaymentContext(session: session, hostViewController: mockPaymentResultDelegate)
+        let context = PaymentContext(session: session, hostViewController: mockPaymentResultDelegate)
         let mockFactory = MockProviderFactory()
         let mockRedirectProvider = MockRedirectProvider(
             session: session,
@@ -414,5 +414,53 @@ class PaymentContextCheckoutTests: XCTestCase {
         XCTAssertFalse(mockFactory.applePayProviderCalled)
         XCTAssertTrue(mockRedirectProvider.startPaymentCalled)
         XCTAssertEqual(mockRedirectProvider.lastPaymentMethodUsed, "paypal")
+    }
+
+    func testCheckoutConfirmLoadsSessionOnce() async {
+        let apiClient = MockAPIClient()
+        let response = CheckoutSessionResponse(
+            sellerId: "seller",
+            uiMode: "HOSTED",
+            mode: .payment,
+            status: .requested,
+            expiresAt: "2026-10-26T00:00:00Z",
+            configuration: .init(),
+            dataCollection: .init(),
+            amount: Decimal(string: "10"),
+            currency: "AUD",
+            ipCountryCode: "AU",
+            clientSecret: "pa-secret",
+            customerId: "cus_1"
+        )
+        apiClient.checkoutSessionRequest.handler = { _ in response }
+        apiClient.confirmCheckoutSession.handler = { _ in
+            ConfirmCheckoutResponse(
+                amount: 10,
+                currency: "AUD",
+                status: .completed,
+                paymentStatus: .paid
+            )
+        }
+        let session = Session(checkoutToken: "checkout-token")
+        let context = PaymentContext(
+            session: session,
+            hostViewController: mockPaymentResultDelegate,
+            apiClient: apiClient
+        )
+        let card = AWXCard()
+        card.number = "4242424242424242"
+        card.expiryMonth = "12"
+        card.expiryYear = "2030"
+        card.cvc = "123"
+
+        let first = await context.startCardPayment(with: card, billing: nil)
+        XCTAssertTrue(first.isSuccess, first.error?.localizedDescription ?? "")
+        XCTAssertEqual(apiClient.checkoutSessionRequest.requests.count, 1)
+        XCTAssertEqual(apiClient.confirmCheckoutSession.requests.count, 1)
+
+        let second = await context.startCardPayment(with: card, billing: nil)
+        XCTAssertTrue(second.isSuccess, second.error?.localizedDescription ?? "")
+        XCTAssertEqual(apiClient.checkoutSessionRequest.requests.count, 1)
+        XCTAssertEqual(apiClient.confirmCheckoutSession.requests.count, 2)
     }
 }
