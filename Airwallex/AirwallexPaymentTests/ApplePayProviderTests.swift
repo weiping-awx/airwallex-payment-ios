@@ -118,7 +118,7 @@ class ApplePayProviderTests: XCTestCase {
         checkoutSession.apply(makeCheckoutResponse(paymentConsentId: "cst_applepay"))
         mockSession = checkoutSession
 
-        let confirmResponse = makeCheckoutResponse(
+        let confirmResponse = makeConfirmResponse(
             paymentConsentId: "cst_applepay",
             paymentIntent: .init(id: "int_checkout_123", status: "SUCCEEDED")
         )
@@ -142,7 +142,7 @@ class ApplePayProviderTests: XCTestCase {
         checkoutSession.apply(makeCheckoutResponse())
         mockSession = checkoutSession
 
-        let confirmResponse = makeCheckoutResponse(
+        let confirmResponse = makeConfirmResponse(
             paymentIntent: .init(
                 id: "int_checkout_3ds",
                 status: "REQUIRES_CUSTOMER_ACTION",
@@ -295,24 +295,38 @@ class ApplePayProviderTests: XCTestCase {
         return dummyRequest
     }
 
+    private func makeConfirmResponse(
+        paymentConsentId: String? = nil,
+        paymentIntent: PaymentIntent? = nil
+    ) -> ConfirmCheckoutResponse {
+        ConfirmCheckoutResponse(
+            amount: 10,
+            currency: "USD",
+            status: .completed,
+            paymentStatus: .paid,
+            paymentIntent: paymentIntent,
+            paymentConsentId: paymentConsentId
+        )
+    }
+
     private func makeCheckoutResponse(
         paymentConsentId: String? = nil,
-        paymentIntent: RequestCheckoutResponse.PaymentIntent? = nil
-    ) -> RequestCheckoutResponse {
-        RequestCheckoutResponse(
+        paymentIntent: PaymentIntent? = nil
+    ) -> CheckoutSessionResponse {
+        CheckoutSessionResponse(
             sellerId: "seller",
             uiMode: "HOSTED",
             mode: .payment,
             status: .requested,
             expiresAt: "2026-10-26T00:00:00Z",
+            configuration: .init(),
+            dataCollection: .init(),
             amount: Decimal(string: "10.00"),
             currency: "USD",
             ipCountryCode: "US",
             clientSecret: "pa-secret",
             customerId: "cus_123",
             paymentConsentId: paymentConsentId,
-            configuration: .init(),
-            dataCollection: .init(),
             paymentIntent: paymentIntent
         )
     }

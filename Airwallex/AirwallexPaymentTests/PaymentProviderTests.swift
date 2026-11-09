@@ -263,22 +263,22 @@ class PaymentProviderTests: XCTestCase {
     func testCreateConfirmIntentRequestForCheckoutSessionWithCard() async throws {
         let checkoutSession = Session(checkoutToken: "checkout-token")
         checkoutSession.apply(
-            RequestCheckoutResponse(
+            CheckoutSessionResponse(
                 sellerId: "seller",
                 uiMode: "HOSTED",
                 mode: .payment,
                 status: .requested,
                 expiresAt: "2026-10-26T00:00:00Z",
+                configuration: .init(paymentMethodOptions: .init(autoCapture: false)),
+                dataCollection: .init(),
                 amount: Decimal(string: "25.00"),
                 currency: "USD",
                 customerId: "cus_checkout",
-                configuration: .init(paymentMethodOptions: .init(autoCapture: false)),
-                dataCollection: .init(),
                 returnURL: URL(string: "https://example.com/return")
             )
         )
         let provider = PaymentProviderStub(
-            context: PaymentContext(session: checkoutSession, hostViewController: nil, apiClient: nil)
+            context: try PaymentContext(session: checkoutSession, hostViewController: nil, apiClient: nil)
         )
 
         let method = AWXPaymentMethod()
@@ -305,22 +305,22 @@ class PaymentProviderTests: XCTestCase {
     func testCreateConfirmIntentRequestForCheckoutSessionLPMForcesMerchantTriggerAndUsesSessionReturnURL() async throws {
         let checkoutSession = Session(checkoutToken: "checkout-token")
         checkoutSession.apply(
-            RequestCheckoutResponse(
+            CheckoutSessionResponse(
                 sellerId: "seller",
                 uiMode: "HOSTED",
                 mode: .subscription,
                 status: .requested,
                 expiresAt: "2026-10-26T00:00:00Z",
+                configuration: .init(),
+                dataCollection: .init(),
                 amount: Decimal(string: "25.00"),
                 currency: "USD",
                 customerId: "cus_checkout",
-                configuration: .init(),
-                dataCollection: .init(),
                 returnURL: URL(string: "https://example.com/checkout-return")
             )
         )
         let provider = PaymentProviderStub(
-            context: PaymentContext(session: checkoutSession, hostViewController: nil, apiClient: nil)
+            context: try PaymentContext(session: checkoutSession, hostViewController: nil, apiClient: nil)
         )
 
         let method = AWXPaymentMethod()

@@ -1,5 +1,5 @@
 //
-//  RequestCheckoutResponse+Models.swift
+//  CheckoutSessionResponse+Models.swift
 //  AirwallexCoreSwift
 //
 //  Copyright © 2026 Airwallex. All rights reserved.
@@ -10,14 +10,24 @@ import AirwallexCore
 #endif
 import Foundation
 
-extension RequestCheckoutResponse {
-    /// Consent options for `SUBSCRIPTION` and `SETUP`. A `PAYMENT` checkout has none.
+extension CheckoutSessionResponse {
+    /// Consent options for `SUBSCRIPTION`, `SETUP`, and a `PAYMENT` checkout that saves the method.
     package var paymentConsentOptions: PaymentConsentOptions? {
+        guard customerId != nil else {
+            // if no customerId, it is a one-off guest checkout
+            return nil
+        }
+        let nextTriggeredBy = configuration.paymentOptions?.paymentMethodSave?.nextTriggeredBy ?? .customer
         switch mode {
         case .subscription, .setup:
-            let nextTriggeredBy = configuration.paymentOptions?.paymentMethodSave?.nextTriggeredBy ?? .customer
             return PaymentConsentOptions(nextTriggeredBy: nextTriggeredBy)
         case .payment:
+            if configuration.paymentOptions?.paymentMethodSave?.mode == .enabled {
+                return PaymentConsentOptions(nextTriggeredBy: nextTriggeredBy)
+            } else {
+                return nil
+            }
+        case .unknown:
             return nil
         }
     }
@@ -28,7 +38,7 @@ extension RequestCheckoutResponse {
     }
 }
 
-extension RequestCheckoutResponse: PaymentResultResponse {
+extension CheckoutSessionResponse: PaymentResultResponse {
     package var nextAction: AWXConfirmPaymentNextAction? {
         (paymentIntent?.nextAction ?? paymentConsent?.nextAction)?.confirmPaymentNextAction
     }

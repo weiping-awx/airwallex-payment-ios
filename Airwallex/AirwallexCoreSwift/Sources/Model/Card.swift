@@ -89,6 +89,23 @@ public struct Card: Codable, Equatable, Sendable {
 }
 
 extension Card {
+    package func makeCard() -> AWXCard {
+        let value = AWXCard()
+        value.number = number
+        value.expiryMonth = expiryMonth
+        value.expiryYear = expiryYear
+        value.name = name
+        value.cvc = cvc
+        value.bin = bin
+        value.last4 = last4
+        value.brand = brand
+        value.country = issuerCountryCode
+        value.funding = cardType
+        value.fingerprint = fingerprint
+        value.numberType = numberType
+        return value
+    }
+
     package init(_ card: AWXCard, billing: ContactInfo? = nil) {
         self.init(
             number: card.number,

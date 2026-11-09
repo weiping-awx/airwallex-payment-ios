@@ -38,10 +38,27 @@ public enum SDKMode: String {
     case preview
 }
 
-/// Party that triggers the next payment on a consent.
-public enum NextTriggerBy: String, Codable, Sendable {
+/// Party that triggers the next payment on a consent. A value this SDK does not recognize is preserved.
+public enum NextTriggerBy: Codable, Equatable, Sendable, RawRepresentable {
     case customer
     case merchant
+    case unknown(String)
+
+    public var rawValue: String {
+        switch self {
+        case .customer: "customer"
+        case .merchant: "merchant"
+        case .unknown(let value): value
+        }
+    }
+
+    public init?(rawValue: String) {
+        switch rawValue {
+        case "customer": self = .customer
+        case "merchant": self = .merchant
+        default: self = .unknown(rawValue)
+        }
+    }
 }
 
 /// Why the merchant triggers the next payment. `.undefined` is omitted from the API payload.
@@ -53,7 +70,7 @@ public enum MerchantTriggerReason: String, Codable, Sendable {
 }
 
 /// Kind of text collected by a payment form field.
-public enum TextFieldType {
+package enum TextFieldType {
     case `default`
     case firstName
     case lastName

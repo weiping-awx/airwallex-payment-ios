@@ -63,14 +63,14 @@ package protocol APIRequestDescribing {
 /// Payment API used by `PaymentContext`. Each method sends one `AWXRequest` type.
 public protocol APIClientProtocol: AnyObject {
     func confirmPaymentIntent(_ request: ConfirmPaymentRequest) async throws -> AWXConfirmPaymentIntentResponse
-    func confirmCheckoutSession(_ request: ConfirmPaymentRequest) async throws -> RequestCheckoutResponse
+    func confirmCheckoutSession(_ request: ConfirmPaymentRequest) async throws -> ConfirmCheckoutResponse
     func retrievePaymentIntent(_ request: AWXRetrievePaymentIntentRequest) async throws -> AWXGetPaymentIntentResponse
     func getPaymentMethodTypes(_ request: AWXGetPaymentMethodTypesRequest) async throws -> AWXGetPaymentMethodTypesResponse
     func getPaymentMethodSchema(_ request: AWXGetPaymentMethodTypeRequest) async throws -> AWXGetPaymentMethodTypeResponse
     func getPaymentConsents(_ request: AWXGetPaymentConsentsRequest) async throws -> AWXGetPaymentConsentsResponse
     func disablePaymentConsent(_ request: AWXDisablePaymentConsentRequest) async throws
     func getAvailableBanks(_ request: AWXGetAvailableBanksRequest) async throws -> AWXGetAvailableBanksResponse
-    func requestCheckoutSession() async throws -> RequestCheckoutResponse
+    func requestCheckoutSession() async throws -> CheckoutSessionResponse
 }
 
 /// Sends `AWXRequest` values. `PaymentContext` creates this for a session.
@@ -162,6 +162,8 @@ package final class APIClient {
             }
         }
         urlRequest.setValue("Airwallex-iOS-SDK", forHTTPHeaderField: "User-Agent")
+        // wpdebug
+        urlRequest.setValue("ahoy=ace-1029", forHTTPHeaderField: "baggage")
         if request.method() == AWXHTTPMethodPOST,
            let parameters = request.parameters(),
            JSONSerialization.isValidJSONObject(parameters) {
@@ -230,7 +232,7 @@ extension APIClient: APIClientProtocol {
         try await send(request)
     }
 
-    public func confirmCheckoutSession(_ request: ConfirmPaymentRequest) async throws -> RequestCheckoutResponse {
+    public func confirmCheckoutSession(_ request: ConfirmPaymentRequest) async throws -> ConfirmCheckoutResponse {
         try await send(request)
     }
 
@@ -258,7 +260,7 @@ extension APIClient: APIClientProtocol {
         try await send(request)
     }
 
-    public func requestCheckoutSession() async throws -> RequestCheckoutResponse {
+    public func requestCheckoutSession() async throws -> CheckoutSessionResponse {
         try await send(RequestCheckoutSessionRequest())
     }
 }

@@ -141,7 +141,6 @@ final class APIClientTests: XCTestCase {
         request.paymentMethod = PaymentMethod(
             type: "card",
             id: "mtd_111",
-            customerId: "cus_456",
             card: Card(
                 number: "4242424242424242",
                 expiryMonth: "12",
@@ -191,7 +190,6 @@ final class APIClientTests: XCTestCase {
         let methodJSON = try XCTUnwrap(json["paymentMethod"] as? [String: Any])
         XCTAssertEqual(methodJSON["type"] as? String, "card")
         XCTAssertEqual(methodJSON["id"] as? String, "mtd_111")
-        XCTAssertEqual(methodJSON["customerId"] as? String, "cus_456")
 
         let cardJSON = try XCTUnwrap(methodJSON["card"] as? [String: Any])
         XCTAssertEqual(cardJSON["number"] as? String, "4242424242424242")
@@ -250,7 +248,6 @@ final class APIClientTests: XCTestCase {
         request.paymentMethod = PaymentMethod(
             type: "card",
             id: "mtd_111",
-            customerId: "cus_456",
             card: Card(
                 number: "4242424242424242",
                 expiryMonth: "12",
@@ -289,7 +286,6 @@ final class APIClientTests: XCTestCase {
         XCTAssertEqual(json["return_url"] as? String, "https://www.airwallex.com")
 
         let methodJSON = try XCTUnwrap(json["payment_method"] as? [String: Any])
-        XCTAssertEqual(methodJSON["customer_id"] as? String, "cus_456")
         let cardJSON = try XCTUnwrap(methodJSON["card"] as? [String: Any])
         XCTAssertEqual(cardJSON["expiry_month"] as? String, "12")
         XCTAssertEqual(cardJSON["expiry_year"] as? String, "2030")

@@ -569,7 +569,7 @@ class CardProviderTests: XCTestCase {
         let checkoutSession = makeCheckoutSession()
         let provider = makeProvider(session: checkoutSession)
 
-        let confirmResponse = makeCheckoutResponse(
+        let confirmResponse = makeConfirmResponse(
             paymentConsentId: "cst_checkout_card",
             paymentIntent: .init(id: "int_checkout_card", status: "SUCCEEDED")
         )
@@ -595,7 +595,7 @@ class CardProviderTests: XCTestCase {
         let checkoutSession = makeCheckoutSession()
         let provider = makeProvider(session: checkoutSession)
 
-        let confirmResponse = makeCheckoutResponse(
+        let confirmResponse = makeConfirmResponse(
             paymentIntent: .init(id: "int_checkout_consent", status: "SUCCEEDED")
         )
         apiClient.confirmCheckoutSession.handler = { _ in confirmResponse }
@@ -612,7 +612,7 @@ class CardProviderTests: XCTestCase {
         let checkoutSession = makeCheckoutSession()
         let provider = makeProvider(session: checkoutSession)
 
-        let confirmResponse = makeCheckoutResponse(
+        let confirmResponse = makeConfirmResponse(
             paymentIntent: .init(
                 id: "int_checkout_3ds",
                 status: "REQUIRES_CUSTOMER_ACTION",
@@ -642,24 +642,38 @@ class CardProviderTests: XCTestCase {
         return session
     }
 
+    private func makeConfirmResponse(
+        paymentConsentId: String? = nil,
+        paymentIntent: PaymentIntent? = nil
+    ) -> ConfirmCheckoutResponse {
+        ConfirmCheckoutResponse(
+            amount: 10,
+            currency: "USD",
+            status: .completed,
+            paymentStatus: .paid,
+            paymentIntent: paymentIntent,
+            paymentConsentId: paymentConsentId
+        )
+    }
+
     private func makeCheckoutResponse(
         paymentConsentId: String? = nil,
-        paymentIntent: RequestCheckoutResponse.PaymentIntent? = nil
-    ) -> RequestCheckoutResponse {
-        RequestCheckoutResponse(
+        paymentIntent: PaymentIntent? = nil
+    ) -> CheckoutSessionResponse {
+        CheckoutSessionResponse(
             sellerId: "seller",
             uiMode: "HOSTED",
             mode: .payment,
             status: .requested,
             expiresAt: "2026-10-26T00:00:00Z",
+            configuration: .init(),
+            dataCollection: .init(),
             amount: Decimal(string: "10.00"),
             currency: "USD",
             ipCountryCode: "US",
             clientSecret: "pa-secret",
             customerId: "cus_123",
             paymentConsentId: paymentConsentId,
-            configuration: .init(),
-            dataCollection: .init(),
             paymentIntent: paymentIntent
         )
     }

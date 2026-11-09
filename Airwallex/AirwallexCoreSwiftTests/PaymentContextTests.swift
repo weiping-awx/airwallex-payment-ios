@@ -211,24 +211,19 @@ final class PaymentContextTests: XCTestCase {
     }
 
     private func makeCheckoutResponse(
-        mode: RequestCheckoutResponse.Mode = .payment,
+        mode: CheckoutSessionResponse.Mode = .payment,
         amount: Decimal? = nil,
         currency: String? = nil,
         ipCountryCode: String? = nil,
         clientSecret: String? = nil,
         customerId: String? = nil
-    ) -> RequestCheckoutResponse {
-        RequestCheckoutResponse(
+    ) -> CheckoutSessionResponse {
+        CheckoutSessionResponse(
             sellerId: "seller",
             uiMode: "HOSTED",
             mode: mode,
             status: .requested,
             expiresAt: "2026-10-26T00:00:00Z",
-            amount: amount,
-            currency: currency,
-            ipCountryCode: ipCountryCode,
-            clientSecret: clientSecret,
-            customerId: customerId,
             configuration: .init(),
             dataCollection: .init(
                 billingAddress: false,
@@ -236,7 +231,12 @@ final class PaymentContextTests: XCTestCase {
                 email: false,
                 phoneNumber: false,
                 taxId: false
-            )
+            ),
+            amount: amount,
+            currency: currency,
+            ipCountryCode: ipCountryCode,
+            clientSecret: clientSecret,
+            customerId: customerId
         )
     }
 }

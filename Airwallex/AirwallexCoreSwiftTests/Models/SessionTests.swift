@@ -1,64 +1,56 @@
-
 //
 //  SessionTests.swift
-//  AirwallexPaymentTests
+//  AirwallexCoreSwiftTests
 //
-//  Created by Weiping Li on 2025/8/29.
-//  Copyright © 2025 Airwallex. All rights reserved.
+//  Copyright © 2026 Airwallex. All rights reserved.
 //
 
 import AirwallexCore
 @testable import AirwallexCoreSwift
-import XCTest
+import Testing
 
-final class SessionTests: XCTestCase {
-    
-    private var mockPaymentIntent: AWXPaymentIntent!
-    private var mockCustomerId = "customer_id"
-    private var mockClientSecret = "client_secret"
-    private var mockIntentId = "intent_id"
-    private var mockCountryCode = "AU"
-    private var mockReturnURL = "https://airwallex.com/return"
-    override func setUpWithError() throws {
-        try super.setUpWithError()
-        
-        // Create a mock payment intent
-        mockPaymentIntent = AWXPaymentIntent()
-        mockPaymentIntent.customerId = mockCustomerId
-        mockPaymentIntent.clientSecret = mockClientSecret
-        mockPaymentIntent.id = mockIntentId
-        mockPaymentIntent.amount = NSDecimalNumber(value: 100)
-        mockPaymentIntent.currency = "AUD"
+@Suite
+struct SessionTests {
+    private let paymentIntent: AWXPaymentIntent
+    private let customerId = "customer_id"
+    private let intentId = "intent_id"
+    private let countryCode = "AU"
+    private let returnURL = "https://airwallex.com/return"
+
+    init() {
+        let paymentIntent = AWXPaymentIntent()
+        paymentIntent.customerId = "customer_id"
+        paymentIntent.clientSecret = "client_secret"
+        paymentIntent.id = "intent_id"
+        paymentIntent.amount = NSDecimalNumber(value: 100)
+        paymentIntent.currency = "AUD"
+        self.paymentIntent = paymentIntent
     }
-    
-    // MARK: - Initialization Tests
-    
-    func testInit_withDefaultParameters() {
-        // Test initializing with default parameters
+
+    @Test func initWithDefaultParameters() {
         let session = Session(
-            paymentIntent: mockPaymentIntent,
-            countryCode: mockCountryCode,
-            returnURL: mockReturnURL
+            paymentIntent: paymentIntent,
+            countryCode: countryCode,
+            returnURL: returnURL
         )
-        
-        // Verify properties set from initializer
-        XCTAssertEqual(session.paymentIntent, mockPaymentIntent)
-        XCTAssertNil(session.paymentConsentOptions)
-        XCTAssertTrue(session.autoCapture)
-        XCTAssertEqual(session.countryCode, mockCountryCode)
-        XCTAssertEqual(session.returnURL, mockReturnURL)
-        XCTAssertNil(session.lang)
-        XCTAssertNil(session.billing)
-        XCTAssertNil(session.applePayOptions)
-        XCTAssertFalse(session.isCheckoutSession)
+
+        #expect(session.paymentIntent === paymentIntent)
+        #expect(session.paymentConsentOptions == nil)
+        #expect(session.autoCapture)
+        #expect(session.countryCode == countryCode)
+        #expect(session.returnURL == returnURL)
+        #expect(session.lang == nil)
+        #expect(session.billing == nil)
+        #expect(session.applePayOptions == nil)
+        #expect(session.isCheckoutSession == false)
     }
 
-    func testInit_countryCodeDefaultsToCurrentLocale() {
-        let session = Session(paymentIntent: mockPaymentIntent)
-        XCTAssertEqual(session.countryCode, Session.currentCountryCode)
+    @Test func countryCodeDefaultsToCurrentLocale() {
+        let session = Session(paymentIntent: paymentIntent)
+        #expect(session.countryCode == Session.currentCountryCode)
     }
-    
-    func testInit_withCheckoutResponse() {
+
+    @Test func initWithCheckoutResponse() {
         let response = makeCheckoutResponse(
             mode: .payment,
             locale: "zh-Hans",
@@ -67,8 +59,8 @@ final class SessionTests: XCTestCase {
             ipCountryCode: "CN",
             clientSecret: "pa-secret",
             customerId: "cus_1",
-            uiOptions: RequestCheckoutResponse.UIOptions(locale: "en"),
-            configuration: RequestCheckoutResponse.Configuration(
+            uiOptions: CheckoutSessionResponse.UIOptions(submitType: .pay),
+            configuration: CheckoutSessionResponse.Configuration(
                 paymentMethodOptions: PaymentMethodOptions(autoCapture: false)
             ),
             customer: ContactInfo(
@@ -86,86 +78,89 @@ final class SessionTests: XCTestCase {
         )
         let session = makeCheckoutSession(response: response)
 
-        XCTAssertEqual(session.checkoutToken, "checkout-token")
-        XCTAssertEqual(session.checkoutSession, response)
-        XCTAssertTrue(session.isCheckoutSession)
-        XCTAssertNil(session.paymentIntent)
-        XCTAssertNil(session.paymentIntentProvider)
-        XCTAssertNil(session.paymentConsentOptions)
-        XCTAssertEqual(session.transactionMode, TransactionMode.oneOff)
-        XCTAssertFalse(session.autoCapture)
-        XCTAssertEqual(session.countryCode, "AU")
-        XCTAssertEqual(session.lang, "zh-Hans")
-        XCTAssertEqual(session.currency, "AUD")
-        XCTAssertEqual(session.amount, Decimal(string: "12.50"))
-        XCTAssertEqual(session.customerId, "cus_1")
-        XCTAssertEqual(session.clientSecret, "pa-secret")
-        XCTAssertNil(session.applePayOptions)
-        XCTAssertNil(session.returnURL)
-        XCTAssertEqual(session.billing?.firstName, "Jane")
-        XCTAssertEqual(session.billing?.lastName, "Doe")
-        XCTAssertEqual(session.billing?.email, "jane@example.com")
-        XCTAssertEqual(session.billing?.phoneNumber, "+61 400")
-        XCTAssertEqual(session.billing?.address?.countryCode, "au")
-        XCTAssertEqual(session.billing?.address?.city, "Sydney")
+        #expect(session.checkoutToken == "checkout-token")
+        #expect(session.checkoutSession == response)
+        #expect(session.isCheckoutSession)
+        #expect(session.paymentIntent == nil)
+        #expect(session.paymentIntentProvider == nil)
+        #expect(session.paymentConsentOptions == nil)
+        #expect(session.transactionMode == TransactionMode.oneOff)
+        #expect(session.autoCapture == false)
+        #expect(session.countryCode == "AU")
+        #expect(session.lang == "zh-Hans")
+        #expect(session.currency == "AUD")
+        #expect(session.amount == Decimal(string: "12.50"))
+        #expect(session.customerId == "cus_1")
+        #expect(session.clientSecret == "pa-secret")
+        #expect(session.applePayOptions == nil)
+        #expect(session.returnURL == nil)
+        #expect(session.billing?.firstName == "Jane")
+        #expect(session.billing?.lastName == "Doe")
+        #expect(session.billing?.email == "jane@example.com")
+        #expect(session.billing?.phoneNumber == "+61 400")
+        #expect(session.billing?.address?.countryCode == "au")
+        #expect(session.billing?.address?.city == "Sydney")
     }
 
-    func testCheckoutCountryUsesShopperCountry() {
+    @Test func checkoutCountryUsesShopperCountry() {
         let session = makeCheckoutSession(response: makeCheckoutResponse(ipCountryCode: "CN"))
-        XCTAssertEqual(session.countryCode, "CN")
+        #expect(session.countryCode == "CN")
     }
 
-    func testCheckoutCountryKeepsInitialValueWhenShopperCountryIsMissing() {
+    @Test func checkoutCountryKeepsInitialValueWhenShopperCountryIsMissing() {
         let session = makeCheckoutSession(response: makeCheckoutResponse(ipCountryCode: "XX"))
-        XCTAssertEqual(session.countryCode, Session.currentCountryCode)
+        #expect(session.countryCode == Session.currentCountryCode)
     }
 
-    func testInit_checkoutSubscriptionUsesMerchantTrigger() {
+    @Test func checkoutSubscriptionUsesMerchantTrigger() {
         let response = makeCheckoutResponse(
             mode: .subscription,
             currency: "AUD",
-            configuration: RequestCheckoutResponse.Configuration(
-                paymentOptions: RequestCheckoutResponse.PaymentOptions(
-                    paymentMethodSave: RequestCheckoutResponse.PaymentMethodSave(nextTriggeredBy: .merchant)
+            customerId: "cus_1",
+            configuration: CheckoutSessionResponse.Configuration(
+                paymentOptions: CheckoutSessionResponse.PaymentOptions(
+                    paymentMethodSave: CheckoutSessionResponse.PaymentMethodSave(nextTriggeredBy: .merchant)
                 )
             )
         )
         let session = makeCheckoutSession(response: response)
-        XCTAssertEqual(session.transactionMode, TransactionMode.recurring)
-        XCTAssertEqual(session.paymentConsentOptions?.nextTriggeredBy, .merchant)
+        #expect(session.transactionMode == TransactionMode.recurring)
+        #expect(session.paymentConsentOptions?.nextTriggeredBy == .merchant)
     }
 
-    func testInit_checkoutSetupDefaultsToCustomerTrigger() {
-        let session = makeCheckoutSession(response: makeCheckoutResponse(mode: .setup))
-        XCTAssertEqual(session.transactionMode, TransactionMode.recurring)
-        XCTAssertEqual(session.paymentConsentOptions?.nextTriggeredBy, .customer)
+    @Test func checkoutPaymentEnabledBecomesRecurring() {
+        let response = makeCheckoutResponse(
+            mode: .payment,
+            currency: "AUD",
+            customerId: "cus_1",
+            configuration: CheckoutSessionResponse.Configuration(
+                paymentOptions: CheckoutSessionResponse.PaymentOptions(
+                    paymentMethodSave: CheckoutSessionResponse.PaymentMethodSave(
+                        mode: .enabled,
+                        nextTriggeredBy: .merchant
+                    )
+                )
+            )
+        )
+        let session = makeCheckoutSession(response: response)
+        #expect(session.transactionMode == TransactionMode.recurring)
+        #expect(session.paymentConsentOptions?.nextTriggeredBy == .merchant)
     }
 
-    func testCheckoutReturnURLUsesResponse() {
+    @Test func checkoutSetupDefaultsToCustomerTrigger() {
+        let session = makeCheckoutSession(response: makeCheckoutResponse(mode: .setup, customerId: "cus_1"))
+        #expect(session.transactionMode == TransactionMode.recurring)
+        #expect(session.paymentConsentOptions?.nextTriggeredBy == .customer)
+    }
+
+    @Test func checkoutReturnURLUsesResponse() {
         let session = makeCheckoutSession(
             response: makeCheckoutResponse(returnURL: URL(string: "https://checkout.example/return"))
         )
-        XCTAssertEqual(session.returnURL, "https://checkout.example/return")
+        #expect(session.returnURL == "https://checkout.example/return")
     }
 
-    func testDecodeAvailablePaymentMethodsArray() throws {
-        let data = Data("""
-        {
-          \(requiredCheckoutJSON),
-          "configuration": {},
-          "availablePaymentMethods": [
-            { "name": "card", "cardSchemes": ["visa", "mastercard"] },
-            { "name": "wechatpay" }
-          ]
-        }
-        """.utf8)
-        let response = try JSONDecoder().decode(RequestCheckoutResponse.self, from: data)
-        let methods = response.availablePaymentMethods
-        XCTAssertEqual(methods?.map(\.name), ["card", "wechatpay"])
-        XCTAssertEqual(methods?[0].cardSchemes, ["visa", "mastercard"])
-    }
-
-    func testDecodePaymentConsentList() throws {
+    @Test func decodePaymentConsentList() throws {
         let data = Data("""
         {
           \(requiredCheckoutJSON),
@@ -174,6 +169,7 @@ final class SessionTests: XCTestCase {
           "paymentConsentList": [{
             "id": "cst_1",
             "status": "VERIFIED",
+            "nextTriggeredBy": "customer",
             "paymentMethod": {
               "type": "card",
               "id": "mtd_1",
@@ -191,43 +187,80 @@ final class SessionTests: XCTestCase {
           }]
         }
         """.utf8)
-        let response = try JSONDecoder().decode(RequestCheckoutResponse.self, from: data)
-        XCTAssertEqual(response.clientSecret, "pa-secret")
-        XCTAssertEqual(response.paymentConsentList?.first?.id, "cst_1")
-        XCTAssertEqual(response.paymentConsentList?.first?.status, "VERIFIED")
+        let response = try JSONDecoder().decode(CheckoutSessionResponse.self, from: data)
+        #expect(response.clientSecret == "pa-secret")
+        #expect(response.paymentConsentList?.first?.id == "cst_1")
+        #expect(response.paymentConsentList?.first?.status == .verified)
         let method = response.paymentConsentList?.first?.paymentMethod
-        XCTAssertEqual(method?.type, "card")
-        XCTAssertEqual(method?.id, "mtd_1")
-        XCTAssertEqual(method?.card?.bin, "411111")
-        XCTAssertEqual(method?.card?.brand, "visa")
-        XCTAssertEqual(method?.card?.last4, "1111")
-        XCTAssertEqual(method?.card?.numberType, "PAN")
-        XCTAssertEqual(method?.card?.expiryMonth, "12")
-        XCTAssertEqual(method?.card?.expiryYear, "2030")
-        XCTAssertEqual(method?.card?.name, "Jane Doe")
+        #expect(method?.type == "card")
+        #expect(method?.id == "mtd_1")
+        #expect(method?.card?.bin == "411111")
+        #expect(method?.card?.brand == "visa")
+        #expect(method?.card?.last4 == "1111")
+        #expect(method?.card?.numberType == "PAN")
+        #expect(method?.card?.expiryMonth == "12")
+        #expect(method?.card?.expiryYear == "2030")
+        #expect(method?.card?.name == "Jane Doe")
     }
 
-    func testDecodeUIOptionsKeepsColorBrand() throws {
+    @Test func decodeUIOptionsSubmitTypeAndLayout() throws {
         let data = Data("""
         {
           \(requiredCheckoutJSON),
           "configuration": {},
           "uiOptions": {
-            "colorBackground": "#F5F6F7",
-            "colorBrand": "#FC2EFF",
-            "colorText": "#738FAB",
-            "displayName": "junhui-test",
-            "primaryLogoUrl": "https://example.com/logo.png",
-            "squareLogoUrl": "https://example.com/square.png"
+            "layout": {
+              "paymentMethods": "accordion"
+            },
+            "submitType": "pay"
           }
         }
         """.utf8)
-        let response = try JSONDecoder().decode(RequestCheckoutResponse.self, from: data)
-        XCTAssertEqual(response.uiOptions?.colorBrand, "#FC2EFF")
-        XCTAssertNil(response.uiOptions?.locale)
+        let response = try JSONDecoder().decode(CheckoutSessionResponse.self, from: data)
+        #expect(response.uiOptions?.submitType == .pay)
+        #expect(response.uiOptions?.layout?.paymentMethods == .accordion)
     }
 
-    func testDecodePaymentOptions() throws {
+    @Test func decodeUnrecognizedEnumsKeepsRawValues() throws {
+        let data = Data("""
+        {
+          "sellerId": "seller",
+          "uiMode": "HOSTED",
+          "mode": "AWX_ACCOUNT_PAYMENT",
+          "type": "PAYMENT",
+          "status": "PAUSED",
+          "expiresAt": "2026-10-26T00:00:00Z",
+          "dataCollection": {
+            "billingAddress": false,
+            "name": false,
+            "email": false,
+            "phoneNumber": false,
+            "taxId": false
+          },
+          "configuration": {
+            "paymentOptions": {
+              "authorizationType": "INCREMENTAL",
+              "paymentMethodSave": { "mode": "MERCHANT_ONLY", "nextTriggeredBy": "customer" }
+            }
+          },
+          "uiOptions": {
+            "layout": { "paymentMethods": "list" },
+            "submitType": "donate"
+          }
+        }
+        """.utf8)
+        let response = try JSONDecoder().decode(CheckoutSessionResponse.self, from: data)
+        #expect(response.mode == .unknown("AWX_ACCOUNT_PAYMENT"))
+        #expect(response.type == .payment)
+        #expect(response.status == .unknown("PAUSED"))
+        #expect(response.uiOptions?.submitType == .unknown("donate"))
+        #expect(response.uiOptions?.layout?.paymentMethods == .unknown("list"))
+        #expect(response.configuration.paymentOptions?.authorizationType == "INCREMENTAL")
+        #expect(response.configuration.paymentOptions?.paymentMethodSave?.mode == .unknown("MERCHANT_ONLY"))
+        #expect(response.paymentConsentOptions == nil)
+    }
+
+    @Test func decodePaymentOptions() throws {
         let data = Data("""
         {
           \(requiredCheckoutJSON),
@@ -240,75 +273,68 @@ final class SessionTests: XCTestCase {
           }
         }
         """.utf8)
-        let response = try JSONDecoder().decode(RequestCheckoutResponse.self, from: data)
+        let response = try JSONDecoder().decode(CheckoutSessionResponse.self, from: data)
         let paymentOptions = response.configuration.paymentOptions
-        XCTAssertEqual(paymentOptions?.authorizationType, .preAuth)
-        XCTAssertEqual(paymentOptions?.supportedCardNetworks, ["visa", "mastercard"])
-        XCTAssertEqual(paymentOptions?.paymentMethodSave?.mode, .collectConsent)
-        XCTAssertEqual(paymentOptions?.paymentMethodSave?.nextTriggeredBy, .customer)
+        #expect(paymentOptions?.authorizationType == "PRE_AUTH")
+        #expect(paymentOptions?.supportedCardNetworks == ["visa", "mastercard"])
+        #expect(paymentOptions?.paymentMethodSave?.mode == .collectConsent)
+        #expect(paymentOptions?.paymentMethodSave?.nextTriggeredBy == .customer)
     }
 
-    func testInit_withCustomParameters() {
-        // Test initializing with custom parameters
+    @Test func initWithCustomParameters() {
         let consentOptions = PaymentConsentOptions(nextTriggeredBy: .merchant, merchantTriggerReason: .scheduled)
         let applePayOptions = AWXApplePayOptions()
         let billing = AWXPlaceDetails()
 
         let session = Session(
-            paymentIntent: mockPaymentIntent,
-            countryCode: mockCountryCode,
+            paymentIntent: paymentIntent,
+            countryCode: countryCode,
             applePayOptions: applePayOptions,
             autoCapture: false,
             billing: billing,
             lang: "zh-Hans",
             paymentConsentOptions: consentOptions,
-            returnURL: mockReturnURL
+            returnURL: returnURL
         )
-        
-        // Verify properties set from initializer
-        XCTAssertEqual(session.paymentIntent, mockPaymentIntent)
-        XCTAssertEqual(session.paymentConsentOptions?.nextTriggeredBy, consentOptions.nextTriggeredBy)
-        XCTAssertEqual(session.paymentConsentOptions?.merchantTriggerReason, consentOptions.merchantTriggerReason)
-        XCTAssertFalse(session.autoCapture)
-        XCTAssertEqual(session.countryCode, mockCountryCode)
-        XCTAssertEqual(session.returnURL, mockReturnURL)
-        XCTAssertEqual(session.lang, "zh-Hans")
-        XCTAssertEqual(session.billing, billing)
-        XCTAssertEqual(session.applePayOptions, applePayOptions)
-    }
-    
-    // MARK: - PaymentIntentProvider Initialization Tests
 
-    func testInit_withPaymentIntentProvider_defaultParameters() {
-        // Create a mock payment intent provider
+        #expect(session.paymentIntent === paymentIntent)
+        #expect(session.paymentConsentOptions?.nextTriggeredBy == consentOptions.nextTriggeredBy)
+        #expect(session.paymentConsentOptions?.merchantTriggerReason == consentOptions.merchantTriggerReason)
+        #expect(session.autoCapture == false)
+        #expect(session.countryCode == countryCode)
+        #expect(session.returnURL == returnURL)
+        #expect(session.lang == "zh-Hans")
+        #expect(session.billing === billing)
+        #expect(session.applePayOptions === applePayOptions)
+    }
+
+    @Test func initWithPaymentIntentProviderDefaultParameters() {
         let provider = MockPaymentIntentProvider(
-            customerId: mockCustomerId,
+            customerId: customerId,
             currency: "AUD",
             amount: NSDecimalNumber(value: 100)
         )
 
         let session = Session(
             paymentIntentProvider: provider,
-            countryCode: mockCountryCode,
-            returnURL: mockReturnURL
+            countryCode: countryCode,
+            returnURL: returnURL
         )
 
-        // Verify properties set from initializer
-        XCTAssertNil(session.paymentIntent)
-        XCTAssertNotNil(session.paymentIntentProvider)
-        XCTAssertNil(session.paymentConsentOptions)
-        XCTAssertTrue(session.autoCapture)
-        XCTAssertEqual(session.countryCode, mockCountryCode)
-        XCTAssertEqual(session.returnURL, mockReturnURL)
-        XCTAssertNil(session.lang)
-        XCTAssertNil(session.billing)
-        XCTAssertNil(session.applePayOptions)
+        #expect(session.paymentIntent == nil)
+        #expect(session.paymentIntentProvider != nil)
+        #expect(session.paymentConsentOptions == nil)
+        #expect(session.autoCapture)
+        #expect(session.countryCode == countryCode)
+        #expect(session.returnURL == returnURL)
+        #expect(session.lang == nil)
+        #expect(session.billing == nil)
+        #expect(session.applePayOptions == nil)
     }
 
-    func testInit_withPaymentIntentProvider_customParameters() {
-        // Create a mock payment intent provider
+    @Test func initWithPaymentIntentProviderCustomParameters() {
         let provider = MockPaymentIntentProvider(
-            customerId: mockCustomerId,
+            customerId: customerId,
             currency: "AUD",
             amount: NSDecimalNumber(value: 100)
         )
@@ -319,112 +345,107 @@ final class SessionTests: XCTestCase {
 
         let session = Session(
             paymentIntentProvider: provider,
-            countryCode: mockCountryCode,
+            countryCode: countryCode,
             applePayOptions: applePayOptions,
             autoCapture: false,
             billing: billing,
             lang: "zh-Hans",
             paymentConsentOptions: consentOptions,
-            returnURL: mockReturnURL
+            returnURL: returnURL
         )
 
-        // Verify properties set from initializer
-        XCTAssertNil(session.paymentIntent)
-        XCTAssertNotNil(session.paymentIntentProvider)
-        XCTAssertEqual(session.paymentConsentOptions?.nextTriggeredBy, consentOptions.nextTriggeredBy)
-        XCTAssertEqual(session.paymentConsentOptions?.merchantTriggerReason, consentOptions.merchantTriggerReason)
-        XCTAssertFalse(session.autoCapture)
-        XCTAssertEqual(session.countryCode, mockCountryCode)
-        XCTAssertEqual(session.returnURL, mockReturnURL)
-        XCTAssertEqual(session.lang, "zh-Hans")
-        XCTAssertEqual(session.billing, billing)
-        XCTAssertEqual(session.applePayOptions, applePayOptions)
+        #expect(session.paymentIntent == nil)
+        #expect(session.paymentIntentProvider != nil)
+        #expect(session.paymentConsentOptions?.nextTriggeredBy == consentOptions.nextTriggeredBy)
+        #expect(session.paymentConsentOptions?.merchantTriggerReason == consentOptions.merchantTriggerReason)
+        #expect(session.autoCapture == false)
+        #expect(session.countryCode == countryCode)
+        #expect(session.returnURL == returnURL)
+        #expect(session.lang == "zh-Hans")
+        #expect(session.billing === billing)
+        #expect(session.applePayOptions === applePayOptions)
     }
 
-    // MARK: - Overridden Methods Tests
+    @Test func customerIdComesFromPaymentIntent() {
+        let session = Session(
+            paymentIntent: paymentIntent,
+            countryCode: countryCode,
+            returnURL: returnURL
+        )
 
-    func testCustomerId() {
-        let session = Session(
-            paymentIntent: mockPaymentIntent,
-            countryCode: mockCountryCode,
-            returnURL: mockReturnURL
-        )
-        
-        XCTAssertEqual(session.customerId, mockCustomerId)
-        
-        // Test when customerId is nil
-        mockPaymentIntent.customerId = nil
-        XCTAssertNil(session.customerId)
+        #expect(session.customerId == customerId)
+
+        paymentIntent.customerId = nil
+        #expect(session.customerId == nil)
     }
-    
-    func testCurrency() {
+
+    @Test func currency() {
         let session = Session(
-            paymentIntent: mockPaymentIntent,
-            countryCode: mockCountryCode,
-            returnURL: mockReturnURL
+            paymentIntent: paymentIntent,
+            countryCode: countryCode,
+            returnURL: returnURL
         )
-        
-        XCTAssertEqual(session.currency, "AUD")
+
+        #expect(session.currency == "AUD")
     }
-    
-    func testAmount() {
+
+    @Test func amount() {
         let session = Session(
-            paymentIntent: mockPaymentIntent,
-            countryCode: mockCountryCode,
-            returnURL: mockReturnURL
+            paymentIntent: paymentIntent,
+            countryCode: countryCode,
+            returnURL: returnURL
         )
-        
-        XCTAssertEqual(session.amount, mockPaymentIntent.amount.decimalValue)
+
+        #expect(session.amount == paymentIntent.amount.decimalValue)
     }
-    
-    func testPaymentIntentId() {
+
+    @Test func paymentIntentId() {
         let session = Session(
-            paymentIntent: mockPaymentIntent,
-            countryCode: mockCountryCode,
-            returnURL: mockReturnURL
+            paymentIntent: paymentIntent,
+            countryCode: countryCode,
+            returnURL: returnURL
         )
-        
-        XCTAssertEqual(session.paymentIntentId, mockIntentId)
+
+        #expect(session.paymentIntentId == intentId)
     }
-    
-    func testTransactionMode_oneOff() {
+
+    @Test func transactionModeOneOff() {
         let session = Session(
-            paymentIntent: mockPaymentIntent,
-            countryCode: mockCountryCode,
-            returnURL: mockReturnURL
+            paymentIntent: paymentIntent,
+            countryCode: countryCode,
+            returnURL: returnURL
         )
-        
-        XCTAssertEqual(session.transactionMode, TransactionMode.oneOff)
+
+        #expect(session.transactionMode == TransactionMode.oneOff)
     }
-    
-    func testTransactionMode_recurring() {
+
+    @Test func transactionModeRecurring() {
         let consentOptions = PaymentConsentOptions(nextTriggeredBy: .merchant)
         let session = Session(
-            paymentIntent: mockPaymentIntent,
-            countryCode: mockCountryCode,
+            paymentIntent: paymentIntent,
+            countryCode: countryCode,
             paymentConsentOptions: consentOptions,
-            returnURL: mockReturnURL
+            returnURL: returnURL
         )
 
-        XCTAssertEqual(session.transactionMode, TransactionMode.recurring)
+        #expect(session.transactionMode == TransactionMode.recurring)
     }
 
-    func testCustomerId_withProvider() {
+    @Test func customerIdWithProvider() {
         let provider = MockPaymentIntentProvider(
-            customerId: mockCustomerId,
+            customerId: customerId,
             currency: "AUD",
             amount: NSDecimalNumber(value: 100)
         )
 
         let session = Session(
             paymentIntentProvider: provider,
-            countryCode: mockCountryCode,
-            returnURL: mockReturnURL
+            countryCode: countryCode,
+            returnURL: returnURL
         )
 
-        XCTAssertEqual(session.customerId, mockCustomerId)
+        #expect(session.customerId == customerId)
 
-        // Test with nil customerId
         let providerWithoutCustomer = MockPaymentIntentProvider(
             customerId: nil,
             currency: "AUD",
@@ -433,55 +454,54 @@ final class SessionTests: XCTestCase {
 
         let sessionWithoutCustomer = Session(
             paymentIntentProvider: providerWithoutCustomer,
-            countryCode: mockCountryCode,
-            returnURL: mockReturnURL
+            countryCode: countryCode,
+            returnURL: returnURL
         )
 
-        XCTAssertNil(sessionWithoutCustomer.customerId)
+        #expect(sessionWithoutCustomer.customerId == nil)
     }
 
-    func testCurrency_withProvider() {
+    @Test func currencyWithProvider() {
         let provider = MockPaymentIntentProvider(
-            customerId: mockCustomerId,
+            customerId: customerId,
             currency: "USD",
             amount: NSDecimalNumber(value: 100)
         )
 
         let session = Session(
             paymentIntentProvider: provider,
-            countryCode: mockCountryCode,
-            returnURL: mockReturnURL
+            countryCode: countryCode,
+            returnURL: returnURL
         )
 
-        XCTAssertEqual(session.currency, "USD")
+        #expect(session.currency == "USD")
     }
 
-    func testPaymentIntentId_withProvider() {
+    @Test func paymentIntentIdWithProvider() {
         let provider = MockPaymentIntentProvider(
-            customerId: mockCustomerId,
+            customerId: customerId,
             currency: "AUD",
             amount: NSDecimalNumber(value: 100)
         )
 
         let session = Session(
             paymentIntentProvider: provider,
-            countryCode: mockCountryCode,
-            returnURL: mockReturnURL
+            countryCode: countryCode,
+            returnURL: returnURL
         )
 
-        // Should return nil before payment intent is created
-        XCTAssertNil(session.paymentIntentId)
+        #expect(session.paymentIntentId == nil)
     }
 
-    func testPaymentIntentId_withCheckoutSession() {
+    @Test func paymentIntentIdWithCheckoutSession() {
         let session = Session(checkoutToken: "checkout-token")
-        XCTAssertNil(session.paymentIntentId)
+        #expect(session.paymentIntentId == nil)
 
         var response = makeCheckoutResponse()
         session.apply(response)
-        XCTAssertNil(session.paymentIntentId)
+        #expect(session.paymentIntentId == nil)
 
-        response = RequestCheckoutResponse(
+        response = CheckoutSessionResponse(
             sellerId: "seller",
             uiMode: "HOSTED",
             mode: .payment,
@@ -492,28 +512,28 @@ final class SessionTests: XCTestCase {
             paymentIntent: .init(id: "int_from_checkout")
         )
         session.apply(response)
-        XCTAssertEqual(session.paymentIntentId, "int_from_checkout")
+        #expect(session.paymentIntentId == "int_from_checkout")
     }
 
-    func testTransactionMode_withProvider_oneOff() {
+    @Test func transactionModeWithProviderOneOff() {
         let provider = MockPaymentIntentProvider(
-            customerId: mockCustomerId,
+            customerId: customerId,
             currency: "AUD",
             amount: NSDecimalNumber(value: 100)
         )
 
         let session = Session(
             paymentIntentProvider: provider,
-            countryCode: mockCountryCode,
-            returnURL: mockReturnURL
+            countryCode: countryCode,
+            returnURL: returnURL
         )
 
-        XCTAssertEqual(session.transactionMode, TransactionMode.oneOff)
+        #expect(session.transactionMode == TransactionMode.oneOff)
     }
 
-    func testTransactionMode_withProvider_recurring() {
+    @Test func transactionModeWithProviderRecurring() {
         let provider = MockPaymentIntentProvider(
-            customerId: mockCustomerId,
+            customerId: customerId,
             currency: "AUD",
             amount: NSDecimalNumber(value: 100)
         )
@@ -521,41 +541,34 @@ final class SessionTests: XCTestCase {
         let consentOptions = PaymentConsentOptions(nextTriggeredBy: .merchant)
         let session = Session(
             paymentIntentProvider: provider,
-            countryCode: mockCountryCode,
+            countryCode: countryCode,
             paymentConsentOptions: consentOptions,
-            returnURL: mockReturnURL
+            returnURL: returnURL
         )
 
-        XCTAssertEqual(session.transactionMode, TransactionMode.recurring)
+        #expect(session.transactionMode == TransactionMode.recurring)
     }
 
     private func makeCheckoutResponse(
-        mode: RequestCheckoutResponse.Mode = .payment,
-        status: RequestCheckoutResponse.Status = .requested,
+        mode: CheckoutSessionResponse.Mode = .payment,
+        status: CheckoutSessionResponse.Status = .requested,
         locale: String? = nil,
         amount: Decimal? = nil,
         currency: String? = nil,
         ipCountryCode: String? = nil,
         clientSecret: String? = nil,
         customerId: String? = nil,
-        uiOptions: RequestCheckoutResponse.UIOptions? = nil,
-        configuration: RequestCheckoutResponse.Configuration = .init(),
+        uiOptions: CheckoutSessionResponse.UIOptions? = nil,
+        configuration: CheckoutSessionResponse.Configuration = .init(),
         customer: ContactInfo? = nil,
         returnURL: URL? = nil
-    ) -> RequestCheckoutResponse {
-        RequestCheckoutResponse(
+    ) -> CheckoutSessionResponse {
+        CheckoutSessionResponse(
             sellerId: "seller",
             uiMode: "HOSTED",
             mode: mode,
             status: status,
             expiresAt: "2026-10-26T00:00:00Z",
-            locale: locale,
-            amount: amount,
-            currency: currency,
-            ipCountryCode: ipCountryCode,
-            clientSecret: clientSecret,
-            customerId: customerId,
-            uiOptions: uiOptions,
             configuration: configuration,
             dataCollection: .init(
                 billingAddress: false,
@@ -564,6 +577,13 @@ final class SessionTests: XCTestCase {
                 phoneNumber: false,
                 taxId: false
             ),
+            locale: locale,
+            amount: amount,
+            currency: currency,
+            ipCountryCode: ipCountryCode,
+            clientSecret: clientSecret,
+            customerId: customerId,
+            uiOptions: uiOptions,
             customer: customer,
             returnURL: returnURL
         )
@@ -571,7 +591,7 @@ final class SessionTests: XCTestCase {
 
     private func makeCheckoutSession(
         checkoutToken: String = "checkout-token",
-        response: RequestCheckoutResponse
+        response: CheckoutSessionResponse
     ) -> Session {
         let session = Session(checkoutToken: checkoutToken)
         session.apply(response)
@@ -580,7 +600,7 @@ final class SessionTests: XCTestCase {
 }
 
 private let requiredCheckoutJSON = """
-"sellerId": "seller", "uiMode": "HOSTED", "mode": "PAYMENT", "status": "REQUESTED", \
+"sellerId": "seller", "uiMode": "HOSTED", "mode": "PAYMENT", "type": "PAYMENT", "status": "REQUESTED", \
 "expiresAt": "2026-10-26T00:00:00Z", \
 "dataCollection": {"billingAddress": false, "name": false, "email": false, "phoneNumber": false, "taxId": false}
 """

@@ -11,101 +11,93 @@ import AirwallexCore
 import Foundation
 
 /// One saved or confirmed Payment Consent.
+///
+/// Fields match what checkout returns for a consent the client uses.
 public struct PaymentConsent: Codable, Equatable, Sendable {
+    /// Lifecycle of a Payment Consent. A value this SDK does not recognize is preserved.
+    public enum Status: Codable, Equatable, Sendable, RawRepresentable {
+        /// Populate `payment_method` when calling verify. Returned when `payment_method` is null, or verification failed and a different payment method should be provided.
+        case requiresPaymentMethod
+        /// Pending customer action. See `next_action` for details.
+        case requiresCustomerAction
+        /// The mandate has been submitted. Only for `bacs_direct_debit`. Wait for the final result: `DISABLED` if rejected, or `VERIFIED` if accepted.
+        case pending
+        /// The active mandate has been paused. Only for `payto`, and only from `VERIFIED`. Becomes `DISABLED` if canceled, or `VERIFIED` if resumed.
+        case paused
+        /// The Payment Consent has been verified and can be used for subsequent payments.
+        case verified
+        /// The Payment Consent is disabled and cannot be verified again.
+        case disabled
+        /// A status this SDK does not recognize.
+        case unknown(String)
+
+        public var rawValue: String {
+            switch self {
+            case .requiresPaymentMethod: "REQUIRES_PAYMENT_METHOD"
+            case .requiresCustomerAction: "REQUIRES_CUSTOMER_ACTION"
+            case .pending: "PENDING"
+            case .paused: "PAUSED"
+            case .verified: "VERIFIED"
+            case .disabled: "DISABLED"
+            case .unknown(let value): value
+            }
+        }
+
+        public init?(rawValue: String) {
+            switch rawValue {
+            case "REQUIRES_PAYMENT_METHOD": self = .requiresPaymentMethod
+            case "REQUIRES_CUSTOMER_ACTION": self = .requiresCustomerAction
+            case "PENDING": self = .pending
+            case "PAUSED": self = .paused
+            case "VERIFIED": self = .verified
+            case "DISABLED": self = .disabled
+            default: self = .unknown(rawValue)
+            }
+        }
+    }
+
     /// Unique identifier of the Payment Consent.
-    public let id: String?
-    /// Unique request identifier specified by the merchant.
-    public let requestId: String?
-    /// Customer ID.
-    public let customerId: String?
+    public let id: String
     /// Saved payment method for this consent.
     public let paymentMethod: PaymentMethod?
     /// Consent status.
-    public let status: String?
+    public let status: Status
     /// The party to trigger subsequent payments. One of `merchant`, `customer`.
-    public let nextTriggeredBy: NextTriggerBy?
-    /// Indicate whether the subsequent payments are scheduled.
-    public let merchantTriggerReason: MerchantTriggerReason?
-    /// Time at which this Payment Consent was created.
-    public let createdAt: String?
-    /// Last time at which this Payment Consent was updated.
-    public let updatedAt: String?
-    /// Payment Consent's client secret.
-    public let clientSecret: String?
-    /// Next action for consent-only `SETUP` flows.
+    public let nextTriggeredBy: NextTriggerBy
+    /// Next action for a confirmation that still needs shopper action.
     public let nextAction: NextAction?
 
     public init(
-        id: String? = nil,
-        requestId: String? = nil,
-        customerId: String? = nil,
+        id: String,
         paymentMethod: PaymentMethod? = nil,
-        status: String? = nil,
-        nextTriggeredBy: NextTriggerBy? = nil,
-        merchantTriggerReason: MerchantTriggerReason? = nil,
-        createdAt: String? = nil,
-        updatedAt: String? = nil,
-        clientSecret: String? = nil,
+        status: Status = .unknown(""),
+        nextTriggeredBy: NextTriggerBy = .customer,
         nextAction: NextAction? = nil
     ) {
         self.id = id
-        self.requestId = requestId
-        self.customerId = customerId
         self.paymentMethod = paymentMethod
         self.status = status
         self.nextTriggeredBy = nextTriggeredBy
-        self.merchantTriggerReason = merchantTriggerReason
-        self.createdAt = createdAt
-        self.updatedAt = updatedAt
-        self.clientSecret = clientSecret
         self.nextAction = nextAction
-    }
-
-    private enum CodingKeys: String, CodingKey {
-        case id
-        case requestId
-        case customerId
-        case paymentMethod
-        case status
-        case nextTriggeredBy
-        case merchantTriggerReason
-        case createdAt
-        case updatedAt
-        case clientSecret
-        case nextAction
-    }
-
-    public init(from decoder: any Decoder) throws {
-        let container = try decoder.container(keyedBy: CodingKeys.self)
-        self.init(
-            id: try container.decodeIfPresent(String.self, forKey: .id),
-            requestId: try container.decodeIfPresent(String.self, forKey: .requestId),
-            customerId: try container.decodeIfPresent(String.self, forKey: .customerId),
-            paymentMethod: try container.decodeIfPresent(PaymentMethod.self, forKey: .paymentMethod),
-            status: try container.decodeIfPresent(String.self, forKey: .status),
-            nextTriggeredBy: try? container.decodeIfPresent(NextTriggerBy.self, forKey: .nextTriggeredBy),
-            merchantTriggerReason: try? container.decodeIfPresent(MerchantTriggerReason.self, forKey: .merchantTriggerReason),
-            createdAt: try container.decodeIfPresent(String.self, forKey: .createdAt),
-            updatedAt: try container.decodeIfPresent(String.self, forKey: .updatedAt),
-            clientSecret: try container.decodeIfPresent(String.self, forKey: .clientSecret),
-            nextAction: try container.decodeIfPresent(NextAction.self, forKey: .nextAction)
-        )
     }
 }
 
 extension PaymentConsent {
+    package func makePaymentConsent() -> AWXPaymentConsent {
+        let value = AWXPaymentConsent()
+        value.id = id
+        value.status = status.rawValue
+        value.nextTriggeredBy = nextTriggeredBy.rawValue
+        value.paymentMethod = paymentMethod?.makePaymentMethod()
+        return value
+    }
+
     package init(_ consent: AWXPaymentConsent) {
         self.init(
-            id: consent.id.isEmpty ? nil : consent.id,
-            requestId: consent.requestId.isEmpty ? nil : consent.requestId,
-            customerId: consent.customerId.isEmpty ? nil : consent.customerId,
+            id: consent.id,
             paymentMethod: consent.paymentMethod.map(PaymentMethod.init),
-            status: consent.status.isEmpty ? nil : consent.status,
-            nextTriggeredBy: NextTriggerBy(rawValue: consent.nextTriggeredBy),
-            merchantTriggerReason: MerchantTriggerReason(rawValue: consent.merchantTriggerReason),
-            createdAt: consent.createdAt.isEmpty ? nil : consent.createdAt,
-            updatedAt: consent.updatedAt.isEmpty ? nil : consent.updatedAt,
-            clientSecret: consent.clientSecret.isEmpty ? nil : consent.clientSecret
+            status: Status(rawValue: consent.status) ?? .unknown(""),
+            nextTriggeredBy: NextTriggerBy(rawValue: consent.nextTriggeredBy) ?? .customer
         )
     }
 }

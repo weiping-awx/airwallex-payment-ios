@@ -70,7 +70,7 @@ public final class Session {
 
     /// Payer payload for a session created from `POST /checkout_sessions/request`.
     /// Nil until `apply(_:)` stores the response.
-    package private(set) var checkoutSession: RequestCheckoutResponse?
+    package private(set) var checkoutSession: CheckoutSessionResponse?
 
     /// Creates a new unified Session for payment processing.
     ///
@@ -172,9 +172,13 @@ public final class Session {
         self.countryCode = Self.currentCountryCode
     }
 
+    /// Payment result from `checkout_sessions/confirm`. The loaded checkout session stays in place.
+    package private(set) var confirmedCheckout: ConfirmCheckoutResponse?
+
     /// Stores the payer `checkout_sessions/request` response on this session.
-    package func apply(_ response: RequestCheckoutResponse) {
+    package func apply(_ response: CheckoutSessionResponse) {
         checkoutSession = response
+        confirmedCheckout = nil
         paymentConsentOptions = response.paymentConsentOptions
         autoCapture = response.configuration.paymentMethodOptions?.autoCapture ?? true
         if let shopperCountryCode = response.shopperCountryCode {
@@ -183,6 +187,11 @@ public final class Session {
         lang = response.preferredLocale
         billing = response.billingDetails
         returnURL = response.returnURL?.absoluteString
+    }
+
+    /// Records a `checkout_sessions/confirm` result without replacing the loaded checkout session.
+    package func apply(_ response: ConfirmCheckoutResponse) {
+        confirmedCheckout = response
     }
 
     /// ISO country code of the current locale. Empty when the locale has no region.
@@ -263,7 +272,7 @@ public extension Session {
     /// The payment intent ID, or `nil` if not available.
     var paymentIntentId: String? {
         if isCheckoutSession {
-            return checkoutSession?.paymentIntent?.id
+            return confirmedCheckout?.paymentIntent?.id ?? checkoutSession?.paymentIntent?.id
         }
         return paymentIntent?.id
     }

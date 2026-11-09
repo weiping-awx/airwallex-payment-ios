@@ -1,22 +1,27 @@
 //
-//  RequestCheckoutResponse.swift
+//  CheckoutSessionResponse.swift
 //  AirwallexCoreSwift
 //
 //  Copyright © 2026 Airwallex. All rights reserved.
 //
 
 import Foundation
+#if canImport(AirwallexCore)
+import AirwallexCore
+#endif
 
-/// Payload from `POST /api/v1/payer/checkout_sessions/request` and `POST /api/v1/payer/checkout_sessions/confirm`.
+/// Payload from `POST /api/v1/payer/checkout_sessions/request`.
 ///
 /// Wire keys are camelCase. Unknown keys are ignored.
-public struct RequestCheckoutResponse: Decodable, Equatable {
+public struct CheckoutSessionResponse: Decodable, Equatable {
     /// Seller id. Required.
     public let sellerId: String
     /// Hosted UI mode. Required.
     public let uiMode: String
     /// `SUBSCRIPTION`, `PAYMENT`, or `SETUP`. Required.
     public let mode: Mode
+    /// `PAYMENT` or `BILLING`. Required.
+    public let type: CheckoutType
     /// `OPEN`, `REQUESTED`, `PENDING`, `COMPLETED`, `CANCELLED`, or `EXPIRED`. Required.
     public let status: Status
     /// ISO-8601 instant. Required.
@@ -58,69 +63,162 @@ public struct RequestCheckoutResponse: Decodable, Equatable {
     /// Redirect return URL
     public let returnURL: URL?
 
-    /// Checkout mode from the payer response.
-    public enum Mode: String, Decodable, Equatable {
-        case subscription = "SUBSCRIPTION"
-        case payment = "PAYMENT"
-        case setup = "SETUP"
-    }
+    /// Checkout mode from the payer response. A value this SDK does not recognize is preserved.
+    public enum Mode: Decodable, Equatable, RawRepresentable {
+        case subscription
+        case payment
+        case setup
+        case unknown(String)
 
-    /// Checkout session status from the payer response.
-    public enum Status: String, Decodable, Equatable {
-        case open = "OPEN"
-        case requested = "REQUESTED"
-        case pending = "PENDING"
-        case completed = "COMPLETED"
-        case cancelled = "CANCELLED"
-        case expired = "EXPIRED"
-    }
+        public var rawValue: String {
+            switch self {
+            case .subscription: "SUBSCRIPTION"
+            case .payment: "PAYMENT"
+            case .setup: "SETUP"
+            case .unknown(let value): value
+            }
+        }
 
-    /// PA Payment Intent state returned by `checkout_sessions/confirm`.
-    public struct PaymentIntent: Decodable, Equatable {
-        /// Unique identifier for the Payment Intent.
-        public let id: String
-        /// Status of the Payment Intent (for example `REQUIRES_PAYMENT_METHOD`, `REQUIRES_CUSTOMER_ACTION`, `PENDING_REVIEW`, `REQUIRES_CAPTURE`, `PENDING`, `SUCCEEDED`, `CANCELLED`).
-        public let status: String?
-        /// Next action for merchant.
-        public let nextAction: NextAction?
-        /// Payment amount. This is the order amount you would like to charge your customer.
-        public let amount: Decimal?
-        /// Base amount before surcharge or FX quote.
-        public let baseAmount: Decimal?
-        /// Amount currency.
-        public let currency: String?
-        /// The unique identifier of the Customer who is paying for this Payment Intent.
-        public let customerId: String?
-
-        public init(
-            id: String,
-            status: String? = nil,
-            nextAction: NextAction? = nil,
-            amount: Decimal? = nil,
-            baseAmount: Decimal? = nil,
-            currency: String? = nil,
-            customerId: String? = nil
-        ) {
-            self.id = id
-            self.status = status
-            self.nextAction = nextAction
-            self.amount = amount
-            self.baseAmount = baseAmount
-            self.currency = currency
-            self.customerId = customerId
+        public init?(rawValue: RawValue) {
+            switch rawValue {
+            case "SUBSCRIPTION": self = .subscription
+            case "PAYMENT": self = .payment
+            case "SETUP": self = .setup
+            default: self = .unknown(rawValue)
+            }
         }
     }
 
-    /// Hosted checkout options. Only `locale` and `colorBrand` are read.
-    public struct UIOptions: Decodable, Equatable {
-        /// UI locale. Optional.
-        public let locale: String?
-        /// Brand color, for example `#FC2EFF`. Optional.
-        public let colorBrand: String?
+    /// Checkout type from the payer response. A value this SDK does not recognize is preserved.
+    public enum CheckoutType: Decodable, Equatable, RawRepresentable {
+        case payment
+        case billing
+        case unknown(String)
 
-        public init(locale: String? = nil, colorBrand: String? = nil) {
-            self.locale = locale
-            self.colorBrand = colorBrand
+        public var rawValue: String {
+            switch self {
+            case .payment: "PAYMENT"
+            case .billing: "BILLING"
+            case .unknown(let value): value
+            }
+        }
+
+        public init?(rawValue: String) {
+            switch rawValue {
+            case "PAYMENT": self = .payment
+            case "BILLING": self = .billing
+            default: self = .unknown(rawValue)
+            }
+        }
+    }
+
+    /// Checkout session status from the payer response. A value this SDK does not recognize is preserved.
+    public enum Status: Decodable, Equatable, RawRepresentable {
+        case open
+        case requested
+        case pending
+        case completed
+        case cancelled
+        case expired
+        case unknown(String)
+
+        public var rawValue: String {
+            switch self {
+            case .open: "OPEN"
+            case .requested: "REQUESTED"
+            case .pending: "PENDING"
+            case .completed: "COMPLETED"
+            case .cancelled: "CANCELLED"
+            case .expired: "EXPIRED"
+            case .unknown(let value): value
+            }
+        }
+
+        public init?(rawValue: String) {
+            switch rawValue {
+            case "OPEN": self = .open
+            case "REQUESTED": self = .requested
+            case "PENDING": self = .pending
+            case "COMPLETED": self = .completed
+            case "CANCELLED": self = .cancelled
+            case "EXPIRED": self = .expired
+            default: self = .unknown(rawValue)
+            }
+        }
+    }
+
+    /// Hosted checkout options.
+    public struct UIOptions: Decodable, Equatable {
+        /// Checkout button intent. A value this SDK does not recognize is preserved.
+        public let submitType: SubmitType?
+        /// Method-list layout. Optional.
+        public let layout: Layout?
+
+        public init(submitType: SubmitType? = nil, layout: Layout? = nil) {
+            self.submitType = submitType
+            self.layout = layout
+        }
+
+        /// `pay`, `book`, `subscribe`, or `save`. A value this SDK does not recognize is preserved.
+        public enum SubmitType: Decodable, Equatable, RawRepresentable {
+            case pay
+            case book
+            case subscribe
+            case save
+            case unknown(String)
+
+            public var rawValue: String {
+                switch self {
+                case .pay: "pay"
+                case .book: "book"
+                case .subscribe: "subscribe"
+                case .save: "save"
+                case .unknown(let value): value
+                }
+            }
+
+            public init?(rawValue: String) {
+                switch rawValue {
+                case "pay": self = .pay
+                case "book": self = .book
+                case "subscribe": self = .subscribe
+                case "save": self = .save
+                default: self = .unknown(rawValue)
+                }
+            }
+        }
+
+        /// Method-list layout from `uiOptions.layout`.
+        public struct Layout: Decodable, Equatable {
+            /// `tab` or `accordion`. A value this SDK does not recognize is preserved.
+            public let paymentMethods: Style?
+
+            public init(paymentMethods: Style? = nil) {
+                self.paymentMethods = paymentMethods
+            }
+
+            /// Method list style. A value this SDK does not recognize is preserved.
+            public enum Style: Decodable, Equatable, RawRepresentable {
+                case tab
+                case accordion
+                case unknown(String)
+
+                public var rawValue: String {
+                    switch self {
+                    case .tab: "tab"
+                    case .accordion: "accordion"
+                    case .unknown(let value): value
+                    }
+                }
+
+                public init?(rawValue: String) {
+                    switch rawValue {
+                    case "tab": self = .tab
+                    case "accordion": self = .accordion
+                    default: self = .unknown(rawValue)
+                    }
+                }
+            }
         }
     }
 
@@ -143,26 +241,20 @@ public struct RequestCheckoutResponse: Decodable, Equatable {
     /// Consent and authorization options nested under `configuration`.
     public struct PaymentOptions: Decodable, Equatable {
         /// `FINAL_AUTH` or `PRE_AUTH`. Optional.
-        public let authorizationType: AuthorizationType?
+        public let authorizationType: String?
         /// Card networks the shopper can pay with. Optional.
         public let supportedCardNetworks: [String]?
         /// Saved-payment-method behavior. Optional.
         public let paymentMethodSave: PaymentMethodSave?
 
         public init(
-            authorizationType: AuthorizationType? = nil,
+            authorizationType: String? = nil,
             supportedCardNetworks: [String]? = nil,
             paymentMethodSave: PaymentMethodSave? = nil
         ) {
             self.authorizationType = authorizationType
             self.supportedCardNetworks = supportedCardNetworks
             self.paymentMethodSave = paymentMethodSave
-        }
-
-        /// Card authorization type.
-        public enum AuthorizationType: String, Decodable, Equatable {
-            case finalAuth = "FINAL_AUTH"
-            case preAuth = "PRE_AUTH"
         }
     }
 
@@ -187,15 +279,34 @@ public struct RequestCheckoutResponse: Decodable, Equatable {
             let container = try decoder.container(keyedBy: CodingKeys.self)
             self.init(
                 mode: try container.decodeIfPresent(Mode.self, forKey: .mode),
-                nextTriggeredBy: try? container.decodeIfPresent(NextTriggerBy.self, forKey: .nextTriggeredBy)
+                nextTriggeredBy: try container.decodeIfPresent(NextTriggerBy.self, forKey: .nextTriggeredBy)
             )
         }
 
-        /// Whether the shopper can save a payment method.
-        public enum Mode: String, Decodable, Equatable {
-            case enabled = "ENABLED"
-            case disabled = "DISABLED"
-            case collectConsent = "COLLECT_CONSENT"
+        /// Whether the shopper can save a payment method. A value this SDK does not recognize is preserved.
+        public enum Mode: Decodable, Equatable, RawRepresentable {
+            case enabled
+            case disabled
+            case collectConsent
+            case unknown(String)
+
+            public var rawValue: String {
+                switch self {
+                case .enabled: "ENABLED"
+                case .disabled: "DISABLED"
+                case .collectConsent: "COLLECT_CONSENT"
+                case .unknown(let value): value
+                }
+            }
+
+            public init?(rawValue: String) {
+                switch rawValue {
+                case "ENABLED": self = .enabled
+                case "DISABLED": self = .disabled
+                case "COLLECT_CONSENT": self = .collectConsent
+                default: self = .unknown(rawValue)
+                }
+            }
         }
     }
 
@@ -205,20 +316,6 @@ public struct RequestCheckoutResponse: Decodable, Equatable {
         public let paymentCustomerId: String?
         /// Billing customer id on a subscription. Optional.
         public let billingCustomerExternalId: String?
-    }
-
-    /// One catalog payment method. `name`, `transactionCurrencies`, and `countryCodes` are required.
-    public struct PaymentMethodTypeConfig: Decodable, Equatable {
-        /// Payment method type, for example `card` or `ideal`. Required.
-        public let name: String
-        /// Catalog transaction currencies. Required.
-        public let transactionCurrencies: [String]?
-        /// Catalog countries for this method. Required.
-        public let countryCodes: [String]?
-        /// Present for `card`. Optional.
-        public let cardSchemes: [String]?
-        /// Present for methods such as SEPA. Optional.
-        public let verificationMethods: [String]?
     }
 
     /// Backend-resolved fields the payer must provide. The object is required.
@@ -255,6 +352,9 @@ public struct RequestCheckoutResponse: Decodable, Equatable {
         mode: Mode,
         status: Status,
         expiresAt: String,
+        configuration: Configuration,
+        dataCollection: DataCollection,
+        type: CheckoutType = .payment,
         locale: String? = nil,
         amount: Decimal? = nil,
         currency: String? = nil,
@@ -263,8 +363,6 @@ public struct RequestCheckoutResponse: Decodable, Equatable {
         customerId: String? = nil,
         paymentConsentId: String? = nil,
         uiOptions: UIOptions? = nil,
-        configuration: Configuration,
-        dataCollection: DataCollection,
         customer: ContactInfo? = nil,
         paymentModeDetails: ModeDetails? = nil,
         subscriptionModeDetails: ModeDetails? = nil,
@@ -277,6 +375,7 @@ public struct RequestCheckoutResponse: Decodable, Equatable {
         self.sellerId = sellerId
         self.uiMode = uiMode
         self.mode = mode
+        self.type = type
         self.status = status
         self.expiresAt = expiresAt
         self.locale = locale
@@ -299,6 +398,16 @@ public struct RequestCheckoutResponse: Decodable, Equatable {
         self.returnURL = returnURL
     }
 
+    /// Accepts `type` `PAYMENT` with `mode` `PAYMENT` or `SETUP`.
+    package func validateSupportedCheckout() throws {
+        let supported = type == .payment && (mode == .payment || mode == .setup)
+        guard supported else {
+            throw Session.ValidationError.invalidCheckoutSession(
+                "Checkout type \(type.rawValue) and mode \(mode.rawValue) is not currently supported by this SDK"
+            )
+        }
+    }
+
     /// First non-empty customer id from the payer payload.
     var customerIdentifier: String? {
         let candidates = [
@@ -310,12 +419,9 @@ public struct RequestCheckoutResponse: Decodable, Equatable {
     }
 
     var preferredLocale: String? {
-        let candidates = [locale, uiOptions?.locale]
-        return candidates.compactMap { value in
-            let trimmed = value?.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard let trimmed, !trimmed.isEmpty else { return nil }
-            return trimmed
-        }.first
+        let trimmed = locale?.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let trimmed, !trimmed.isEmpty else { return nil }
+        return trimmed
     }
 
     var shopperCountryCode: String? {

@@ -179,8 +179,7 @@ class LPMProviderTests: XCTestCase {
         mockSession = checkoutSession
         let provider = makeProvider()
 
-        let confirmResponse = makeCheckoutResponse(
-            mode: .subscription,
+        let confirmResponse = makeConfirmResponse(
             paymentConsentId: "cst_lpm_checkout",
             paymentIntent: .init(id: "int_lpm_checkout", status: "SUCCEEDED")
         )
@@ -203,7 +202,7 @@ class LPMProviderTests: XCTestCase {
         mockSession = checkoutSession
         let provider = makeProvider()
 
-        let confirmResponse = makeCheckoutResponse(
+        let confirmResponse = makeConfirmResponse(
             paymentIntent: .init(
                 id: "int_lpm_redirect",
                 status: "REQUIRES_CUSTOMER_ACTION",
@@ -227,25 +226,39 @@ class LPMProviderTests: XCTestCase {
         )
     }
 
-    private func makeCheckoutResponse(
-        mode: RequestCheckoutResponse.Mode = .payment,
+    private func makeConfirmResponse(
         paymentConsentId: String? = nil,
-        paymentIntent: RequestCheckoutResponse.PaymentIntent? = nil
-    ) -> RequestCheckoutResponse {
-        RequestCheckoutResponse(
+        paymentIntent: PaymentIntent? = nil
+    ) -> ConfirmCheckoutResponse {
+        ConfirmCheckoutResponse(
+            amount: 10,
+            currency: "USD",
+            status: .completed,
+            paymentStatus: .paid,
+            paymentIntent: paymentIntent,
+            paymentConsentId: paymentConsentId
+        )
+    }
+
+    private func makeCheckoutResponse(
+        mode: CheckoutSessionResponse.Mode = .payment,
+        paymentConsentId: String? = nil,
+        paymentIntent: PaymentIntent? = nil
+    ) -> CheckoutSessionResponse {
+        CheckoutSessionResponse(
             sellerId: "seller",
             uiMode: "HOSTED",
             mode: mode,
             status: .requested,
             expiresAt: "2026-10-26T00:00:00Z",
+            configuration: .init(),
+            dataCollection: .init(),
             amount: Decimal(string: "10.00"),
             currency: "USD",
             ipCountryCode: "US",
             clientSecret: "pa-secret",
             customerId: "cus_123",
             paymentConsentId: paymentConsentId,
-            configuration: .init(),
-            dataCollection: .init(),
             paymentIntent: paymentIntent,
             returnURL: URL(string: "https://example.com/return")
         )

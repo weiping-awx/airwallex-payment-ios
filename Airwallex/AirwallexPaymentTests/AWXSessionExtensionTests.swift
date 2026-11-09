@@ -291,16 +291,13 @@ private func makeCheckoutResponse(
     currency: String? = nil,
     ipCountryCode: String? = nil,
     clientSecret: String? = nil
-) -> RequestCheckoutResponse {
-    RequestCheckoutResponse(
+) -> CheckoutSessionResponse {
+    CheckoutSessionResponse(
         sellerId: "seller",
         uiMode: "HOSTED",
         mode: .payment,
         status: .requested,
         expiresAt: "2026-10-26T00:00:00Z",
-        currency: currency,
-        ipCountryCode: ipCountryCode,
-        clientSecret: clientSecret,
         configuration: .init(),
         dataCollection: .init(
             billingAddress: false,
@@ -308,6 +305,9 @@ private func makeCheckoutResponse(
             email: false,
             phoneNumber: false,
             taxId: false
-        )
+        ),
+        currency: currency,
+        ipCountryCode: ipCountryCode,
+        clientSecret: clientSecret
     )
 }

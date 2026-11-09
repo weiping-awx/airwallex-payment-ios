@@ -19,7 +19,7 @@ public struct PaymentMethodOptions: Codable, Equatable, Sendable {
         }
     }
 
-    /// Specifies whether the funds should be requested automatically after the payment is authorized (present on `RequestCheckoutResponse.Configuration`).
+    /// Specifies whether the funds should be requested automatically after the payment is authorized (present on `CheckoutSessionResponse.Configuration`).
     public let autoCapture: Bool?
     /// The Payment Method options for card.
     public let card: CardOptions?

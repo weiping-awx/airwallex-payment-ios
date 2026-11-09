@@ -53,7 +53,7 @@ public final class PaymentConsentOptions: NSObject {
                     userInfo: [NSLocalizedDescriptionKey: "merchant trigger reason should be .undefined for CIT recurring options"]
                 )
             }
-        case .merchant:
+        case .merchant, .unknown:
             break
         }
     }
