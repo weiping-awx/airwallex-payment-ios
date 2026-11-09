@@ -191,7 +191,7 @@ class ApplePaySectionController: PaymentSectionController {
         let groupSize = NSCollectionLayoutSize(widthDimension: .fractionalWidth(1), heightDimension: .estimated(100))
         let paymentGroup = NSCollectionLayoutGroup.vertical(
             layoutSize: groupSize,
-            subitems: [reminderItem, buttonItem]
+            subitems: [buttonItem, reminderItem]
         )
         paymentGroup.interItemSpacing = .fixed(24)
         let layoutSection = NSCollectionLayoutSection(group: paymentGroup)

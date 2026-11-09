@@ -87,7 +87,7 @@ extension PaymentSheet {
     }
 
     /// Configuration for `PaymentSheet` and `PaymentElement`.
-    public class Configuration {
+    public struct Configuration {
         /// Configuration for the Apple Pay button appearance and behavior.
         public struct ApplePayButton {
             public init() {}
@@ -199,5 +199,111 @@ extension PaymentSheet {
         }
 
         private var _layout: Layout = .tab
+    }
+
+    /// Local UI settings for a checkout session.
+    ///
+    /// Card brands, billing fields, and the method list come from the checkout response.
+    /// Apple Pay request options stay on `session.applePayOptions`.
+    public struct CheckoutConfiguration {
+        public init() {}
+
+        /// Configuration for the Apple Pay button.
+        public var applePayButton = Configuration.ApplePayButton()
+
+        /// Configuration for the checkout button title.
+        public var checkoutButton = Configuration.CheckoutButton()
+
+        /// Appearance configuration for customizing the visual style.
+        public var appearance = Configuration.Appearance()
+
+        /// Whether the save-card toggle starts selected when the checkout session asks the shopper.
+        ///
+        /// Used only when `paymentMethodSave.mode` is `COLLECT_CONSENT`. Default is `true`.
+        public var autoSaveCardForFuturePayments: Bool = true
+
+        /// Whether to hide saved cards. Default is `false`.
+        public var hidePaymentConsents: Bool = false
+
+        /// Local settings only. Response fields are filled by `makeSheetConfiguration(from:)`.
+        func makeShellConfiguration() -> Configuration {
+            var sheet = Configuration()
+            sheet.applePayButton = applePayButton
+            sheet.checkoutButton = checkoutButton
+            sheet.appearance = appearance
+            sheet.autoSaveCardForFuturePayments = autoSaveCardForFuturePayments
+            sheet.hidePaymentConsents = hidePaymentConsents
+            sheet.elementType = .paymentSheet
+            return sheet
+        }
+
+        func makeSheetConfiguration(from response: CheckoutSessionResponse) -> Configuration {
+            var sheet = Configuration()
+            if let style = response.uiOptions?.layout?.paymentMethods {
+                switch style {
+                case .accordion:
+                    sheet.layout = .accordion
+                case .tab, .unknown:
+                    sheet.layout = .tab
+                }
+            }
+            sheet.applePayButton = applePayButton
+            sheet.checkoutButton = checkoutButton
+            sheet.appearance = appearance
+            sheet.autoSaveCardForFuturePayments = autoSaveCardForFuturePayments
+            sheet.hidePaymentConsents = hidePaymentConsents
+            sheet.supportedCardBrands = Self.cardBrands(from: response)
+            sheet.requiredBillingContactFields = Self.billingFields(from: response.dataCollection)
+            sheet.paymentMethods = response.availablePaymentMethods?.map(\.name)
+            sheet.elementType = .paymentSheet
+            return sheet
+        }
+
+        private static func cardBrands(from response: CheckoutSessionResponse) -> [AWXCardBrand] {
+            let merchantNetworks = response.configuration.paymentOptions?.supportedCardNetworks
+            let cardSchemes = response.availablePaymentMethods?
+                .first { $0.name.caseInsensitiveCompare(PaymentMethodKeys.card) == .orderedSame }?
+                .cardSchemes
+            let names: [String]
+            if let merchantNetworks, !merchantNetworks.isEmpty {
+                names = merchantNetworks
+            } else if let cardSchemes, !cardSchemes.isEmpty {
+                names = cardSchemes
+            } else {
+                return []
+            }
+
+            let knownBrands = Dictionary(
+                uniqueKeysWithValues: AWXCardBrand.allAvailable.map { ($0.rawValue.lowercased(), $0) }
+            )
+            var brands = [AWXCardBrand]()
+            var seen = Set<String>()
+            for name in names {
+                let key = name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+                guard let brand = knownBrands[key], seen.insert(key).inserted else { continue }
+                brands.append(brand)
+            }
+            return brands
+        }
+
+        private static func billingFields(
+            from collection: CheckoutSessionResponse.DataCollection
+        ) -> RequiredBillingContactFields {
+            var fields = RequiredBillingContactFields()
+            if collection.name {
+                fields.insert(.name)
+            }
+            if collection.email {
+                fields.insert(.email)
+            }
+            if collection.phoneNumber {
+                fields.insert(.phone)
+            }
+            if collection.billingAddress {
+                fields.insert(.address)
+                fields.insert(.countryCode)
+            }
+            return fields
+        }
     }
 }

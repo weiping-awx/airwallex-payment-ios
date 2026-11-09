@@ -95,12 +95,12 @@ private extension UIIntegrationDemoViewController {
             startLoading()
             do {
                 let session = try await createPaymentSession()
-                let configuration = PaymentSheet.Configuration()
+                var configuration = PaymentSheet.Configuration()
                 configuration.layout = ExamplesKeys.paymentLayout
-                let sheet = PaymentSheet(
+                let sheet = try PaymentSheet(
                     context: PaymentContext(session: session, hostViewController: self),
                     configuration: configuration
-                ) { [weak self] paymentMethod, result in
+                ) { [weak self = self] paymentMethod, result in
                     self?.handlePaymentResult(paymentMethod, result)
                 }
                 try sheet.launch(style: launchStyle)
@@ -116,9 +116,9 @@ private extension UIIntegrationDemoViewController {
             startLoading()
             do {
                 let session = try await createPaymentSession()
-                let configuration = PaymentSheet.Configuration()
+                var configuration = PaymentSheet.Configuration()
                 configuration.layout = ExamplesKeys.paymentLayout
-                let sheet = PaymentSheet(
+                let sheet = try PaymentSheet(
                     context: PaymentContext(session: session, hostViewController: self),
                     configuration: configuration
                 ) { [weak self] paymentMethod, result in
@@ -137,10 +137,10 @@ private extension UIIntegrationDemoViewController {
             startLoading()
             do {
                 let session = try await createPaymentSession()
-                let configuration = PaymentSheet.Configuration()
+                var configuration = PaymentSheet.Configuration()
                 configuration.elementType = .addCard
                 configuration.supportedCardBrands = AWXCardBrand.allAvailable
-                let sheet = PaymentSheet(
+                let sheet = try PaymentSheet(
                     context: PaymentContext(session: session, hostViewController: self),
                     configuration: configuration
                 ) { [weak self] paymentMethod, result in

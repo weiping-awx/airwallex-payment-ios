@@ -56,6 +56,11 @@ class PaymentViewController: UIViewController {
         }
     }
 
+    func apply(_ configuration: PaymentSheet.Configuration) {
+        layout = configuration.layout
+        paymentUIContext.apply(configuration)
+    }
+
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }

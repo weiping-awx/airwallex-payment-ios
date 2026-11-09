@@ -448,7 +448,7 @@ private extension CardPaymentConsentSectionController {
     
     func showAlertForDeleteMITConsent(_ consent: AWXPaymentConsent) {
         do {
-            guard let token = session.paymentIntent?.clientSecret else {
+            guard let token = session.clientSecret else {
                 throw "clientSecret not found".asError()
             }
             let payload = try token.payloadOfJWT()

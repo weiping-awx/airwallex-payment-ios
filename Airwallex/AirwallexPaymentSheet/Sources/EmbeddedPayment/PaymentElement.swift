@@ -81,6 +81,13 @@ public final class PaymentElement {
         delegate: PaymentElementDelegate
     ) async throws {
         do {
+            guard !context.session.isCheckoutSession else {
+                throw PaymentSheet.LaunchError.invalidSession(
+                    underlyingError: Session.ValidationError.invalidCheckoutSession(
+                        "Checkout session must use the checkout initializer"
+                    )
+                )
+            }
             guard configuration.elementType != .component else {
                 throw PaymentSheet.LaunchError.invalidMethodFilter("component element type is not supported")
             }
@@ -92,6 +99,51 @@ public final class PaymentElement {
             )
             try await methodProvider.getPaymentMethodTypes()
             self.init(methodProvider: methodProvider, delegate: delegate, configuration: configuration)
+        } catch let error as PaymentSheet.LaunchError {
+            PaymentSheet.logLaunchFailure(error)
+            throw error
+        } catch {
+            let launchError = PaymentSheet.LaunchError.invalidSession(underlyingError: error)
+            PaymentSheet.logLaunchFailure(launchError)
+            throw launchError
+        }
+    }
+
+    /// Loads a checkout session, fetches its method list, and returns an embeddable element.
+    ///
+    /// Throws when the session has no checkout token, or when the checkout session or its methods cannot be loaded.
+    public convenience init(
+        checkoutContext: PaymentContext,
+        configuration: PaymentSheet.CheckoutConfiguration = PaymentSheet.CheckoutConfiguration(),
+        delegate: PaymentElementDelegate
+    ) async throws {
+        guard checkoutContext.session.isCheckoutSession else {
+            let error = PaymentSheet.LaunchError.invalidSession(
+                underlyingError: Session.ValidationError.invalidCheckoutSession("Checkout token required")
+            )
+            PaymentSheet.logLaunchFailure(error)
+            throw error
+        }
+        do {
+            let methodProvider = CheckoutSessionMethodProvider(
+                context: checkoutContext,
+                isApplePayShownAsPrimaryButton: configuration.applePayButton.showsAsPrimaryButton,
+                hidePaymentConsents: configuration.hidePaymentConsents
+            )
+            try await methodProvider.getPaymentMethodTypes()
+            try PaymentSheet.validateSession(checkoutContext.session)
+            guard let response = checkoutContext.session.checkoutSession else {
+                throw PaymentSheet.LaunchError.invalidSession(
+                    underlyingError: Session.ValidationError.invalidCheckoutSession(
+                        "Checkout session has not been loaded"
+                    )
+                )
+            }
+            self.init(
+                methodProvider: methodProvider,
+                delegate: delegate,
+                configuration: configuration.makeSheetConfiguration(from: response)
+            )
         } catch let error as PaymentSheet.LaunchError {
             PaymentSheet.logLaunchFailure(error)
             throw error

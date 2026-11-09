@@ -17,7 +17,7 @@ import AirwallexPayment
 ///
 /// ## Usage
 /// ```swift
-/// let sheet = PaymentSheet(context: context, configuration: configuration) { paymentMethod, result in }
+/// let sheet = try PaymentSheet(context: context, configuration: configuration) { paymentMethod, result in }
 /// try sheet.launch(style: .push)
 /// ```
 @MainActor
@@ -28,17 +28,65 @@ public final class PaymentSheet {
     public typealias PaymentResultHandler = (_ paymentMethod: String?, _ result: PaymentResult) -> Void
 
     public let context: PaymentContext
-    public let configuration: Configuration
+    public private(set) var configuration: Configuration
+    private let checkoutConfiguration: CheckoutConfiguration?
     private let onPaymentResult: PaymentResultHandler
     private var isPresented = false
 
-    public init(
+    /// Creates a payment sheet for an intent session.
+    ///
+    /// Throws when `context.session` is a checkout session.
+    public convenience init(
         context: PaymentContext,
         configuration: Configuration = Configuration(),
         onPaymentResult: @escaping PaymentResultHandler
+    ) throws {
+        guard !context.session.isCheckoutSession else {
+            throw LaunchError.invalidSession(
+                underlyingError: Session.ValidationError.invalidCheckoutSession(
+                    "Checkout session must use the checkout initializer"
+                )
+            )
+        }
+        self.init(
+            paymentContext: context,
+            configuration: configuration,
+            checkoutConfiguration: nil,
+            onPaymentResult: onPaymentResult
+        )
+    }
+
+    /// Creates a payment sheet for a checkout session.
+    ///
+    /// The payer response is loaded when the sheet fetches payment methods.
+    /// Throws when the session has no checkout token.
+    public convenience init(
+        checkoutContext: PaymentContext,
+        configuration: CheckoutConfiguration = CheckoutConfiguration(),
+        onPaymentResult: @escaping PaymentResultHandler
+    ) throws {
+        guard checkoutContext.session.isCheckoutSession else {
+            throw LaunchError.invalidSession(
+                underlyingError: Session.ValidationError.invalidCheckoutSession("Checkout token required")
+            )
+        }
+        self.init(
+            paymentContext: checkoutContext,
+            configuration: configuration.makeShellConfiguration(),
+            checkoutConfiguration: configuration,
+            onPaymentResult: onPaymentResult
+        )
+    }
+
+    private init(
+        paymentContext: PaymentContext,
+        configuration: Configuration,
+        checkoutConfiguration: CheckoutConfiguration?,
+        onPaymentResult: @escaping PaymentResultHandler
     ) {
-        self.context = context
+        self.context = paymentContext
         self.configuration = configuration
+        self.checkoutConfiguration = checkoutConfiguration
         self.onPaymentResult = onPaymentResult
     }
 
@@ -58,7 +106,9 @@ public final class PaymentSheet {
             Palette.tintColor = configuration.appearance.tintColor
             let elementType = configuration.resolvedElementType
             try Self.validateElementConfiguration(configuration, elementType: elementType)
-            try Self.validateSession(context.session)
+            if checkoutConfiguration == nil {
+                try Self.validateSession(context.session)
+            }
             let merchantHandler = onPaymentResult
             let context = context
             let wrappedResult: PaymentResultHandler = { [weak self] paymentMethod, result in
@@ -76,6 +126,9 @@ public final class PaymentSheet {
                 configuration: configuration,
                 onPaymentResult: wrappedResult
             )
+            if let checkoutProvider = methodProvider as? CheckoutSessionMethodProvider {
+                installCheckoutLoadHandler(on: checkoutProvider, paymentViewController: paymentVC)
+            }
             try presentPaymentUI(paymentVC, from: host, style: style)
             RiskLogger.log(.transactionInitiated)
             logLaunchAnalytics(session: context.session, elementType: elementType)
@@ -93,10 +146,30 @@ public final class PaymentSheet {
 }
 
 extension PaymentSheet {
+    func installCheckoutLoadHandler(
+        on provider: CheckoutSessionMethodProvider,
+        paymentViewController: PaymentViewController? = nil
+    ) {
+        guard let checkoutConfiguration else { return }
+        provider.onCheckoutLoaded = { [weak self, weak paymentViewController] response in
+            guard let self else { return }
+            let merged = checkoutConfiguration.makeSheetConfiguration(from: response)
+            self.configuration = merged
+            paymentViewController?.apply(merged)
+        }
+    }
+
     static func makeMethodProvider(context: PaymentContext,
                                    configuration: Configuration,
                                    elementType: ElementType? = nil,
                                    isApplePayShownAsPrimaryButton: Bool = true) throws -> PaymentMethodProvider {
+        if context.session.isCheckoutSession {
+            return CheckoutSessionMethodProvider(
+                context: context,
+                isApplePayShownAsPrimaryButton: isApplePayShownAsPrimaryButton,
+                hidePaymentConsents: configuration.hidePaymentConsents
+            )
+        }
         let elementType = elementType ?? configuration.resolvedElementType
         try validateElementConfiguration(configuration, elementType: elementType)
         switch elementType {
