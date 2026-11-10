@@ -266,7 +266,7 @@ class AWXSessionExtensionTests: XCTestCase {
     }
 
     func testMakePaymentRequestOrError() throws {
-        let options = AWXApplePayOptions(merchantIdentifier: "merchant.com.test")
+        var options = ApplePayOptions(merchantIdentifier: "merchant.com.test")
         options.totalPriceLabel = "Airwallex"
         let session = Session(
             paymentIntent: mockPaymentIntent,

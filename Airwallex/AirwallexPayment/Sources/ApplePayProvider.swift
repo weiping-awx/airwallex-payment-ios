@@ -335,7 +335,7 @@ extension ApplePayProvider {
             )
         }
 
-        let networks = Set(AWXApplePaySupportedNetworks())
+        let networks = Set(ApplePayOptions.defaultSupportedNetworks)
         for network in options.supportedNetworks where !networks.contains(network) {
             let localizedString = "Payment network %@ not supported"
             let message = String(format: localizedString, network.rawValue)

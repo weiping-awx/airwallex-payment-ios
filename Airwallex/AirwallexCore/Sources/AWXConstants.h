@@ -7,7 +7,6 @@
 //
 
 #import <Foundation/Foundation.h>
-#import <PassKit/PassKit.h>
 #import <UIKit/UIKit.h>
 
 @class AWXPaymentMethodType, AWXConfirmPaymentNextAction;
@@ -37,7 +36,5 @@ typedef NS_ENUM(NSInteger, AWXSDKErrorCode) {
     AWXSDKErrorCodeInternalError = -1,
     AWXSDKErrorCodeUserCancelled = NSUserCancelledError
 };
-
-FOUNDATION_EXPORT NSArray<PKPaymentNetwork> *AWXApplePaySupportedNetworks(void);
 
 NS_ASSUME_NONNULL_END

@@ -11,6 +11,7 @@ import AirwallexCore
 import AirwallexCoreSwift
 #endif
 @testable import AirwallexPayment
+import PassKit
 import UIKit
 import XCTest
 
@@ -62,7 +63,7 @@ class PaymentContextCheckoutTests: XCTestCase {
         let session = Session(
             paymentIntent: mockPaymentIntent,
             countryCode: "AU",
-            applePayOptions: AWXApplePayOptions(merchantIdentifier: "")
+            applePayOptions: ApplePayOptions(merchantIdentifier: "")
         )
         let context = PaymentContext(session: session, hostViewController: mockPaymentResultDelegate)
         let result = await context.startApplePay()
@@ -74,7 +75,7 @@ class PaymentContextCheckoutTests: XCTestCase {
     }
     
     func testStartApplePayWithInvalidPaymentNetwork() async throws {
-        let options = AWXApplePayOptions(merchantIdentifier: "merchant_id")
+        var options = ApplePayOptions(merchantIdentifier: "merchant_id")
         options.supportedNetworks = [PKPaymentNetwork.eftpos]
         let session = Session(
             paymentIntent: mockPaymentIntent,
@@ -176,7 +177,7 @@ class PaymentContextCheckoutTests: XCTestCase {
         methodType.transactionMode = TransactionMode.oneOff
         
         // Create matching session with Apple Pay options
-        let options = AWXApplePayOptions(merchantIdentifier: "merchant_id")
+        var options = ApplePayOptions(merchantIdentifier: "merchant_id")
         options.supportedNetworks = [.visa, .masterCard]
         let session = Session(
             paymentIntent: mockPaymentIntent,
@@ -239,7 +240,7 @@ class PaymentContextCheckoutTests: XCTestCase {
     // MARK: - Apple Pay Happy Path Test
     
     func testApplePayHappyPath() async throws {
-        let options = AWXApplePayOptions(merchantIdentifier: "merchant.id")
+        var options = ApplePayOptions(merchantIdentifier: "merchant.id")
         options.supportedNetworks = [.visa, .masterCard]
         mockSession = Session(
             paymentIntent: mockPaymentIntent,

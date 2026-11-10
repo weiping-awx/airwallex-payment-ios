@@ -19,7 +19,7 @@ class ProviderValidationTests: XCTestCase {
     private var mockClientSecret = "client_secret"
     private var mockIntentId = "intent_id"
     private var mockPaymentIntent: AWXPaymentIntent!
-    private var mockApplePayOptions: AWXApplePayOptions!
+    private var mockApplePayOptions: ApplePayOptions!
     
     private var mockMethodType: AWXPaymentMethodType!
     private var mockValidCard: AWXCard!
@@ -40,7 +40,7 @@ class ProviderValidationTests: XCTestCase {
         mockPaymentIntent.currency = "AUD"
         mockPaymentIntent.customerId = "mock_customer_id"
         
-        mockApplePayOptions = AWXApplePayOptions(merchantIdentifier: "merchant_id")
+        mockApplePayOptions = ApplePayOptions(merchantIdentifier: "merchant_id")
 
         mockSession = Session(
             paymentIntent: mockPaymentIntent,
@@ -95,7 +95,7 @@ class ProviderValidationTests: XCTestCase {
         let invalidMerchantSession = Session(
             paymentIntent: mockPaymentIntent,
             countryCode: "AU",
-            applePayOptions: AWXApplePayOptions(merchantIdentifier: "")
+            applePayOptions: ApplePayOptions(merchantIdentifier: "")
         )
         XCTAssertThrowsError(try ApplePayProvider.validate(paymentMethodType: mockMethodType, session: invalidMerchantSession)) { error in
             guard case ApplePayProvider.ValidationError.invalidApplePayOptions(_) = error else {
@@ -105,6 +105,11 @@ class ProviderValidationTests: XCTestCase {
         }
 
         mockApplePayOptions.supportedNetworks = [.cartesBancaires]
+        mockSession = Session(
+            paymentIntent: mockPaymentIntent,
+            countryCode: "AU",
+            applePayOptions: mockApplePayOptions
+        )
         XCTAssertThrowsError(try ApplePayProvider.validate(paymentMethodType: mockMethodType, session: mockSession)) { error in
             guard case ApplePayProvider.ValidationError.invalidApplePayOptions(_) = error else {
                 XCTFail("Expected ApplePayProvider.ValidationError.invalidApplePayOptions, but got \(error)")
@@ -297,7 +302,12 @@ class ProviderValidationTests: XCTestCase {
         mockMethodType.name = PaymentMethodKeys.applePay
         mockMethodType.displayName = "Apple Pay"
         mockApplePayOptions.supportedNetworks = [.visa, .masterCard]
-        
+        mockSession = Session(
+            paymentIntent: mockPaymentIntent,
+            countryCode: "AU",
+            applePayOptions: mockApplePayOptions
+        )
+
         // Validation should pass with correct setup
         XCTAssertNoThrow(try ApplePayProvider.validate(paymentMethodType: mockMethodType, session: mockSession))
     }
@@ -331,6 +341,7 @@ class ProviderValidationTests: XCTestCase {
         mockMethodType.transactionMode = TransactionMode.recurring
         
         mockPaymentIntent.customerId = "mock_customer_id"
+        mockApplePayOptions.supportedNetworks = [.visa, .masterCard]
         // Create Session with recurring options and CIT
         let session = Session(
             paymentIntent: mockPaymentIntent,
@@ -339,7 +350,6 @@ class ProviderValidationTests: XCTestCase {
             paymentConsentOptions: PaymentConsentOptions(nextTriggeredBy: .customer), // CIT
             returnURL: "https://example.com/return"
         )
-        session.applePayOptions?.supportedNetworks = [.visa, .masterCard]
         
         // Validation should throw "CIT not supported by Apple Pay" error
         XCTAssertThrowsError(try ApplePayProvider.validate(paymentMethodType: mockMethodType, session: session)) { error in

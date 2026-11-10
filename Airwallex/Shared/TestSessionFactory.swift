@@ -30,7 +30,7 @@ enum TestSessionFactory {
     static func session(
         paymentIntent: AWXPaymentIntent? = nil,
         countryCode: String = "AU",
-        applePayOptions: AWXApplePayOptions? = nil,
+        applePayOptions: ApplePayOptions? = nil,
         autoCapture: Bool = true,
         billing: AWXPlaceDetails? = nil,
         lang: String? = nil,
@@ -52,7 +52,7 @@ enum TestSessionFactory {
     static func recurringSession(
         amount: NSDecimalNumber = 0,
         countryCode: String = "AU",
-        applePayOptions: AWXApplePayOptions? = nil,
+        applePayOptions: ApplePayOptions? = nil,
         nextTriggeredBy: NextTriggerBy = .customer,
         merchantTriggerReason: MerchantTriggerReason = .undefined
     ) -> Session {

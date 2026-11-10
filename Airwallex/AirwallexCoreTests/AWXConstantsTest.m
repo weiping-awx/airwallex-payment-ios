@@ -18,16 +18,6 @@
 
 @implementation AWXConstantsTest
 
-- (void)testApplePaySupportedNetworks {
-    XCTAssertTrue([AWXApplePaySupportedNetworks() containsObject:PKPaymentNetworkVisa]);
-    XCTAssertTrue([AWXApplePaySupportedNetworks() containsObject:PKPaymentNetworkMasterCard]);
-    XCTAssertTrue([AWXApplePaySupportedNetworks() containsObject:PKPaymentNetworkChinaUnionPay]);
-    XCTAssertTrue([AWXApplePaySupportedNetworks() containsObject:PKPaymentNetworkMaestro]);
-    XCTAssertTrue([AWXApplePaySupportedNetworks() containsObject:PKPaymentNetworkJCB]);
-    XCTAssertTrue([AWXApplePaySupportedNetworks() containsObject:PKPaymentNetworkAmex]);
-    XCTAssertTrue([AWXApplePaySupportedNetworks() containsObject:PKPaymentNetworkDiscover]);
-}
-
 - (void)testCardBrands {
     XCTAssertEqualObjects(AWXCardBrandVisa, @"visa");
     XCTAssertEqualObjects(AWXCardBrandAmex, @"amex");

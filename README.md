@@ -294,9 +294,9 @@ The SDK can present Apple Pay as a payment method.
 - Enable Apple Pay on your Airwallex account.
 - Prepare a [Merchant Identifier](https://developer.apple.com/documentation/passkit/apple_pay/setting_up_apple_pay) and set `applePayOptions` on the payment session.
 
-You can restrict payment networks and add extra context. See `AWXApplePayOptions.h` for all options.
+You can restrict payment networks and add extra context. See `ApplePayOptions` for all options.
 ```swift
-let options = AWXApplePayOptions(merchantIdentifier: applePayMerchantId)
+var options = ApplePayOptions(merchantIdentifier: applePayMerchantId)
 options.additionalPaymentSummaryItems = [
     .init(label: "goods", amount: 10),
     .init(label: "tax", amount: 1)

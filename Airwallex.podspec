@@ -42,7 +42,6 @@ Pod::Spec.new do |s|
     plugin.public_header_files = [
       'Airwallex/Airwallex/Airwallex.h',
       'Airwallex/AirwallexCore/Sources/*.h',
-      'Airwallex/AirwallexCore/Sources/ApplePay/*.h',
       'Airwallex/AirwallexCore/Sources/Model/*.h',
       'Airwallex/AirwallexCore/Sources/Logging/*.h',
       'Airwallex/AirwallexCore/Sources/Network/*.h'

@@ -22,16 +22,3 @@ AWXCardBrand const AWXCardBrandJCB = @"jcb";
 AWXCardBrand const AWXCardBrandDinersClub = @"diners";
 AWXCardBrand const AWXCardBrandUnionPay = @"unionpay";
 AWXCardBrand const AWXCardBrandMaestro = @"maestro";
-
-NSArray<PKPaymentNetwork> *AWXApplePaySupportedNetworks(void) {
-    NSArray<PKPaymentNetwork> *shared = @[
-        PKPaymentNetworkVisa,
-        PKPaymentNetworkMasterCard,
-        PKPaymentNetworkChinaUnionPay,
-        PKPaymentNetworkAmex,
-        PKPaymentNetworkDiscover,
-        PKPaymentNetworkJCB,
-        PKPaymentNetworkMaestro
-    ];
-    return shared;
-}

@@ -48,7 +48,7 @@ struct CheckoutSessionUITests {
     }
 
     @Test func checkoutInitializerMergesResponseIntoSheetConfiguration() async throws {
-        let options = AWXApplePayOptions(merchantIdentifier: "merchant.id")
+        var options = ApplePayOptions(merchantIdentifier: "merchant.id")
         options.supportedNetworks = [.visa]
         let response = makeResponse(
             networks: ["mastercard", "nope", "MASTERCARD"],
@@ -221,7 +221,7 @@ struct CheckoutSessionUITests {
     private func loadSheet(
         response: CheckoutSessionResponse,
         configuration: PaymentSheet.CheckoutConfiguration = PaymentSheet.CheckoutConfiguration(),
-        applePayOptions: AWXApplePayOptions? = nil
+        applePayOptions: ApplePayOptions? = nil
     ) async throws -> PaymentSheet {
         let context = makeContext(response: response, applePayOptions: applePayOptions)
         let sheet = try PaymentSheet(checkoutContext: context, configuration: configuration) { _, _ in }
@@ -239,7 +239,7 @@ struct CheckoutSessionUITests {
 
     private func makeContext(
         response: CheckoutSessionResponse,
-        applePayOptions: AWXApplePayOptions? = nil
+        applePayOptions: ApplePayOptions? = nil
     ) -> PaymentContext {
         let session = Session(checkoutToken: "checkout-token", applePayOptions: applePayOptions)
         session.apply(response)

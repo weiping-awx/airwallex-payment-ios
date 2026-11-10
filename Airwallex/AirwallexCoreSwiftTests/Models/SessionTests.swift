@@ -283,7 +283,7 @@ struct SessionTests {
 
     @Test func initWithCustomParameters() {
         let consentOptions = PaymentConsentOptions(nextTriggeredBy: .merchant, merchantTriggerReason: .scheduled)
-        let applePayOptions = AWXApplePayOptions()
+        let applePayOptions = ApplePayOptions(merchantIdentifier: "merchant.com.test")
         let billing = AWXPlaceDetails()
 
         let session = Session(
@@ -305,7 +305,7 @@ struct SessionTests {
         #expect(session.returnURL == returnURL)
         #expect(session.lang == "zh-Hans")
         #expect(session.billing === billing)
-        #expect(session.applePayOptions === applePayOptions)
+        #expect(session.applePayOptions?.merchantIdentifier == applePayOptions.merchantIdentifier)
     }
 
     @Test func initWithPaymentIntentProviderDefaultParameters() {
@@ -340,7 +340,7 @@ struct SessionTests {
         )
 
         let consentOptions = PaymentConsentOptions(nextTriggeredBy: .merchant, merchantTriggerReason: .scheduled)
-        let applePayOptions = AWXApplePayOptions()
+        let applePayOptions = ApplePayOptions(merchantIdentifier: "merchant.com.test")
         let billing = AWXPlaceDetails()
 
         let session = Session(
@@ -363,7 +363,7 @@ struct SessionTests {
         #expect(session.returnURL == returnURL)
         #expect(session.lang == "zh-Hans")
         #expect(session.billing === billing)
-        #expect(session.applePayOptions === applePayOptions)
+        #expect(session.applePayOptions?.merchantIdentifier == applePayOptions.merchantIdentifier)
     }
 
     @Test func customerIdComesFromPaymentIntent() {

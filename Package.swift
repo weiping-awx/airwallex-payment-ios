@@ -89,7 +89,6 @@ let package = Package(
             resources: [ .process("Resources")],
             publicHeadersPath: "include",
             cSettings: [
-                .headerSearchPath("Sources/ApplePay/Internal"),
                 .headerSearchPath("Sources/Logging/Internal"),
                 .headerSearchPath("Sources/Model/Internal"),
                 .headerSearchPath("Sources/UI/Internal"),

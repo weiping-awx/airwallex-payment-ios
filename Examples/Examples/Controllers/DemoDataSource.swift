@@ -74,8 +74,8 @@ struct DemoDataSource {
         return card
     }
     
-    static var applePayOptions: AWXApplePayOptions {
-        let options = AWXApplePayOptions(merchantIdentifier: applePayMerchantId)
+    static var applePayOptions: ApplePayOptions {
+        var options = ApplePayOptions(merchantIdentifier: applePayMerchantId)
         options.additionalPaymentSummaryItems = [
             .init(label: "goods", amount: NSDecimalNumber(value: products.count)),
             .init(label: "tax", amount: 1)

@@ -44,7 +44,7 @@ public final class Session {
     public private(set) var billing: AWXPlaceDetails?
 
     /// Apple Pay options.
-    public let applePayOptions: AWXApplePayOptions?
+    public let applePayOptions: ApplePayOptions?
 
     /// Return URL for redirecting users back to your app after external payment processing.
     ///
@@ -102,7 +102,7 @@ public final class Session {
     ///               Should be a valid URL that your app can handle (e.g., "yourapp://payment/return").
     public init(paymentIntent: AWXPaymentIntent,
                 countryCode: String = currentCountryCode,
-                applePayOptions: AWXApplePayOptions? = nil,
+                applePayOptions: ApplePayOptions? = nil,
                 autoCapture: Bool = true,
                 billing: AWXPlaceDetails? = nil,
                 lang: String? = nil,
@@ -139,7 +139,7 @@ public final class Session {
     ///   - returnURL: The URL to redirect users after payment completion for redirect payments.
     public init(paymentIntentProvider: PaymentIntentProvider,
                 countryCode: String = currentCountryCode,
-                applePayOptions: AWXApplePayOptions? = nil,
+                applePayOptions: ApplePayOptions? = nil,
                 autoCapture: Bool = true,
                 billing: AWXPlaceDetails? = nil,
                 lang: String? = nil,
@@ -164,7 +164,7 @@ public final class Session {
     /// Language, billing, and return URL are filled only when they are still nil.
     public init(
         checkoutToken: String,
-        applePayOptions: AWXApplePayOptions? = nil
+        applePayOptions: ApplePayOptions? = nil
     ) {
         self.checkoutToken = checkoutToken
         self.applePayOptions = applePayOptions

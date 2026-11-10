@@ -292,11 +292,11 @@ Airwallex iOS SDK 支持 Apple Pay。
 
 - 请先在应用中正确配置 Apple Pay。步骤见 Apple [官方文档](https://developer.apple.com/documentation/passkit/apple_pay/setting_up_apple_pay)。
 - 确保 Airwallex 账户已启用 Apple Pay。
-- 使用[商户标识符](https://developer.apple.com/documentation/passkit/apple_pay/setting_up_apple_pay) 创建 `AWXApplePayOptions`，并设置到 `session.applePayOptions`。
+- 使用[商户标识符](https://developer.apple.com/documentation/passkit/apple_pay/setting_up_apple_pay) 创建 `ApplePayOptions`，并设置到 `session.applePayOptions`。
 
-可以限制可用网络或附加交易信息。全部配置项见 `AWXApplePayOptions.h`。
+可以限制可用网络或附加交易信息。全部配置项见 `ApplePayOptions`。
 ```swift
-let options = AWXApplePayOptions(merchantIdentifier: applePayMerchantId)
+var options = ApplePayOptions(merchantIdentifier: applePayMerchantId)
 options.additionalPaymentSummaryItems = [
     .init(label: "goods", amount: 10),
     .init(label: "tax", amount: 1)

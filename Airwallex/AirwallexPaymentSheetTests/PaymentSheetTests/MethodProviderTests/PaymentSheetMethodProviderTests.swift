@@ -188,7 +188,7 @@ import XCTest
         mockOneOffSession = Session(
             paymentIntent: mockPaymentIntent,
             countryCode: "AU",
-            applePayOptions: AWXApplePayOptions(merchantIdentifier: "123")
+            applePayOptions: ApplePayOptions(merchantIdentifier: "123")
         )
         provider = makeProvider()
         updates = []
@@ -222,7 +222,7 @@ import XCTest
         mockOneOffSession = Session(
             paymentIntent: mockPaymentIntent,
             countryCode: "AU",
-            applePayOptions: AWXApplePayOptions(merchantIdentifier: "123")
+            applePayOptions: ApplePayOptions(merchantIdentifier: "123")
         )
         provider = makeProvider()
         updates = []
@@ -285,7 +285,7 @@ import XCTest
         mockOneOffSession = Session(
             paymentIntent: mockPaymentIntent,
             countryCode: "AU",
-            applePayOptions: AWXApplePayOptions(merchantIdentifier: "123")
+            applePayOptions: ApplePayOptions(merchantIdentifier: "123")
         )
 
         let testProvider = makeProvider(
@@ -307,7 +307,7 @@ import XCTest
         mockOneOffSession = Session(
             paymentIntent: mockPaymentIntent,
             countryCode: "AU",
-            applePayOptions: AWXApplePayOptions(merchantIdentifier: "123")
+            applePayOptions: ApplePayOptions(merchantIdentifier: "123")
         )
 
         let testProvider = makeProvider(

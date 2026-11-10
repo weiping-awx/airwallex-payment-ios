@@ -28,7 +28,7 @@ class ApplePayProviderTests: XCTestCase {
         paymentIntent.clientSecret = "mock_client_secret"
         mockPaymentIntent = paymentIntent
 
-        let applePayOptions = AWXApplePayOptions(merchantIdentifier: "merchant.com.test")
+        let applePayOptions = ApplePayOptions(merchantIdentifier: "merchant.com.test")
         mockSession = Session(
             paymentIntent: mockPaymentIntent,
             countryCode: "US",
@@ -113,7 +113,7 @@ class ApplePayProviderTests: XCTestCase {
     }
 
     func testDidAuthorizeCheckoutSessionPaymentSuccess() async throws {
-        let applePayOptions = AWXApplePayOptions(merchantIdentifier: "merchant.com.test")
+        let applePayOptions = ApplePayOptions(merchantIdentifier: "merchant.com.test")
         let checkoutSession = Session(checkoutToken: "checkout-token", applePayOptions: applePayOptions)
         checkoutSession.apply(makeCheckoutResponse(paymentConsentId: "cst_applepay"))
         mockSession = checkoutSession
@@ -137,7 +137,7 @@ class ApplePayProviderTests: XCTestCase {
     }
 
     func testDidAuthorizeCheckoutSessionPaymentWithNextAction() async throws {
-        let applePayOptions = AWXApplePayOptions(merchantIdentifier: "merchant.com.test")
+        let applePayOptions = ApplePayOptions(merchantIdentifier: "merchant.com.test")
         let checkoutSession = Session(checkoutToken: "checkout-token", applePayOptions: applePayOptions)
         checkoutSession.apply(makeCheckoutResponse())
         mockSession = checkoutSession
