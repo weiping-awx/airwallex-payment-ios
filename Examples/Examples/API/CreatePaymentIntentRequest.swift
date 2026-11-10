@@ -1,5 +1,5 @@
 //
-//  PaymentIntentRequest.swift
+//  CreatePaymentIntentRequest.swift
 //  Examples
 //
 //  Created by Hector.Huang on 2024/9/5.
@@ -8,7 +8,7 @@
 
 import Foundation
 
-class PaymentIntentRequest: Encodable {
+class CreatePaymentIntentRequest: Encodable {
     let requestID = UUID().uuidString
     let amount: Decimal
     let currency: String

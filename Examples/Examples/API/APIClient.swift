@@ -10,11 +10,11 @@ import Airwallex
 import Foundation
 
 protocol MerchantAPIClient {
-    func createPaymentIntent(request: PaymentIntentRequest, completion: @escaping (Result<PaymentIntent, Error>) -> Void)
-    
-    func generateClientSecret(customerID: String, apiKey: String?, clientID: String?, completion: @escaping (Result<String, Error>) -> Void)
-    
-    func createCustomer(request: CustomerRequest, completion: @escaping (Result<Customer, Error>) -> Void)
+    func createPaymentIntent(request: CreatePaymentIntentRequest) async throws -> PaymentIntent
+
+    func generateClientSecret(customerID: String, apiKey: String?, clientID: String?) async throws -> String
+
+    func createCustomer(request: CustomerRequest) async throws -> Customer
 
     func retrievePaymentIntent(_ intentId: String, clientSecret: String?) async throws -> PaymentIntent
 }
@@ -23,7 +23,7 @@ extension MerchantAPIClient {
     
     func createPaymentIntent(amount: Decimal = Decimal(string: ExamplesKeys.amount) ?? 0,
                              force3DS: Bool = false) async throws -> PaymentIntent {
-        let request = PaymentIntentRequest(
+        let request = CreatePaymentIntentRequest(
             amount: amount,
             currency: ExamplesKeys.currency,
             order: DemoDataSource.createOrder(),
@@ -35,11 +35,7 @@ extension MerchantAPIClient {
             apiKey: ExamplesKeys.apiKey,
             clientID: ExamplesKeys.clientId
         )
-        
-        let paymentIntent = try await withCheckedThrowingContinuation { continuation in
-            createPaymentIntent(request: request) { continuation.resume(with: $0) }
-        }
-        return paymentIntent
+        return try await createPaymentIntent(request: request)
     }
 }
 
@@ -54,19 +50,94 @@ enum Airwallex {
     }
 }
 
-@objc protocol CustomerFetchable {
-    // swiftlint:disable:next function_parameter_count
-    func createCustomer(
-        firstName: String?,
-        lastName: String?,
-        email: String?,
-        phoneNumber: String?,
-        additionalInfo: [String: Any]?,
-        metadata: [String: Int],
-        apiKey: String?,
-        clientID: String?,
-        completion: @escaping (Customer?, Error?) -> Void
-    )
+/// Describes one demo-app HTTP call. The caller fills in the endpoint; `MerchantAPITransport` sends it.
+struct MerchantHTTPRequest {
+    var method: String
+    var path: String
+    var queryItems: [URLQueryItem] = []
+    var headers: [String: String] = [:]
+    var body: Data?
+
+    init(
+        method: String,
+        path: String,
+        queryItems: [URLQueryItem] = [],
+        headers: [String: String] = [:],
+        encodable: Encodable? = nil
+    ) throws {
+        self.method = method
+        self.path = path
+        self.queryItems = queryItems
+        self.headers = ["Content-Type": "application/json"].merging(headers) { _, new in new }
+        if let encodable {
+            guard let data = try? JSONEncoder().encode(encodable) else {
+                throw NSError.airwallexError(localizedMessage: "Unable to serialize JSON")
+            }
+            body = data
+        }
+    }
+
+    func urlRequest(baseURL: URL) throws -> URLRequest {
+        let root = baseURL.absoluteString.hasSuffix("/") ? String(baseURL.absoluteString.dropLast()) : baseURL.absoluteString
+        let relativePath = path.hasPrefix("/") ? path : "/" + path
+        guard var components = URLComponents(string: root + relativePath) else {
+            throw NSError.airwallexError(localizedMessage: "Unable to unwrap URL")
+        }
+        if !queryItems.isEmpty {
+            components.queryItems = queryItems
+        }
+        guard let url = components.url else {
+            throw NSError.airwallexError(localizedMessage: "Unable to unwrap URL")
+        }
+        var request = URLRequest(url: url)
+        request.httpMethod = method
+        request.httpBody = body
+        headers.forEach { request.setValue($1, forHTTPHeaderField: $0) }
+        return request
+    }
+}
+
+/// Error body returned when a demo or direct API call is not successful.
+struct MerchantAPIErrorBody: Decodable {
+    let message: String?
+    /// Login failures use `error` instead of `message`.
+    let error: String?
+
+    var localizedMessage: String? {
+        let value = message ?? error
+        guard let value, !value.isEmpty else { return nil }
+        return value
+    }
+}
+
+enum MerchantAPITransport {
+    static func send<Response: Decodable>(_ request: URLRequest) async throws -> Response {
+        let data = try await data(for: request)
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        return try decoder.decode(Response.self, from: data)
+    }
+
+    static func data(for request: URLRequest) async throws -> Data {
+        let (data, response) = try await URLSession.shared.data(for: request)
+        guard let httpResponse = response as? HTTPURLResponse else {
+            throw NSError.airwallexError(localizedMessage: "Invalid response from server")
+        }
+        guard (200..<300).contains(httpResponse.statusCode) else {
+            throw error(from: data)
+        }
+        return data
+    }
+
+    private static func error(from data: Data) -> Error {
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        if let body = try? decoder.decode(MerchantAPIErrorBody.self, from: data),
+           let message = body.localizedMessage {
+            return NSError.airwallexError(localizedMessage: message)
+        }
+        return NSError.airwallexError(localizedMessage: "Invalid response from server")
+    }
 }
 
 /// For demo/staging environment if clientId/apiKey is not set, airwallex demo/staging server will use default value configured on server
@@ -75,12 +146,12 @@ enum Airwallex {
 /// `DirectAPIClient` is for debugging purpose in production environment.
 ///  For your app, you are recommended to config clientId/apiKey on your own server and let your server
 ///  and let your server do the token creation and other communitation with airwallex service for your app
-class DemoStoreAPIClient: MerchantAPIClient, CustomerFetchable {
-    
+class DemoStoreAPIClient: MerchantAPIClient {
+
     init(baseURL: String? = nil) {
         demoStoreBaseUrl = baseURL ?? Self.baseURLForEnvironment(ExamplesKeys.environment)
     }
-    
+
     static func baseURLForEnvironment(_ environment: SDKMode) -> String? {
         switch environment {
         case .demo:
@@ -94,33 +165,18 @@ class DemoStoreAPIClient: MerchantAPIClient, CustomerFetchable {
             nil
         }
     }
-    
+
     private var demoStoreBaseUrl: String?
-    
-    func createPaymentIntent(request: PaymentIntentRequest, completion: @escaping (Result<PaymentIntent, Error>) -> Void) {
-        postDecodable(path: "/api/v1/pa/payment_intents/create", encodable: request, completion: completion)
+
+    func createPaymentIntent(request: CreatePaymentIntentRequest) async throws -> PaymentIntent {
+        try await send(.init(method: "POST", path: "/api/v1/pa/payment_intents/create", encodable: request))
     }
-    
-    func createCustomer(request: CustomerRequest, completion: @escaping (Result<Customer, Error>) -> Void) {
-        post(path: "/api/v1/pa/customers/create", encodable: request, completion: completion)
+
+    func createCustomer(request: CustomerRequest) async throws -> Customer {
+        try await send(.init(method: "POST", path: "/api/v1/pa/customers/create", encodable: request))
     }
-    
-    // swiftlint:disable:next function_parameter_count
-    func createCustomer(firstName: String?, lastName: String?, email: String?, phoneNumber: String?, additionalInfo: [String: Any]?, metadata: [String: Int], apiKey: String?, clientID: String?, completion: @escaping (Customer?, Error?) -> Void) {
-        createCustomer(request: CustomerRequest(firstName: firstName, lastName: lastName, email: email, phoneNumber: phoneNumber, additionalInfo: additionalInfo, metadata: metadata, apiKey: apiKey, clientID: clientID)) { result in
-            switch result {
-            case .success(let customer):
-                completion(customer, nil)
-            case .failure(let error):
-                completion(nil, error)
-            }
-        }
-    }
-    
-    func generateClientSecret(customerID: String, apiKey: String?, clientID: String?, completion: @escaping (Result<String, any Error>) -> Void) {
-        guard let baseUrl = demoStoreBaseUrl, var urlComponents = URLComponents(string: baseUrl + "/api/v1/pa/customers/\(customerID)/generate_client_secret") else {
-            preconditionFailure("Unable to build URL components")
-        }
+
+    func generateClientSecret(customerID: String, apiKey: String?, clientID: String?) async throws -> String {
         var queryItems = [URLQueryItem]()
         if let apiKey {
             queryItems.append(.init(name: "apiKey", value: apiKey))
@@ -128,141 +184,34 @@ class DemoStoreAPIClient: MerchantAPIClient, CustomerFetchable {
         if let clientID {
             queryItems.append(.init(name: "clientId", value: clientID))
         }
-        urlComponents.queryItems = queryItems
-
-        guard let url = urlComponents.url else {
-            preconditionFailure("Unable to unwrap URL")
-        }
-        var request = URLRequest(url: url)
-        request.httpMethod = "GET"
-        URLSession.shared.dataTask(with: request) { data, _, error in
-            if let error {
-                completion(.failure(error))
-                return
-            }
-            if let data {
-                let responseDict: [String: Any]?
-                do {
-                    responseDict = try JSONSerialization.jsonObject(with: data) as? [String: Any]
-                } catch {
-                    completion(.failure(error))
-                    return
-                }
-
-                if let errorMessage = responseDict?["message"] as? String {
-                    completion(.failure(NSError.airwallexError(localizedMessage: errorMessage)))
-                    return
-                }
-                if let clientSecret = (responseDict as? [String: String])?["client_secret"] {
-                    completion(.success(clientSecret))
-                } else {
-                    completion(.failure(NSError.airwallexError(localizedMessage: "Failed to decode to client secret")))
-                }
-            }
-        }.resume()
+        let response: ClientSecretResponse = try await send(.init(
+            method: "GET",
+            path: "/api/v1/pa/customers/\(customerID)/generate_client_secret",
+            queryItems: queryItems
+        ))
+        return response.clientSecret
     }
-    
-    func retrievePaymentIntent(_ intentId: String, clientSecret: String?) async throws -> PaymentIntent {
-        let path = "/api/v1/pa/payment_intents/\(intentId)"
 
-        guard let baseUrl = demoStoreBaseUrl, let url = URL(string: baseUrl + path) else {
+    func retrievePaymentIntent(_ intentId: String, clientSecret: String?) async throws -> PaymentIntent {
+        var headers = [String: String]()
+        if let clientSecret {
+            headers["client-secret"] = clientSecret
+        }
+        return try await send(.init(
+            method: "GET",
+            path: "/api/v1/pa/payment_intents/\(intentId)",
+            headers: headers
+        ))
+    }
+
+    private func send<Response: Decodable>(_ request: MerchantHTTPRequest) async throws -> Response {
+        guard let baseURL = demoStoreBaseUrl.flatMap(URL.init(string:)) else {
             throw NSError.airwallexError(localizedMessage: "Unable to unwrap URL")
         }
-
-        var request = URLRequest(url: url)
-        request.httpMethod = "GET"
-        if let clientSecret {
-            request.setValue(clientSecret, forHTTPHeaderField: "client-secret")
-        }
-
-        let (data, response) = try await URLSession.shared.data(for: request)
-
-        // Check HTTP status code
-        guard let httpResponse = response as? HTTPURLResponse,
-              (200..<300).contains(httpResponse.statusCode) else {
-            // Try to extract error message from response
-            if let responseDict = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-               let errorMessage = responseDict["message"] as? String {
-                throw NSError.airwallexError(localizedMessage: errorMessage)
-            }
-            throw NSError.airwallexError(localizedMessage: "Invalid response from server")
-        }
-
-        // Decode using Decodable
-        let decoder = JSONDecoder()
-        decoder.keyDecodingStrategy = .convertFromSnakeCase
-        return try decoder.decode(PaymentIntent.self, from: data)
+        return try await MerchantAPITransport.send(try request.urlRequest(baseURL: baseURL))
     }
+}
 
-    private func postDecodable<T: Decodable>(path: String, encodable: Encodable, completion: @escaping (Result<T, Error>) -> Void) {
-        guard let baseUrl = demoStoreBaseUrl, let url = URL(string: baseUrl + path) else {
-            preconditionFailure("Unable to unwrap URL")
-        }
-        guard let body = try? JSONEncoder().encode(encodable) else {
-            preconditionFailure("Unable to serialize JSON")
-        }
-
-        var request = URLRequest(url: url)
-        request.httpMethod = "POST"
-        request.httpBody = body
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        URLSession.shared.dataTask(with: request) { data, _, error in
-            if let error {
-                completion(.failure(error))
-                return
-            }
-            guard let data else { return }
-            if let responseDict = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-               let errorMessage = responseDict["message"] as? String {
-                completion(.failure(NSError.airwallexError(localizedMessage: errorMessage)))
-                return
-            }
-            do {
-                let decoder = JSONDecoder()
-                decoder.keyDecodingStrategy = .convertFromSnakeCase
-                completion(.success(try decoder.decode(T.self, from: data)))
-            } catch {
-                completion(.failure(error))
-            }
-        }.resume()
-    }
-
-    private func post<T: AWXJSONDecodable>(path: String, encodable: Encodable, completion: @escaping (Result<T, Error>) -> Void) {
-        guard let baseUrl = demoStoreBaseUrl, let url = URL(string: baseUrl + path) else {
-            preconditionFailure("Unable to unwrap URL")
-        }
-        guard let body = try? JSONEncoder().encode(encodable) else {
-            preconditionFailure("Unable to serialize JSON")
-        }
-        
-        var request = URLRequest(url: url)
-        request.httpMethod = "POST"
-        request.httpBody = body
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        URLSession.shared.dataTask(with: request) { data, _, error in
-            if let error {
-                completion(.failure(error))
-                return
-            }
-            if let data {
-                let responseDict: [String: Any]?
-                do {
-                    responseDict = try JSONSerialization.jsonObject(with: data) as? [String: Any]
-                } catch {
-                    completion(.failure(error))
-                    return
-                }
-                
-                if let errorMessage = responseDict?["message"] as? String {
-                    completion(.failure(NSError.airwallexError(localizedMessage: errorMessage)))
-                } else {
-                    if let model = T.decode(fromJSON: responseDict) as? T {
-                        completion(.success(model))
-                    } else {
-                        completion(.failure(NSError.airwallexError(localizedMessage: "Failed to decode to \(String(describing: T.self))")))
-                    }
-                }
-            }
-        }.resume()
-    }
+struct ClientSecretResponse: Decodable {
+    let clientSecret: String
 }

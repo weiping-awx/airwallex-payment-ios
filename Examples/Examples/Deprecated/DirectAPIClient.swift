@@ -10,139 +10,92 @@ import Airwallex
 import Foundation
 
 class DirectAPIClient: MerchantAPIClient {
+    private let apiKey: String?
+    private let clientID: String?
+    private var token: String?
+
     init() {
-        let client = MockAPIClient.shared()
-        client.apiKey = ExamplesKeys.apiKey
-        client.clientID = ExamplesKeys.clientId
+        apiKey = ExamplesKeys.apiKey
+        clientID = ExamplesKeys.clientId
     }
-    
+
     init(apiKey: String?, clientID: String?) {
-        let client = MockAPIClient.shared()
-        client.apiKey = apiKey
-        client.clientID = clientID
+        self.apiKey = apiKey
+        self.clientID = clientID
     }
-    
-    func createPaymentIntent(request: PaymentIntentRequest, completion: @escaping (Result<PaymentIntent, Error>) -> Void) {
-        MockAPIClient.shared().createAuthenticationToken { error in
-            if let error {
-                completion(.failure(error))
-            } else {
-                MockAPIClient.shared().createPaymentIntent(withParameters: request.dictionary) { intent, error in
-                    if let intent {
-                        completion(.success(PaymentIntent(
-                            id: intent.id,
-                            status: PaymentIntent.Status(rawValue: intent.status) ?? .unknown(intent.status),
-                            amount: intent.amount.decimalValue,
-                            currency: intent.currency,
-                            customerId: intent.customerId,
-                            clientSecret: intent.clientSecret
-                        )))
-                        return
-                    }
-                    if let error {
-                        completion(.failure(error))
-                    } else {
-                        completion(.failure(NSError.airwallexError(localizedMessage: "Failed to create payment intent")))
-                    }
-                }
-            }
-        }
+
+    func createPaymentIntent(request paymentIntentRequest: CreatePaymentIntentRequest) async throws -> PaymentIntent {
+        try await authenticate()
+        let request = try MerchantHTTPRequest(
+            method: "POST",
+            path: "api/v1/pa/payment_intents/create",
+            headers: authorizationHeaders,
+            encodable: paymentIntentRequest
+        )
+        return try await MerchantAPITransport.send(try request.urlRequest(baseURL: paymentBaseURL))
     }
-    
-    func generateClientSecret(customerID: String, apiKey: String?, clientID: String?, completion: @escaping (Result<String, Error>) -> Void) {
-        MockAPIClient.shared().createAuthenticationToken { error in
-            if let error {
-                completion(.failure(error))
-            } else {
-                MockAPIClient.shared().generateSecret(withCustomerId: customerID) { dict, error in
-                    if let dict, let secret = dict["client_secret"] as? String {
-                        completion(.success(secret))
-                        return
-                    }
-                    if let error {
-                        completion(.failure(error))
-                    } else {
-                        completion(.failure(NSError.airwallexError(localizedMessage: "Failed to generate client secret")))
-                    }
-                }
-            }
-        }
+
+    func generateClientSecret(customerID: String, apiKey _: String?, clientID _: String?) async throws -> String {
+        try await authenticate()
+        let request = try MerchantHTTPRequest(
+            method: "GET",
+            path: "api/v1/pa/customers/\(customerID)/generate_client_secret",
+            headers: authorizationHeaders
+        )
+        let response: ClientSecretResponse = try await MerchantAPITransport.send(try request.urlRequest(baseURL: paymentBaseURL))
+        return response.clientSecret
     }
-    
-    func createCustomer(request: CustomerRequest, completion: @escaping (Result<Customer, any Error>) -> Void) {
-        MockAPIClient.shared().createAuthenticationToken { error in
-            if let error {
-                completion(.failure(error))
-            } else {
-                MockAPIClient.shared().createCustomer(withParameters: request.dictionary) { dict, error in
-                    if let dict, let customerID = dict["id"] as? String {
-                        completion(.success(Customer(id: customerID)))
-                        return
-                    }
-                    if let error {
-                        completion(.failure(error))
-                    } else {
-                        completion(.failure(NSError.airwallexError(localizedMessage: "Failed to create Customer")))
-                    }
-                }
-            }
-        }
+
+    func createCustomer(request customerRequest: CustomerRequest) async throws -> Customer {
+        try await authenticate()
+        let request = try MerchantHTTPRequest(
+            method: "POST",
+            path: "api/v1/pa/customers/create",
+            headers: authorizationHeaders,
+            encodable: customerRequest
+        )
+        return try await MerchantAPITransport.send(try request.urlRequest(baseURL: paymentBaseURL))
     }
 
     func retrievePaymentIntent(_ intentId: String, clientSecret: String?) async throws -> PaymentIntent {
-        // Make async request
-        let path = "api/v1/pa/payment_intents/\(intentId)"
-        let requestURL = URL(string: path, relativeTo: MockAPIClient.shared().paymentBaseURL)!
-        var request = URLRequest(url: requestURL)
-        request.httpMethod = "GET"
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.setValue("Airwallex-iOS-SDK", forHTTPHeaderField: "User-Agent")
+        var headers = [String: String]()
         if let clientSecret {
-            request.setValue(clientSecret, forHTTPHeaderField: "client-secret")
+            headers["client-secret"] = clientSecret
         }
+        let request = try MerchantHTTPRequest(
+            method: "GET",
+            path: "api/v1/pa/payment_intents/\(intentId)",
+            headers: headers
+        )
+        return try await MerchantAPITransport.send(try request.urlRequest(baseURL: paymentBaseURL))
+    }
 
-        let (data, response) = try await URLSession.shared.data(for: request)
+    private var paymentBaseURL: URL {
+        ExamplesKeys.environment.defaultBaseURL
+    }
 
-        // Check HTTP status code
-        guard let httpResponse = response as? HTTPURLResponse,
-              (200..<300).contains(httpResponse.statusCode) else {
-            // Try to extract error message from response
-            if let responseDict = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-               let errorMessage = responseDict["message"] as? String {
-                throw NSError(
-                    domain: "com.airwallex.paymentacceptance",
-                    code: -1,
-                    userInfo: [NSLocalizedDescriptionKey: errorMessage]
-                )
-            }
-            throw NSError.airwallexError(localizedMessage: "Invalid response from server")
+    private var authorizationHeaders: [String: String] {
+        guard let token else { return [:] }
+        return ["Authorization": "Bearer \(token)"]
+    }
+
+    private func authenticate() async throws {
+        guard let clientID, let apiKey else {
+            throw NSError.airwallexError(localizedMessage: "Missing Payment base url, client id or api key.")
         }
-
-        // Decode using Decodable
-        let decoder = JSONDecoder()
-        decoder.keyDecodingStrategy = .convertFromSnakeCase
-        return try decoder.decode(PaymentIntent.self, from: data)
+        let request = try MerchantHTTPRequest(
+            method: "POST",
+            path: "api/v1/authentication/login",
+            headers: [
+                "x-client-id": clientID,
+                "x-api-key": apiKey
+            ]
+        )
+        let response: AuthenticationResponse = try await MerchantAPITransport.send(try request.urlRequest(baseURL: paymentBaseURL))
+        token = response.token
     }
 }
 
-extension MockAPIClient {
-    @objc var paymentBaseURL: URL {
-        let rawValue = UserDefaults.standard.string(forKey: ExamplesKeys.storagePrefix + "environment")
-        let mode = SDKMode(rawValue: rawValue ?? "") ?? .preview
-        return mode.defaultBaseURL
-    }
-}
-
-extension DirectAPIClient: CustomerFetchable {
-    // swiftlint:disable:next function_parameter_count
-    func createCustomer(firstName: String?, lastName: String?, email: String?, phoneNumber: String?, additionalInfo: [String: Any]?, metadata: [String: Int], apiKey: String?, clientID: String?, completion: @escaping (Customer?, (any Error)?) -> Void) {
-        createCustomer(request: CustomerRequest(firstName: firstName, lastName: lastName, email: email, phoneNumber: phoneNumber, additionalInfo: additionalInfo, metadata: metadata, apiKey: apiKey, clientID: clientID)) { result in
-            switch result {
-            case .success(let customer):
-                completion(customer, nil)
-            case .failure(let error):
-                completion(nil, error)
-            }
-        }
-    }
+private struct AuthenticationResponse: Decodable {
+    let token: String?
 }

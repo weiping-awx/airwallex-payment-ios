@@ -615,14 +615,7 @@ private extension SettingsViewController {
                 clientID: settings.clientId
             )
             
-            if settings.environment == .production {
-                // apiKey and clientId may not have been saved yet
-                // update them manually
-                MockAPIClient.shared().apiKey = settings.apiKey
-                MockAPIClient.shared().clientID = settings.clientId
-            }
-            
-            var customerFetcher: MerchantAPIClient
+            let customerFetcher: MerchantAPIClient
             switch settings.environment {
             case .demo, .staging, .preview:
                 let baseURL = DemoStoreAPIClient.baseURLForEnvironment(settings.environment)
@@ -633,20 +626,18 @@ private extension SettingsViewController {
                     clientID: settings.clientId
                 )
             }
-            
-            customerFetcher.createCustomer(
-                request: request) { result in
-                    Task {
-                        self.stopLoading()
-                        switch result {
-                        case .success(let customer):
-                            self.settings.customerId = customer.id
-                            self.setupCustomerIDGenerator()
-                        case .failure(let error):
-                            self.showAlert(message: error.localizedDescription)
-                        }
-                    }
+
+            Task {
+                do {
+                    let customer = try await customerFetcher.createCustomer(request: request)
+                    self.stopLoading()
+                    self.settings.customerId = customer.id
+                    self.setupCustomerIDGenerator()
+                } catch {
+                    self.stopLoading()
+                    self.showAlert(message: error.localizedDescription)
                 }
+            }
         }
     }
     

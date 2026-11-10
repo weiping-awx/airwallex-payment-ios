@@ -10,12 +10,11 @@
 		085BD3F923CC64B6002E8F27 /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 085BD3F723CC64B6002E8F27 /* Main.storyboard */; };
 		085BD3FB23CC64B9002E8F27 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 085BD3FA23CC64B9002E8F27 /* Assets.xcassets */; };
 		085BD3FE23CC64B9002E8F27 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 085BD3FC23CC64B9002E8F27 /* LaunchScreen.storyboard */; };
-		088F3E8323CEB7FF005AE40F /* MockAPIClient.m in Sources */ = {isa = PBXBuildFile; fileRef = 088F3E8223CEB7FF005AE40F /* MockAPIClient.m */; };
 		182F1CE02C8F09F2000B993D /* String+Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 182F1CDF2C8F09F1000B993D /* String+Extensions.swift */; };
 		182F1CE52C903747000B993D /* DirectAPIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 182F1CE42C903747000B993D /* DirectAPIClient.swift */; };
 		182F1CE72C903B18000B993D /* Encodable+Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 182F1CE62C903B18000B993D /* Encodable+Extensions.swift */; };
 		1859F1972C89A6290017FA4D /* APIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1859F1962C89A6290017FA4D /* APIClient.swift */; };
-		1859F1992C89AAB50017FA4D /* PaymentIntentRequest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1859F1982C89AAB50017FA4D /* PaymentIntentRequest.swift */; };
+		1859F1992C89AAB50017FA4D /* CreatePaymentIntentRequest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1859F1982C89AAB50017FA4D /* CreatePaymentIntentRequest.swift */; };
 		1859F19B2C89B0C40017FA4D /* PurchaseOrder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1859F19A2C89B0C40017FA4D /* PurchaseOrder.swift */; };
 		1859F19D2C8A9EE90017FA4D /* NSError+Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1859F19C2C8A9EE90017FA4D /* NSError+Extensions.swift */; };
 		1859F19F2C8AA6700017FA4D /* CustomerRequest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1859F19E2C8AA6700017FA4D /* CustomerRequest.swift */; };
@@ -109,19 +108,16 @@
 		085BD3FA23CC64B9002E8F27 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		085BD3FD23CC64B9002E8F27 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		085BD3FF23CC64B9002E8F27 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		088F3E8123CEB7FF005AE40F /* MockAPIClient.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MockAPIClient.h; sourceTree = "<group>"; };
-		088F3E8223CEB7FF005AE40F /* MockAPIClient.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = MockAPIClient.m; sourceTree = "<group>"; };
 		08B55E372421D8C60054E254 /* Airwallex.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; path = Airwallex.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		182F1CDF2C8F09F1000B993D /* String+Extensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "String+Extensions.swift"; sourceTree = "<group>"; };
 		182F1CE42C903747000B993D /* DirectAPIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DirectAPIClient.swift; sourceTree = "<group>"; };
 		182F1CE62C903B18000B993D /* Encodable+Extensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Encodable+Extensions.swift"; sourceTree = "<group>"; };
 		1859F1962C89A6290017FA4D /* APIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIClient.swift; sourceTree = "<group>"; };
-		1859F1982C89AAB50017FA4D /* PaymentIntentRequest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaymentIntentRequest.swift; sourceTree = "<group>"; };
+		1859F1982C89AAB50017FA4D /* CreatePaymentIntentRequest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreatePaymentIntentRequest.swift; sourceTree = "<group>"; };
 		1859F19A2C89B0C40017FA4D /* PurchaseOrder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PurchaseOrder.swift; sourceTree = "<group>"; };
 		1859F19C2C8A9EE90017FA4D /* NSError+Extensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "NSError+Extensions.swift"; sourceTree = "<group>"; };
 		1859F19E2C8AA6700017FA4D /* CustomerRequest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomerRequest.swift; sourceTree = "<group>"; };
 		18ADC9982C8AACF900A775BB /* Customer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Customer.swift; sourceTree = "<group>"; };
-		18ADC99C2C8ACCA000A775BB /* Examples-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Examples-Bridging-Header.h"; sourceTree = "<group>"; };
 		3C5A37D427EAF68F00CFC2EF /* Examples.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Examples.entitlements; sourceTree = "<group>"; };
 		57CEC82526E6005000695740 /* Card.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; path = Card.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		57CEC82726E6005400695740 /* Redirect.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; path = Redirect.framework; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -248,7 +244,6 @@
 				088ADB902407B329001ADC71 /* Resources */,
 				182F1CE82C904131000B993D /* Deprecated */,
 				085BD3FF23CC64B9002E8F27 /* Info.plist */,
-				18ADC99C2C8ACCA000A775BB /* Examples-Bridging-Header.h */,
 				D8193D5B2D01B8F8008C8DA8 /* PrivacyInfo.xcprivacy */,
 			);
 			path = Examples;
@@ -273,7 +268,7 @@
 				D8A14A992EEA6C3F0071A84E /* PaymentAttempt.swift */,
 				1859F19A2C89B0C40017FA4D /* PurchaseOrder.swift */,
 				1859F19E2C8AA6700017FA4D /* CustomerRequest.swift */,
-				1859F1982C89AAB50017FA4D /* PaymentIntentRequest.swift */,
+				1859F1982C89AAB50017FA4D /* CreatePaymentIntentRequest.swift */,
 			);
 			path = API;
 			sourceTree = "<group>";
@@ -282,8 +277,6 @@
 			isa = PBXGroup;
 			children = (
 				182F1CE42C903747000B993D /* DirectAPIClient.swift */,
-				088F3E8123CEB7FF005AE40F /* MockAPIClient.h */,
-				088F3E8223CEB7FF005AE40F /* MockAPIClient.m */,
 			);
 			path = Deprecated;
 			sourceTree = "<group>";
@@ -579,9 +572,13 @@
 			inputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Examples/Pods-Examples-resources-${CONFIGURATION}-input-files.xcfilelist",
 			);
+			inputPaths = (
+			);
 			name = "[CP] Copy Pods Resources";
 			outputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Examples/Pods-Examples-resources-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
@@ -615,9 +612,13 @@
 			inputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Examples/Pods-Examples-frameworks-${CONFIGURATION}-input-files.xcfilelist",
 			);
+			inputPaths = (
+			);
 			name = "[CP] Embed Pods Frameworks";
 			outputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Examples/Pods-Examples-frameworks-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
@@ -677,11 +678,10 @@
 				D81EAF772D3F8B8F00B44784 /* KeyboardHandler.swift in Sources */,
 				D81EAF7D2D3F92D300B44784 /* ConfigActionView.swift in Sources */,
 				D81EAF782D3F8B8F00B44784 /* UIButton+Extension.swift in Sources */,
-				1859F1992C89AAB50017FA4D /* PaymentIntentRequest.swift in Sources */,
+				1859F1992C89AAB50017FA4D /* CreatePaymentIntentRequest.swift in Sources */,
 				D80F0E242D5C769100401BA6 /* PaymentResultViewController.swift in Sources */,
 				D80F0E312D5DC4BE00401BA6 /* SDKMode+Extensions.swift in Sources */,
 				18ADC9992C8AACF900A775BB /* Customer.swift in Sources */,
-				088F3E8323CEB7FF005AE40F /* MockAPIClient.m in Sources */,
 				D8A599A92DAF841E0045BFEC /* ConfigEntryView.swift in Sources */,
 				D89C7AF32D424C890042FC3B /* SettingsViewController.swift in Sources */,
 				D8A14A9A2EEA6C3F0071A84E /* PaymentAttempt.swift in Sources */,
@@ -909,7 +909,6 @@
 				OTHER_SWIFT_FLAGS = "$(inherited) -D COCOAPODS";
 				PRODUCT_BUNDLE_IDENTIFIER = com.airwallex.paymentacceptance;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_OBJC_BRIDGING_HEADER = "${SRCROOT}/Examples/Examples-Bridging-Header.h";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -933,7 +932,6 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.airwallex.paymentacceptance;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_OBJC_BRIDGING_HEADER = "${SRCROOT}/Examples/Examples-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};

@@ -137,15 +137,11 @@ class GetPaymentMethodsViewController: UITableViewController {
             guard let customerId = ExamplesKeys.customerId else {
                 throw NSError.airwallexError(localizedMessage: "Customer ID is required")
             }
-            let clientSecret = try await withCheckedThrowingContinuation { continuation in
-                storeAPIClient.generateClientSecret(
-                    customerID: customerId,
-                    apiKey: ExamplesKeys.apiKey?.nilIfEmpty,
-                    clientID: ExamplesKeys.clientId?.nilIfEmpty
-                ) { result in
-                    continuation.resume(with: result)
-                }
-            }
+            let clientSecret = try await storeAPIClient.generateClientSecret(
+                customerID: customerId,
+                apiKey: ExamplesKeys.apiKey?.nilIfEmpty,
+                clientID: ExamplesKeys.clientId?.nilIfEmpty
+            )
             intent = PaymentIntent(id: "", status: .requiresPaymentMethod, clientSecret: clientSecret)
         }
         let session = Session(

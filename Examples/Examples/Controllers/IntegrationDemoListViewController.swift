@@ -175,21 +175,6 @@ extension IntegrationDemoListViewController: PaymentIntentProvider {
 
 extension IntegrationDemoListViewController {
     
-    func generateClientSecretForRecurringPayment() async throws -> String {
-        guard let customerId = ExamplesKeys.customerId else {
-            throw NSError.airwallexError(localizedMessage: "Customer ID is not set")
-        }
-        let secret = try await withCheckedThrowingContinuation { continuation in
-            Airwallex.apiClient.generateClientSecret(
-                customerID: customerId,
-                apiKey: ExamplesKeys.apiKey,
-                clientID: ExamplesKeys.clientId) { result in
-                    continuation.resume(with: result)
-                }
-        }
-        return secret
-    }
-    
     func createPaymentSession(force3DS: Bool = ExamplesKeys.force3DS) async throws -> Session {
         let session: Session
         if ExamplesKeys.expressCheckout {
