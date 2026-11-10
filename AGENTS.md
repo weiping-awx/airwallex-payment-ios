@@ -1,6 +1,6 @@
-# CLAUDE.md
+# AGENTS.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+Guidance for AI coding agents working in this repository.
 
 ## Project Overview
 
@@ -79,6 +79,21 @@ Located in `Examples/`. Configure API keys in `Examples/Keys/Keys.json`.
 ## Swift Code Style
 
 Before writing Swift code, read `.swiftlint.yml` and follow its rules.
+
+## Unit Tests
+
+Write new Swift unit tests with Swift Testing. Leave existing XCTest files unchanged unless the task is to migrate them. UI tests and Objective-C tests stay on XCTest.
+
+```swift
+import Testing
+
+@Suite
+struct SessionTests {
+    @Test func initWithDefaultParameters() {
+        #expect(session.autoCapture)
+    }
+}
+```
 
 ## Git Conventions
 
