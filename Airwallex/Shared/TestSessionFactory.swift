@@ -32,7 +32,7 @@ enum TestSessionFactory {
         countryCode: String = "AU",
         applePayOptions: ApplePayOptions? = nil,
         autoCapture: Bool = true,
-        billing: AWXPlaceDetails? = nil,
+        billing: ContactInfo? = nil,
         lang: String? = nil,
         paymentConsentOptions: PaymentConsentOptions? = nil,
         returnURL: String? = nil

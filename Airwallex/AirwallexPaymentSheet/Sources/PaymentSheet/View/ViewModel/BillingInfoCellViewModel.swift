@@ -61,7 +61,7 @@ class BillingInfoCellViewModel: CellViewModelIdentifiable {
     // MARK: -
 
     init(itemIdentifier: String,
-         prefilledAddress: AWXAddress?,
+         prefilledAddress: Address?,
          defaultCountryCode: String? = nil,
          reusePrefilledAddress: Bool = true,
          ruleProvider: AddressRuleProvider = AddressRuleProvider(),
@@ -139,29 +139,37 @@ class BillingInfoCellViewModel: CellViewModelIdentifiable {
         applyCountryRules(country?.countryCode, shouldClearFieldText: false, initialStateValue: prefilledAddress?.state)
     }
 
-    func billingAddressFromCollectedInfo() -> AWXAddress {
-        let address = AWXAddress()
-        address.countryCode = selectedCountry?.countryCode
+    func billingAddressFromCollectedInfo() -> Address {
         // Only emit fields the country's rule actually declares. Sending e.g. an empty
         // `postcode` for HK (which has no %Z in its `fmt`) or an empty `state` for GB would
         // be both noisy.
+        var state: String?
+        var city: String?
+        var street: String?
+        var postcode: String?
         for spec in currentFields {
             switch spec.kind {
             case .street:
-                address.street = streetConfigurer.text
+                street = streetConfigurer.text
             case .state:
                 if let dropdown = stateDropdownConfigurer {
-                    address.state = dropdown.selection?.value
+                    state = dropdown.selection?.value
                 } else {
-                    address.state = stateTextConfigurer.text
+                    state = stateTextConfigurer.text
                 }
             case .city:
-                address.city = cityConfigurer.text
+                city = cityConfigurer.text
             case .postcode:
-                address.postcode = zipConfigurer.text
+                postcode = zipConfigurer.text
             }
         }
-        return address
+        return Address(
+            countryCode: selectedCountry?.countryCode,
+            state: state,
+            city: city,
+            street: street,
+            postcode: postcode
+        )
     }
 
     func updateValidStatusForCheckout() {

@@ -214,7 +214,7 @@ let session = Session(
     countryCode: "Your country code",
     applePayOptions: applePayOptions, // required if you want to support Apple Pay
     autoCapture: true, // card only: capture immediately after authorization succeeds
-    billing: billing, // prefilled billing address
+    billing: billing, // optional prefilled ContactInfo
     paymentConsentOptions: paymentConsentOptions, // recurring transaction info
     returnURL: "myapp://payment/return" // app return URL
 )
@@ -560,7 +560,7 @@ let context = PaymentContext(session: session, hostViewController: self)
 // Confirm intent with card and billing. Show your own loading UI around the await.
 let result = await context.startCardPayment(
     with: "The AWXCard object collected by your custom UI",
-    billing: "The AWXPlaceDetails object collected by your custom UI"
+    billing: "The ContactInfo collected by your custom UI"
 )
 // result.consentId is set when a consent was created
 ```

@@ -269,7 +269,7 @@ extension IntegrationDemoListViewController {
 }
 
 extension IntegrationDemoListViewController: AWXShippingViewControllerDelegate {
-    func shippingViewController(_ controller: AWXShippingViewController, didEditShipping shipping: AWXPlaceDetails) {
+    func shippingViewController(_ controller: AWXShippingViewController, didEditShipping shipping: ContactInfo) {
         shippingAddress = shipping
         controller.dismiss(animated: true)
     }

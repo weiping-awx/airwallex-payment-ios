@@ -6,8 +6,8 @@
 //
 
 import Foundation
-#if canImport(AirwallexCore)
-import AirwallexCore
+#if canImport(AirwallexCoreSwift)
+import AirwallexCoreSwift
 #endif
 
 package struct AddressRule: Decodable {
@@ -148,7 +148,7 @@ package final class AddressRuleProvider {
     /// - if the country has a `zip` regex, the postcode matches it.
     /// The bar is "could this address be submitted as-is without further user input?" —
     /// matches what the in-form validators enforce.
-    package func isValid(_ address: AWXAddress) -> Bool {
+    package func isValid(_ address: Address) -> Bool {
         guard let countryCode = address.countryCode?.trimmed, !countryCode.isEmpty,
               countryCode.isValidCountryCode else {
             return false

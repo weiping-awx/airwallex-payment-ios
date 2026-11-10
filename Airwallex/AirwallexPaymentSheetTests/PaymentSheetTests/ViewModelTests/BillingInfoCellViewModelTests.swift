@@ -15,7 +15,7 @@ import XCTest
 class BillingInfoCellViewModelTests: XCTestCase {
 
     private var mockIdentifier = "identifier"
-    private var mockAddress: AWXAddress!
+    private var mockAddress: Address!
 
     override func setUp() {
         super.setUp()
@@ -23,12 +23,13 @@ class BillingInfoCellViewModelTests: XCTestCase {
         // - AU is a dropdown-state country (sub_keys ACT/NSW/NT/QLD/SA/TAS/VIC/WA),
         //   so the state must be one of those keys (or their labels).
         // - AU postcode is 4 digits.
-        mockAddress = AWXAddress()
-        mockAddress.countryCode = "AU"
-        mockAddress.state = "NSW"
-        mockAddress.city = "city"
-        mockAddress.street = "street"
-        mockAddress.postcode = "2060"
+        mockAddress = Address(
+            countryCode: "AU",
+            state: "NSW",
+            city: "city",
+            street: "street",
+            postcode: "2060"
+        )
     }
 
     func testInit_WithAddress() {
@@ -154,7 +155,12 @@ class BillingInfoCellViewModelTests: XCTestCase {
     func testInit_IncompleteAddress() {
         // Missing countryCode: the address can't be matched to a rule, so `isValid` is false →
         // reuse is impossible regardless of the `reusePrefilledAddress` flag.
-        mockAddress.countryCode = nil
+        mockAddress = Address(
+            state: mockAddress.state,
+            city: mockAddress.city,
+            street: mockAddress.street,
+            postcode: mockAddress.postcode
+        )
         var viewModel = BillingInfoCellViewModel(
             itemIdentifier: mockIdentifier,
             prefilledAddress: mockAddress,
@@ -261,7 +267,13 @@ class BillingInfoCellViewModelTests: XCTestCase {
     func testBillingAddressFromCollectedInfo_DropdownPrefilledByLabel() {
         // The matcher accepts the sub_label too — `option(matching:)` returns the option whose
         // value or label matches case-insensitively. Output uses the sub_key.
-        mockAddress.state = "New South Wales"
+        mockAddress = Address(
+            countryCode: mockAddress.countryCode,
+            state: "New South Wales",
+            city: mockAddress.city,
+            street: mockAddress.street,
+            postcode: mockAddress.postcode
+        )
         let viewModel = BillingInfoCellViewModel(
             itemIdentifier: mockIdentifier,
             prefilledAddress: mockAddress,
@@ -276,8 +288,11 @@ class BillingInfoCellViewModelTests: XCTestCase {
     }
 
     func testUpdateValidStatusForCheckout() {
-        mockAddress.countryCode = nil
-        mockAddress.postcode = nil
+        mockAddress = Address(
+            state: mockAddress.state,
+            city: mockAddress.city,
+            street: mockAddress.street
+        )
         let viewModel = BillingInfoCellViewModel(
             itemIdentifier: mockIdentifier,
             prefilledAddress: mockAddress,

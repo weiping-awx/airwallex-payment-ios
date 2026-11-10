@@ -98,21 +98,20 @@ struct DemoDataSource {
         }
     }
     
-    static var shippingAddress: AWXPlaceDetails {
-        let shipping: [String: Any] = [
-            "first_name": "John",
-            "last_name": "Doe",
-            "phone_number": "+1234567890",
-            "email": "john.doe@example.com",
-            "address": [
-                "country_code": "US",
-                "state": "CA",
-                "city": "San Francisco",
-                "street": "9999 Mission St.",
-                "postcode": "94103"
-            ]
-        ]
-        return AWXPlaceDetails.decode(fromJSON: shipping) as! AWXPlaceDetails
+    static var shippingAddress: ContactInfo {
+        ContactInfo(
+            firstName: "John",
+            lastName: "Doe",
+            email: "john.doe@example.com",
+            phoneNumber: "+1234567890",
+            address: .init(
+                countryCode: "US",
+                state: "CA",
+                city: "San Francisco",
+                street: "9999 Mission St.",
+                postcode: "94103"
+            )
+        )
     }
     
     static var products: [PhysicalProduct] {
@@ -140,9 +139,9 @@ struct DemoDataSource {
         ]
     }
     
-    static func createOrder(shipping: AWXPlaceDetails? = nil) -> PurchaseOrder {
+    static func createOrder(shipping: ContactInfo? = nil) -> PurchaseOrder {
         let shipping = shipping ?? shippingAddress
-        let order = PurchaseOrder(
+        return PurchaseOrder(
             products: products,
             shipping: .init(
                 firstName: shipping.firstName,
@@ -158,7 +157,6 @@ struct DemoDataSource {
             ),
             type: "physical_goods"
         )
-        return order
     }
     
     static let titleForPayAndSaveCard = "Pay with card and save card"

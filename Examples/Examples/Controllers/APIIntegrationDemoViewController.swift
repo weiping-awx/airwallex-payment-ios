@@ -132,7 +132,7 @@ private extension APIIntegrationDemoViewController {
                 )
                 let result = await context.startCardPayment(
                     with: card,
-                    billing: DemoDataSource.shippingAddress,
+                    billing: shippingAddress,
                     saveCard: saveCard
                 )
                 present(result)

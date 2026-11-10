@@ -31,11 +31,6 @@ extension CheckoutSessionResponse {
             return nil
         }
     }
-
-    /// Billing details from the checkout customer. Nil when the customer has no contact data.
-    package var billingDetails: AWXPlaceDetails? {
-        customer?.placeDetails
-    }
 }
 
 extension CheckoutSessionResponse: PaymentResultResponse {

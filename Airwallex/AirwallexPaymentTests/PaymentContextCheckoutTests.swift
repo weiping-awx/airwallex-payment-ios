@@ -279,10 +279,17 @@ class PaymentContextCheckoutTests: XCTestCase {
             cvc: "123"
         )
         
-        let billing = AWXPlaceDetails()
-        billing.firstName = "John"
-        billing.lastName = "Doe"
-        billing.address = mockAddress
+        let billing = ContactInfo(
+            firstName: "John",
+            lastName: "Doe",
+            address: Address(
+                countryCode: mockAddress.countryCode,
+                state: mockAddress.state,
+                city: mockAddress.city,
+                street: mockAddress.street,
+                postcode: mockAddress.postcode
+            )
+        )
         
         // Create mock provider factory with a success-returning MockCardProvider
         let mockFactory = MockProviderFactory()

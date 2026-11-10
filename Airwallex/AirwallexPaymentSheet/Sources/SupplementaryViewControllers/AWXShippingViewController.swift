@@ -14,30 +14,30 @@ import AirwallexCore
 import AirwallexPayment
 #endif
 
-@objc public protocol AWXShippingViewControllerDelegate: AnyObject {
+public protocol AWXShippingViewControllerDelegate: AnyObject {
     func shippingViewController(_ controller: AWXShippingViewController,
-                                didEditShipping shipping: AWXPlaceDetails)
+                                didEditShipping shipping: ContactInfo)
 }
 
-@objc public class AWXShippingViewController: UIViewController {
+public class AWXShippingViewController: UIViewController {
 
-    @objc public weak var delegate: (any AWXShippingViewControllerDelegate)?
+    public weak var delegate: (any AWXShippingViewControllerDelegate)?
 
-    @objc public var shipping: AWXPlaceDetails?
+    public var shipping: ContactInfo?
 
     /// Language resolved when this standalone shipping UI is created.
     let language: AWXPaymentLanguage
 
-    @objc public convenience init(
-        shipping: AWXPlaceDetails? = nil,
+    public convenience init(
+        shipping: ContactInfo? = nil,
         delegate: (any AWXShippingViewControllerDelegate)? = nil
     ) {
         self.init(shipping: shipping, delegate: delegate, lang: nil)
     }
 
-    @objc public init(shipping: AWXPlaceDetails? = nil,
-                      delegate: (any AWXShippingViewControllerDelegate)? = nil,
-                      lang: String?) {
+    public init(shipping: ContactInfo? = nil,
+                delegate: (any AWXShippingViewControllerDelegate)? = nil,
+                lang: String?) {
         self.shipping = shipping
         self.delegate = delegate
         self.language = resolvePaymentLanguage(lang)
@@ -319,19 +319,19 @@ private extension AWXShippingViewController {
             return
         }
 
-        let details = AWXPlaceDetails()
-        details.firstName = firstNameVM.text ?? ""
-        details.lastName = lastNameVM.text ?? ""
-        details.email = emailVM.text
-        details.phoneNumber = phoneVM.text
-
-        let address = AWXAddress()
-        address.countryCode = countryVM.country?.countryCode
-        address.state = stateVM.text
-        address.city = cityVM.text
-        address.street = streetVM.text
-        address.postcode = zipcodeVM.text
-        details.address = address
+        let details = ContactInfo(
+            firstName: firstNameVM.text ?? "",
+            lastName: lastNameVM.text ?? "",
+            email: emailVM.text,
+            phoneNumber: phoneVM.text,
+            address: Address(
+                countryCode: countryVM.country?.countryCode,
+                state: stateVM.text,
+                city: cityVM.text,
+                street: streetVM.text,
+                postcode: zipcodeVM.text
+            )
+        )
 
         self.shipping = details
         delegate?.shippingViewController(self, didEditShipping: details)

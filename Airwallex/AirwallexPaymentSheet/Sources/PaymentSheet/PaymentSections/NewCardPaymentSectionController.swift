@@ -423,45 +423,33 @@ private extension NewCardPaymentSectionController {
         }
     }
 
-    func confirmCardPayment(card: AWXCard, billing: AWXPlaceDetails) {
+    func confirmCardPayment(card: AWXCard, billing: ContactInfo) {
         confirmPayment(method: PaymentMethodKeys.card) {
             await self.methodProvider.context.confirmCardPayment(
                 with: card,
-                billing: billing,
+                billing: billing.placeDetails,
                 saveCard: self.shouldSaveCard
             )
         }
     }
-    
-    func createBillingInfo() -> AWXPlaceDetails {
-        let billingInfo = AWXPlaceDetails()
-        // update name
-        if let viewModelForCardholderName {
-            let name = viewModelForCardholderName.text?.trimmed ?? ""
-            let components = name.components(separatedBy: " ")
-            let firstName = components.first ?? ""
-            billingInfo.firstName = firstName
-            if components.count > 1 {
-                billingInfo.lastName = String(name.dropFirst(firstName.count)).trimmed
-            }
-        }
-        // update email
-        if let viewModelForEmail {
-            billingInfo.email = viewModelForEmail.text?.trimmed
-        }
-        // update phone number
-        if let viewModelForPhoneNumber {
-            billingInfo.phoneNumber = viewModelForPhoneNumber.text?.trimmed
-        }
-        // update address
-        if let address = viewModelForBillingAddress?.billingAddressFromCollectedInfo() {
-            billingInfo.address = address
+
+    func createBillingInfo() -> ContactInfo {
+        let cardholder = viewModelForCardholderName.map { ContactInfo(name: $0.text?.trimmed) }
+        let address: Address?
+        if let collected = viewModelForBillingAddress?.billingAddressFromCollectedInfo() {
+            address = collected
         } else if let countryCode = viewModelForCountryCode?.country?.countryCode {
-            let address = AWXAddress()
-            address.countryCode = countryCode
-            billingInfo.address = address
+            address = Address(countryCode: countryCode)
+        } else {
+            address = nil
         }
-        return billingInfo
+        return ContactInfo(
+            firstName: cardholder?.firstName,
+            lastName: cardholder?.lastName,
+            email: viewModelForEmail?.text?.trimmed,
+            phoneNumber: viewModelForPhoneNumber?.text?.trimmed,
+            address: address
+        )
     }
     
     func triggerCountrySelection() {

@@ -213,7 +213,7 @@ let session = Session(
     countryCode: "Your country code",
     applePayOptions: applePayOptions, // 如需支持 Apple Pay 则必填
     autoCapture: true, // 仅适用于卡支付。为 true 时，授权成功后立即捕获
-    billing: billing, // 预填账单地址
+    billing: billing, // 可选，预填的 ContactInfo
     paymentConsentOptions: paymentConsentOptions, // 周期/非周期扣款信息
     returnURL: "myapp://payment/return" // App 返回 URL
 )
@@ -556,12 +556,12 @@ let context = PaymentContext(session: session, hostViewController: self)
 
 #### 使用卡支付
 ```swift
-// Confirm intent with card and billing. Show your own loading UI around the await.
+// 使用卡和账单信息确认支付。await 期间请自行展示加载界面。
 let result = await context.startCardPayment(
-    with: "The AWXCard object collected by your custom UI",
-    billing: "The AWXPlaceDetails object collected by your custom UI"
+    with: "自定义 UI 收集的 AWXCard",
+    billing: "自定义 UI 收集的 ContactInfo"
 )
-// result.consentId is set when a consent was created
+// 创建了 consent 时，result.consentId 会有值
 ```
 
 #### 使用保存的卡支付

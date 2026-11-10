@@ -5,7 +5,6 @@
 //  Copyright © 2026 Airwallex. All rights reserved.
 //
 
-import AirwallexCore
 @testable import AirwallexPayment
 import XCTest
 
@@ -168,19 +167,19 @@ final class AddressRuleProviderTests: XCTestCase {
 
     // MARK: - isValid(_:)
 
-    /// Builds an AWXAddress with the four common fields prefilled. Override per test.
+    /// Builds an address with the four common fields prefilled. Override per test.
     private func address(countryCode: String?,
                          street: String? = "1 Main St",
                          state: String? = "",
                          city: String? = "Springfield",
-                         postcode: String? = "") -> AWXAddress {
-        let address = AWXAddress()
-        address.countryCode = countryCode
-        address.street = street
-        address.state = state
-        address.city = city
-        address.postcode = postcode
-        return address
+                         postcode: String? = "") -> Address {
+        Address(
+            countryCode: countryCode,
+            state: state,
+            city: city,
+            street: street,
+            postcode: postcode
+        )
     }
 
     func testIsValid_RejectsMissingOrInvalidCountryCode() {

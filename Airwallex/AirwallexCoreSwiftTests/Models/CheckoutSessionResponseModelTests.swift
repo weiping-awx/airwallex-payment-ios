@@ -161,51 +161,6 @@ struct CheckoutSessionResponseModelTests {
         #expect(response.paymentConsentOptions?.nextTriggeredBy == .customer)
     }
 
-    @Test func billingDetailsAreNilWithoutCustomer() {
-        #expect(makeResponse().billingDetails == nil)
-    }
-
-    @Test func billingDetailsAreNilWhenCustomerHasNoContact() {
-        let response = makeResponse(
-            customer: .init(name: "   ", address: .init(countryCode: "", city: ""))
-        )
-        #expect(response.billingDetails == nil)
-    }
-
-    @Test func billingDetailsSplitNameAndCopyAddress() {
-        let response = makeResponse(
-            customer: .init(
-                name: "Jane Doe",
-                email: "jane@example.com",
-                phoneNumber: "+61 400",
-                address: .init(
-                    countryCode: "AU",
-                    state: "NSW",
-                    city: "Sydney",
-                    street: "1 George St",
-                    postcode: "2000"
-                )
-            )
-        )
-        let billing = response.billingDetails
-        #expect(billing?.firstName == "Jane")
-        #expect(billing?.lastName == "Doe")
-        #expect(billing?.email == "jane@example.com")
-        #expect(billing?.phoneNumber == "+61 400")
-        #expect(billing?.address?.countryCode == "AU")
-        #expect(billing?.address?.state == "NSW")
-        #expect(billing?.address?.city == "Sydney")
-        #expect(billing?.address?.street == "1 George St")
-        #expect(billing?.address?.postcode == "2000")
-    }
-
-    @Test func billingDetailsKeepASingleName() {
-        let response = makeResponse(customer: .init(name: "Jane"))
-        #expect(response.billingDetails?.firstName == "Jane")
-        #expect(response.billingDetails?.lastName == "")
-        #expect(response.billingDetails?.address == nil)
-    }
-
     @Test func decodeConfirmResponseAndPaymentResultResponse() throws {
         let data = Data("""
         {

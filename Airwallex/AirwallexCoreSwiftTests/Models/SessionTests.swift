@@ -100,6 +100,16 @@ struct SessionTests {
         #expect(session.billing?.phoneNumber == "+61 400")
         #expect(session.billing?.address?.countryCode == "au")
         #expect(session.billing?.address?.city == "Sydney")
+        #expect(session.billing == response.customer)
+    }
+
+    @Test func checkoutWithoutContactLeavesBillingNil() {
+        let session = makeCheckoutSession(
+            response: makeCheckoutResponse(
+                customer: ContactInfo(name: "   ", address: Address(countryCode: "", city: ""))
+            )
+        )
+        #expect(session.billing == nil)
     }
 
     @Test func checkoutCountryUsesShopperCountry() {
@@ -284,7 +294,13 @@ struct SessionTests {
     @Test func initWithCustomParameters() {
         let consentOptions = PaymentConsentOptions(nextTriggeredBy: .merchant, merchantTriggerReason: .scheduled)
         let applePayOptions = ApplePayOptions(merchantIdentifier: "merchant.com.test")
-        let billing = AWXPlaceDetails()
+        let billing = ContactInfo(
+            firstName: "Jane",
+            lastName: "Doe",
+            email: "jane@example.com",
+            phoneNumber: "+61 400",
+            address: Address(countryCode: "AU", city: "Sydney")
+        )
 
         let session = Session(
             paymentIntent: paymentIntent,
@@ -304,7 +320,7 @@ struct SessionTests {
         #expect(session.countryCode == countryCode)
         #expect(session.returnURL == returnURL)
         #expect(session.lang == "zh-Hans")
-        #expect(session.billing === billing)
+        #expect(session.billing == billing)
         #expect(session.applePayOptions?.merchantIdentifier == applePayOptions.merchantIdentifier)
     }
 
@@ -341,7 +357,13 @@ struct SessionTests {
 
         let consentOptions = PaymentConsentOptions(nextTriggeredBy: .merchant, merchantTriggerReason: .scheduled)
         let applePayOptions = ApplePayOptions(merchantIdentifier: "merchant.com.test")
-        let billing = AWXPlaceDetails()
+        let billing = ContactInfo(
+            firstName: "Jane",
+            lastName: "Doe",
+            email: "jane@example.com",
+            phoneNumber: "+61 400",
+            address: Address(countryCode: "AU", city: "Sydney")
+        )
 
         let session = Session(
             paymentIntentProvider: provider,
@@ -362,7 +384,7 @@ struct SessionTests {
         #expect(session.countryCode == countryCode)
         #expect(session.returnURL == returnURL)
         #expect(session.lang == "zh-Hans")
-        #expect(session.billing === billing)
+        #expect(session.billing == billing)
         #expect(session.applePayOptions?.merchantIdentifier == applePayOptions.merchantIdentifier)
     }
 

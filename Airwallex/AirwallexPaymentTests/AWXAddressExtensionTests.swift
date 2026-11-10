@@ -33,36 +33,36 @@ class AWXAddressExtensionTests: XCTestCase {
 
     func testIsValid_AUWithValidSubKeyAndPostcode() {
         let valid = address(countryCode: "AU", state: "NSW", postcode: "2060")
-        XCTAssertTrue(ruleProvider.isValid(valid))
+        XCTAssertTrue(ruleProvider.isValid(Address(valid)))
     }
 
     func testIsValid_AURejectsBadPostcodeAndBadState() {
-        XCTAssertFalse(ruleProvider.isValid(address(countryCode: "AU", state: "Bogus", postcode: "2060")),
+        XCTAssertFalse(ruleProvider.isValid(Address(address(countryCode: "AU", state: "Bogus", postcode: "2060"))),
                        "dropdown state must map to an option")
-        XCTAssertFalse(ruleProvider.isValid(address(countryCode: "AU", state: "NSW", postcode: "abc")),
+        XCTAssertFalse(ruleProvider.isValid(Address(address(countryCode: "AU", state: "NSW", postcode: "abc"))),
                        "postcode must match the country regex")
     }
 
     func testIsValid_HKAcceptsMissingPostcode() {
         let valid = address(countryCode: "HK", state: "Kowloon", city: "Tsim Sha Tsui", postcode: nil)
-        XCTAssertTrue(ruleProvider.isValid(valid), "HK rule has no postcode field")
+        XCTAssertTrue(ruleProvider.isValid(Address(valid)), "HK rule has no postcode field")
     }
 
     func testIsValid_GBAcceptsMissingState() {
         let valid = address(countryCode: "GB", state: nil, city: "London", postcode: "EC1Y 8SY")
-        XCTAssertTrue(ruleProvider.isValid(valid), "GB rule has no state field")
+        XCTAssertTrue(ruleProvider.isValid(Address(valid)), "GB rule has no state field")
     }
 
     func testIsValid_RejectsMissingCountry() {
-        XCTAssertFalse(ruleProvider.isValid(address(countryCode: nil)))
-        XCTAssertFalse(ruleProvider.isValid(address(countryCode: "ZZ")))
+        XCTAssertFalse(ruleProvider.isValid(Address(address(countryCode: nil))))
+        XCTAssertFalse(ruleProvider.isValid(Address(address(countryCode: "ZZ"))))
     }
 
     @available(*, deprecated, message: "Exercising deprecated `isComplete` shim on purpose.")
     func testIsComplete_DeprecatedShimMirrorsRuleProviderIsValid() {
         let valid = address(countryCode: "AU", state: "NSW", postcode: "2060")
         let invalid = address(countryCode: nil)
-        XCTAssertEqual(valid.isComplete, ruleProvider.isValid(valid))
-        XCTAssertEqual(invalid.isComplete, ruleProvider.isValid(invalid))
+        XCTAssertEqual(valid.isComplete, ruleProvider.isValid(Address(valid)))
+        XCTAssertEqual(invalid.isComplete, ruleProvider.isValid(Address(invalid)))
     }
 }

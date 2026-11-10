@@ -59,10 +59,10 @@ public extension PaymentContext {
     /// Initiates a card payment transaction.
     /// The caller owns any loading UI around this await. The result is returned here, including a consent ID when one was created.
     func startCardPayment(with card: AWXCard,
-                          billing: AWXPlaceDetails?,
+                          billing: ContactInfo?,
                           saveCard: Bool = false) async -> PaymentResult {
         logPaymentLaunched(PaymentMethodKeys.card)
-        return await confirmCardPayment(with: card, billing: billing, saveCard: saveCard)
+        return await confirmCardPayment(with: card, billing: billing?.placeDetails, saveCard: saveCard)
     }
 
     /// Initiates a consent-based payment using a previously obtained payment consent object.

@@ -10,6 +10,9 @@ import Foundation
 #if canImport(AirwallexCore)
 import AirwallexCore
 #endif
+#if canImport(AirwallexCoreSwift)
+import AirwallexCoreSwift
+#endif
 
 public extension AWXPlaceDetails {
     var fullName: String {
@@ -20,6 +23,6 @@ public extension AWXPlaceDetails {
 public extension AWXAddress {
     @available(*, deprecated)
     var isComplete: Bool {
-        AddressRuleProvider().isValid(self)
+        AddressRuleProvider().isValid(Address(self))
     }
 }

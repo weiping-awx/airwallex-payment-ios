@@ -102,6 +102,17 @@ public struct ContactInfo: Codable, Equatable, Sendable {
 }
 
 extension ContactInfo {
+    /// Joined first and last name, with surrounding whitespace removed.
+    public var fullName: String {
+        ((firstName ?? "") + " " + (lastName ?? ""))
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    /// This contact when at least one field is set. Nil when every field is missing or empty.
+    package var populated: ContactInfo? {
+        hasContactData ? self : nil
+    }
+
     package init(_ billing: AWXPlaceDetails) {
         self.init(
             firstName: billing.firstName,
@@ -114,21 +125,28 @@ extension ContactInfo {
 
     /// Converts this contact into `AWXPlaceDetails`. Nil when the contact has no data.
     package var placeDetails: AWXPlaceDetails? {
-        let firstName = firstName ?? ""
-        let lastName = lastName ?? ""
-        let awxAddress = address?.awxAddress
-        let hasContact = !firstName.isEmpty
-            || !lastName.isEmpty
-            || !(email ?? "").isEmpty
-            || !(phoneNumber ?? "").isEmpty
-            || awxAddress != nil
-        guard hasContact else { return nil }
+        guard hasContactData else { return nil }
         let billing = AWXPlaceDetails()
-        billing.firstName = firstName
-        billing.lastName = lastName
+        billing.firstName = firstName ?? ""
+        billing.lastName = lastName ?? ""
         billing.email = email
         billing.phoneNumber = phoneNumber
-        billing.address = awxAddress
+        billing.address = address?.awxAddress
         return billing
+    }
+
+    private var hasContactData: Bool {
+        let values = [
+            firstName,
+            lastName,
+            email,
+            phoneNumber,
+            address?.countryCode,
+            address?.state,
+            address?.city,
+            address?.street,
+            address?.postcode
+        ]
+        return values.contains { ($0 ?? "").isEmpty == false }
     }
 }

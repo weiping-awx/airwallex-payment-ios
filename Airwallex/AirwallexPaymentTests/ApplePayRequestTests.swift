@@ -34,19 +34,17 @@ final class ApplePayRequestTests: XCTestCase {
     }
 
     func testConvertToPaymentContact() {
-        let details = AWXPlaceDetails()
-        details.firstName = "firstName"
-        details.lastName = "lastName"
-        details.email = nil
-        details.phoneNumber = nil
-
-        let address = AWXAddress()
-        address.countryCode = "AU"
-        address.city = "Melbourne"
-        address.street = "Name St."
-        address.state = "VIC"
-        address.postcode = "3000"
-        details.address = address
+        let details = ContactInfo(
+            firstName: "firstName",
+            lastName: "lastName",
+            address: Address(
+                countryCode: "AU",
+                state: "VIC",
+                city: "Melbourne",
+                street: "Name St.",
+                postcode: "3000"
+            )
+        )
 
         let contact = details.convertToPaymentContact()
 

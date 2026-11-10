@@ -1,18 +1,18 @@
 //
-//  AWXPlaceDetails+PKContact.swift
+//  ContactInfo+PKContact.swift
 //  AirwallexPayment
 //
 //  Copyright © 2026 Airwallex. All rights reserved.
 //
 
-#if canImport(AirwallexCore)
-import AirwallexCore
+#if canImport(AirwallexCoreSwift)
+import AirwallexCoreSwift
 #endif
 import Contacts
 import Foundation
 import PassKit
 
-extension AWXPlaceDetails {
+extension ContactInfo {
     /// Billing details as an Apple Pay contact.
     func convertToPaymentContact() -> PKContact {
         let contact = PKContact()

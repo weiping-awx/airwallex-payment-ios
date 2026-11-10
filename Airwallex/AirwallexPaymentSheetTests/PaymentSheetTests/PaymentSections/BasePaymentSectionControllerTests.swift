@@ -43,7 +43,19 @@ import XCTest
         mockMethodProvider.session = Session(
             paymentIntent: mockMethodProvider.session.paymentIntent ?? AWXPaymentIntent(),
             countryCode: "AU",
-            billing: shipping
+            billing: ContactInfo(
+                firstName: shipping.firstName,
+                lastName: shipping.lastName,
+                email: shipping.email,
+                phoneNumber: shipping.phoneNumber,
+                address: Address(
+                    countryCode: address.countryCode,
+                    state: address.state,
+                    city: address.city,
+                    street: address.street,
+                    postcode: address.postcode
+                )
+            )
         )
 
         mockManager = CollectionViewManager(

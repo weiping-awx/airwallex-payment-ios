@@ -40,8 +40,8 @@ public final class Session {
     /// Preferred BCP-47 language identifier for SDK UI.
     public private(set) var lang: String?
 
-    /// The billing address.
-    public private(set) var billing: AWXPlaceDetails?
+    /// Prefilled billing information.
+    public private(set) var billing: ContactInfo?
 
     /// Apple Pay options.
     public let applePayOptions: ApplePayOptions?
@@ -104,7 +104,7 @@ public final class Session {
                 countryCode: String = currentCountryCode,
                 applePayOptions: ApplePayOptions? = nil,
                 autoCapture: Bool = true,
-                billing: AWXPlaceDetails? = nil,
+                billing: ContactInfo? = nil,
                 lang: String? = nil,
                 paymentConsentOptions: PaymentConsentOptions? = nil,
                 returnURL: String? = nil) {
@@ -141,7 +141,7 @@ public final class Session {
                 countryCode: String = currentCountryCode,
                 applePayOptions: ApplePayOptions? = nil,
                 autoCapture: Bool = true,
-                billing: AWXPlaceDetails? = nil,
+                billing: ContactInfo? = nil,
                 lang: String? = nil,
                 paymentConsentOptions: PaymentConsentOptions? = nil,
                 returnURL: String? = nil) {
@@ -185,7 +185,7 @@ public final class Session {
             countryCode = shopperCountryCode
         }
         lang = response.preferredLocale
-        billing = response.billingDetails
+        billing = response.customer?.populated
         returnURL = response.returnURL?.absoluteString
     }
 
