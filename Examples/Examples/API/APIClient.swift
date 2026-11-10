@@ -42,7 +42,7 @@ extension MerchantAPIClient {
 enum Airwallex {
     static var apiClient: MerchantAPIClient {
         switch ExamplesKeys.environment {
-        case .demo, .staging, .preview:
+        case .preview, .staging:
             return DemoStoreAPIClient()
         case .production:
             return DirectAPIClient()
@@ -154,8 +154,6 @@ class DemoStoreAPIClient: MerchantAPIClient {
 
     static func baseURLForEnvironment(_ environment: SDKMode) -> String? {
         switch environment {
-        case .demo:
-            "https://demo-pacheckoutdemo.airwallex.com"
         case .staging:
             "https://staging-pacheckoutdemo.airwallex.com"
         case .preview:

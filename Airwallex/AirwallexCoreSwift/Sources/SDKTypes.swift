@@ -32,10 +32,9 @@ public enum PaymentResult {
 
 /// Airwallex environment used to resolve the API host.
 public enum SDKMode: String {
-    case demo
     case staging
-    case production
     case preview
+    case production
 }
 
 /// Party that triggers the next payment on a consent. A value this SDK does not recognize is preserved.
@@ -91,11 +90,6 @@ package enum TextFieldType {
 package enum URLStrings {
     /// Return URL the hosted 3DS page redirects to.
     package static let threeDSReturnURL = "https://www.airwallex.com"
-    package static let hostForDemo = "https://api-demo.airwallex.com/"
-    package static let hostForStaging = "https://api-staging.airwallex.com/"
-    package static let hostForProduction = "https://api.airwallex.com/"
-    package static let hostForPreview = "https://api.sandbox.airwallex.com/"
-    package static let checkoutHostForDemo = "https://checkout-demo.airwallex.com/"
     package static let checkoutHostForStaging = "https://checkout-staging.airwallex.com/"
     package static let checkoutHostForProduction = "https://checkout.airwallex.com/"
     package static let checkoutHostForPreview = "https://checkout.sandbox.airwallex.com/"

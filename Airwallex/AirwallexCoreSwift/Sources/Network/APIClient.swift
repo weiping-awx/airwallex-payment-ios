@@ -12,25 +12,9 @@
 import Foundation
 
 extension SDKMode {
-    /// Default PA API host for this environment.
-    public var defaultBaseURL: URL {
-        switch self {
-        case .demo:
-            return URL(string: URLStrings.hostForDemo)!
-        case .staging:
-            return URL(string: URLStrings.hostForStaging)!
-        case .production:
-            return URL(string: URLStrings.hostForProduction)!
-        case .preview:
-            return URL(string: URLStrings.hostForPreview)!
-        }
-    }
-
     /// Checkout payer host for this environment.
-    public var checkoutBaseURL: URL {
+    package var checkoutBaseURL: URL {
         switch self {
-        case .demo:
-            return URL(string: URLStrings.checkoutHostForDemo)!
         case .staging:
             return URL(string: URLStrings.checkoutHostForStaging)!
         case .production:
@@ -47,17 +31,10 @@ package enum APICredential: Sendable {
     case checkoutToken
 }
 
-/// Host a request is resolved against.
-package enum APIBaseURL: Sendable {
-    case payment
-    case checkout
-}
-
 /// Describes how `APIClient` sends a request.
-/// Requests that do not conform use `.clientSecret` and the PA host.
+/// Requests that do not conform use `.clientSecret`.
 package protocol APIRequestDescribing {
     var credential: APICredential { get }
-    var baseURL: APIBaseURL { get }
 }
 
 /// Payment API used by `PaymentContext`. Each method sends one `AWXRequest` type.
@@ -76,26 +53,23 @@ public protocol APIClientProtocol: AnyObject {
 /// Sends `AWXRequest` values. `PaymentContext` creates this for a session.
 package final class APIClient {
     private let baseURL: URL
-    private let checkoutBaseURL: URL
     private let credentialProvider: (APICredential) -> String?
     private let onAPIError: ((AWXRequest, AWXAPIErrorResponse, URL?, Int, Error?) -> Void)?
     private let urlSession: URLSession
 
-    /// Creates a client that sends PA requests to `baseURL` and checkout payer requests to `checkoutBaseURL`.
+    /// Creates a client that sends every request to the checkout host.
     /// `credential` is read at send time. `onAPIError` is called when the body parses as `AWXAPIErrorResponse`.
     package init(
         baseURL: URL,
-        checkoutBaseURL: URL,
         credential: @escaping (APICredential) -> String?,
         onAPIError: ((AWXRequest, AWXAPIErrorResponse, URL?, Int, Error?) -> Void)? = nil,
         urlSessionConfiguration: URLSessionConfiguration = .default
     ) {
         self.baseURL = baseURL
-        self.checkoutBaseURL = checkoutBaseURL
         self.credentialProvider = credential
         self.onAPIError = onAPIError
         self.urlSession = URLSession(configuration: urlSessionConfiguration)
-        SDKLogger.info("Current connected domain:\(baseURL) checkout:\(checkoutBaseURL)")
+        SDKLogger.info("Current connected domain:\(baseURL)")
     }
 
     /// Sends `request` and decodes a `.legacy` success body with `responseClass.parse`.
@@ -181,8 +155,7 @@ package final class APIClient {
     }
 
     private func makeURL(for request: AWXRequest) -> URL? {
-        let root = description(for: request)?.baseURL == .checkout ? checkoutBaseURL : baseURL
-        guard let url = URL(string: request.path(), relativeTo: root)?.absoluteURL else {
+        guard let url = URL(string: request.path(), relativeTo: baseURL)?.absoluteURL else {
             return nil
         }
         guard request.method() == AWXHTTPMethodGET,
@@ -272,7 +245,6 @@ extension APIClient: APIClientProtocol {
 
 package final class RequestCheckoutSessionRequest: AWXRequest, APIRequestDescribing {
     package var credential: APICredential { .checkoutToken }
-    package var baseURL: APIBaseURL { .checkout }
 
     package override func path() -> String {
         "/api/v1/payer/checkout_sessions/request"

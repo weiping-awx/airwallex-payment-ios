@@ -16,8 +16,6 @@ import Foundation
 extension SDKMode {
     var riskEnvironment: AirwallexRiskEnvironment {
         switch self {
-        case .demo:
-            return .demo
         case .staging:
             return .staging
         case .production:

@@ -175,8 +175,6 @@ package final class AnalyticsLogger {
 
     private static func environment(for mode: SDKMode) -> Environment {
         switch mode {
-        case .demo:
-            return .demo
         case .staging:
             return .staging
         case .production:

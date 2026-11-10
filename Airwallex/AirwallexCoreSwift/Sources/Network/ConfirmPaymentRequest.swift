@@ -21,10 +21,6 @@ public final class ConfirmPaymentRequest: AWXRequest, APIRequestDescribing {
         isCheckoutSession ? .checkoutToken : .clientSecret
     }
 
-    package var baseURL: APIBaseURL {
-        isCheckoutSession ? .checkout : .payment
-    }
-
     /// Payment Intent unique identifier. Nil for Checkout Session confirmation.
     public var paymentIntentId: String?
 

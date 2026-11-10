@@ -9,10 +9,20 @@
 import Airwallex
 
 extension SDKMode {
+    /// PA API host used by the example app. The SDK sends its own requests to `checkoutBaseURL`.
+    var defaultBaseURL: URL {
+        switch self {
+        case .staging:
+            URL(string: "https://api-staging.airwallex.com/")!
+        case .production:
+            URL(string: "https://api.airwallex.com/")!
+        case .preview:
+            URL(string: "https://api.sandbox.airwallex.com/")!
+        }
+    }
+
     var displayName: String {
         switch self {
-        case .demo:
-            return "Demo"
         case .staging:
             return "Staging"
         case .production:

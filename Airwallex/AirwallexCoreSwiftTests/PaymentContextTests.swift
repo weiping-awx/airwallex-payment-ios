@@ -19,34 +19,29 @@ struct PaymentContextTests {
     }
 
     @Test func resolvedBaseURLUsesMode() throws {
-        try PaymentContext.configure(mode: .demo)
-        #expect(paHost() == "https://api-demo.airwallex.com/")
-        #expect(checkoutHost() == "https://checkout-demo.airwallex.com/")
         try PaymentContext.configure(mode: .staging)
-        #expect(paHost() == "https://api-staging.airwallex.com/")
+        #expect(checkoutHost() == "https://checkout-staging.airwallex.com/")
         try PaymentContext.configure(mode: .production)
-        #expect(paHost() == "https://api.airwallex.com/")
+        #expect(checkoutHost() == "https://checkout.airwallex.com/")
         try PaymentContext.configure(mode: .preview)
-        #expect(paHost() == "https://api.sandbox.airwallex.com/")
         #expect(checkoutHost() == "https://checkout.sandbox.airwallex.com/")
     }
 
     @Test func resolvedCheckoutBaseURLUsesCustomHost() throws {
         try PaymentContext.configure(mode: .staging, baseURL: URL(string: "https://example.test"))
-        #expect(paHost() == "https://example.test/")
         #expect(checkoutHost() == "https://example.test/")
     }
 
     @Test func resolvedBaseURLPrefersCustomHost() throws {
         try PaymentContext.configure(mode: .production, baseURL: URL(string: "https://example.test"))
-        #expect(paHost() == "https://example.test/")
+        #expect(checkoutHost() == "https://example.test/")
     }
 
     @Test func configureReplacesValuesBeforeInitialization() throws {
-        try PaymentContext.configure(mode: .demo)
+        try PaymentContext.configure(mode: .preview)
         try PaymentContext.configure(mode: .staging, baseURL: URL(string: "https://example.test"))
         #expect(PaymentContext.mode == .staging)
-        #expect(paHost() == "https://example.test/")
+        #expect(checkoutHost() == "https://example.test/")
     }
 
     @Test func configureThrowsAfterInitialization() throws {
@@ -57,7 +52,7 @@ struct PaymentContextTests {
             )
         )
         let error = #expect(throws: PaymentContext.ConfigurationError.self) {
-            try PaymentContext.configure(mode: .demo)
+            try PaymentContext.configure(mode: .preview)
         }
         #expect(error == .alreadyInitialized)
         #expect(PaymentContext.mode == .production)
@@ -70,10 +65,10 @@ struct PaymentContextTests {
             clientSecret: "existing-secret"
         )
         let session = Session(paymentIntent: intent, countryCode: "AU")
-        try PaymentContext.configure(mode: .demo)
+        try PaymentContext.configure(mode: .preview)
         let tracker = ContextFakeTracker()
         let logger = AnalyticsLogger.shared
-        logger.updateTracker(mode: .demo, tracker: tracker)
+        logger.updateTracker(mode: .preview, tracker: tracker)
         logger.recordsWhileTesting = true
         let context = PaymentContext(session: session, apiClient: nil)
 
@@ -90,10 +85,10 @@ struct PaymentContextTests {
             amount: NSDecimalNumber(value: 100)
         )
         let session = Session(paymentIntentProvider: provider, countryCode: "AU")
-        try PaymentContext.configure(mode: .demo)
+        try PaymentContext.configure(mode: .preview)
         let tracker = ContextFakeTracker()
         let logger = AnalyticsLogger.shared
-        logger.updateTracker(mode: .demo, tracker: tracker)
+        logger.updateTracker(mode: .preview, tracker: tracker)
         logger.recordsWhileTesting = true
         let context = PaymentContext(session: session, apiClient: nil)
 
@@ -213,10 +208,6 @@ struct PaymentContextTests {
         #expect(message == "Checkout token required")
         #expect(mock.checkoutSessionRequest.requests.isEmpty)
         #expect(session.checkoutSession == nil)
-    }
-
-    private func paHost() -> String {
-        PaymentContext.resolveHost(PaymentContext.mode.defaultBaseURL, override: PaymentContext.baseURL).absoluteString
     }
 
     private func checkoutHost() -> String {

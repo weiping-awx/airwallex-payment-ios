@@ -58,8 +58,8 @@ struct AnalyticsLoggerTests {
     }
 
     @Test func updateTrackerUsesTheMode() {
-        AnalyticsLogger.shared.updateTracker(mode: .demo)
-        #expect(AnalyticsLogger.shared.trackerEnvironment() == .demo)
+        AnalyticsLogger.shared.updateTracker(mode: .preview)
+        #expect(AnalyticsLogger.shared.trackerEnvironment() == .preview)
     }
 
     @Test func updateTrackerKeepsTheTrackerWhenTheModeIsUnchanged() {
@@ -262,8 +262,8 @@ struct AnalyticsLoggerTests {
 
     @Test func trackerEnvironment() {
         let logger = AnalyticsLogger.shared
-        logger.updateTracker(mode: .demo, tracker: FakeTracker())
-        #expect(logger.trackerEnvironment() == .demo)
+        logger.updateTracker(mode: .preview, tracker: FakeTracker())
+        #expect(logger.trackerEnvironment() == .preview)
         logger.updateTracker(mode: .staging, tracker: FakeTracker())
         #expect(logger.trackerEnvironment() == .staging)
         logger.updateTracker(mode: .production, tracker: FakeTracker())

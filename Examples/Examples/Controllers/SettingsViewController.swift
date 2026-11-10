@@ -313,7 +313,7 @@ private extension SettingsViewController {
     
     func setupOptionForEnvironment() {
         let env = settings.environment
-        var environmentOptions = [ SDKMode.production, SDKMode.demo, SDKMode.preview, SDKMode.staging]
+        var environmentOptions = [ SDKMode.production, SDKMode.preview, SDKMode.staging]
 #if DEBUG
         if !CommandLine.arguments.contains("-production") {
             environmentOptions.remove(at: 0)
@@ -617,7 +617,7 @@ private extension SettingsViewController {
             
             let customerFetcher: MerchantAPIClient
             switch settings.environment {
-            case .demo, .staging, .preview:
+            case .preview, .staging:
                 let baseURL = DemoStoreAPIClient.baseURLForEnvironment(settings.environment)
                 customerFetcher = DemoStoreAPIClient(baseURL: baseURL)
             case .production:
