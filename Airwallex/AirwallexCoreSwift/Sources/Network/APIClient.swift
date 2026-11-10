@@ -172,36 +172,20 @@ package final class APIClient {
 
     private func load(_ request: AWXRequest) async throws -> Data {
         let urlRequest = try makeURLRequest(for: request)
-        let requestURL = urlRequest.url
-        let onAPIError = onAPIError
-        return try await withCheckedThrowingContinuation { continuation in
-            let task = urlSession.dataTask(with: urlRequest) { data, response, error in
-                let statusCode = (response as? HTTPURLResponse)?.statusCode ?? -1
-                if let data, (200..<300).contains(statusCode) {
-                    if let error {
-                        continuation.resume(throwing: error)
-                    } else {
-                        continuation.resume(returning: data)
-                    }
-                    return
-                }
-                if let data, let errorResponse = AWXResponse.parseError(data) as? AWXAPIErrorResponse {
-                    onAPIError?(request, errorResponse, requestURL, statusCode, error)
-                    continuation.resume(throwing: errorResponse.error)
-                    return
-                }
-                if let error, data == nil {
-                    continuation.resume(throwing: error)
-                    return
-                }
-                continuation.resume(throwing: NSError(
-                    domain: AWXSDKErrorDomain,
-                    code: statusCode,
-                    userInfo: [NSLocalizedDescriptionKey: "Couldn't parse response."]
-                ))
-            }
-            task.resume()
+        let (data, response) = try await urlSession.data(for: urlRequest)
+        let statusCode = (response as? HTTPURLResponse)?.statusCode ?? -1
+        if (200..<300).contains(statusCode) {
+            return data
         }
+        if let errorResponse = AWXResponse.parseError(data) as? AWXAPIErrorResponse {
+            onAPIError?(request, errorResponse, urlRequest.url, statusCode, nil)
+            throw errorResponse.error
+        }
+        throw NSError(
+            domain: AWXSDKErrorDomain,
+            code: statusCode,
+            userInfo: [NSLocalizedDescriptionKey: "Couldn't parse response."]
+        )
     }
 }
 
