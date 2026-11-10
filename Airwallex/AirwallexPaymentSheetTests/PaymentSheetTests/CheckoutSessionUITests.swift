@@ -27,11 +27,13 @@ struct CheckoutSessionUITests {
     }
 
     @Test func checkoutInitializerRejectsIntentSession() {
-        let intent = AWXPaymentIntent()
-        intent.id = "int_1"
-        intent.clientSecret = "secret"
-        intent.amount = NSDecimalNumber(value: 1)
-        intent.currency = "AUD"
+        let intent = PaymentIntent(
+            id: "int_1",
+            status: .requiresPaymentMethod,
+            amount: 1,
+            currency: "AUD",
+            clientSecret: "secret"
+        )
         let session = Session(paymentIntent: intent, countryCode: "AU")
         let context = PaymentContext(session: session, hostViewController: host, apiClient: nil)
         let error = #expect(throws: PaymentSheet.LaunchError.self) {
@@ -187,11 +189,13 @@ struct CheckoutSessionUITests {
     }
 
     @Test func checkoutElementRejectsIntentSession() async {
-        let intent = AWXPaymentIntent()
-        intent.id = "int_1"
-        intent.clientSecret = "secret"
-        intent.amount = NSDecimalNumber(value: 1)
-        intent.currency = "AUD"
+        let intent = PaymentIntent(
+            id: "int_1",
+            status: .requiresPaymentMethod,
+            amount: 1,
+            currency: "AUD",
+            clientSecret: "secret"
+        )
         let session = Session(paymentIntent: intent, countryCode: "AU")
         let context = PaymentContext(session: session, hostViewController: host, apiClient: nil)
         let error = await #expect(throws: PaymentSheet.LaunchError.self) {

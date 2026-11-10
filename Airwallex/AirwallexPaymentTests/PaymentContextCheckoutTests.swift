@@ -23,7 +23,7 @@ class PaymentContextCheckoutTests: XCTestCase {
     private var mockCustomerId = "customer_id"
     private var mockClientSecret = "client_secret"
     private var mockIntentId = "intent_id"
-    private var mockPaymentIntent: AWXPaymentIntent!
+    private var mockPaymentIntent: PaymentIntent!
     private var mockAddress: AWXAddress!
     
     private var context: PaymentContext!
@@ -33,11 +33,13 @@ class PaymentContextCheckoutTests: XCTestCase {
         // Put setup code here. This method is called before the invocation of each test method in the class.
         mockPaymentResultDelegate = MockPaymentResultDelegate()
         
-        mockPaymentIntent = AWXPaymentIntent()
-        mockPaymentIntent.id = mockIntentId
-        mockPaymentIntent.clientSecret = mockClientSecret
-        mockPaymentIntent.amount = NSDecimalNumber(value: 1)
-        mockPaymentIntent.currency = "AUD"
+        mockPaymentIntent = PaymentIntent(
+            id: mockIntentId,
+            status: .requiresPaymentMethod,
+            amount: 1,
+            currency: "AUD",
+            clientSecret: mockClientSecret
+        )
         mockSession = Session(paymentIntent: mockPaymentIntent, countryCode: "AU")
 
         mockAddress = AWXAddress()
@@ -398,7 +400,7 @@ class PaymentContextCheckoutTests: XCTestCase {
     }
 
     func testRedirectPaymentRecurringUsesRedirectProviderOnly() async throws {
-        mockPaymentIntent.customerId = mockCustomerId
+        mockPaymentIntent = mockPaymentIntent.with(customerId: mockCustomerId)
         let session = Session(
             paymentIntent: mockPaymentIntent,
             countryCode: "AU",

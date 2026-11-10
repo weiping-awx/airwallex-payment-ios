@@ -62,9 +62,9 @@ package protocol APIRequestDescribing {
 
 /// Payment API used by `PaymentContext`. Each method sends one `AWXRequest` type.
 public protocol APIClientProtocol: AnyObject {
-    func confirmPaymentIntent(_ request: ConfirmPaymentRequest) async throws -> AWXConfirmPaymentIntentResponse
+    func confirmPaymentIntent(_ request: ConfirmPaymentRequest) async throws -> PaymentIntent
     func confirmCheckoutSession(_ request: ConfirmPaymentRequest) async throws -> ConfirmCheckoutResponse
-    func retrievePaymentIntent(_ request: AWXRetrievePaymentIntentRequest) async throws -> AWXGetPaymentIntentResponse
+    func retrievePaymentIntent(_ request: AWXRetrievePaymentIntentRequest) async throws -> PaymentIntent
     func getPaymentMethodTypes(_ request: AWXGetPaymentMethodTypesRequest) async throws -> AWXGetPaymentMethodTypesResponse
     func getPaymentMethodSchema(_ request: AWXGetPaymentMethodTypeRequest) async throws -> AWXGetPaymentMethodTypeResponse
     func getPaymentConsents(_ request: AWXGetPaymentConsentsRequest) async throws -> AWXGetPaymentConsentsResponse
@@ -115,9 +115,14 @@ package final class APIClient {
     }
 
     /// Sends `request` and decodes a `.decodable` success body with `JSONDecoder`.
-    func send<Response: Decodable>(_ request: AWXRequest) async throws -> Response {
+    func send<Response: Decodable>(
+        _ request: AWXRequest,
+        keyDecodingStrategy: JSONDecoder.KeyDecodingStrategy = .useDefaultKeys
+    ) async throws -> Response {
         let data = try await load(request)
-        return try JSONDecoder().decode(Response.self, from: data)
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = keyDecodingStrategy
+        return try decoder.decode(Response.self, from: data)
     }
 
     private func description(for request: AWXRequest) -> (any APIRequestDescribing)? {
@@ -228,16 +233,16 @@ package final class APIClient {
 }
 
 extension APIClient: APIClientProtocol {
-    public func confirmPaymentIntent(_ request: ConfirmPaymentRequest) async throws -> AWXConfirmPaymentIntentResponse {
-        try await send(request)
+    public func confirmPaymentIntent(_ request: ConfirmPaymentRequest) async throws -> PaymentIntent {
+        try await send(request, keyDecodingStrategy: .convertFromSnakeCase)
     }
 
     public func confirmCheckoutSession(_ request: ConfirmPaymentRequest) async throws -> ConfirmCheckoutResponse {
         try await send(request)
     }
 
-    public func retrievePaymentIntent(_ request: AWXRetrievePaymentIntentRequest) async throws -> AWXGetPaymentIntentResponse {
-        try await send(request)
+    public func retrievePaymentIntent(_ request: AWXRetrievePaymentIntentRequest) async throws -> PaymentIntent {
+        try await send(request, keyDecodingStrategy: .convertFromSnakeCase)
     }
 
     public func getPaymentMethodTypes(_ request: AWXGetPaymentMethodTypesRequest) async throws -> AWXGetPaymentMethodTypesResponse {

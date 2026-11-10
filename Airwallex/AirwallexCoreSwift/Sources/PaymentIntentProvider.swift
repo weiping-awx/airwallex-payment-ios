@@ -30,7 +30,7 @@ import Foundation
 ///     let currency: String = "USD"
 ///     let customerId: String? = "customer_123"
 ///
-///     func createPaymentIntent() async throws -> AWXPaymentIntent {
+///     func createPaymentIntent() async throws -> PaymentIntent {
 ///         // Call your backend to create the payment intent
 ///         let response = try await MyBackendAPI.createPaymentIntent(
 ///             amount: amount.decimalValue,
@@ -54,14 +54,13 @@ import Foundation
 ///
 /// - The `amount`, `currency` and `customerId` properties must return values immediately (they cannot be async)
 /// - The values returned by `amount`, `currency` and `customerId` must match the values
-///   in the `AWXPaymentIntent` returned by `createPaymentIntent()`
+///   in the `PaymentIntent` returned by `createPaymentIntent()`
 /// - The `amount` should be zero for recurring-only payments (no immediate charge)
 /// - The `createPaymentIntent()` method will only be called once, and the result is cached
 /// - If `createPaymentIntent()` throws an error, the payment flow will fail
 ///
-/// - SeeAlso: `Session`, `AWXPaymentIntent`
-@objc
-public protocol PaymentIntentProvider {
+/// - SeeAlso: `Session`, `PaymentIntent`
+public protocol PaymentIntentProvider: AnyObject {
 
     /// Creates a payment intent asynchronously.
     ///
@@ -78,10 +77,10 @@ public protocol PaymentIntentProvider {
     ///
     /// If these values don't match, the SDK will throw a validation error.
     ///
-    /// - Returns: A fully initialized `AWXPaymentIntent` object
+    /// - Returns: A fully initialized `PaymentIntent`
     /// - Throws: Any error that occurs during payment intent creation (e.g., network errors,
     ///          API errors). The error will be propagated to the payment flow.
-    func createPaymentIntent() async throws -> AWXPaymentIntent
+    func createPaymentIntent() async throws -> PaymentIntent
 
     /// The payment amount as an NSDecimalNumber value.
     ///

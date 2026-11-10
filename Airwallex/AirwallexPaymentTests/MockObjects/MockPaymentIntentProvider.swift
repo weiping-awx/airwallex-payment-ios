@@ -23,14 +23,15 @@ class MockPaymentIntentProvider: NSObject, PaymentIntentProvider {
         self.amount = amount
     }
 
-    func createPaymentIntent() async throws -> AWXPaymentIntent {
-        let intent = AWXPaymentIntent()
-        intent.customerId = customerId
-        intent.currency = currency
-        intent.amount = amount
-        intent.id = "test_intent_from_provider_\(UUID().uuidString)"
-        intent.clientSecret = "test_client_secret_\(UUID().uuidString)"
-        return intent
+    func createPaymentIntent() async throws -> PaymentIntent {
+        PaymentIntent(
+            id: "test_intent_from_provider_\(UUID().uuidString)",
+            status: .requiresPaymentMethod,
+            amount: amount.decimalValue,
+            currency: currency,
+            customerId: customerId,
+            clientSecret: "test_client_secret_\(UUID().uuidString)"
+        )
     }
 }
 
@@ -39,7 +40,7 @@ class MockPaymentIntentProviderWithError: NSObject, PaymentIntentProvider {
     var currency: String { "USD" }
     var amount: NSDecimalNumber { NSDecimalNumber(value: 100) }
 
-    func createPaymentIntent() async throws -> AWXPaymentIntent {
+    func createPaymentIntent() async throws -> PaymentIntent {
         throw NSError(
             domain: "TestErrorDomain",
             code: -1,

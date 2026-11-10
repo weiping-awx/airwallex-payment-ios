@@ -139,7 +139,7 @@ public final class PaymentContext {
     /// A checkout session throws. It does not create a payment intent.
     /// When this creates a new intent, `paymentIntentId` is merged into the analytics session info.
     @discardableResult
-    package func ensurePaymentIntent() async throws -> AWXPaymentIntent {
+    package func ensurePaymentIntent() async throws -> PaymentIntent {
         guard !session.isCheckoutSession else {
             throw NSError(
                 domain: AWXSDKErrorDomain,
@@ -160,7 +160,7 @@ public final class PaymentContext {
             )
         }
 
-        let intent: AWXPaymentIntent
+        let intent: PaymentIntent
         do {
             intent = try await provider.createPaymentIntent()
         } catch {
@@ -173,7 +173,7 @@ public final class PaymentContext {
 
         assert(intent.customerId == provider.customerId)
         assert(intent.currency == provider.currency)
-        assert(intent.amount == provider.amount)
+        assert(intent.amount == provider.amount.decimalValue)
 
         if let currency = session.paymentConsentOptions?.termsOfUse?.paymentCurrency {
             assert(currency == intent.currency)

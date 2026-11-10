@@ -38,12 +38,21 @@ package protocol PaymentResultResponse {
     var consentId: String? { get }
 }
 
-extension AWXConfirmPaymentIntentResponse: PaymentResultResponse {
-    package var consentId: String? { paymentConsentId.nilIfEmpty }
-}
+/// Bridges a decoded `PaymentIntent` to the Objective-C next-action handlers.
+package struct PaymentIntentResult: PaymentResultResponse {
+    private let intent: PaymentIntent
 
-extension AWXGetPaymentIntentResponse: PaymentResultResponse {
-    package var consentId: String? { paymentConsentId.nilIfEmpty }
+    package init(_ intent: PaymentIntent) {
+        self.intent = intent
+    }
+
+    package var nextAction: AWXConfirmPaymentNextAction? {
+        intent.nextAction?.confirmPaymentNextAction
+    }
+
+    package var consentId: String? {
+        intent.paymentConsentId.nilIfEmpty
+    }
 }
 
 private extension Optional where Wrapped == String {

@@ -16,7 +16,7 @@ import XCTest
 
 class CardProviderTests: XCTestCase {
     
-    private var mockPaymentIntent: AWXPaymentIntent!
+    private var mockPaymentIntent: PaymentIntent!
     private var mockSession: Session!
     private var mockDelegate: MockProviderDelegate!
     private var mockMethodType: AWXPaymentMethodType!
@@ -28,12 +28,13 @@ class CardProviderTests: XCTestCase {
         apiClient = MockAPIClient()
         
         // Create mock payment intent
-        let paymentIntent = AWXPaymentIntent()
-        paymentIntent.id = "test_intent_id"
-        paymentIntent.amount = NSDecimalNumber(string: "10.00")
-        paymentIntent.currency = "USD"
-        paymentIntent.clientSecret = "mock_client_secret"
-        mockPaymentIntent = paymentIntent
+        mockPaymentIntent = PaymentIntent(
+            id: "test_intent_id",
+            status: .requiresPaymentMethod,
+            amount: Decimal(string: "10.00"),
+            currency: "USD",
+            clientSecret: "mock_client_secret"
+        )
         
         // Create mock session
         let session = Session(
@@ -102,7 +103,7 @@ class CardProviderTests: XCTestCase {
         let provider = makeProvider()
         
         // Configure mock URL protocol to return success
-        apiClient.confirmPaymentIntent.handler = { _ in AWXConfirmPaymentIntentResponse() }
+        apiClient.confirmPaymentIntent.handler = { _ in PaymentIntent(id: "int_test", status: .succeeded) }
         
         // Create test card and billing info
         let card = AWXCard()
@@ -126,12 +127,13 @@ class CardProviderTests: XCTestCase {
     func testConfirmIntentWithCardAndSave() async {
         // Configure a CardProvider
         // Set customer ID for card saving
-        mockPaymentIntent.customerId = "customer_123"
+        mockPaymentIntent = mockPaymentIntent.with(customerId: "customer_123")
+        mockSession.paymentIntent = mockPaymentIntent
         
         let provider = makeProvider()
         
         // Configure mock URL protocol to return success
-        apiClient.confirmPaymentIntent.handler = { _ in AWXConfirmPaymentIntentResponse() }
+        apiClient.confirmPaymentIntent.handler = { _ in PaymentIntent(id: "int_test", status: .succeeded) }
         
         // Create test card
         let card = AWXCard()
@@ -199,7 +201,8 @@ class CardProviderTests: XCTestCase {
     // MARK: - confirmIntentWithConsent (PaymentConsent object) Tests
     
     func testConfirmIntentWithConsentForRecurringPayment() async {
-        mockPaymentIntent.customerId = "customer_123"
+        mockPaymentIntent = mockPaymentIntent.with(customerId: "customer_123")
+        mockSession.paymentIntent = mockPaymentIntent
         // Set up recurring options
         mockSession = Session(
             paymentIntent: mockPaymentIntent,
@@ -212,7 +215,7 @@ class CardProviderTests: XCTestCase {
         let provider = makeProvider()
         
         // Configure mock URL protocol to return success
-        apiClient.confirmPaymentIntent.handler = { _ in AWXConfirmPaymentIntentResponse() }
+        apiClient.confirmPaymentIntent.handler = { _ in PaymentIntent(id: "int_test", status: .succeeded) }
         
         // Create test consent with payment method
         let consent = AWXPaymentConsent()
@@ -243,7 +246,7 @@ class CardProviderTests: XCTestCase {
         let provider = makeProvider()
         
         // Configure mock URL protocol to return success
-        apiClient.confirmPaymentIntent.handler = { _ in AWXConfirmPaymentIntentResponse() }
+        apiClient.confirmPaymentIntent.handler = { _ in PaymentIntent(id: "int_test", status: .succeeded) }
         
         // Create test MIT consent
         let consent = AWXPaymentConsent()
@@ -269,7 +272,7 @@ class CardProviderTests: XCTestCase {
         let provider = makeProvider()
         
         // Configure mock URL protocol to return success
-        apiClient.confirmPaymentIntent.handler = { _ in AWXConfirmPaymentIntentResponse() }
+        apiClient.confirmPaymentIntent.handler = { _ in PaymentIntent(id: "int_test", status: .succeeded) }
         
         // Create test CIT consent without method ID
         let consent = AWXPaymentConsent()
@@ -303,7 +306,7 @@ class CardProviderTests: XCTestCase {
         consent.paymentMethod = method
         
         // Configure mock URL protocol to return success
-        apiClient.confirmPaymentIntent.handler = { _ in AWXConfirmPaymentIntentResponse() }
+        apiClient.confirmPaymentIntent.handler = { _ in PaymentIntent(id: "int_test", status: .succeeded) }
         
         async let result = provider.confirmIntentWithConsent(consent)
         
@@ -366,7 +369,7 @@ class CardProviderTests: XCTestCase {
         let provider = makeProvider()
         
         // Configure mock URL protocol to return success
-        apiClient.confirmPaymentIntent.handler = { _ in AWXConfirmPaymentIntentResponse() }
+        apiClient.confirmPaymentIntent.handler = { _ in PaymentIntent(id: "int_test", status: .succeeded) }
         
         // Call the method under test
         let result = await provider.confirmIntentWithConsent("consent_123", requiresCVC: false)
@@ -381,7 +384,7 @@ class CardProviderTests: XCTestCase {
         let provider = makeProvider(host: mockDelegate)
         
         // Configure mock URL protocol to return success
-        apiClient.confirmPaymentIntent.handler = { _ in AWXConfirmPaymentIntentResponse() }
+        apiClient.confirmPaymentIntent.handler = { _ in PaymentIntent(id: "int_test", status: .succeeded) }
         
         async let result = provider.confirmIntentWithConsent("consent_123", requiresCVC: true)
         
@@ -444,12 +447,12 @@ class CardProviderTests: XCTestCase {
     
     func testConfirmIntentWithCardReturnsConsentId() async throws {
         let provider = makeProvider()
-        let data = try JSONSerialization.data(withJSONObject: [
-            "status": "SUCCEEDED",
-            "payment_consent_id": "cst_from_confirm"
-        ])
         apiClient.confirmPaymentIntent.handler = { _ in
-            AWXConfirmPaymentIntentResponse.parse(data) as! AWXConfirmPaymentIntentResponse
+            try TestSessionFactory.paymentIntent(json: [
+                "id": "int_test",
+                "status": "SUCCEEDED",
+                "payment_consent_id": "cst_from_confirm"
+            ])
         }
         let card = AWXCard()
         card.number = "4242424242424242"
@@ -463,13 +466,13 @@ class CardProviderTests: XCTestCase {
 
     func testConfirmIntentWithCardUnknownNextActionFails() async throws {
         let provider = makeProvider()
-        let data = try JSONSerialization.data(withJSONObject: [
-            "status": "REQUIRES_CUSTOMER_ACTION",
-            "payment_consent_id": "cst_from_confirm",
-            "next_action": ["type": "unknown_action"]
-        ])
         apiClient.confirmPaymentIntent.handler = { _ in
-            AWXConfirmPaymentIntentResponse.parse(data) as! AWXConfirmPaymentIntentResponse
+            try TestSessionFactory.paymentIntent(json: [
+                "id": "int_test",
+                "status": "REQUIRES_CUSTOMER_ACTION",
+                "payment_consent_id": "cst_from_confirm",
+                "next_action": ["type": "unknown_action"]
+            ])
         }
         let card = AWXCard()
         card.number = "4242424242424242"
@@ -571,7 +574,7 @@ class CardProviderTests: XCTestCase {
 
         let confirmResponse = makeConfirmResponse(
             paymentConsentId: "cst_checkout_card",
-            paymentIntent: .init(id: "int_checkout_card", status: "SUCCEEDED")
+            paymentIntent: .init(id: "int_checkout_card", status: .succeeded)
         )
         apiClient.confirmCheckoutSession.handler = { _ in confirmResponse }
 
@@ -596,7 +599,7 @@ class CardProviderTests: XCTestCase {
         let provider = makeProvider(session: checkoutSession)
 
         let confirmResponse = makeConfirmResponse(
-            paymentIntent: .init(id: "int_checkout_consent", status: "SUCCEEDED")
+            paymentIntent: .init(id: "int_checkout_consent", status: .succeeded)
         )
         apiClient.confirmCheckoutSession.handler = { _ in confirmResponse }
 
@@ -615,7 +618,7 @@ class CardProviderTests: XCTestCase {
         let confirmResponse = makeConfirmResponse(
             paymentIntent: .init(
                 id: "int_checkout_3ds",
-                status: "REQUIRES_CUSTOMER_ACTION",
+                status: .requiresCustomerAction,
                 nextAction: NextAction(type: "unknown_action")
             )
         )

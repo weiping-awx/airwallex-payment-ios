@@ -33,12 +33,14 @@ final class PaymentElementTests: XCTestCase {
     // MARK: - Helpers
 
     private func makeTestSession() -> Session {
-        let intent = AWXPaymentIntent()
-        intent.id = "test_intent_id"
-        intent.clientSecret = "test_client_secret"
-        intent.amount = NSDecimalNumber(value: 100)
-        intent.currency = "AUD"
-        intent.customerId = "test_customer_id"
+        let intent = PaymentIntent(
+            id: "test_intent_id",
+            status: .requiresPaymentMethod,
+            amount: 100,
+            currency: "AUD",
+            customerId: "test_customer_id",
+            clientSecret: "test_client_secret"
+        )
         return Session(paymentIntent: intent, countryCode: "AU")
     }
 
@@ -268,9 +270,12 @@ final class PaymentElementTests: XCTestCase {
 
     func testCreate_WithInvalidSession_ThrowsError() async {
         // Create a Session with an invalid payment intent (missing id)
-        let invalidIntent = AWXPaymentIntent()
-        invalidIntent.amount = NSDecimalNumber(value: 100)
-        invalidIntent.currency = "AUD"
+        let invalidIntent = PaymentIntent(
+            id: "",
+            status: .requiresPaymentMethod,
+            amount: 100,
+            currency: "AUD"
+        )
         // id and clientSecret are empty - should fail validation
         let invalidSession = Session(paymentIntent: invalidIntent, countryCode: "AU")
 

@@ -312,8 +312,8 @@ private extension APIIntegrationDemoViewController {
                 let intent = try await Airwallex.apiClient.createPaymentIntent()
                 let url = try await hppHandler.getURLForHPP(
                     intentId: intent.id,
-                    clientSecret: intent.clientSecret,
-                    currency: intent.currency,
+                    clientSecret: intent.clientSecret ?? "",
+                    currency: intent.currency ?? "",
                     countryCode: ExamplesKeys.countryCode,
                     returnURL: ExamplesKeys.returnUrl
                 )

@@ -79,7 +79,7 @@ public extension Session {
                     }
                 }
             } else {
-                guard paymentIntent.amount.doubleValue > 0 else {
+                guard let amount = paymentIntent.amount, amount > 0 else {
                     throw ValidationError.invalidAmount(
                         "Amount should greater than 0 for one-off payment"
                     )
@@ -95,7 +95,7 @@ public extension Session {
         }
     }
 
-    private func validate(paymentIntent: AWXPaymentIntent?) throws {
+    private func validate(paymentIntent: PaymentIntent?) throws {
         guard let paymentIntent else {
             throw ValidationError.invalidPaymentIntent(
                 "Payment intent required"
@@ -107,7 +107,7 @@ public extension Session {
             )
         }
 
-        guard !paymentIntent.clientSecret.isEmpty else {
+        guard let clientSecret = paymentIntent.clientSecret, !clientSecret.isEmpty else {
             throw ValidationError.invalidPaymentIntent(
                 "Client secret required"
             )

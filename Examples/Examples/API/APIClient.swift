@@ -10,7 +10,7 @@ import Airwallex
 import Foundation
 
 protocol MerchantAPIClient {
-    func createPaymentIntent(request: PaymentIntentRequest, completion: @escaping (Result<AWXPaymentIntent, Error>) -> Void)
+    func createPaymentIntent(request: PaymentIntentRequest, completion: @escaping (Result<PaymentIntent, Error>) -> Void)
     
     func generateClientSecret(customerID: String, apiKey: String?, clientID: String?, completion: @escaping (Result<String, Error>) -> Void)
     
@@ -22,7 +22,7 @@ protocol MerchantAPIClient {
 extension MerchantAPIClient {
     
     func createPaymentIntent(amount: Decimal = Decimal(string: ExamplesKeys.amount) ?? 0,
-                             force3DS: Bool = false) async throws -> AWXPaymentIntent {
+                             force3DS: Bool = false) async throws -> PaymentIntent {
         let request = PaymentIntentRequest(
             amount: amount,
             currency: ExamplesKeys.currency,
@@ -97,8 +97,8 @@ class DemoStoreAPIClient: MerchantAPIClient, CustomerFetchable {
     
     private var demoStoreBaseUrl: String?
     
-    func createPaymentIntent(request: PaymentIntentRequest, completion: @escaping (Result<AWXPaymentIntent, Error>) -> Void) {
-        post(path: "/api/v1/pa/payment_intents/create", encodable: request, completion: completion)
+    func createPaymentIntent(request: PaymentIntentRequest, completion: @escaping (Result<PaymentIntent, Error>) -> Void) {
+        postDecodable(path: "/api/v1/pa/payment_intents/create", encodable: request, completion: completion)
     }
     
     func createCustomer(request: CustomerRequest, completion: @escaping (Result<Customer, Error>) -> Void) {
@@ -192,6 +192,39 @@ class DemoStoreAPIClient: MerchantAPIClient, CustomerFetchable {
         let decoder = JSONDecoder()
         decoder.keyDecodingStrategy = .convertFromSnakeCase
         return try decoder.decode(PaymentIntent.self, from: data)
+    }
+
+    private func postDecodable<T: Decodable>(path: String, encodable: Encodable, completion: @escaping (Result<T, Error>) -> Void) {
+        guard let baseUrl = demoStoreBaseUrl, let url = URL(string: baseUrl + path) else {
+            preconditionFailure("Unable to unwrap URL")
+        }
+        guard let body = try? JSONEncoder().encode(encodable) else {
+            preconditionFailure("Unable to serialize JSON")
+        }
+
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.httpBody = body
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        URLSession.shared.dataTask(with: request) { data, _, error in
+            if let error {
+                completion(.failure(error))
+                return
+            }
+            guard let data else { return }
+            if let responseDict = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+               let errorMessage = responseDict["message"] as? String {
+                completion(.failure(NSError.airwallexError(localizedMessage: errorMessage)))
+                return
+            }
+            do {
+                let decoder = JSONDecoder()
+                decoder.keyDecodingStrategy = .convertFromSnakeCase
+                completion(.success(try decoder.decode(T.self, from: data)))
+            } catch {
+                completion(.failure(error))
+            }
+        }.resume()
     }
 
     private func post<T: AWXJSONDecodable>(path: String, encodable: Encodable, completion: @escaping (Result<T, Error>) -> Void) {

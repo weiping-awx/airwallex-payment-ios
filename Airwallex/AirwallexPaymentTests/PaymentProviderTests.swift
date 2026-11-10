@@ -18,7 +18,7 @@ class PaymentProviderTests: XCTestCase {
     // MARK: - Test Properties
     
     private var mockSession: Session!
-    private var mockPaymentIntent: AWXPaymentIntent!
+    private var mockPaymentIntent: PaymentIntent!
     
     // MARK: - Setup and Teardown
     
@@ -26,12 +26,14 @@ class PaymentProviderTests: XCTestCase {
         super.setUp()
         
         // Create mock payment intent
-        mockPaymentIntent = AWXPaymentIntent()
-        mockPaymentIntent.id = "test_intent_id"
-        mockPaymentIntent.clientSecret = "test_client_secret"
-        mockPaymentIntent.amount = NSDecimalNumber(string: "10.00")
-        mockPaymentIntent.currency = "USD"
-        mockPaymentIntent.customerId = "test_customer_id"
+        mockPaymentIntent = PaymentIntent(
+            id: "test_intent_id",
+            status: .requiresPaymentMethod,
+            amount: Decimal(string: "10.00"),
+            currency: "USD",
+            customerId: "test_customer_id",
+            clientSecret: "test_client_secret"
+        )
         
         // Create mock session
         mockSession = Session(
@@ -434,9 +436,8 @@ class PaymentProviderTests: XCTestCase {
         )
     }
 
-    private func confirmResponse(_ json: [String: Any]) throws -> AWXConfirmPaymentIntentResponse {
-        let data = try JSONSerialization.data(withJSONObject: json)
-        return AWXConfirmPaymentIntentResponse.parse(data) as! AWXConfirmPaymentIntentResponse
+    private func confirmResponse(_ json: [String: Any]) throws -> PaymentIntentResult {
+        PaymentIntentResult(try TestSessionFactory.paymentIntent(json: json))
     }
 }
 

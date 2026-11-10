@@ -77,7 +77,7 @@ class GetPaymentConsentsViewController: UITableViewController {
     
     private lazy var storeAPIClient = Airwallex.apiClient
     private var paymentContext: PaymentContext?
-    private var paymentIntent: AWXPaymentIntent?
+    private var paymentIntent: PaymentIntent?
 
     private lazy var items = [AWXPaymentConsent]()
     private var expandedConsentIDs = Set<String>()
@@ -271,7 +271,7 @@ class GetPaymentConsentsViewController: UITableViewController {
         navigationController?.pushViewController(viewController, animated: true)
     }
 
-    private func ensurePaymentIntent() async throws -> AWXPaymentIntent {
+    private func ensurePaymentIntent() async throws -> PaymentIntent {
         if let paymentIntent {
             return paymentIntent
         }

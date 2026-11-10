@@ -20,7 +20,7 @@ class WeChatPayActionProviderTests: XCTestCase {
     override func setUpWithError() throws {
         try super.setUpWithError()
         let session = Session(
-            paymentIntent: AWXPaymentIntent(),
+            paymentIntent: PaymentIntent(id: "int_test", status: .requiresPaymentMethod, clientSecret: "client_secret"),
             countryCode: "AU",
             returnURL: "https://example.com/return"
         )

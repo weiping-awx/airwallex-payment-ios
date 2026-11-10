@@ -19,7 +19,7 @@ import XCTest
     var mockMethodTypesData: Data!
     var mockConsentsData: Data!
     var mockOneOffSession: Session!
-    var mockPaymentIntent: AWXPaymentIntent!
+    var mockPaymentIntent: PaymentIntent!
     var apiClient: MockAPIClient!
     var updates: [PaymentMethodProviderUpdateType]!
     var cancellable: AnyCancellable?
@@ -30,12 +30,13 @@ import XCTest
         mockMethodTypesData = Bundle.dataOfFile("method_types")!
         mockConsentsData = Bundle.dataOfFile("payment_consents")!
         
-        mockPaymentIntent = AWXPaymentIntent()
-        mockPaymentIntent.id = "intent_id"
-        mockPaymentIntent.customerId = nil
-        mockPaymentIntent.clientSecret = "client_secret"
-        mockPaymentIntent.amount = NSDecimalNumber(value: 1)
-        mockPaymentIntent.currency = "AUD"
+        mockPaymentIntent = PaymentIntent(
+            id: "intent_id",
+            status: .requiresPaymentMethod,
+            amount: 1,
+            currency: "AUD",
+            clientSecret: "client_secret"
+        )
         mockOneOffSession = Session(paymentIntent: mockPaymentIntent, countryCode: "AU")
         apiClient = MockAPIClient()
         stubMethodTypes(mockMethodTypesData)
@@ -109,7 +110,8 @@ import XCTest
     }
     
     func testFetchPaymentConsents() async throws {
-        mockPaymentIntent.customerId = "customer_id"
+        mockPaymentIntent = mockPaymentIntent.with(customerId: "customer_id")
+        mockOneOffSession.paymentIntent = mockPaymentIntent
         stubConsents(Bundle.dataOfFile("payment_consents_mix")!)
         do {
             try await provider.getPaymentMethodTypes()
@@ -156,7 +158,8 @@ import XCTest
     }
     
     func testMethodFilterOnSession() async {
-        mockPaymentIntent.customerId = "customer_id"
+        mockPaymentIntent = mockPaymentIntent.with(customerId: "customer_id")
+        mockOneOffSession.paymentIntent = mockPaymentIntent
         provider.paymentMethods = ["alipaycn", "alipayhk", "card"]
         do {
             try await provider.getPaymentMethodTypes()
@@ -218,7 +221,8 @@ import XCTest
     }
     
     func testFetchPaymentMethodWithApplePayOptionsAndCustomerId() async {
-        mockPaymentIntent.customerId = "customer_id"
+        mockPaymentIntent = mockPaymentIntent.with(customerId: "customer_id")
+        mockOneOffSession.paymentIntent = mockPaymentIntent
         mockOneOffSession = Session(
             paymentIntent: mockPaymentIntent,
             countryCode: "AU",

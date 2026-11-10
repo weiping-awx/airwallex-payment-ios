@@ -22,8 +22,7 @@ final class APIClientTests: XCTestCase {
     }
 
     func testSendUsesBaseURLAndIntentSecret() throws {
-        let intent = AWXPaymentIntent()
-        intent.clientSecret = "secret-value"
+        let intent = PaymentIntent(id: "int_test", status: .requiresPaymentMethod, clientSecret: "secret-value")
         let session = Session(paymentIntent: intent, countryCode: "AU")
         let client = makeClient(baseURL: URL(string: "https://api-demo.airwallex.com/")!) { kind in
             switch kind {
@@ -40,8 +39,7 @@ final class APIClientTests: XCTestCase {
     }
 
     func testCredentialSelectsIntentSecretOrCheckoutToken() throws {
-        let intent = AWXPaymentIntent()
-        intent.clientSecret = "intent-secret"
+        let intent = PaymentIntent(id: "int_test", status: .requiresPaymentMethod, clientSecret: "intent-secret")
         let intentSession = Session(paymentIntent: intent, countryCode: "AU")
         let checkoutSession = Session(checkoutToken: "checkout-token")
         let client = makeClient { kind in
@@ -275,7 +273,7 @@ final class APIClientTests: XCTestCase {
         XCTAssertEqual(urlRequest.httpMethod, "POST")
         XCTAssertEqual(urlRequest.value(forHTTPHeaderField: "client-secret"), "pa-secret")
         XCTAssertNil(urlRequest.value(forHTTPHeaderField: "Authorization"))
-        XCTAssertTrue(request.responseClass() === AWXConfirmPaymentIntentResponse.self)
+        XCTAssertNil(request.responseClass())
 
         let bodyData = try XCTUnwrap(urlRequest.httpBody)
         let json = try XCTUnwrap(JSONSerialization.jsonObject(with: bodyData) as? [String: Any])
@@ -362,13 +360,14 @@ private final class FixedSecretIntentProvider: NSObject, PaymentIntentProvider {
         self.clientSecret = clientSecret
     }
 
-    func createPaymentIntent() async throws -> AWXPaymentIntent {
-        let intent = AWXPaymentIntent()
-        intent.customerId = customerId
-        intent.currency = currency
-        intent.amount = amount
-        intent.id = "intent_id"
-        intent.clientSecret = clientSecret
-        return intent
+    func createPaymentIntent() async throws -> PaymentIntent {
+        PaymentIntent(
+            id: "intent_id",
+            status: .requiresPaymentMethod,
+            amount: amount.decimalValue,
+            currency: currency,
+            customerId: customerId,
+            clientSecret: clientSecret
+        )
     }
 }

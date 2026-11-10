@@ -153,7 +153,7 @@ extension IntegrationDemoListViewController {
 }
 
 extension IntegrationDemoListViewController: PaymentIntentProvider {
-    func createPaymentIntent() async throws -> AWXPaymentIntent {
+    func createPaymentIntent() async throws -> PaymentIntent {
         try await Airwallex.apiClient.createPaymentIntent(
             amount: amount.decimalValue
         )

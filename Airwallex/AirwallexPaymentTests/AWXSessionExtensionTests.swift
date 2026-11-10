@@ -15,19 +15,21 @@ import XCTest
 
 class AWXSessionExtensionTests: XCTestCase {
     
-    private var mockPaymentIntent: AWXPaymentIntent!
+    private var mockPaymentIntent: PaymentIntent!
     private var mockCustomerId = "customer_id"
     private var mockClientSecret = "client_secret"
     private var mockIntentId = "intent_id"
     
     override func setUpWithError() throws {
         try super.setUpWithError()
-        mockPaymentIntent = AWXPaymentIntent()
-        mockPaymentIntent.customerId = mockCustomerId
-        mockPaymentIntent.clientSecret = mockClientSecret
-        mockPaymentIntent.id = mockIntentId
-        mockPaymentIntent.amount = NSDecimalNumber(value: 1)
-        mockPaymentIntent.currency = "AUD"
+        mockPaymentIntent = PaymentIntent(
+            id: mockIntentId,
+            status: .requiresPaymentMethod,
+            amount: 1,
+            currency: "AUD",
+            customerId: mockCustomerId,
+            clientSecret: mockClientSecret
+        )
     }
     
     func testValidateSession() {
@@ -50,7 +52,7 @@ class AWXSessionExtensionTests: XCTestCase {
     }
     
     func testValidateSessionRecurringWithoutCustomerID() {
-        mockPaymentIntent.customerId = nil
+        mockPaymentIntent = mockPaymentIntent.with(clearCustomerId: true)
         let session = Session(
             paymentIntent: mockPaymentIntent,
             countryCode: "AU",
@@ -61,7 +63,7 @@ class AWXSessionExtensionTests: XCTestCase {
     }
 
     func testValidateSessionWithEmptyCustomerId() {
-        mockPaymentIntent.customerId = ""
+        mockPaymentIntent = mockPaymentIntent.with(customerId: "")
         let session = Session(
             paymentIntent: mockPaymentIntent,
             countryCode: "AU",
@@ -77,7 +79,7 @@ class AWXSessionExtensionTests: XCTestCase {
     }
 
     func testValidateSessionAmount() {
-        mockPaymentIntent.amount = NSDecimalNumber(0)
+        mockPaymentIntent = mockPaymentIntent.with(amount: 0)
         let session = Session(
             paymentIntent: mockPaymentIntent,
             countryCode: "AU",
@@ -119,7 +121,7 @@ class AWXSessionExtensionTests: XCTestCase {
 
     func testValidateSessionWithCurrencyMismatch() {
         // Test line 105: Currency mismatch between payment intent and terms of use
-        mockPaymentIntent.currency = "USD"
+        mockPaymentIntent = mockPaymentIntent.with(currency: "USD")
 
         let termsOfUse = TermsOfUse(
             paymentAmountType: .fixed,
@@ -149,7 +151,7 @@ class AWXSessionExtensionTests: XCTestCase {
 
     func testValidateSessionWithMatchingCurrency() {
         // Test that validation passes when currencies match
-        mockPaymentIntent.currency = "USD"
+        mockPaymentIntent = mockPaymentIntent.with(currency: "USD")
 
         let termsOfUse = TermsOfUse(
             paymentAmountType: .fixed,
@@ -200,7 +202,7 @@ class AWXSessionExtensionTests: XCTestCase {
     // MARK: - shouldShowPayAsCta Tests
 
     func testShouldShowPayAsCta_SessionWithPositiveAmount() {
-        mockPaymentIntent.amount = NSDecimalNumber(value: 100)
+        mockPaymentIntent = mockPaymentIntent.with(amount: 100)
         let session = Session(
             paymentIntent: mockPaymentIntent,
             countryCode: "AU",
@@ -211,7 +213,7 @@ class AWXSessionExtensionTests: XCTestCase {
     }
 
     func testShouldShowPayAsCta_SessionWithZeroAmount() {
-        mockPaymentIntent.amount = NSDecimalNumber(value: 0)
+        mockPaymentIntent = mockPaymentIntent.with(amount: 0)
         let session = Session(
             paymentIntent: mockPaymentIntent,
             countryCode: "AU",
@@ -254,7 +256,7 @@ class AWXSessionExtensionTests: XCTestCase {
     }
 
     func testShouldShowPayAsCta_SessionRecurringWithPositiveAmount() {
-        mockPaymentIntent.amount = NSDecimalNumber(value: 100)
+        mockPaymentIntent = mockPaymentIntent.with(amount: 100)
         let session = Session(
             paymentIntent: mockPaymentIntent,
             countryCode: "AU",
@@ -277,7 +279,7 @@ class AWXSessionExtensionTests: XCTestCase {
         XCTAssertEqual(request.merchantIdentifier, "merchant.com.test")
         XCTAssertEqual(request.countryCode, "AU")
         XCTAssertEqual(request.currencyCode, "AUD")
-        XCTAssertEqual(request.paymentSummaryItems.first?.amount, mockPaymentIntent.amount)
+        XCTAssertEqual(request.paymentSummaryItems.first?.amount, NSDecimalNumber(decimal: mockPaymentIntent.amount ?? 0))
         XCTAssertEqual(request.paymentSummaryItems.first?.label, "Airwallex")
     }
 

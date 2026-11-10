@@ -19,7 +19,7 @@ class ProviderFactoryTests: XCTestCase {
     
     // MARK: - Properties
     
-    private var mockPaymentIntent: AWXPaymentIntent!
+    private var mockPaymentIntent: PaymentIntent!
     private var mockSession: Session!
     private var mockDelegate: MockProviderDelegate!
     private var mockMethodType: AWXPaymentMethodType!
@@ -31,12 +31,14 @@ class ProviderFactoryTests: XCTestCase {
         super.setUp()
         
         // Create mock payment intent
-        let paymentIntent = AWXPaymentIntent()
-        paymentIntent.id = "test_intent_id"
-        paymentIntent.amount = NSDecimalNumber(string: "10.00")
-        paymentIntent.currency = "USD"
-        paymentIntent.clientSecret = "mock_client_secret"
-        paymentIntent.customerId = "customer_id"
+        let paymentIntent = PaymentIntent(
+            id: "test_intent_id",
+            status: .requiresPaymentMethod,
+            amount: Decimal(string: "10.00"),
+            currency: "USD",
+            customerId: "customer_id",
+            clientSecret: "mock_client_secret"
+        )
         mockPaymentIntent = paymentIntent
         
         // Create mock unified session

@@ -61,7 +61,7 @@ public final class ConfirmPaymentRequest: AWXRequest, APIRequestDescribing {
     }
 
     public override func responseClass() -> AnyClass? {
-        isCheckoutSession ? nil : AWXConfirmPaymentIntentResponse.self
+        nil
     }
 
     public override func postData() -> Data? {

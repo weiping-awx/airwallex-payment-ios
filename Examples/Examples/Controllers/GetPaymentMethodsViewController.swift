@@ -129,7 +129,7 @@ class GetPaymentMethodsViewController: UITableViewController {
         if let paymentContext {
             return paymentContext
         }
-        let intent: AWXPaymentIntent
+        let intent: PaymentIntent
         switch ExamplesKeys.checkoutMode {
         case .oneOff, .recurringWithIntent:
             intent = try await storeAPIClient.createPaymentIntent()
@@ -146,8 +146,7 @@ class GetPaymentMethodsViewController: UITableViewController {
                     continuation.resume(with: result)
                 }
             }
-            intent = AWXPaymentIntent()
-            intent.clientSecret = clientSecret
+            intent = PaymentIntent(id: "", status: .requiresPaymentMethod, clientSecret: clientSecret)
         }
         let session = Session(
             paymentIntent: intent,

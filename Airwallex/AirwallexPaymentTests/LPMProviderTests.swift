@@ -15,7 +15,7 @@ import XCTest
 
 class LPMProviderTests: XCTestCase {
 
-    private var mockPaymentIntent: AWXPaymentIntent!
+    private var mockPaymentIntent: PaymentIntent!
     private var mockSession: Session!
     private var mockMethodType: AWXPaymentMethodType!
     private var apiClient: MockAPIClient!
@@ -24,12 +24,14 @@ class LPMProviderTests: XCTestCase {
         super.setUp()
         apiClient = MockAPIClient()
 
-        mockPaymentIntent = AWXPaymentIntent()
-        mockPaymentIntent.id = "test_intent_id"
-        mockPaymentIntent.amount = NSDecimalNumber(string: "10.00")
-        mockPaymentIntent.currency = "USD"
-        mockPaymentIntent.clientSecret = "mock_client_secret"
-        mockPaymentIntent.customerId = "customer_123"
+        mockPaymentIntent = PaymentIntent(
+            id: "test_intent_id",
+            status: .requiresPaymentMethod,
+            amount: Decimal(string: "10.00"),
+            currency: "USD",
+            customerId: "customer_123",
+            clientSecret: "mock_client_secret"
+        )
 
         mockSession = Session(
             paymentIntent: mockPaymentIntent,
@@ -107,7 +109,8 @@ class LPMProviderTests: XCTestCase {
     }
 
     func testValidateWithInvalidSession() {
-        mockPaymentIntent.id = ""
+        mockPaymentIntent = mockPaymentIntent.with(id: "")
+        mockSession.paymentIntent = mockPaymentIntent
         XCTAssertThrowsError(try LPMProvider.validate(name: "paypal", paymentMethodType: mockMethodType, session: mockSession)) { error in
             guard case LPMProvider.ValidationError.invalidSession = error else {
                 XCTFail("Expected LPMProvider.ValidationError.invalidSession, but got \(error)")
@@ -120,7 +123,7 @@ class LPMProviderTests: XCTestCase {
 
     func testOneOffConfirmSucceeds() async {
         let provider = makeProvider()
-        apiClient.confirmPaymentIntent.handler = { _ in AWXConfirmPaymentIntentResponse() }
+        apiClient.confirmPaymentIntent.handler = { _ in PaymentIntent(id: "int_test", status: .succeeded) }
 
         let result = await provider.confirmPaymentIntent(with: "paypal", additionalInfo: ["shopper_name": "John"])
 
@@ -131,7 +134,7 @@ class LPMProviderTests: XCTestCase {
 
     func testOneOffConfirmWithPaymentMethod() async {
         let provider = makeProvider()
-        apiClient.confirmPaymentIntent.handler = { _ in AWXConfirmPaymentIntentResponse() }
+        apiClient.confirmPaymentIntent.handler = { _ in PaymentIntent(id: "int_test", status: .succeeded) }
 
         let method = AWXPaymentMethod()
         method.type = "paypal"
@@ -160,7 +163,7 @@ class LPMProviderTests: XCTestCase {
             returnURL: "https://example.com/return"
         )
         let provider = makeProvider()
-        apiClient.confirmPaymentIntent.handler = { _ in AWXConfirmPaymentIntentResponse() }
+        apiClient.confirmPaymentIntent.handler = { _ in PaymentIntent(id: "int_test", status: .succeeded) }
 
         let result = await provider.confirmPaymentIntent(with: "paypal", additionalInfo: nil)
 
@@ -181,7 +184,7 @@ class LPMProviderTests: XCTestCase {
 
         let confirmResponse = makeConfirmResponse(
             paymentConsentId: "cst_lpm_checkout",
-            paymentIntent: .init(id: "int_lpm_checkout", status: "SUCCEEDED")
+            paymentIntent: .init(id: "int_lpm_checkout", status: .succeeded)
         )
         apiClient.confirmCheckoutSession.handler = { _ in confirmResponse }
 
@@ -205,7 +208,7 @@ class LPMProviderTests: XCTestCase {
         let confirmResponse = makeConfirmResponse(
             paymentIntent: .init(
                 id: "int_lpm_redirect",
-                status: "REQUIRES_CUSTOMER_ACTION",
+                status: .requiresCustomerAction,
                 nextAction: NextAction(type: "redirect")
             )
         )

@@ -10,14 +10,17 @@ import AirwallexCore
 import XCTest
 
 final class SessionLanguageTests: XCTestCase {
-    private var mockPaymentIntent: AWXPaymentIntent!
+    private var mockPaymentIntent: PaymentIntent!
 
     override func setUpWithError() throws {
         try super.setUpWithError()
-        mockPaymentIntent = AWXPaymentIntent()
-        mockPaymentIntent.id = "intent_id"
-        mockPaymentIntent.currency = "AUD"
-        mockPaymentIntent.amount = NSDecimalNumber(value: 100)
+        mockPaymentIntent = PaymentIntent(
+            id: "intent_id",
+            status: .requiresPaymentMethod,
+            amount: 100,
+            currency: "AUD",
+            clientSecret: "client_secret"
+        )
     }
 
     func testLanguageResolverNegotiatesSupportedRegionalAndScriptValues() {

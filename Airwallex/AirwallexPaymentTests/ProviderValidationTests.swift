@@ -18,7 +18,7 @@ class ProviderValidationTests: XCTestCase {
     private var mockCustomerId = "customer_id"
     private var mockClientSecret = "client_secret"
     private var mockIntentId = "intent_id"
-    private var mockPaymentIntent: AWXPaymentIntent!
+    private var mockPaymentIntent: PaymentIntent!
     private var mockApplePayOptions: ApplePayOptions!
     
     private var mockMethodType: AWXPaymentMethodType!
@@ -33,12 +33,14 @@ class ProviderValidationTests: XCTestCase {
         mockMethodType.name = PaymentMethodKeys.card
         mockMethodType.cardSchemes = AWXCardScheme.allAvailable
         
-        mockPaymentIntent = AWXPaymentIntent()
-        mockPaymentIntent.id = mockIntentId
-        mockPaymentIntent.clientSecret = mockClientSecret
-        mockPaymentIntent.amount = NSDecimalNumber(string: "99")
-        mockPaymentIntent.currency = "AUD"
-        mockPaymentIntent.customerId = "mock_customer_id"
+        mockPaymentIntent = PaymentIntent(
+            id: mockIntentId,
+            status: .requiresPaymentMethod,
+            amount: Decimal(string: "99"),
+            currency: "AUD",
+            customerId: "mock_customer_id",
+            clientSecret: mockClientSecret
+        )
         
         mockApplePayOptions = ApplePayOptions(merchantIdentifier: "merchant_id")
 
@@ -340,7 +342,7 @@ class ProviderValidationTests: XCTestCase {
         mockMethodType.displayName = "Apple Pay"
         mockMethodType.transactionMode = TransactionMode.recurring
         
-        mockPaymentIntent.customerId = "mock_customer_id"
+        mockPaymentIntent = mockPaymentIntent.with(customerId: "mock_customer_id")
         mockApplePayOptions.supportedNetworks = [.visa, .masterCard]
         // Create Session with recurring options and CIT
         let session = Session(

@@ -33,8 +33,8 @@ package final class MockAPIClient: APIClientProtocol {
         )
     }
 
-    let confirmPaymentIntent = MockRequestHandler<ConfirmPaymentRequest, AWXConfirmPaymentIntentResponse>(name: "confirmPaymentIntent")
-    let retrievePaymentIntent = MockRequestHandler<AWXRetrievePaymentIntentRequest, AWXGetPaymentIntentResponse>(name: "retrievePaymentIntent")
+    let confirmPaymentIntent = MockRequestHandler<ConfirmPaymentRequest, PaymentIntent>(name: "confirmPaymentIntent")
+    let retrievePaymentIntent = MockRequestHandler<AWXRetrievePaymentIntentRequest, PaymentIntent>(name: "retrievePaymentIntent")
     let getPaymentMethodTypes = MockRequestHandler<AWXGetPaymentMethodTypesRequest, AWXGetPaymentMethodTypesResponse>(name: "getPaymentMethodTypes")
     let getPaymentMethodSchema = MockRequestHandler<AWXGetPaymentMethodTypeRequest, AWXGetPaymentMethodTypeResponse>(name: "getPaymentMethodSchema")
     let getPaymentConsents = MockRequestHandler<AWXGetPaymentConsentsRequest, AWXGetPaymentConsentsResponse>(name: "getPaymentConsents")
@@ -43,11 +43,11 @@ package final class MockAPIClient: APIClientProtocol {
     let checkoutSessionRequest = MockRequestHandler<String, CheckoutSessionResponse>(name: "requestCheckoutSession")
     let confirmCheckoutSession = MockRequestHandler<ConfirmPaymentRequest, ConfirmCheckoutResponse>(name: "confirmCheckoutSession")
 
-    public func confirmPaymentIntent(_ request: ConfirmPaymentRequest) async throws -> AWXConfirmPaymentIntentResponse {
+    public func confirmPaymentIntent(_ request: ConfirmPaymentRequest) async throws -> PaymentIntent {
         try await confirmPaymentIntent.call(request)
     }
 
-    public func retrievePaymentIntent(_ request: AWXRetrievePaymentIntentRequest) async throws -> AWXGetPaymentIntentResponse {
+    public func retrievePaymentIntent(_ request: AWXRetrievePaymentIntentRequest) async throws -> PaymentIntent {
         try await retrievePaymentIntent.call(request)
     }
 

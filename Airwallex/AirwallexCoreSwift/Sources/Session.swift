@@ -21,7 +21,7 @@ import Foundation
 public final class Session {
 
     /// The payment intent to handle.
-    public package(set) var paymentIntent: AWXPaymentIntent?
+    public package(set) var paymentIntent: PaymentIntent?
 
     /// Provider for delayed payment intent creation.
     /// When set, the payment intent will be created just before confirmation.
@@ -100,7 +100,7 @@ public final class Session {
     ///   - returnURL: The URL to redirect users after payment completion or cancellation when user
     ///               choose a redirect payment, for example: wechatpay.
     ///               Should be a valid URL that your app can handle (e.g., "yourapp://payment/return").
-    public init(paymentIntent: AWXPaymentIntent,
+    public init(paymentIntent: PaymentIntent,
                 countryCode: String = currentCountryCode,
                 applePayOptions: ApplePayOptions? = nil,
                 autoCapture: Bool = true,
@@ -261,7 +261,7 @@ public extension Session {
             return checkoutSession?.amount ?? .zero
         }
         if let intentAmount = paymentIntent?.amount {
-            return intentAmount.decimalValue
+            return intentAmount
         }
         if let providerAmount = paymentIntentProvider?.amount {
             return providerAmount.decimalValue

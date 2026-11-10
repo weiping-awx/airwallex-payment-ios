@@ -50,7 +50,12 @@ struct PaymentContextTests {
     }
 
     @Test func configureThrowsAfterInitialization() throws {
-        _ = PaymentContext(session: Session(paymentIntent: AWXPaymentIntent(), countryCode: "AU"))
+        _ = PaymentContext(
+            session: Session(
+                paymentIntent: PaymentIntent(id: "int_test", status: .requiresPaymentMethod),
+                countryCode: "AU"
+            )
+        )
         let error = #expect(throws: PaymentContext.ConfigurationError.self) {
             try PaymentContext.configure(mode: .demo)
         }
@@ -59,9 +64,11 @@ struct PaymentContextTests {
     }
 
     @Test func ensurePaymentIntentReturnsExistingIntentWithoutBindingIt() async throws {
-        let intent = AWXPaymentIntent()
-        intent.id = "intent_existing"
-        intent.clientSecret = "existing-secret"
+        let intent = PaymentIntent(
+            id: "intent_existing",
+            status: .requiresPaymentMethod,
+            clientSecret: "existing-secret"
+        )
         let session = Session(paymentIntent: intent, countryCode: "AU")
         try PaymentContext.configure(mode: .demo)
         let tracker = ContextFakeTracker()
@@ -71,7 +78,7 @@ struct PaymentContextTests {
         let context = PaymentContext(session: session, apiClient: nil)
 
         let ensured = try await context.ensurePaymentIntent()
-        #expect(ensured === intent)
+        #expect(ensured == intent)
         logger.logAction(withName: "after_ensure")
         #expect(tracker.infoEvents[0].info["paymentIntentId"] == nil)
     }
@@ -94,14 +101,14 @@ struct PaymentContextTests {
         let intent = try await context.ensurePaymentIntent()
         #expect(intent.customerId == "customer")
         #expect(intent.currency == "AUD")
-        #expect(intent.amount == NSDecimalNumber(value: 100))
-        #expect(session.paymentIntent === intent)
+        #expect(intent.amount == Decimal(100))
+        #expect(session.paymentIntent == intent)
 
         logger.logAction(withName: "after_create")
         #expect(tracker.infoEvents[0].info["paymentIntentId"] as? String == intent.id)
 
         let cached = try await context.ensurePaymentIntent()
-        #expect(cached === intent)
+        #expect(cached == intent)
         logger.logAction(withName: "after_cache")
         #expect(tracker.infoEvents[1].info["paymentIntentId"] as? String == intent.id)
     }
@@ -196,8 +203,7 @@ struct PaymentContextTests {
         let mock = MockAPIClient()
         let response = makeCheckoutResponse()
         mock.checkoutSessionRequest.handler = { _ in response }
-        let intent = AWXPaymentIntent()
-        intent.clientSecret = "secret"
+        let intent = PaymentIntent(id: "int_test", status: .requiresPaymentMethod, clientSecret: "secret")
         let session = Session(paymentIntent: intent, countryCode: "AU")
         let context = PaymentContext(session: session, apiClient: mock)
         let error = await #expect(throws: Session.ValidationError.self) {

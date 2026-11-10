@@ -21,12 +21,14 @@ class MockMethodProvider: PaymentMethodProvider {
     var context: PaymentContext
 
     init(methods: [AWXPaymentMethodType], consents: [AWXPaymentConsent]) {
-        let intent = AWXPaymentIntent()
-        intent.clientSecret = "client_secret"
-        intent.id = "intent_id"
-        intent.customerId = "customer_id"
-        intent.amount = NSDecimalNumber(value: 1)
-        intent.currency = "AUD"
+        let intent = PaymentIntent(
+            id: "intent_id",
+            status: .requiresPaymentMethod,
+            amount: 1,
+            currency: "AUD",
+            customerId: "customer_id",
+            clientSecret: "client_secret"
+        )
         let session = Session(paymentIntent: intent, countryCode: "AU")
         let apiClient = MockAPIClient()
         self.apiClient = apiClient

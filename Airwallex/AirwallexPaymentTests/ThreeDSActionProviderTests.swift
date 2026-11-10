@@ -24,10 +24,13 @@ class ThreeDSActionProviderTests: XCTestCase {
     override func setUpWithError() throws {
         try super.setUpWithError()
         host = MockProviderDelegate()
-        let intent = AWXPaymentIntent()
-        intent.id = "int_123"
-        intent.amount = NSDecimalNumber(string: "10.00")
-        intent.currency = "USD"
+        let intent = PaymentIntent(
+            id: "int_123",
+            status: .requiresPaymentMethod,
+            amount: Decimal(string: "10.00"),
+            currency: "USD",
+            clientSecret: "client_secret"
+        )
         session = Session(
             paymentIntent: intent,
             countryCode: "US",

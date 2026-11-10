@@ -13,7 +13,7 @@ import UIKit
 import XCTest
 
 @MainActor class BasePaymentSectionControllerTests: XCTestCase {
-    var mockShippingInfo: AWXPlaceDetails!
+    var mockShippingInfo: ContactInfo!
     var mockManager: CollectionViewManager<PaymentSectionType, String, MockPaymentSectionProvider>!
     var mockSectionProvider: MockPaymentSectionProvider!
     var mockMethodProvider: MockMethodProvider!
@@ -25,38 +25,21 @@ import XCTest
         mockMethodProvider = MockMethodProvider(methods: [], consents: [])
         mockSectionProvider = MockPaymentSectionProvider(methodProvider: mockMethodProvider)
       
-        let shipping = AWXPlaceDetails()
-        shipping.firstName = "John"
-        shipping.lastName = "Appleseed"
-        shipping.phoneNumber = "1234567890"
-        shipping.email = "abc@123.com"
-        let address = AWXAddress()
-        // AU is a dropdown-state country and validates postcode as `\d{4}` — use a sub_key
-        // and a matching postcode so AddressRuleProvider.isValid(self) returns true.
-        address.countryCode = "AU"
-        address.postcode = "2060"
-        address.street = "street"
-        address.state = "NSW"
-        address.city = "city"
-        shipping.address = address
-        mockShippingInfo = shipping
-        mockMethodProvider.session = Session(
-            paymentIntent: mockMethodProvider.session.paymentIntent ?? AWXPaymentIntent(),
-            countryCode: "AU",
-            billing: ContactInfo(
-                firstName: shipping.firstName,
-                lastName: shipping.lastName,
-                email: shipping.email,
-                phoneNumber: shipping.phoneNumber,
-                address: Address(
-                    countryCode: address.countryCode,
-                    state: address.state,
-                    city: address.city,
-                    street: address.street,
-                    postcode: address.postcode
-                )
+        // AU is a dropdown-state country and validates postcode as `\d{4}`.
+        // A matching postcode makes AddressRuleProvider.isValid return true.
+        installShippingInfo(ContactInfo(
+            firstName: "John",
+            lastName: "Appleseed",
+            email: "abc@123.com",
+            phoneNumber: "1234567890",
+            address: Address(
+                countryCode: "AU",
+                state: "NSW",
+                city: "city",
+                street: "street",
+                postcode: "2060"
             )
-        )
+        ))
 
         mockManager = CollectionViewManager(
             sectionProvider: mockSectionProvider
@@ -65,7 +48,22 @@ import XCTest
         collectionView?.frame = mockViewController.view.bounds
         mockViewController.view.addSubview(mockManager.collectionView)
         collectionView?.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-        
     }
-    
+
+    /// Stores `info` and rebuilds the session billing from it.
+    /// `ContactInfo` is a value, so later edits must go through this method.
+    func installShippingInfo(_ info: ContactInfo) {
+        mockShippingInfo = info
+        let current = mockMethodProvider.session
+        mockMethodProvider.session = Session(
+            paymentIntent: current.paymentIntent ?? PaymentIntent(id: "int_test", status: .requiresPaymentMethod),
+            countryCode: current.countryCode,
+            applePayOptions: current.applePayOptions,
+            autoCapture: current.autoCapture,
+            billing: info,
+            lang: current.lang,
+            paymentConsentOptions: current.paymentConsentOptions,
+            returnURL: current.returnURL
+        )
+    }
 }

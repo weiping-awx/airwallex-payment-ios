@@ -131,7 +131,7 @@ final class CardProvider: PaymentProvider {
                 session.apply(checkoutResponse)
                 response = checkoutResponse
             } else {
-                response = try await apiClient.confirmPaymentIntent(request)
+                response = PaymentIntentResult(try await apiClient.confirmPaymentIntent(request))
             }
             let actionResult = await handlePaymentResponse(response, error: nil)
             return actionResult

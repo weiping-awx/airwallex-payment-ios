@@ -13,22 +13,38 @@ import Foundation
 enum TestSessionFactory {
     static func paymentIntent(
         id: String = "int_test",
+        status: PaymentIntent.Status = .requiresPaymentMethod,
         amount: NSDecimalNumber = 1,
         currency: String = "AUD",
         customerId: String? = "cus_test",
         clientSecret: String = "client_secret"
-    ) -> AWXPaymentIntent {
-        let intent = AWXPaymentIntent()
-        intent.id = id
-        intent.amount = amount
-        intent.currency = currency
-        intent.customerId = customerId
-        intent.clientSecret = clientSecret
-        return intent
+    ) -> PaymentIntent {
+        PaymentIntent(
+            id: id,
+            status: status,
+            amount: amount.decimalValue,
+            currency: currency,
+            customerId: customerId,
+            clientSecret: clientSecret
+        )
+    }
+
+    static func paymentIntent(json: [String: Any]) throws -> PaymentIntent {
+        var payload = json
+        if payload["id"] == nil {
+            payload["id"] = "int_test"
+        }
+        if payload["status"] == nil {
+            payload["status"] = "SUCCEEDED"
+        }
+        let data = try JSONSerialization.data(withJSONObject: payload)
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        return try decoder.decode(PaymentIntent.self, from: data)
     }
 
     static func session(
-        paymentIntent: AWXPaymentIntent? = nil,
+        paymentIntent: PaymentIntent? = nil,
         countryCode: String = "AU",
         applePayOptions: ApplePayOptions? = nil,
         autoCapture: Bool = true,
@@ -64,6 +80,30 @@ enum TestSessionFactory {
                 nextTriggeredBy: nextTriggeredBy,
                 merchantTriggerReason: merchantTriggerReason
             )
+        )
+    }
+}
+
+extension PaymentIntent {
+    func with(
+        id: String? = nil,
+        status: Status? = nil,
+        amount: Decimal? = nil,
+        currency: String? = nil,
+        customerId: String? = nil,
+        clientSecret: String? = nil,
+        clearCustomerId: Bool = false
+    ) -> PaymentIntent {
+        PaymentIntent(
+            id: id ?? self.id,
+            status: status ?? self.status,
+            nextAction: nextAction,
+            latestPaymentAttempt: latestPaymentAttempt,
+            amount: amount ?? self.amount,
+            currency: currency ?? self.currency,
+            customerId: clearCustomerId ? nil : (customerId ?? self.customerId),
+            clientSecret: clientSecret ?? self.clientSecret,
+            paymentConsentId: paymentConsentId
         )
     }
 }

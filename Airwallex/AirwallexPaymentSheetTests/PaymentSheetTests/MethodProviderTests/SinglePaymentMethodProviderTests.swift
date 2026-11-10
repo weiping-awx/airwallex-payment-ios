@@ -67,7 +67,7 @@ import XCTest
 
     func testCardDisplayNameUsesSelectedLanguage() async throws {
         let session = Session(
-            paymentIntent: AWXPaymentIntent(),
+            paymentIntent: PaymentIntent(id: "int_test", status: .requiresPaymentMethod, clientSecret: "client_secret"),
             countryCode: "AU",
             lang: "ja-JP"
         )

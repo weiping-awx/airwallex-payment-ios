@@ -25,7 +25,7 @@ struct PaymentSheetTests {
 
     @Test func launchPaymentPaymentIntentAssertionOneOffSession() throws {
         let fixture = makeFixture()
-        fixture.intent.id = ""
+        fixture.session.paymentIntent = fixture.intent.with(id: "")
         let error = #expect(throws: PaymentSheet.LaunchError.self) {
             try present(session: fixture.session, host: fixture.host, configuration: configuration(), style: .push)
         }
@@ -34,9 +34,9 @@ struct PaymentSheetTests {
 
     @Test func launchPaymentPaymentIntentAssertionRecurringWithIntentSession() throws {
         let fixture = makeFixture()
-        fixture.intent.currency = "ZZZ"
+        let intent = fixture.intent.with(currency: "ZZZ")
         let session = Session(
-            paymentIntent: fixture.intent,
+            paymentIntent: intent,
             countryCode: "AU",
             paymentConsentOptions: PaymentConsentOptions(nextTriggeredBy: .customer)
         )
@@ -48,9 +48,9 @@ struct PaymentSheetTests {
 
     @Test func launchPaymentCustomerIdAssertionRecurringSession() throws {
         let fixture = makeFixture()
-        fixture.intent.customerId = nil
+        let intent = fixture.intent.with(clearCustomerId: true)
         let session = Session(
-            paymentIntent: fixture.intent,
+            paymentIntent: intent,
             countryCode: "AU",
             paymentConsentOptions: PaymentConsentOptions(nextTriggeredBy: .customer)
         )
@@ -62,9 +62,9 @@ struct PaymentSheetTests {
 
     @Test func launchPaymentCustomerIdAssertionRecurringWithIntentSession() throws {
         let fixture = makeFixture()
-        fixture.intent.customerId = nil
+        let intent = fixture.intent.with(clearCustomerId: true)
         let session = Session(
-            paymentIntent: fixture.intent,
+            paymentIntent: intent,
             countryCode: "AU",
             paymentConsentOptions: PaymentConsentOptions(nextTriggeredBy: .customer)
         )
@@ -227,13 +227,15 @@ struct PaymentSheetTests {
         return configuration
     }
 
-    private func makeFixture() -> (intent: AWXPaymentIntent, session: Session, host: MockPaymentResultDelegate) {
-        let intent = AWXPaymentIntent()
-        intent.customerId = "customer_id"
-        intent.clientSecret = "client_secret"
-        intent.id = "intent_id"
-        intent.currency = "AUD"
-        intent.amount = NSDecimalNumber(value: 1)
+    private func makeFixture() -> (intent: PaymentIntent, session: Session, host: MockPaymentResultDelegate) {
+        let intent = PaymentIntent(
+            id: "intent_id",
+            status: .requiresPaymentMethod,
+            amount: 1,
+            currency: "AUD",
+            customerId: "customer_id",
+            clientSecret: "client_secret"
+        )
         let session = Session(paymentIntent: intent, countryCode: "AU")
         return (intent, session, MockPaymentResultDelegate())
     }

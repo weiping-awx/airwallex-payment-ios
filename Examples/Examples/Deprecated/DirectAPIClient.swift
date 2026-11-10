@@ -22,14 +22,21 @@ class DirectAPIClient: MerchantAPIClient {
         client.clientID = clientID
     }
     
-    func createPaymentIntent(request: PaymentIntentRequest, completion: @escaping (Result<AWXPaymentIntent, Error>) -> Void) {
+    func createPaymentIntent(request: PaymentIntentRequest, completion: @escaping (Result<PaymentIntent, Error>) -> Void) {
         MockAPIClient.shared().createAuthenticationToken { error in
             if let error {
                 completion(.failure(error))
             } else {
                 MockAPIClient.shared().createPaymentIntent(withParameters: request.dictionary) { intent, error in
                     if let intent {
-                        completion(.success(intent))
+                        completion(.success(PaymentIntent(
+                            id: intent.id,
+                            status: PaymentIntent.Status(rawValue: intent.status) ?? .unknown(intent.status),
+                            amount: intent.amount.decimalValue,
+                            currency: intent.currency,
+                            customerId: intent.customerId,
+                            clientSecret: intent.clientSecret
+                        )))
                         return
                     }
                     if let error {

@@ -11,7 +11,7 @@ import XCTest
 @MainActor
 class ApplePayProviderTests: XCTestCase {
 
-    private var mockPaymentIntent: AWXPaymentIntent!
+    private var mockPaymentIntent: PaymentIntent!
     private var mockSession: Session!
     private var mockFactory: MockPaymentAuthorizationControllerFactory!
     private var apiClient: MockAPIClient!
@@ -21,11 +21,13 @@ class ApplePayProviderTests: XCTestCase {
         apiClient = MockAPIClient()
         mockFactory = MockPaymentAuthorizationControllerFactory()
 
-        let paymentIntent = AWXPaymentIntent()
-        paymentIntent.id = "test_intent_id"
-        paymentIntent.amount = NSDecimalNumber(string: "10.00")
-        paymentIntent.currency = "USD"
-        paymentIntent.clientSecret = "mock_client_secret"
+        let paymentIntent = PaymentIntent(
+            id: "test_intent_id",
+            status: .requiresPaymentMethod,
+            amount: Decimal(string: "10.00"),
+            currency: "USD",
+            clientSecret: "mock_client_secret"
+        )
         mockPaymentIntent = paymentIntent
 
         let applePayOptions = ApplePayOptions(merchantIdentifier: "merchant.com.test")
@@ -101,7 +103,7 @@ class ApplePayProviderTests: XCTestCase {
     }
 
     func testDidAuthorizePaymentSuccess() async throws {
-        apiClient.confirmPaymentIntent.handler = { _ in AWXConfirmPaymentIntentResponse() }
+        apiClient.confirmPaymentIntent.handler = { _ in PaymentIntent(id: "int_test", status: .succeeded) }
 
         try await withSheet { sheet in
             let authorization = await sheet.provider.handleControllerDidAuthorize(payment: MockPKPayment())
@@ -120,7 +122,7 @@ class ApplePayProviderTests: XCTestCase {
 
         let confirmResponse = makeConfirmResponse(
             paymentConsentId: "cst_applepay",
-            paymentIntent: .init(id: "int_checkout_123", status: "SUCCEEDED")
+            paymentIntent: .init(id: "int_checkout_123", status: .succeeded)
         )
         apiClient.confirmCheckoutSession.handler = { _ in confirmResponse }
 
@@ -145,7 +147,7 @@ class ApplePayProviderTests: XCTestCase {
         let confirmResponse = makeConfirmResponse(
             paymentIntent: .init(
                 id: "int_checkout_3ds",
-                status: "REQUIRES_CUSTOMER_ACTION",
+                status: .requiresCustomerAction,
                 nextAction: NextAction(type: "redirect_iframe")
             )
         )
@@ -184,7 +186,7 @@ class ApplePayProviderTests: XCTestCase {
     func testPaymentSheetDismissedInPendingStatus() async throws {
         apiClient.confirmPaymentIntent.handler = { _ in
             try await Task.sleep(nanoseconds: 2_000_000_000)
-            return AWXConfirmPaymentIntentResponse()
+            return PaymentIntent(id: "int_test", status: .succeeded)
         }
 
         try await withSheet { sheet in

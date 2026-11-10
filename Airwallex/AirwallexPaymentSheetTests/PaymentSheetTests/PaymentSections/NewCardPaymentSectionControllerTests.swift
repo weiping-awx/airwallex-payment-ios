@@ -261,7 +261,19 @@ class NewCardPaymentSectionControllerTests: BasePaymentSectionControllerTests {
         
     func testReuseShippingInfo_IncompleteAddress() {
         mockSectionProvider.paymentUIContext.requiredBillingContactFields = [.address]
-        mockShippingInfo.address?.postcode = nil
+        let address = mockShippingInfo.address
+        installShippingInfo(ContactInfo(
+            firstName: mockShippingInfo.firstName,
+            lastName: mockShippingInfo.lastName,
+            email: mockShippingInfo.email,
+            phoneNumber: mockShippingInfo.phoneNumber,
+            address: Address(
+                countryCode: address?.countryCode,
+                state: address?.state,
+                city: address?.city,
+                street: address?.street
+            )
+        ))
         mockManager.performUpdates()
         mockViewController.view.layoutIfNeeded()
         

@@ -11,20 +11,21 @@ import Testing
 
 @Suite
 struct SessionTests {
-    private let paymentIntent: AWXPaymentIntent
+    private let paymentIntent: PaymentIntent
     private let customerId = "customer_id"
     private let intentId = "intent_id"
     private let countryCode = "AU"
     private let returnURL = "https://airwallex.com/return"
 
     init() {
-        let paymentIntent = AWXPaymentIntent()
-        paymentIntent.customerId = "customer_id"
-        paymentIntent.clientSecret = "client_secret"
-        paymentIntent.id = "intent_id"
-        paymentIntent.amount = NSDecimalNumber(value: 100)
-        paymentIntent.currency = "AUD"
-        self.paymentIntent = paymentIntent
+        paymentIntent = PaymentIntent(
+            id: "intent_id",
+            status: .requiresPaymentMethod,
+            amount: 100,
+            currency: "AUD",
+            customerId: "customer_id",
+            clientSecret: "client_secret"
+        )
     }
 
     @Test func initWithDefaultParameters() {
@@ -34,7 +35,7 @@ struct SessionTests {
             returnURL: returnURL
         )
 
-        #expect(session.paymentIntent === paymentIntent)
+        #expect(session.paymentIntent == paymentIntent)
         #expect(session.paymentConsentOptions == nil)
         #expect(session.autoCapture)
         #expect(session.countryCode == countryCode)
@@ -313,7 +314,7 @@ struct SessionTests {
             returnURL: returnURL
         )
 
-        #expect(session.paymentIntent === paymentIntent)
+        #expect(session.paymentIntent == paymentIntent)
         #expect(session.paymentConsentOptions?.nextTriggeredBy == consentOptions.nextTriggeredBy)
         #expect(session.paymentConsentOptions?.merchantTriggerReason == consentOptions.merchantTriggerReason)
         #expect(session.autoCapture == false)
@@ -397,8 +398,19 @@ struct SessionTests {
 
         #expect(session.customerId == customerId)
 
-        paymentIntent.customerId = nil
-        #expect(session.customerId == nil)
+        let withoutCustomer = PaymentIntent(
+            id: paymentIntent.id,
+            status: paymentIntent.status,
+            amount: paymentIntent.amount,
+            currency: paymentIntent.currency,
+            clientSecret: paymentIntent.clientSecret
+        )
+        let sessionWithoutCustomer = Session(
+            paymentIntent: withoutCustomer,
+            countryCode: countryCode,
+            returnURL: returnURL
+        )
+        #expect(sessionWithoutCustomer.customerId == nil)
     }
 
     @Test func currency() {
@@ -418,7 +430,7 @@ struct SessionTests {
             returnURL: returnURL
         )
 
-        #expect(session.amount == paymentIntent.amount.decimalValue)
+        #expect(session.amount == paymentIntent.amount)
     }
 
     @Test func paymentIntentId() {
@@ -531,7 +543,7 @@ struct SessionTests {
             expiresAt: "2026-10-26T00:00:00Z",
             configuration: .init(),
             dataCollection: .init(),
-            paymentIntent: .init(id: "int_from_checkout")
+            paymentIntent: .init(id: "int_from_checkout", status: .succeeded)
         )
         session.apply(response)
         #expect(session.paymentIntentId == "int_from_checkout")
