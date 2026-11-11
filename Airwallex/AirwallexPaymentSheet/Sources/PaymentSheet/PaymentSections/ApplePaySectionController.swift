@@ -34,12 +34,12 @@ class ApplePaySectionController: PaymentSectionController {
     }
 
     let session: Session
-    private let methodType: AWXPaymentMethodType
+    private let methodType: PaymentMethodTypeConfig
     private let methodProvider: PaymentMethodProvider
     let paymentUIContext: PaymentSheetUIContext
 
     init(session: Session,
-         methodType: AWXPaymentMethodType,
+         methodType: PaymentMethodTypeConfig,
          methodProvider: PaymentMethodProvider,
          paymentUIContext: PaymentSheetUIContext) {
         assert(methodType.name == PaymentMethodKeys.applePay)

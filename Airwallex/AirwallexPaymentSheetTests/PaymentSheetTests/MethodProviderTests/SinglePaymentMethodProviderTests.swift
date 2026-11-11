@@ -61,8 +61,8 @@ import XCTest
         } catch {
             XCTFail()
         }
-        XCTAssertEqual(provider.selectedMethod?.cardSchemes.map { $0.name },
-                       AWXCardScheme.allAvailable.map { $0.name })
+        XCTAssertEqual(provider.selectedMethod?.cardSchemes,
+                       AWXCardBrand.allAvailable.map(\.rawValue))
     }
 
     func testCardDisplayNameUsesSelectedLanguage() async throws {
@@ -86,8 +86,8 @@ import XCTest
             XCTFail()
         }
         // Maestro is appended because the supported brands include Mastercard
-        XCTAssertEqual(provider.selectedMethod?.cardSchemes.map { $0.name },
-                       [AWXCardBrand.amex, AWXCardBrand.visa, AWXCardBrand.mastercard, AWXCardBrand.maestro].map { $0.rawValue })
+        XCTAssertEqual(provider.selectedMethod?.cardSchemes,
+                       [AWXCardBrand.amex, AWXCardBrand.visa, AWXCardBrand.mastercard, AWXCardBrand.maestro].map(\.rawValue))
     }
 
     func testMaestroNotAddedWithoutMastercard() async {
@@ -97,8 +97,8 @@ import XCTest
         } catch {
             XCTFail()
         }
-        XCTAssertEqual(provider.selectedMethod?.cardSchemes.map { $0.name },
-                       [AWXCardBrand.visa, AWXCardBrand.unionPay].map { $0.rawValue })
+        XCTAssertEqual(provider.selectedMethod?.cardSchemes,
+                       [AWXCardBrand.visa, AWXCardBrand.unionPay].map(\.rawValue))
     }
 
     func testFetchPaymentMethod() async {
@@ -107,10 +107,9 @@ import XCTest
         } catch {
             XCTFail()
         }
-        let model: AWXPaymentMethodType = Bundle.decode(file: "method_type_card")!
         XCTAssert(provider.methods.count == 1)
-        XCTAssert(provider.selectedMethod?.name == model.name)
-        XCTAssertEqual(provider.methods.first?.name, model.name)
+        XCTAssert(provider.selectedMethod?.name == "card")
+        XCTAssertEqual(provider.methods.first?.name, "card")
         guard case PaymentMethodProviderUpdateType.methodSelected(_) = updates.first!,
               case PaymentMethodProviderUpdateType.listUpdated = updates.last! else {
             XCTFail()
@@ -123,8 +122,8 @@ import XCTest
         XCTAssertFalse(provider.isApplePayAvailable)
         XCTAssertNil(provider.applePayMethodType)
         XCTAssertEqual(provider.method(named: PaymentMethodKeys.card), provider.selectedMethod)
-        XCTAssertEqual(provider.selectedMethod?.cardSchemes.map { $0.name },
-                       AWXCardScheme.allAvailable.map { $0.name })
+        XCTAssertEqual(provider.selectedMethod?.cardSchemes,
+                       AWXCardBrand.allAvailable.map(\.rawValue))
     }
 
     func testfetchPaymentMethodDetailsMultipleTimes() async {
@@ -153,12 +152,10 @@ import XCTest
             XCTFail("Failed to fetch online banking payment method: \(error)")
         }
 
-        let model: AWXPaymentMethodType = Bundle.decode(file: "method_type_online_banking")!
-
         XCTAssertEqual(provider.methods.count, 1)
         XCTAssertEqual(provider.selectedMethod?.name, "online_banking")
-        XCTAssertEqual(provider.selectedMethod?.displayName, model.displayName)
-        XCTAssertEqual(provider.methods.first?.name, model.name)
+        XCTAssertEqual(provider.selectedMethod?.displayName, "Online Banking")
+        XCTAssertEqual(provider.methods.first?.name, "online_banking")
         XCTAssertTrue(provider.selectedMethod?.resources.hasSchema ?? false)
 
         guard case PaymentMethodProviderUpdateType.methodSelected(_) = updates.first!,

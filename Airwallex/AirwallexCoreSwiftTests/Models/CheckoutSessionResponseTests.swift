@@ -40,7 +40,7 @@ struct CheckoutSessionResponseTests {
         #expect(methods?.first?.active == true)
     }
 
-    @Test func decodedPaymentMethodTypeMatchesAWXPaymentMethodType() throws {
+    @Test func decodedPaymentMethodKeepsSchemesUntilNormalized() throws {
         let data = Data("""
         {
           \(requiredCheckoutJSON),
@@ -75,14 +75,9 @@ struct CheckoutSessionResponseTests {
         #expect(method.resources.hasSchema == false)
         #expect(method.resources.logoURL == URL(string: "https://example.com/card.png"))
 
-        let converted = try #require(method.makePaymentMethodType())
-        #expect(converted.name == "card")
-        #expect(converted.displayName == "Card")
-        #expect(converted.transactionMode == "oneoff")
-        #expect(converted.active)
-        #expect(!converted.hasSchema)
-        #expect(converted.resources.logoURL == URL(string: "https://example.com/card.png"))
-        #expect(converted.cardSchemes.map(\.name) == ["visa", "mastercard", "maestro"])
+        let normalized = method.includingMaestroIfNeeded()
+        #expect(normalized.cardSchemes == ["visa", "mastercard", "maestro"])
+        #expect(normalized.resources.logoURL == URL(string: "https://example.com/card.png"))
     }
 
     @Test func decodedPaymentMethodTypeUsesFallbacks() throws {
@@ -102,7 +97,7 @@ struct CheckoutSessionResponseTests {
         #expect(method.transactionMode == "")
         #expect(!method.resources.hasSchema)
         #expect(method.resources.logoURL == nil)
-        #expect(method.makePaymentMethodType() == nil)
+        #expect(method.includingMaestroIfNeeded().cardSchemes == nil)
     }
 }
 

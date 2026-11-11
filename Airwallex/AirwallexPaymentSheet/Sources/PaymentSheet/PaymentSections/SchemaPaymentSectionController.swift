@@ -41,9 +41,9 @@ class SchemaPaymentSectionController: NSObject, PaymentSectionController {
     private var uiFieldViewModels = [InfoCollectorTextFieldViewModel]()
     private let name: String
 
-    private let methodType: AWXPaymentMethodType
+    private let methodType: PaymentMethodTypeConfig
 
-    init(methodType: AWXPaymentMethodType,
+    init(methodType: PaymentMethodTypeConfig,
          methodProvider: PaymentMethodProvider,
          paymentUIContext: PaymentSheetUIContext) {
         assert(methodType.name != PaymentMethodKeys.card && methodType.name != PaymentMethodKeys.applePay && methodType.hasSchema)

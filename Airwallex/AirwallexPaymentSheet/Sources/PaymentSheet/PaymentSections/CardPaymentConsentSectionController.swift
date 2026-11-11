@@ -82,9 +82,9 @@ class CardPaymentConsentSectionController: PaymentSectionController {
         }
     )
     
-    private let methodType: AWXPaymentMethodType
+    private let methodType: PaymentMethodTypeConfig
 
-    init(methodType: AWXPaymentMethodType,
+    init(methodType: PaymentMethodTypeConfig,
          methodProvider: PaymentMethodProvider,
          paymentUIContext: PaymentSheetUIContext,
          addNewCardAction: @escaping () -> Void) {

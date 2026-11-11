@@ -31,7 +31,7 @@ class CardInfoCollectorCellViewModelTests: XCTestCase {
         var called = false
         let viewModel = CardInfoCollectorCellViewModel(
             itemIdentifier: itemIdentifier,
-            cardSchemes: AWXCardScheme.allAvailable,
+            cardSchemes: AWXCardBrand.allAvailable.map(\.rawValue),
             returnActionHandler: { item, _ in
                 XCTAssertEqual(item, itemIdentifier)
                 called = true
@@ -99,7 +99,7 @@ class CardInfoCollectorCellViewModelTests: XCTestCase {
         var handlerCalled: (String, Bool)?
         let viewModel = CardInfoCollectorCellViewModel(
             itemIdentifier: itemIdentifier,
-            cardSchemes: AWXCardScheme.allAvailable,
+            cardSchemes: AWXCardBrand.allAvailable.map(\.rawValue),
             returnActionHandler: nil,
             reconfigureHandler: { itemIdentifier, updateLayout in
                 handlerCalled = (itemIdentifier, updateLayout)
@@ -164,7 +164,7 @@ class CardInfoCollectorCellViewModelTests: XCTestCase {
         let itemIdentifier = "card_info"
         let viewModel = CardInfoCollectorCellViewModel(
             itemIdentifier: itemIdentifier,
-            cardSchemes: AWXCardScheme.allAvailable,
+            cardSchemes: AWXCardBrand.allAvailable.map(\.rawValue),
             returnActionHandler: nil,
             reconfigureHandler: { _, _ in },
             cardNumberDidEndEditing: {}
@@ -197,7 +197,7 @@ class CardInfoCollectorCellViewModelTests: XCTestCase {
         let itemIdentifier = "card_info"
         let viewModel = CardInfoCollectorCellViewModel(
             itemIdentifier: itemIdentifier,
-            cardSchemes: AWXCardScheme.allAvailable,
+            cardSchemes: AWXCardBrand.allAvailable.map(\.rawValue),
             returnActionHandler: nil,
             reconfigureHandler: { _, _ in
                 called = true
@@ -220,7 +220,7 @@ class CardInfoCollectorCellViewModelTests: XCTestCase {
         let itemIdentifier = "card_info"
         let viewModel = CardInfoCollectorCellViewModel(
             itemIdentifier: itemIdentifier,
-            cardSchemes: AWXCardScheme.allAvailable,
+            cardSchemes: AWXCardBrand.allAvailable.map(\.rawValue),
             returnActionHandler: nil,
             reconfigureHandler: { _, _ in },
             cardNumberDidEndEditing: {}

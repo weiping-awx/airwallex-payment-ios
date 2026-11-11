@@ -21,7 +21,7 @@ class ProviderValidationTests: XCTestCase {
     private var mockPaymentIntent: PaymentIntent!
     private var mockApplePayOptions: ApplePayOptions!
     
-    private var mockMethodType: AWXPaymentMethodType!
+    private var mockMethodType: PaymentMethodTypeConfig!
     private var mockValidCard: AWXCard!
     private var mockValidBilling: AWXPlaceDetails!
 
@@ -29,9 +29,12 @@ class ProviderValidationTests: XCTestCase {
         try super.setUpWithError()
         // Put setup code here. This method is called before the invocation of each test method in the class.
         mockPaymentResultDelegate = MockPaymentResultDelegate()
-        mockMethodType = AWXPaymentMethodType()
-        mockMethodType.name = PaymentMethodKeys.card
-        mockMethodType.cardSchemes = AWXCardScheme.allAvailable
+        mockMethodType = PaymentMethodTypeConfig(
+            name: PaymentMethodKeys.card,
+            displayName: "",
+            cardSchemes: AWXCardBrand.allAvailable.map(\.rawValue),
+            resources: .init()
+        )
         
         mockPaymentIntent = PaymentIntent(
             id: mockIntentId,
@@ -73,7 +76,7 @@ class ProviderValidationTests: XCTestCase {
     }
     
     func testApplePayProviderInvalidMethodType() {
-        mockMethodType.name = PaymentMethodKeys.card
+        mockMethodType = mockMethodType.with(name: PaymentMethodKeys.card)
         XCTAssertThrowsError(try ApplePayProvider.validate(paymentMethodType: mockMethodType, session: mockSession)) { error in
             guard case ApplePayProvider.ValidationError.invalidMethodType(_) = error else {
                 XCTFail("Expected ApplePayProvider.ValidationError.invalidMethodType, but get \(error)")
@@ -83,7 +86,7 @@ class ProviderValidationTests: XCTestCase {
     }
 
     func testApplePayProviderInvalidApplePayOptions() {
-        mockMethodType.name = PaymentMethodKeys.applePay
+        mockMethodType = mockMethodType.with(name: PaymentMethodKeys.applePay)
         XCTAssertNoThrow(try ApplePayProvider.validate(paymentMethodType: mockMethodType, session: mockSession))
 
         let sessionWithoutOptions = Session(paymentIntent: mockPaymentIntent, countryCode: "AU")
@@ -121,13 +124,13 @@ class ProviderValidationTests: XCTestCase {
     }
     
     func testCardProviderValidateWithCard() {
-        mockMethodType.name = PaymentMethodKeys.card
+        mockMethodType = mockMethodType.with(name: PaymentMethodKeys.card)
 
         XCTAssertNoThrow(try CardProvider.validate(card: mockValidCard, session: mockSession))
     }
 
     func testCardProviderValidateMethodTypeAndSession() {
-        mockMethodType.name = PaymentMethodKeys.applePay
+        mockMethodType = mockMethodType.with(name: PaymentMethodKeys.applePay)
         XCTAssertThrowsError(try CardProvider.validateMethodTypeAndSession(paymentMethodType: mockMethodType, session: mockSession)) { error in
             guard case CardProvider.ValidationError.invalidMethodType(_) = error else {
                 XCTFail("Expected CardProvider.ValidationError.invalidMethodType, but got \(error)")
@@ -135,8 +138,8 @@ class ProviderValidationTests: XCTestCase {
             }
         }
 
-        mockMethodType.name = PaymentMethodKeys.card
-        mockMethodType.cardSchemes = []
+        mockMethodType = mockMethodType.with(name: PaymentMethodKeys.card)
+        mockMethodType = mockMethodType.with(cardSchemes: [])
         XCTAssertThrowsError(try CardProvider.validateMethodTypeAndSession(paymentMethodType: mockMethodType, session: mockSession)) { error in
             guard case CardProvider.ValidationError.invalidCardSchemes(_) = error else {
                 XCTFail("Expected CardProvider.ValidationError.invalidCardSchemes, but got \(error)")
@@ -144,7 +147,7 @@ class ProviderValidationTests: XCTestCase {
             }
         }
 
-        mockMethodType.cardSchemes = [AWXCardScheme(name: "unknown")]
+        mockMethodType = mockMethodType.with(cardSchemes: ["unknown"])
         XCTAssertThrowsError(try CardProvider.validateMethodTypeAndSession(paymentMethodType: mockMethodType, session: mockSession)) { error in
             guard case CardProvider.ValidationError.invalidCardSchemes(_) = error else {
                 XCTFail("Expected CardProvider.ValidationError.invalidCardSchemes, but got \(error)")
@@ -215,7 +218,7 @@ class ProviderValidationTests: XCTestCase {
     }
     
     func testCardProviderValidateWithValidConsent() {
-        mockMethodType.name = PaymentMethodKeys.card
+        mockMethodType = mockMethodType.with(name: PaymentMethodKeys.card)
         
         // Test valid consent for one-off session (no consent options)
         let validConsent = AWXPaymentConsent()
@@ -224,7 +227,7 @@ class ProviderValidationTests: XCTestCase {
     }
     
     func testCardProviderValidateConsentWithEmptyId() {
-        mockMethodType.name = PaymentMethodKeys.card
+        mockMethodType = mockMethodType.with(name: PaymentMethodKeys.card)
         
         // Test empty consent ID
         let invalidConsent = AWXPaymentConsent()
@@ -246,7 +249,7 @@ class ProviderValidationTests: XCTestCase {
             returnURL: "https://example.com"
         )
         
-        mockMethodType.name = PaymentMethodKeys.card
+        mockMethodType = mockMethodType.with(name: PaymentMethodKeys.card)
         
         // Test consent without payment method ID (should fail for recurring)
         let consentWithoutMethodId = AWXPaymentConsent()
@@ -272,7 +275,7 @@ class ProviderValidationTests: XCTestCase {
     }
     
     func testCardProviderValidateConsentIdClassMethod() {
-        mockMethodType.name = PaymentMethodKeys.card
+        mockMethodType = mockMethodType.with(name: PaymentMethodKeys.card)
         
         // Test valid consent ID with one-off session
         XCTAssertNoThrow(try CardProvider.validate(consentId: "cst_validConsentId", session: mockSession))
@@ -301,8 +304,8 @@ class ProviderValidationTests: XCTestCase {
     
     func testApplePayValidateHappyPath() {
         // Setup Apple Pay method type
-        mockMethodType.name = PaymentMethodKeys.applePay
-        mockMethodType.displayName = "Apple Pay"
+        mockMethodType = mockMethodType.with(name: PaymentMethodKeys.applePay)
+        mockMethodType = mockMethodType.with(displayName: "Apple Pay")
         mockApplePayOptions.supportedNetworks = [.visa, .masterCard]
         mockSession = Session(
             paymentIntent: mockPaymentIntent,
@@ -316,9 +319,9 @@ class ProviderValidationTests: XCTestCase {
     
     func testApplePayValidateCITNotSupported() {
         // Setup Apple Pay method type
-        mockMethodType.name = PaymentMethodKeys.applePay
-        mockMethodType.displayName = "Apple Pay"
-        mockMethodType.transactionMode = TransactionMode.recurring
+        mockMethodType = mockMethodType.with(name: PaymentMethodKeys.applePay)
+        mockMethodType = mockMethodType.with(displayName: "Apple Pay")
+        mockMethodType = mockMethodType.with(transactionMode: TransactionMode.recurring)
         
         mockApplePayOptions.supportedNetworks = [.visa, .masterCard]
         let recurringSession = TestSessionFactory.recurringSession(
@@ -338,9 +341,9 @@ class ProviderValidationTests: XCTestCase {
     
     func testApplePayValidateWithSessionTypeConversion() {
         // Setup Apple Pay method type
-        mockMethodType.name = PaymentMethodKeys.applePay
-        mockMethodType.displayName = "Apple Pay"
-        mockMethodType.transactionMode = TransactionMode.recurring
+        mockMethodType = mockMethodType.with(name: PaymentMethodKeys.applePay)
+        mockMethodType = mockMethodType.with(displayName: "Apple Pay")
+        mockMethodType = mockMethodType.with(transactionMode: TransactionMode.recurring)
         
         mockPaymentIntent = mockPaymentIntent.with(customerId: "mock_customer_id")
         mockApplePayOptions.supportedNetworks = [.visa, .masterCard]
@@ -361,5 +364,23 @@ class ProviderValidationTests: XCTestCase {
             }
             XCTAssertEqual(message, "CIT not supported by Apple Pay")
         }
+    }
+}
+
+private extension PaymentMethodTypeConfig {
+    func with(
+        name: String? = nil,
+        displayName: String? = nil,
+        transactionMode: String? = nil,
+        cardSchemes: [String]? = nil
+    ) -> PaymentMethodTypeConfig {
+        PaymentMethodTypeConfig(
+            name: name ?? self.name,
+            displayName: displayName ?? self.displayName,
+            transactionMode: transactionMode ?? self.transactionMode,
+            active: active,
+            cardSchemes: cardSchemes ?? self.cardSchemes,
+            resources: resources
+        )
     }
 }

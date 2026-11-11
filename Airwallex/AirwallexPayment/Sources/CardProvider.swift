@@ -23,7 +23,7 @@ final class CardProvider: PaymentProvider {
         self.context = context
     }
 
-    static func canHandle(_ session: Session, paymentMethod: AWXPaymentMethodType) -> Bool {
+    static func canHandle(_ session: Session, paymentMethod: PaymentMethodTypeConfig) -> Bool {
         do {
             try CardProvider.validateMethodTypeAndSession(paymentMethodType: paymentMethod, session: session)
             return true
@@ -245,7 +245,7 @@ extension CardProvider {
             try AWXCardValidator.validate(
                 card: card,
                 nameRequired: false,
-                supportedSchemes: AWXCardScheme.allAvailable,
+                supportedSchemes: AWXCardBrand.allAvailable.map(\.rawValue),
                 language: session.resolvedPaymentLanguage
             )
         } catch {
@@ -281,21 +281,22 @@ extension CardProvider {
         }
     }
 
-    static func validateMethodTypeAndSession(paymentMethodType: AWXPaymentMethodType?, session: Session) throws {
+    static func validateMethodTypeAndSession(paymentMethodType: PaymentMethodTypeConfig?, session: Session) throws {
         if let methodType = paymentMethodType {
             guard methodType.name == PaymentMethodKeys.card else {
                 let localizedString = "Invalid payment method name %@ for card payment"
                 let message = String(format: localizedString, methodType.name)
                 throw ValidationError.invalidMethodType(message)
             }
-            guard !methodType.cardSchemes.isEmpty else {
+            let schemes = methodType.cardSchemes ?? []
+            guard !schemes.isEmpty else {
                 throw ValidationError.invalidCardSchemes(
                     "No valid card schemes for payment"
                 )
             }
 
             let allAvailable = Set(AWXCardBrand.allAvailable.map { $0.rawValue })
-            for name in methodType.cardSchemes.map({ $0.name }) {
+            for name in schemes {
                 guard allAvailable.contains(name) else {
                     let localizedString = "Card scheme %@ not support for payment"
                     let message = String(format: localizedString, name)

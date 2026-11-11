@@ -17,7 +17,7 @@ class LPMProviderTests: XCTestCase {
 
     private var mockPaymentIntent: PaymentIntent!
     private var mockSession: Session!
-    private var mockMethodType: AWXPaymentMethodType!
+    private var mockMethodType: PaymentMethodTypeConfig!
     private var apiClient: MockAPIClient!
 
     override func setUp() {
@@ -39,10 +39,11 @@ class LPMProviderTests: XCTestCase {
             returnURL: "https://example.com/return"
         )
 
-        mockMethodType = AWXPaymentMethodType()
-        mockMethodType.name = "paypal"
-        mockMethodType.resources = AWXResources()
-        mockMethodType.resources.hasSchema = true
+        mockMethodType = PaymentMethodTypeConfig(
+            name: "paypal",
+            displayName: "PayPal",
+            resources: .init(hasSchema: true)
+        )
     }
 
     override func tearDown() {
@@ -60,17 +61,17 @@ class LPMProviderTests: XCTestCase {
     }
 
     func testCanHandleWithCardMethod() {
-        mockMethodType.name = PaymentMethodKeys.card
+        mockMethodType = mockMethodType.with(name: PaymentMethodKeys.card)
         XCTAssertFalse(LPMProvider.canHandle(mockSession, paymentMethod: mockMethodType))
     }
 
     func testCanHandleWithApplePayMethod() {
-        mockMethodType.name = PaymentMethodKeys.applePay
+        mockMethodType = mockMethodType.with(name: PaymentMethodKeys.applePay)
         XCTAssertFalse(LPMProvider.canHandle(mockSession, paymentMethod: mockMethodType))
     }
 
     func testCanHandleWithoutSchema() {
-        mockMethodType.resources.hasSchema = false
+        mockMethodType = mockMethodType.with(hasSchema: false)
         XCTAssertFalse(LPMProvider.canHandle(mockSession, paymentMethod: mockMethodType))
     }
 
@@ -90,8 +91,8 @@ class LPMProviderTests: XCTestCase {
     }
 
     func testValidateRejectsCardAndApplePay() {
-        mockMethodType.name = PaymentMethodKeys.card
-        mockMethodType.resources.hasSchema = true
+        mockMethodType = mockMethodType.with(name: PaymentMethodKeys.card)
+        mockMethodType = mockMethodType.with(hasSchema: true)
         XCTAssertThrowsError(try LPMProvider.validate(name: PaymentMethodKeys.card, paymentMethodType: mockMethodType, session: mockSession)) { error in
             guard case LPMProvider.ValidationError.invalidMethodType = error else {
                 XCTFail("Expected invalidMethodType, but got \(error)")
@@ -99,7 +100,7 @@ class LPMProviderTests: XCTestCase {
             }
         }
 
-        mockMethodType.name = PaymentMethodKeys.applePay
+        mockMethodType = mockMethodType.with(name: PaymentMethodKeys.applePay)
         XCTAssertThrowsError(try LPMProvider.validate(name: PaymentMethodKeys.applePay, paymentMethodType: mockMethodType, session: mockSession)) { error in
             guard case LPMProvider.ValidationError.invalidMethodType = error else {
                 XCTFail("Expected invalidMethodType, but got \(error)")
@@ -264,6 +265,19 @@ class LPMProviderTests: XCTestCase {
             paymentConsentId: paymentConsentId,
             paymentIntent: paymentIntent,
             returnURL: URL(string: "https://example.com/return")
+        )
+    }
+}
+
+private extension PaymentMethodTypeConfig {
+    func with(name: String? = nil, hasSchema: Bool? = nil) -> PaymentMethodTypeConfig {
+        PaymentMethodTypeConfig(
+            name: name ?? self.name,
+            displayName: displayName,
+            transactionMode: transactionMode,
+            active: active,
+            cardSchemes: cardSchemes,
+            resources: .init(hasSchema: hasSchema ?? resources.hasSchema, logoURL: resources.logoURL)
         )
     }
 }

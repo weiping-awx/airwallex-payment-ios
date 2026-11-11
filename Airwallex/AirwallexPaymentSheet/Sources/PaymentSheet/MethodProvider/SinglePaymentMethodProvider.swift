@@ -29,7 +29,7 @@ class SinglePaymentMethodProvider: PaymentMethodProvider {
     // MARK: - PaymentMethodProvider
     let updatePublisher = PassthroughSubject<PaymentMethodProviderUpdateType, Never>()
     
-    var selectedMethod: AWXPaymentMethodType? {
+    var selectedMethod: PaymentMethodTypeConfig? {
         didSet {
             if let selectedMethod {
                 updatePublisher.send(.methodSelected(selectedMethod))
@@ -37,7 +37,7 @@ class SinglePaymentMethodProvider: PaymentMethodProvider {
         }
     }
     
-    var methods = [AWXPaymentMethodType]()
+    var methods = [PaymentMethodTypeConfig]()
     
     var consents = [AWXPaymentConsent]()
 
@@ -47,30 +47,40 @@ class SinglePaymentMethodProvider: PaymentMethodProvider {
     private var task: Task<AWXGetPaymentMethodTypeResponse, Error>?
     
     func getPaymentMethodTypes() async throws {
-        let method = AWXPaymentMethodType()
-        method.name = name
-        method.transactionMode = session.transactionMode
-        method.resources = AWXResources()
+        let method: PaymentMethodTypeConfig
         switch name {
         case PaymentMethodKeys.applePay:
-            method.displayName = NSLocalizedString("Apple Pay", bundle: .paymentSheet.language(language), comment: "")
+            method = PaymentMethodTypeConfig(
+                name: name,
+                displayName: NSLocalizedString("Apple Pay", bundle: .paymentSheet.language(language), comment: ""),
+                transactionMode: session.transactionMode,
+                resources: .init()
+            )
         case PaymentMethodKeys.card:
-            method.displayName = NSLocalizedString("Card", bundle: .paymentSheet.language(language), comment: "")
             var brands = supportedCardBrands ?? AWXCardBrand.allAvailable
             // Maestro is offered wherever Mastercard is supported.
             if brands.contains(.mastercard) && !brands.contains(.maestro) {
                 brands.append(.maestro)
             }
-            method.cardSchemes = brands.map { AWXCardScheme(name: $0.rawValue) }
+            method = PaymentMethodTypeConfig(
+                name: name,
+                displayName: NSLocalizedString("Card", bundle: .paymentSheet.language(language), comment: ""),
+                transactionMode: session.transactionMode,
+                cardSchemes: brands.map(\.rawValue),
+                resources: .init()
+            )
         default:
             let response = try await getPaymentMethodTypeDetails(name: name)
             guard response.hasSchema else {
                 throw "Invalid payment method".asError()
             }
             methodTypeDetails = response
-            method.displayName = response.displayName
-            method.resources.logoURL = response.logoURL
-            method.resources.hasSchema = response.hasSchema
+            method = PaymentMethodTypeConfig(
+                name: name,
+                displayName: response.displayName,
+                transactionMode: session.transactionMode,
+                resources: .init(hasSchema: response.hasSchema, logoURL: response.logoURL)
+            )
         }
         methods = [method]
         selectedMethod = method

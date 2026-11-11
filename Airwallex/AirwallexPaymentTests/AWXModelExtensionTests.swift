@@ -6,10 +6,10 @@
 //  Copyright © 2025 Airwallex. All rights reserved.
 //
 
+import AirwallexCore
+@testable import AirwallexPayment
 import UIKit
 import XCTest
-@testable import AirwallexPayment
-import AirwallexCore
 
 class AWXModelExtensionTests: XCTestCase {
     func testSupportedBrands() {
@@ -51,18 +51,5 @@ class AWXModelExtensionTests: XCTestCase {
             .maestro
         ]
         XCTAssertEqual(AWXCardBrand.allAvailable, expectedBrands, "Card brands do not match the expected values.")
-    }
-
-    func testAWXCardSchemeAllAvailable() {
-        let allBrands = AWXCardBrand.allAvailable.map { $0.rawValue }
-        let allSchema = AWXCardScheme.allAvailable.map { $0.name }
-        XCTAssertTrue(Set(allBrands).isSubset(of: allSchema))
-        XCTAssertTrue(Set(allSchema).isSubset(of: allBrands))
-    }
-
-    func testAWXCardSchemeInitializer() {
-        let name = "visa"
-        let cardScheme = AWXCardScheme(name: name)
-        XCTAssertEqual(cardScheme.name, name, "Card scheme name does not match the expected value.")
     }
 }

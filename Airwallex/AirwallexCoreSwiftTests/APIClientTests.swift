@@ -32,7 +32,7 @@ final class APIClientTests: XCTestCase {
                 return session.checkoutToken
             }
         }
-        let urlRequest = try client.makeURLRequest(for: AWXGetPaymentMethodTypesRequest())
+        let urlRequest = try client.makeURLRequest(for: GetPaymentMethodTypesRequest())
 
         XCTAssertEqual(urlRequest.value(forHTTPHeaderField: "client-secret"), "secret-value")
         XCTAssertEqual(urlRequest.url?.host, "checkout-demo.airwallex.com")
@@ -50,7 +50,7 @@ final class APIClientTests: XCTestCase {
                 return checkoutSession.checkoutToken
             }
         }
-        let intentRequest = try client.makeURLRequest(for: AWXGetPaymentMethodTypesRequest())
+        let intentRequest = try client.makeURLRequest(for: GetPaymentMethodTypesRequest())
         let checkoutRequest = try client.makeURLRequest(for: CheckoutTokenPaymentMethodTypesRequest())
 
         XCTAssertEqual(intentRequest.value(forHTTPHeaderField: "client-secret"), "intent-secret")
@@ -99,7 +99,7 @@ final class APIClientTests: XCTestCase {
 
         _ = try await context.ensurePaymentIntent()
 
-        let intentRequest = try client.makeURLRequest(for: AWXGetPaymentMethodTypesRequest())
+        let intentRequest = try client.makeURLRequest(for: GetPaymentMethodTypesRequest())
         let checkoutRequestAfter = try client.makeURLRequest(for: CheckoutTokenPaymentMethodTypesRequest())
         XCTAssertEqual(intentRequest.value(forHTTPHeaderField: "client-secret"), "replaced-intent-secret")
         XCTAssertNil(checkoutRequestAfter.value(forHTTPHeaderField: "client-secret"))
@@ -340,7 +340,7 @@ final class APIClientTests: XCTestCase {
     }
 }
 
-private final class CheckoutTokenPaymentMethodTypesRequest: AWXGetPaymentMethodTypesRequest, APIRequestDescribing {
+private final class CheckoutTokenPaymentMethodTypesRequest: GetPaymentMethodTypesRequest, APIRequestDescribing {
     var credential: APICredential { .checkoutToken }
 }
 

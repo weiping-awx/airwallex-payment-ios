@@ -20,8 +20,10 @@ class AccordionPaymentSectionControllerTests: BasePaymentSectionControllerTests 
         super.setUp()
         mockSectionProvider.layout = .accordion
         let data = Bundle.dataOfFile("method_types")!
-        let methodTypesResponse = AWXGetPaymentMethodTypesResponse.parse(data) as! AWXGetPaymentMethodTypesResponse
-        var methodTypes = [AWXPaymentMethodType]()
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        let methodTypesResponse = try! decoder.decode(GetPaymentMethodTypesResponse.self, from: data)
+        var methodTypes = [PaymentMethodTypeConfig]()
         for name in mockMethodNames {
             if let methodType = methodTypesResponse.items.first(where: { $0.name == name }) {
                 methodTypes.append(methodType)

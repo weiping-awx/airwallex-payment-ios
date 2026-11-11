@@ -7,7 +7,6 @@
 //
 
 #import "AWXCard.h"
-#import "AWXCardScheme.h"
 #import "AWXCodable.h"
 #import "AWXPlaceDetails.h"
 #import <Foundation/Foundation.h>
@@ -67,48 +66,6 @@ NS_ASSUME_NONNULL_BEGIN
  has_schema
  */
 @property (nonatomic) BOOL hasSchema;
-
-@end
-
-/**
- `AWXPaymentMethodType` includes the information of a payment method.
- */
-@interface AWXPaymentMethodType : NSObject<AWXJSONDecodable>
-
-/**
- name of the payment method.
- */
-@property (nonatomic, copy) NSString *name;
-
-/**
- display name of the payment method.
- */
-@property (nonatomic, copy) NSString *displayName;
-
-/**
- transaction_mode of the payment method. One of oneoff, recurring.
- */
-@property (nonatomic, copy) NSString *transactionMode;
-
-/**
- Whether payment method is active.
- */
-@property (nonatomic, assign) BOOL active;
-
-/**
- Resources
- */
-@property (nonatomic, strong) AWXResources *resources;
-
-/**
- Whether it has schema
- */
-@property (nonatomic, readonly) BOOL hasSchema;
-
-/**
- Supported card schemes
- */
-@property (nonatomic, copy) NSArray<AWXCardScheme *> *cardSchemes;
 
 @end
 

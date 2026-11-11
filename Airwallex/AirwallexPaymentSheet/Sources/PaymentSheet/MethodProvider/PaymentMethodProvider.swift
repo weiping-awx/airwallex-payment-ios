@@ -15,7 +15,7 @@ import AirwallexPayment
 
 enum PaymentMethodProviderUpdateType {
     case listUpdated
-    case methodSelected(AWXPaymentMethodType)
+    case methodSelected(PaymentMethodTypeConfig)
     case consentDeleted(AWXPaymentConsent)
 }
 
@@ -29,10 +29,10 @@ enum PaymentMethodProviderUpdateType {
     var updatePublisher: PassthroughSubject<PaymentMethodProviderUpdateType, Never> { get }
     
     /// The currently selected payment method type.
-    var selectedMethod: AWXPaymentMethodType? { get set }
+    var selectedMethod: PaymentMethodTypeConfig? { get set }
     
     /// A list of available payment methods.
-    var methods: [AWXPaymentMethodType] { get }
+    var methods: [PaymentMethodTypeConfig] { get }
     
     /// A list of available card payment consents.
     var consents: [AWXPaymentConsent] { get }
@@ -63,11 +63,11 @@ extension PaymentMethodProvider {
         return methods.contains { $0.name == PaymentMethodKeys.applePay }
     }
     
-    var applePayMethodType: AWXPaymentMethodType? {
+    var applePayMethodType: PaymentMethodTypeConfig? {
         methods.first { $0.name == PaymentMethodKeys.applePay }
     }
     
-    func method(named name: String) -> AWXPaymentMethodType? {
+    func method(named name: String) -> PaymentMethodTypeConfig? {
         methods.first { $0.name.lowercased() == name.lowercased() }
     }
     

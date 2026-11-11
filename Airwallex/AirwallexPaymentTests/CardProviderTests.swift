@@ -19,7 +19,7 @@ class CardProviderTests: XCTestCase {
     private var mockPaymentIntent: PaymentIntent!
     private var mockSession: Session!
     private var mockDelegate: MockProviderDelegate!
-    private var mockMethodType: AWXPaymentMethodType!
+    private var mockMethodType: PaymentMethodTypeConfig!
     private var apiClient: MockAPIClient!
     
     override func setUp() {
@@ -48,17 +48,12 @@ class CardProviderTests: XCTestCase {
         mockDelegate = MockProviderDelegate()
         
         // Create mock payment method type
-        let methodType = AWXPaymentMethodType()
-        methodType.name = PaymentMethodKeys.card
-        
-        // Create card schemes
-        let visaScheme = AWXCardScheme()
-        visaScheme.name = "visa"
-        let mastercardScheme = AWXCardScheme()
-        mastercardScheme.name = "mastercard"
-        methodType.cardSchemes = [visaScheme, mastercardScheme]
-        
-        mockMethodType = methodType
+        mockMethodType = PaymentMethodTypeConfig(
+            name: PaymentMethodKeys.card,
+            displayName: "Card",
+            cardSchemes: ["visa", "mastercard"],
+            resources: .init()
+        )
     }
     
     override func tearDown() {
@@ -90,8 +85,11 @@ class CardProviderTests: XCTestCase {
     
     func testCanHandleWithInvalidPaymentMethod() {
         // Test with invalid payment method
-        let methodType = AWXPaymentMethodType()
-        methodType.name = PaymentMethodKeys.applePay // Not a card method
+        let methodType = PaymentMethodTypeConfig(
+            name: PaymentMethodKeys.applePay,
+            displayName: "Apple Pay",
+            resources: .init()
+        )
         
         XCTAssertFalse(CardProvider.canHandle(mockSession, paymentMethod: methodType))
     }
@@ -526,9 +524,6 @@ class CardProviderTests: XCTestCase {
     
     func testCreateRequestForConsentConversion() async throws {
         // Configure a CardProvider
-        let methodType = AWXPaymentMethodType()
-        methodType.name = PaymentMethodKeys.card
-
         let provider = makeProvider()
 
         // Test without CVC

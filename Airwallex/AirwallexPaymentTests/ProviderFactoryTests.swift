@@ -22,7 +22,7 @@ class ProviderFactoryTests: XCTestCase {
     private var mockPaymentIntent: PaymentIntent!
     private var mockSession: Session!
     private var mockDelegate: MockProviderDelegate!
-    private var mockMethodType: AWXPaymentMethodType!
+    private var mockMethodType: PaymentMethodTypeConfig!
     private var factory: ProviderFactory!
     
     // MARK: - Setup & Teardown
@@ -53,11 +53,12 @@ class ProviderFactoryTests: XCTestCase {
         mockDelegate = MockProviderDelegate()
         
         // Create mock payment method type
-        let methodType = AWXPaymentMethodType()
-        methodType.name = PaymentMethodKeys.card
-        methodType.displayName = "Card"
-        methodType.cardSchemes = AWXCardScheme.allAvailable
-        mockMethodType = methodType
+        mockMethodType = PaymentMethodTypeConfig(
+            name: PaymentMethodKeys.card,
+            displayName: "Card",
+            cardSchemes: AWXCardBrand.allAvailable.map(\.rawValue),
+            resources: .init()
+        )
         
         // Create factory instance
         factory = ProviderFactory()
@@ -76,7 +77,7 @@ class ProviderFactoryTests: XCTestCase {
     
     func testApplePayProviderWithUnifiedSession() throws {
         // Configure for Apple Pay
-        mockMethodType.name = PaymentMethodKeys.applePay
+        mockMethodType = mockMethodType.with(name: PaymentMethodKeys.applePay)
         
         // Get provider
         let provider = factory.applePayProvider(
@@ -91,7 +92,7 @@ class ProviderFactoryTests: XCTestCase {
     
     func testCardProviderWithUnifiedSession() throws {
         // Configure for Card payment
-        mockMethodType.name = PaymentMethodKeys.card
+        mockMethodType = mockMethodType.with(name: PaymentMethodKeys.card)
         
         // Get provider
         let provider = factory.cardProvider(
@@ -106,9 +107,7 @@ class ProviderFactoryTests: XCTestCase {
     
     func testRedirectProviderWithUnifiedSession() throws {
         // Configure for redirect payment
-        mockMethodType.name = "paypal"
-        mockMethodType.resources = AWXResources()
-        mockMethodType.resources.hasSchema = true
+        mockMethodType = mockMethodType.with(name: "paypal", hasSchema: true)
         
         // Get provider
         let provider = factory.redirectProvider(
@@ -155,24 +154,37 @@ class ProviderFactoryTests: XCTestCase {
         // Verify with all provider types
         
         // Apple Pay Provider
-        mockMethodType.name = PaymentMethodKeys.applePay
+        mockMethodType = mockMethodType.with(name: PaymentMethodKeys.applePay)
         let applePayProvider = factory.applePayProvider(
             context: PaymentContext(session: mockSession, hostViewController: mockDelegate)
         )
         XCTAssertTrue(applePayProvider is ApplePayProvider)
         
         // Card Provider
-        mockMethodType.name = PaymentMethodKeys.card
+        mockMethodType = mockMethodType.with(name: PaymentMethodKeys.card)
         let cardProvider = factory.cardProvider(
             context: PaymentContext(session: mockSession, hostViewController: nil)
         )
         XCTAssertTrue(cardProvider is CardProvider)
         
         // Redirect Provider
-        mockMethodType.name = "paypal"
+        mockMethodType = mockMethodType.with(name: "paypal")
         let redirectProvider = factory.redirectProvider(
             context: PaymentContext(session: mockSession, hostViewController: nil)
         )
         XCTAssertTrue(redirectProvider is LPMProvider)
+    }
+}
+
+private extension PaymentMethodTypeConfig {
+    func with(name: String? = nil, hasSchema: Bool? = nil) -> PaymentMethodTypeConfig {
+        PaymentMethodTypeConfig(
+            name: name ?? self.name,
+            displayName: displayName,
+            transactionMode: transactionMode,
+            active: active,
+            cardSchemes: cardSchemes,
+            resources: .init(hasSchema: hasSchema ?? resources.hasSchema, logoURL: resources.logoURL)
+        )
     }
 }

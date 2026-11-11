@@ -194,9 +194,12 @@ class PaymentSectionControllerProtocolTests: BasePaymentSectionControllerTests {
 
     override func setUp() {
         super.setUp()
-        let methodType = AWXPaymentMethodType()
-        methodType.name = PaymentMethodKeys.card
-        methodType.cardSchemes = AWXCardScheme.allAvailable
+        let methodType = PaymentMethodTypeConfig(
+            name: PaymentMethodKeys.card,
+            displayName: "",
+            cardSchemes: AWXCardBrand.allAvailable.map(\.rawValue),
+            resources: .init(hasSchema: false)
+        )
         mockMethodProvider.methods = [methodType]
         mockMethodProvider.selectedMethod = methodType
         mockSectionProvider.preferConsentPayment = false

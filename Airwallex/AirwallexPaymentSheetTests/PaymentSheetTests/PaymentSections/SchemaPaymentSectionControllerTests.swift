@@ -14,15 +14,15 @@ import XCTest
 
 class SchemaPaymentSectionControllerTests: BasePaymentSectionControllerTests {
 
-    var mockSchemaMethod: AWXPaymentMethodType!
+    var mockSchemaMethod: PaymentMethodTypeConfig!
     override func setUp() {
         super.setUp()
-        
-        mockSchemaMethod = AWXPaymentMethodType()
-        mockSchemaMethod.name = "online_banking"
-        mockSchemaMethod.displayName = "Online Banking"
-        mockSchemaMethod.resources = AWXResources()
-        mockSchemaMethod.resources.hasSchema = true
+
+        mockSchemaMethod = PaymentMethodTypeConfig(
+            name: "online_banking",
+            displayName: "Online Banking",
+            resources: .init(hasSchema: true)
+        )
         
         let mockOnlineBankingData = Bundle.dataOfFile("method_type_online_banking")!
         let mockSchemaDetails = AWXGetPaymentMethodTypeResponse.parse(mockOnlineBankingData) as! AWXGetPaymentMethodTypeResponse

@@ -34,7 +34,7 @@ class NewCardPaymentSectionController: NSObject, PaymentSectionController {
     typealias SectionItem = CompoundItem<PaymentSectionType, String>
     static let subType = "card"
     
-    private var methodType: AWXPaymentMethodType
+    private var methodType: PaymentMethodTypeConfig
 
     var session: Session {
         methodProvider.session
@@ -83,7 +83,7 @@ class NewCardPaymentSectionController: NSObject, PaymentSectionController {
     private(set) var viewModelForCountryCode: CountrySelectionCellViewModel?
     private(set) var viewModelForBillingAddress: BillingInfoCellViewModel?
 
-    init(cardPaymentMethod: AWXPaymentMethodType,
+    init(cardPaymentMethod: PaymentMethodTypeConfig,
          methodProvider: PaymentMethodProvider,
          paymentUIContext: PaymentSheetUIContext,
          switchToConsentPaymentAction: @escaping () -> Void) {
@@ -273,7 +273,7 @@ class NewCardPaymentSectionController: NSObject, PaymentSectionController {
             paymentMethodView: .card,
             extraInfo: [
                 .subtype: Self.subType,
-                .supportedSchemes: methodType.cardSchemes.compactMap { $0.name }
+                .supportedSchemes: methodType.cardSchemes ?? []
             ]
         )
     }
@@ -539,7 +539,7 @@ private extension NewCardPaymentSectionController {
     func createViewModelForRequiredFields() {
         viewModelForCardInfo = CardInfoCollectorCellViewModel(
             itemIdentifier: .cardInfo,
-            cardSchemes: methodType.cardSchemes,
+            cardSchemes: methodType.cardSchemes ?? [],
             language: language,
             returnActionHandler: { [weak self] identifier, _ in
                 guard let self else { return false }

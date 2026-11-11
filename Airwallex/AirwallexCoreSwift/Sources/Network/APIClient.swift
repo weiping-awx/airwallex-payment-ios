@@ -42,7 +42,7 @@ public protocol APIClientProtocol: AnyObject {
     func confirmPaymentIntent(_ request: ConfirmPaymentRequest) async throws -> PaymentIntent
     func confirmCheckoutSession(_ request: ConfirmPaymentRequest) async throws -> ConfirmCheckoutResponse
     func retrievePaymentIntent(_ request: AWXRetrievePaymentIntentRequest) async throws -> PaymentIntent
-    func getPaymentMethodTypes(_ request: AWXGetPaymentMethodTypesRequest) async throws -> AWXGetPaymentMethodTypesResponse
+    func getPaymentMethodTypes(_ request: GetPaymentMethodTypesRequest) async throws -> GetPaymentMethodTypesResponse
     func getPaymentMethodSchema(_ request: AWXGetPaymentMethodTypeRequest) async throws -> AWXGetPaymentMethodTypeResponse
     func getPaymentConsents(_ request: AWXGetPaymentConsentsRequest) async throws -> AWXGetPaymentConsentsResponse
     func disablePaymentConsent(_ request: AWXDisablePaymentConsentRequest) async throws
@@ -202,8 +202,8 @@ extension APIClient: APIClientProtocol {
         try await send(request, keyDecodingStrategy: .convertFromSnakeCase)
     }
 
-    public func getPaymentMethodTypes(_ request: AWXGetPaymentMethodTypesRequest) async throws -> AWXGetPaymentMethodTypesResponse {
-        try await send(request)
+    public func getPaymentMethodTypes(_ request: GetPaymentMethodTypesRequest) async throws -> GetPaymentMethodTypesResponse {
+        try await send(request, keyDecodingStrategy: .convertFromSnakeCase)
     }
 
     public func getPaymentMethodSchema(_ request: AWXGetPaymentMethodTypeRequest) async throws -> AWXGetPaymentMethodTypeResponse {

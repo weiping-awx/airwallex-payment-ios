@@ -17,13 +17,17 @@ class PaymentMethodTabSectionControllerTests: BasePaymentSectionControllerTests 
     override func setUp() {
         super.setUp()
         // Set up with multiple payment methods to enable method list
-        let cardMethod = AWXPaymentMethodType()
-        cardMethod.name = PaymentMethodKeys.card
+        let cardMethod = PaymentMethodTypeConfig(
+            name: PaymentMethodKeys.card,
+            displayName: "",
+            resources: .init(hasSchema: false)
+        )
 
-        let alipayMethod = AWXPaymentMethodType()
-        alipayMethod.name = "alipayhk"
-        alipayMethod.resources = AWXResources()
-        alipayMethod.resources.hasSchema = true
+        let alipayMethod = PaymentMethodTypeConfig(
+            name: "alipayhk",
+            displayName: "",
+            resources: .init(hasSchema: true)
+        )
 
         mockMethodProvider.methods = [cardMethod, alipayMethod]
         mockMethodProvider.selectedMethod = cardMethod
@@ -178,8 +182,11 @@ class PaymentMethodTabSectionControllerTests: BasePaymentSectionControllerTests 
 
     func testFilteredMethods_excludesApplePayWhenPrioritized() {
         // Add Apple Pay to methods
-        let applePayMethod = AWXPaymentMethodType()
-        applePayMethod.name = PaymentMethodKeys.applePay
+        let applePayMethod = PaymentMethodTypeConfig(
+            name: PaymentMethodKeys.applePay,
+            displayName: "",
+            resources: .init(hasSchema: false)
+        )
 
         mockMethodProvider.methods.insert(applePayMethod, at: 0)
         mockSectionProvider.paymentUIContext.applePayButtonConfiguration.showsAsPrimaryButton = true
@@ -201,8 +208,11 @@ class PaymentMethodTabSectionControllerTests: BasePaymentSectionControllerTests 
 
     func testFilteredMethods_includesApplePayWhenNotPrioritized() {
         // Add Apple Pay to methods
-        let applePayMethod = AWXPaymentMethodType()
-        applePayMethod.name = PaymentMethodKeys.applePay
+        let applePayMethod = PaymentMethodTypeConfig(
+            name: PaymentMethodKeys.applePay,
+            displayName: "",
+            resources: .init(hasSchema: false)
+        )
 
         mockMethodProvider.methods.insert(applePayMethod, at: 0)
         mockMethodProvider.isApplePayShownAsPrimaryButton = false

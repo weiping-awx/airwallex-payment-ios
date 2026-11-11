@@ -22,7 +22,7 @@ class LPMProvider: PaymentProvider {
         self.context = context
     }
 
-    class func canHandle(_ session: Session, paymentMethod: AWXPaymentMethodType) -> Bool {
+    class func canHandle(_ session: Session, paymentMethod: PaymentMethodTypeConfig) -> Bool {
         do {
             try validate(name: paymentMethod.name, paymentMethodType: paymentMethod, session: session)
             return true
@@ -100,7 +100,7 @@ extension LPMProvider {
         }
     }
 
-    class func validate(name: String, paymentMethodType: AWXPaymentMethodType?, session: Session) throws {
+    class func validate(name: String, paymentMethodType: PaymentMethodTypeConfig?, session: Session) throws {
         if let paymentMethodType {
             guard paymentMethodType.name == name,
                   name != PaymentMethodKeys.card,

@@ -34,7 +34,7 @@ class CardInfoCollectorCellViewModel: CellViewModelIdentifiable {
     }
     // MARK: -
     init(itemIdentifier: String,
-         cardSchemes: [AWXCardScheme],
+         cardSchemes: [String],
          language: AWXPaymentLanguage = .english,
          returnActionHandler: CellReturnActionHandler?,
          reconfigureHandler: @escaping CellReconfigureHandler,

@@ -51,11 +51,14 @@ class CardNumberTextFieldViewModel: InfoCollectorTextFieldViewModel, CardBrandVi
     
     private let formatter: CardNumberFormatter
     
-    init(supportedCardSchemes: [AWXCardScheme],
+    init(supportedCardSchemes: [String],
          language: AWXPaymentLanguage = .english,
          editingEventObserver: EditingEventObserver?,
          reconfigureHandler: @escaping ReconfigureHandler) {
-        supportedBrands = supportedCardSchemes.compactMap { $0.brandType == .unknown ? nil : $0.brandType }
+        supportedBrands = supportedCardSchemes.compactMap { name in
+            let brand = AWXCardBrand(rawValue: name).brandType
+            return brand == .unknown ? nil : brand
+        }
         formatter = CardNumberFormatter(candidates: supportedBrands)
         super.init(
             textFieldType: .cardNumber,

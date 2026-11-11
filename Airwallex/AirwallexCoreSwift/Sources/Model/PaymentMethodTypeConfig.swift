@@ -5,12 +5,9 @@
 //  Copyright © 2026 Airwallex. All rights reserved.
 //
 
-#if canImport(AirwallexCore)
-import AirwallexCore
-#endif
 import Foundation
 
-/// One catalog payment method, aligned with `AWXPaymentMethodType`.
+/// One catalog payment method.
 ///
 /// `cardSchemes` accepts either scheme names or `{ "name": "visa" }` objects.
 public struct PaymentMethodTypeConfig: Decodable, Equatable {
@@ -26,6 +23,8 @@ public struct PaymentMethodTypeConfig: Decodable, Equatable {
     public let cardSchemes: [String]?
     /// Logo and schema flag. Decoding uses `hasSchema: false` and no logo when this is missing.
     public let resources: Resources
+    /// Whether this method collects extra fields. Same value as `resources.hasSchema`.
+    public var hasSchema: Bool { resources.hasSchema }
 
     public init(
         name: String,
@@ -127,41 +126,26 @@ public struct PaymentMethodTypeConfig: Decodable, Equatable {
 }
 
 extension PaymentMethodTypeConfig {
-    /// Builds the Objective-C method type used by the payment sheet.
+    /// Adds Maestro when Mastercard is offered and Maestro is absent.
     ///
-    /// Returns nil when `transactionMode` is empty. Mastercard gains Maestro, matching `AWXPaymentMethodType` JSON decoding.
-    package func makePaymentMethodType() -> AWXPaymentMethodType? {
-        guard !transactionMode.isEmpty else { return nil }
-        let method = AWXPaymentMethodType()
-        method.name = name
-        method.displayName = displayName
-        method.transactionMode = transactionMode
-        method.active = active
-        let resources = AWXResources()
-        resources.hasSchema = self.resources.hasSchema
-        resources.logoURL = self.resources.logoURL
-        method.resources = resources
-        method.cardSchemes = awxCardSchemes(from: cardSchemes)
-        return method
-    }
-
-    private func awxCardSchemes(from names: [String]?) -> [AWXCardScheme] {
-        var schemes = (names ?? []).map { name in
-            let scheme = AWXCardScheme()
-            scheme.name = name
-            return scheme
+    /// Decoding leaves the payload unchanged. Method providers call this before showing the method.
+    package func includingMaestroIfNeeded() -> PaymentMethodTypeConfig {
+        guard var names = cardSchemes else { return self }
+        let containsMastercard = names.contains {
+            $0.caseInsensitiveCompare("mastercard") == .orderedSame
         }
-        let containsMastercard = schemes.contains {
-            $0.name.caseInsensitiveCompare(AWXCardBrand.mastercard.rawValue) == .orderedSame
+        let containsMaestro = names.contains {
+            $0.caseInsensitiveCompare("maestro") == .orderedSame
         }
-        let containsMaestro = schemes.contains {
-            $0.name.caseInsensitiveCompare(AWXCardBrand.maestro.rawValue) == .orderedSame
-        }
-        if containsMastercard && !containsMaestro {
-            let maestro = AWXCardScheme()
-            maestro.name = AWXCardBrand.maestro.rawValue
-            schemes.append(maestro)
-        }
-        return schemes
+        guard containsMastercard && !containsMaestro else { return self }
+        names.append("maestro")
+        return PaymentMethodTypeConfig(
+            name: name,
+            displayName: displayName,
+            transactionMode: transactionMode,
+            active: active,
+            cardSchemes: names,
+            resources: resources
+        )
     }
 }

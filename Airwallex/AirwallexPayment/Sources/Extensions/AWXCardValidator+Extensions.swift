@@ -15,7 +15,7 @@ package extension AWXCardValidator {
         
     static func validate(card: AWXCard,
                          nameRequired: Bool,
-                         supportedSchemes: [AWXCardScheme] = [],
+                         supportedSchemes: [String] = [],
                          language: AWXPaymentLanguage = .english) throws {
         do {
             try Self.validate(number: card.number, supportedSchemes: supportedSchemes, language: language)
@@ -51,7 +51,7 @@ package extension AWXCardValidator {
     ///   - number: string composed of decimal digits
     ///   - supportedSchemes: supported scheme return from server
     static func validate(number: String?,
-                         supportedSchemes: [AWXCardScheme],
+                         supportedSchemes: [String],
                          language: AWXPaymentLanguage = .english) throws {
         guard let number, !number.isEmpty else {
             throw NSLocalizedString("Card number is required", bundle: .payment.language(language), comment: "card validator error message").asError()
@@ -68,7 +68,7 @@ package extension AWXCardValidator {
             throw NSLocalizedString("Card not supported for payment", bundle: .payment.language(language), comment: "card validator error message").asError()
         }
         
-        guard supportedSchemes.contains(where: { $0.name.lowercased() == brand.name.lowercased() }) else {
+        guard supportedSchemes.contains(where: { $0.lowercased() == brand.name.lowercased() }) else {
             throw NSLocalizedString("Card not supported for payment", bundle: .payment.language(language), comment: "card validator error message").asError()
         }
         

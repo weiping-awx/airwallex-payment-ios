@@ -25,7 +25,7 @@ class GetPaymentMethodsViewController: UITableViewController {
         return cell
     }
     
-    private func configCell(_ cell: UITableViewCell, methodType: AWXPaymentMethodType) {
+    private func configCell(_ cell: UITableViewCell, methodType: PaymentMethodTypeConfig) {
         cell.textLabel?.textColor = .awxColor(.textPrimary)
         cell.textLabel?.text = methodType.displayName
         cell.detailTextLabel?.text = methodType.transactionMode
@@ -48,7 +48,7 @@ class GetPaymentMethodsViewController: UITableViewController {
     
     private lazy var storeAPIClient = Airwallex.apiClient
     private var paymentContext: PaymentContext?
-    private lazy var items = [AWXPaymentMethodType]()
+    private lazy var items = [PaymentMethodTypeConfig]()
     
     private let reuseIdentifier = "reuseIdentifier"
     
@@ -113,9 +113,9 @@ class GetPaymentMethodsViewController: UITableViewController {
         }
     }
     
-    private func requestPaymentMethods() async throws -> AWXGetPaymentMethodTypesResponse {
+    private func requestPaymentMethods() async throws -> GetPaymentMethodTypesResponse {
         let context = try await contextForRequest()
-        let request = AWXGetPaymentMethodTypesRequest()
+        let request = GetPaymentMethodTypesRequest()
         request.transactionCurrency = ExamplesKeys.currency
         request.transactionMode = (ExamplesKeys.checkoutMode == .oneOff) ? TransactionMode.oneOff : TransactionMode.recurring
         request.countryCode = ExamplesKeys.countryCode
@@ -173,7 +173,7 @@ class GetPaymentMethodsViewController: UITableViewController {
         navigationController?.pushViewController(viewController, animated: true)
     }
     
-    private func descriptionForMethodType(_ methodType: AWXPaymentMethodType) -> String {
+    private func descriptionForMethodType(_ methodType: PaymentMethodTypeConfig) -> String {
         var output = ""
         output += "Payment Method Type:\n"
         output += "- Name: \(methodType.name)\n"
@@ -183,8 +183,8 @@ class GetPaymentMethodsViewController: UITableViewController {
         output += "- Resources-logoURL: \(methodType.resources.logoURL?.absoluteString ?? "N/A")\n"
         output += "- Resources-hasSchema: \(methodType.resources.hasSchema)\n"
         output += "- Has Schema: \(methodType.hasSchema)\n"
-        
-        let cardSchemesDescription = methodType.cardSchemes.isEmpty ? "N/A" : methodType.cardSchemes.map { $0.name }.joined(separator: ", ")
+        let schemes = methodType.cardSchemes ?? []
+        let cardSchemesDescription = schemes.isEmpty ? "N/A" : schemes.joined(separator: ", ")
         output += "- Supported Card Schemes: \(cardSchemesDescription)\n"
         
         return output

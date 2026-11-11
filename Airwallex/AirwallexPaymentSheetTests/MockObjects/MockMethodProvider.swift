@@ -20,7 +20,7 @@ class MockMethodProvider: PaymentMethodProvider {
     var apiClient: MockAPIClient
     var context: PaymentContext
 
-    init(methods: [AWXPaymentMethodType], consents: [AWXPaymentConsent]) {
+    init(methods: [PaymentMethodTypeConfig], consents: [AWXPaymentConsent]) {
         let intent = PaymentIntent(
             id: "intent_id",
             status: .requiresPaymentMethod,
@@ -53,9 +53,9 @@ class MockMethodProvider: PaymentMethodProvider {
     
     var updatePublisher = PassthroughSubject<PaymentMethodProviderUpdateType, Never>()
     
-    var selectedMethod: AWXPaymentMethodType?
+    var selectedMethod: PaymentMethodTypeConfig?
     
-    var methods: [AWXPaymentMethodType]
+    var methods: [PaymentMethodTypeConfig]
     
     var consents: [AWXPaymentConsent]
 

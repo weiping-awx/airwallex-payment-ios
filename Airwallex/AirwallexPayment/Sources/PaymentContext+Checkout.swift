@@ -26,7 +26,7 @@ extension PaymentContext {
 }
 
 /// Whether this payment method can be offered for the session.
-public func canHandle(methodType: AWXPaymentMethodType, session: Session) -> Bool {
+public func canHandle(methodType: PaymentMethodTypeConfig, session: Session) -> Bool {
     guard session.transactionMode == methodType.transactionMode,
           !methodType.displayName.isEmpty,
           !methodType.name.isEmpty else {

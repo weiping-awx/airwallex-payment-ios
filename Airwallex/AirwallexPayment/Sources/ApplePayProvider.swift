@@ -79,7 +79,7 @@ final class ApplePayProvider: NSObject, PaymentProvider {
     ///   - session: The session to check
     ///   - paymentMethod: The payment method to check
     /// - Returns: True if the provider can handle the session and payment method
-    nonisolated static func canHandle(_ session: Session, paymentMethod: AWXPaymentMethodType) -> Bool {
+    nonisolated static func canHandle(_ session: Session, paymentMethod: PaymentMethodTypeConfig) -> Bool {
         do {
             try ApplePayProvider.validate(paymentMethodType: paymentMethod, session: session)
             return true
@@ -308,7 +308,7 @@ extension ApplePayProvider {
         }
     }
 
-    nonisolated static func validate(paymentMethodType: AWXPaymentMethodType?, session: Session) throws {
+    nonisolated static func validate(paymentMethodType: PaymentMethodTypeConfig?, session: Session) throws {
         if let methodType = paymentMethodType {
             guard methodType.name == PaymentMethodKeys.applePay else {
                 let localizedString = "Invalid payment method name %@ for apple pay"

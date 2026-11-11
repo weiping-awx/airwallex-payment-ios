@@ -95,90 +95,82 @@ class PaymentContextCheckoutTests: XCTestCase {
 
     // MARK: - Tests for canHandle method
     func testCanHandleWithInvalidTransactionMode() {
-        // Setup method type with different transaction mode than session
-        let methodType = AWXPaymentMethodType()
-        methodType.name = "test_method"
-        methodType.displayName = "Test Method"
-        methodType.transactionMode = TransactionMode.recurring
-        
-        // Session is oneoff by default
+        let methodType = PaymentMethodTypeConfig(
+            name: "test_method",
+            displayName: "Test Method",
+            transactionMode: TransactionMode.recurring,
+            resources: .init()
+        )
         let session = Session(
             paymentIntent: mockPaymentIntent,
             countryCode: "US",
             returnURL: "https://example.com/return"
         )
-        
-        // Should return false when transaction modes don't match
         XCTAssertFalse(canHandle(methodType: methodType, session: session))
     }
     
     func testCanHandleWithEmptyDisplayName() {
-        // Setup method type with empty display name
-        let methodType = AWXPaymentMethodType()
-        methodType.name = "test_method"
-        methodType.displayName = "" // Empty display name
-        methodType.transactionMode = TransactionMode.oneOff
-        
-        // Create matching session
+        let methodType = PaymentMethodTypeConfig(
+            name: "test_method",
+            displayName: "",
+            transactionMode: TransactionMode.oneOff,
+            resources: .init()
+        )
         let session = Session(
             paymentIntent: mockPaymentIntent,
             countryCode: "US",
             returnURL: "https://example.com/return"
         )
-        
-        // Should return false when display name is empty
         XCTAssertFalse(canHandle(methodType: methodType, session: session))
     }
     
     func testCanHandleWithEmptyMethodName() {
-        // Setup method type with empty method name
-        let methodType = AWXPaymentMethodType()
-        methodType.name = "" // Empty method name
-        methodType.displayName = "Test Method"
-        methodType.transactionMode = TransactionMode.oneOff
-        
-        // Create matching session
+        let methodType = PaymentMethodTypeConfig(
+            name: "",
+            displayName: "Test Method",
+            transactionMode: TransactionMode.oneOff,
+            resources: .init()
+        )
         let session = Session(
             paymentIntent: mockPaymentIntent,
             countryCode: "US",
             returnURL: "https://example.com/return"
         )
-        
-        // Should return false when method name is empty
         XCTAssertFalse(canHandle(methodType: methodType, session: session))
     }
     
     func testCanHandleWithCardPayment() {
-        // Setup card payment method
-        let methodType = AWXPaymentMethodType()
-        methodType.name = PaymentMethodKeys.card
-        methodType.displayName = "Card"
-        methodType.transactionMode = TransactionMode.oneOff
-        methodType.cardSchemes = AWXCardScheme.allAvailable
-        
-        // Create matching session
+        let methodType = PaymentMethodTypeConfig(
+            name: PaymentMethodKeys.card,
+            displayName: "Card",
+            transactionMode: TransactionMode.oneOff,
+            cardSchemes: AWXCardBrand.allAvailable.map(\.rawValue),
+            resources: .init()
+        )
         let session = Session(
             paymentIntent: mockPaymentIntent,
             countryCode: "US",
             returnURL: "https://example.com/return"
         )
-        
-        // Should return true for valid card payment method
         XCTAssertTrue(canHandle(methodType: methodType, session: session))
-        
-        // Remove card schemes to make it invalid
-        methodType.cardSchemes = []
-        XCTAssertFalse(canHandle(methodType: methodType, session: session))
+
+        let withoutSchemes = PaymentMethodTypeConfig(
+            name: PaymentMethodKeys.card,
+            displayName: "Card",
+            transactionMode: TransactionMode.oneOff,
+            cardSchemes: [],
+            resources: .init()
+        )
+        XCTAssertFalse(canHandle(methodType: withoutSchemes, session: session))
     }
     
     func testCanHandleWithApplePay() {
-        // Setup Apple Pay method
-        let methodType = AWXPaymentMethodType()
-        methodType.name = PaymentMethodKeys.applePay
-        methodType.displayName = "Apple Pay"
-        methodType.transactionMode = TransactionMode.oneOff
-        
-        // Create matching session with Apple Pay options
+        let methodType = PaymentMethodTypeConfig(
+            name: PaymentMethodKeys.applePay,
+            displayName: "Apple Pay",
+            transactionMode: TransactionMode.oneOff,
+            resources: .init()
+        )
         var options = ApplePayOptions(merchantIdentifier: "merchant_id")
         options.supportedNetworks = [.visa, .masterCard]
         let session = Session(
@@ -187,7 +179,6 @@ class PaymentContextCheckoutTests: XCTestCase {
             applePayOptions: options,
             returnURL: "https://example.com/return"
         )
-
         XCTAssertTrue(canHandle(methodType: methodType, session: session))
 
         let sessionWithoutOptions = Session(
@@ -199,44 +190,40 @@ class PaymentContextCheckoutTests: XCTestCase {
     }
     
     func testCanHandleWithWeChatPay() {
-        // Setup WeChat Pay method
-        let methodType = AWXPaymentMethodType()
-        methodType.name = PaymentMethodKeys.wechatPay
-        methodType.displayName = "WeChat Pay"
-        methodType.transactionMode = TransactionMode.oneOff
-        methodType.resources = AWXResources()
-        methodType.resources.hasSchema = true
-        
-        // Create matching session
+        let methodType = PaymentMethodTypeConfig(
+            name: PaymentMethodKeys.wechatPay,
+            displayName: "WeChat Pay",
+            transactionMode: TransactionMode.oneOff,
+            resources: .init(hasSchema: true)
+        )
         let session = Session(
             paymentIntent: mockPaymentIntent,
             countryCode: "US",
             returnURL: "https://example.com/return"
         )
-
-        // AirwallexPaymentTests does not link AirwallexWeChatPay.
         XCTAssertFalse(canHandle(methodType: methodType, session: session))
     }
     
     func testCanHandleWithDefaultProvider() {
-        // Setup a generic payment method that would use the default provider
-        let methodType = AWXPaymentMethodType()
-        methodType.name = "some_other_method"
-        methodType.displayName = "Other Payment Method"
-        methodType.transactionMode = TransactionMode.oneOff
-        methodType.resources = AWXResources()
-        methodType.resources.hasSchema = true
-        
-        // Create matching session
+        let methodType = PaymentMethodTypeConfig(
+            name: "some_other_method",
+            displayName: "Other Payment Method",
+            transactionMode: TransactionMode.oneOff,
+            resources: .init(hasSchema: true)
+        )
         let session = Session(
             paymentIntent: mockPaymentIntent,
             countryCode: "US",
             returnURL: "https://example.com/return"
         )
-        
         XCTAssertTrue(canHandle(methodType: methodType, session: session))
-        methodType.resources.hasSchema = false
-        XCTAssertFalse(canHandle(methodType: methodType, session: session))
+        let withoutSchema = PaymentMethodTypeConfig(
+            name: methodType.name,
+            displayName: methodType.displayName,
+            transactionMode: methodType.transactionMode,
+            resources: .init(hasSchema: false)
+        )
+        XCTAssertFalse(canHandle(methodType: withoutSchema, session: session))
     }
     
     // MARK: - Apple Pay Happy Path Test

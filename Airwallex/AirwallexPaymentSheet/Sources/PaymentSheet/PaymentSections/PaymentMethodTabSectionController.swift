@@ -21,7 +21,7 @@ class PaymentMethodTabSectionController: SectionController {
     private var selectedMethod: String
     private let methodProvider: PaymentMethodProvider
     private let paymentUIContext: PaymentSheetUIContext
-    private var methodTypes: [AWXPaymentMethodType]
+    private var methodTypes: [PaymentMethodTypeConfig]
 
     init(methodProvider: PaymentMethodProvider,
          paymentUIContext: PaymentSheetUIContext) {
@@ -38,7 +38,7 @@ class PaymentMethodTabSectionController: SectionController {
     private static func filteredMethods(
         from provider: PaymentMethodProvider,
         excludeApplePay: Bool
-    ) -> [AWXPaymentMethodType] {
+    ) -> [PaymentMethodTypeConfig] {
         if excludeApplePay {
             return provider.methods.filter { $0.name != PaymentMethodKeys.applePay }
         }

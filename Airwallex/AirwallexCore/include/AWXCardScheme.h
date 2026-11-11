@@ -1,1 +1,0 @@
-../Sources/Model/AWXCardScheme.h

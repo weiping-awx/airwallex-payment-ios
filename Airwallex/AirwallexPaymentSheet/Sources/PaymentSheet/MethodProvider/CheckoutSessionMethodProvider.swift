@@ -17,7 +17,7 @@ final class CheckoutSessionMethodProvider: PaymentMethodProvider {
 
     let context: PaymentContext
     let updatePublisher = PassthroughSubject<PaymentMethodProviderUpdateType, Never>()
-    var selectedMethod: AWXPaymentMethodType? {
+    var selectedMethod: PaymentMethodTypeConfig? {
         didSet {
             if let selectedMethod {
                 if isApplePayShownAsPrimaryButton {
@@ -28,7 +28,7 @@ final class CheckoutSessionMethodProvider: PaymentMethodProvider {
         }
     }
 
-    var methods = [AWXPaymentMethodType]()
+    var methods = [PaymentMethodTypeConfig]()
     var consents = [AWXPaymentConsent]()
     let isApplePayShownAsPrimaryButton: Bool
     let hidePaymentConsents: Bool
@@ -56,7 +56,7 @@ final class CheckoutSessionMethodProvider: PaymentMethodProvider {
             throw PaymentSheet.LaunchError.invalidSession(underlyingError: error)
         }
         onCheckoutLoaded?(checkoutResponse)
-        methods = filterMethods((checkoutResponse.availablePaymentMethods ?? []).compactMap { $0.makePaymentMethodType() })
+        methods = filterMethods((checkoutResponse.availablePaymentMethods ?? []).map { $0.includingMaestroIfNeeded() })
         if hidePaymentConsents || !methods.contains(where: { $0.name.lowercased() == PaymentMethodKeys.card }) {
             consents = []
             mitConsents = [:]
@@ -146,7 +146,7 @@ final class CheckoutSessionMethodProvider: PaymentMethodProvider {
         return (filteredConsents, mitConsents)
     }
 
-    private func filterMethods(_ methods: [AWXPaymentMethodType]) -> [AWXPaymentMethodType] {
+    private func filterMethods(_ methods: [PaymentMethodTypeConfig]) -> [PaymentMethodTypeConfig] {
         var seen = Set<String>()
         return methods.filter { method in
             canHandle(methodType: method, session: session) && seen.insert(method.name.lowercased()).inserted

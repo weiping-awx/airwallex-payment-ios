@@ -17,8 +17,11 @@ import XCTest
     
     override func setUp() {
         super.setUp()
-        let applePayMethod = AWXPaymentMethodType()
-        applePayMethod.name = PaymentMethodKeys.applePay
+        let applePayMethod = PaymentMethodTypeConfig(
+            name: PaymentMethodKeys.applePay,
+            displayName: "",
+            resources: .init(hasSchema: false)
+        )
         mockMethodProvider.methods = [applePayMethod]
     }
     
@@ -38,8 +41,11 @@ import XCTest
     }
     
     func testSupplementaryView() {
-        let mockCardMethod = AWXPaymentMethodType()
-        mockCardMethod.name = PaymentMethodKeys.card
+        let mockCardMethod = PaymentMethodTypeConfig(
+            name: PaymentMethodKeys.card,
+            displayName: "",
+            resources: .init(hasSchema: false)
+        )
         mockMethodProvider.methods.append(mockCardMethod)
         mockManager.performUpdates()
         mockViewController.view.layoutIfNeeded()

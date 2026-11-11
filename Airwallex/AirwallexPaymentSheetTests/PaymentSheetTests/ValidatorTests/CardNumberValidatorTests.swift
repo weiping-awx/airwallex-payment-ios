@@ -6,16 +6,16 @@
 //  Copyright © 2025 Airwallex. All rights reserved.
 //
 
-import UIKit
-import XCTest
+import AirwallexCore
 @testable import AirwallexPayment
 @testable import AirwallexPaymentSheet
-import AirwallexCore
+import UIKit
+import XCTest
 
 class CardNumberValidatorTests: XCTestCase {
     
-    let visaScheme = AWXCardScheme.init(name: AWXCardBrand.visa.rawValue)
-    let amexScheme = AWXCardScheme.init(name: AWXCardBrand.amex.rawValue)
+    let visaScheme = AWXCardBrand.visa.rawValue
+    let amexScheme = AWXCardBrand.amex.rawValue
     
     func testValidCardNumber() {
         let validator = CardNumberValidator(supportedCardSchemes: [visaScheme, amexScheme])

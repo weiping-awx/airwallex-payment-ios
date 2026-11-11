@@ -135,7 +135,7 @@ class AccordionSectionController: SectionController {
                 imageURL: methodType.resources.logoURL,
                 isSelected: false,
                 imageLoader: paymentUIContext.imageLoader,
-                cardBrands: methodType.cardSchemes.map { $0.brandType }
+                cardBrands: (methodType.cardSchemes ?? []).map { AWXCardBrand(rawValue: $0).brandType }
             )
         }
     }
@@ -168,7 +168,7 @@ extension PaymentMethodProvider {
     func methodsForAccordionPosition(
         _ position: AccordionSectionController.Position,
         excludeApplePay: Bool = true
-    ) -> [AWXPaymentMethodType] {
+    ) -> [PaymentMethodTypeConfig] {
         guard let selectedMethod,
               let index = methods.firstIndex(where: { $0.name == selectedMethod.name }) else {
             switch position {

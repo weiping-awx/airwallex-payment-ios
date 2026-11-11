@@ -7,7 +7,6 @@
 //
 
 #import "AWXPaymentMethod.h"
-#import "AWXConstants.h"
 
 @implementation AWXPaymentMethod
 
@@ -72,46 +71,6 @@
         resources.hasSchema = [json[@"has_schema"] boolValue];
     }
     return resources;
-}
-
-@end
-
-@implementation AWXPaymentMethodType
-
-+ (id)decodeFromJSON:(NSDictionary *)json {
-    AWXPaymentMethodType *method = [AWXPaymentMethodType new];
-    method.name = json[@"name"];
-    method.displayName = json[@"display_name"] ?: @"";
-    method.transactionMode = json[@"transaction_mode"];
-    method.active = [json[@"active"] boolValue];
-    method.resources = [AWXResources decodeFromJSON:json[@"resources"]];
-    NSMutableArray<AWXCardScheme *> *cardSchemes = [NSMutableArray array];
-    NSArray *schemes = json[@"card_schemes"];
-    BOOL containsMastercard = NO;
-    BOOL containsMaestro = NO;
-    if (schemes && [schemes isKindOfClass:[NSArray class]]) {
-        for (NSDictionary *item in schemes) {
-            AWXCardScheme *scheme = [AWXCardScheme decodeFromJSON:item];
-            [cardSchemes addObject:scheme];
-            if ([scheme.name caseInsensitiveCompare:AWXCardBrandMastercard] == NSOrderedSame) {
-                containsMastercard = YES;
-            } else if ([scheme.name caseInsensitiveCompare:AWXCardBrandMaestro] == NSOrderedSame) {
-                containsMaestro = YES;
-            }
-        }
-    }
-    // The API does not return Maestro as a card scheme; add it wherever Mastercard is supported.
-    if (containsMastercard && !containsMaestro) {
-        AWXCardScheme *maestro = [AWXCardScheme new];
-        maestro.name = AWXCardBrandMaestro;
-        [cardSchemes addObject:maestro];
-    }
-    method.cardSchemes = cardSchemes;
-    return method;
-}
-
-- (BOOL)hasSchema {
-    return self.resources.hasSchema;
 }
 
 @end

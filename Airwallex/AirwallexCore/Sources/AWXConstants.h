@@ -9,7 +9,7 @@
 #import <Foundation/Foundation.h>
 #import <UIKit/UIKit.h>
 
-@class AWXPaymentMethodType, AWXConfirmPaymentNextAction;
+@class AWXConfirmPaymentNextAction;
 
 NS_ASSUME_NONNULL_BEGIN
 

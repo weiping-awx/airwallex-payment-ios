@@ -17,7 +17,7 @@ final class PaymentSheetMethodProvider: PaymentMethodProvider {
 
     let context: PaymentContext
     let updatePublisher = PassthroughSubject<PaymentMethodProviderUpdateType, Never>()
-    var selectedMethod: AWXPaymentMethodType? {
+    var selectedMethod: PaymentMethodTypeConfig? {
         didSet {
             if let selectedMethod {
                 if isApplePayShownAsPrimaryButton {
@@ -28,7 +28,7 @@ final class PaymentSheetMethodProvider: PaymentMethodProvider {
         }
     }
     
-    var methods = [AWXPaymentMethodType]()
+    var methods = [PaymentMethodTypeConfig]()
     var consents = [AWXPaymentConsent]()
     let isApplePayShownAsPrimaryButton: Bool
     var paymentMethods: [String]?
@@ -95,9 +95,9 @@ final class PaymentSheetMethodProvider: PaymentMethodProvider {
 
 private extension PaymentSheetMethodProvider {
     
-    func getAllMethodTypes() async throws -> [AWXPaymentMethodType] {
+    func getAllMethodTypes() async throws -> [PaymentMethodTypeConfig] {
         try await context.ensurePaymentIntent()
-        let request = AWXGetPaymentMethodTypesRequest()
+        let request = GetPaymentMethodTypesRequest()
         request.transactionCurrency = session.currency
         request.transactionMode = session.transactionMode
         request.countryCode = session.countryCode
@@ -105,7 +105,7 @@ private extension PaymentSheetMethodProvider {
         request.pageNum = 0
         request.pageSize = 1000
         let response = try await apiClient.getPaymentMethodTypes(request)
-        return response.items
+        return response.items.map { $0.includingMaestroIfNeeded() }
     }
     
     func getAllConsents() async throws -> [AWXPaymentConsent] {
@@ -129,7 +129,7 @@ private extension PaymentSheetMethodProvider {
         return response.items
     }
     
-    func filterMethods(_ methods: [AWXPaymentMethodType]) -> [AWXPaymentMethodType] {
+    func filterMethods(_ methods: [PaymentMethodTypeConfig]) -> [PaymentMethodTypeConfig] {
         
         let availableMethods = methods.filter { method in
             canHandle(methodType: method, session: session)
@@ -145,7 +145,7 @@ private extension PaymentSheetMethodProvider {
         )
         // filter methods
         var set = Set<String>()
-        var filteredMethods = [AWXPaymentMethodType]()
+        var filteredMethods = [PaymentMethodTypeConfig]()
         if let predefinedMethods = paymentMethods, !predefinedMethods.isEmpty {
             for predefined in predefinedMethods.map({ $0.lowercased() }) {
                 if let method = methodDict[predefined], !set.contains(predefined) {

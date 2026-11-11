@@ -13,8 +13,8 @@ import XCTest
 
 class AWXCardValidatorExtensionTests: XCTestCase {
     
-    let visaScheme = AWXCardScheme.init(name: AWXCardBrand.visa.rawValue)
-    let amexScheme = AWXCardScheme.init(name: AWXCardBrand.amex.rawValue)
+    let visaScheme = AWXCardBrand.visa.rawValue
+    let amexScheme = AWXCardBrand.amex.rawValue
     
     func testValidateCardNumber_withSchemes() {
         let validCardNumber = "4111111111111111" // Example of a valid Visa card number
@@ -238,7 +238,7 @@ class AWXCardValidatorExtensionTests: XCTestCase {
         for cardNumber in validCardNumbers {
             let brandType = AWXCardValidator.shared().brand(forCardNumber: cardNumber).type
             if brandType != .unknown {
-                let scheme = AWXCardScheme(name: AWXCardValidator.shared().brand(forCardNumber: cardNumber).name)
+                let scheme = AWXCardValidator.shared().brand(forCardNumber: cardNumber).name
                 XCTAssertNoThrow(try AWXCardValidator.validate(number: cardNumber, supportedSchemes: [scheme]),
                                 "Valid card number \(cardNumber) should pass Luhn validation")
             }
