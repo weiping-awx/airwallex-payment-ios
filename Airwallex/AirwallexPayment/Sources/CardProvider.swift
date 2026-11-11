@@ -288,7 +288,7 @@ extension CardProvider {
                 let message = String(format: localizedString, methodType.name)
                 throw ValidationError.invalidMethodType(message)
             }
-            let schemes = methodType.cardSchemes ?? []
+            let schemes = cardSchemeNames(for: methodType, session: session)
             guard !schemes.isEmpty else {
                 throw ValidationError.invalidCardSchemes(
                     "No valid card schemes for payment"
@@ -309,5 +309,12 @@ extension CardProvider {
         } catch {
             throw ValidationError.invalidSession(underlyingError: error)
         }
+    }
+
+    private static func cardSchemeNames(for methodType: PaymentMethodTypeConfig, session: Session) -> [String] {
+        if session.isCheckoutSession {
+            return session.checkoutSession?.supportedCardSchemeNames ?? []
+        }
+        return methodType.cardSchemes ?? []
     }
 }

@@ -260,25 +260,12 @@ extension PaymentSheet {
         }
 
         private static func cardBrands(from response: CheckoutSessionResponse) -> [AWXCardBrand] {
-            let merchantNetworks = response.configuration.paymentOptions?.supportedCardNetworks
-            let cardSchemes = response.availablePaymentMethods?
-                .first { $0.name.caseInsensitiveCompare(PaymentMethodKeys.card) == .orderedSame }?
-                .cardSchemes
-            let names: [String]
-            if let merchantNetworks, !merchantNetworks.isEmpty {
-                names = merchantNetworks
-            } else if let cardSchemes, !cardSchemes.isEmpty {
-                names = cardSchemes
-            } else {
-                return []
-            }
-
             let knownBrands = Dictionary(
                 uniqueKeysWithValues: AWXCardBrand.allAvailable.map { ($0.rawValue.lowercased(), $0) }
             )
             var brands = [AWXCardBrand]()
             var seen = Set<String>()
-            for name in names {
+            for name in response.supportedCardSchemeNames {
                 let key = name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
                 guard let brand = knownBrands[key], seen.insert(key).inserted else { continue }
                 brands.append(brand)

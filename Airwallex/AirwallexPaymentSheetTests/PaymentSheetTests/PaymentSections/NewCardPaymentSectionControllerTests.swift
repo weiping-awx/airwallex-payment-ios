@@ -581,7 +581,16 @@ class NewCardPaymentSectionControllerTests: BasePaymentSectionControllerTests {
             dataCollection: .init(),
             currency: "AUD",
             clientSecret: "secret",
-            customerId: customerId
+            customerId: customerId,
+            availablePaymentMethods: [
+                PaymentMethodTypeConfig(
+                    name: PaymentMethodKeys.card,
+                    displayName: "Card",
+                    transactionMode: TransactionMode.oneOff,
+                    cardSchemes: AWXCardBrand.allAvailable.map(\.rawValue),
+                    resources: .init()
+                )
+            ]
         )
         let session = Session(checkoutToken: "checkout-token")
         session.apply(response)

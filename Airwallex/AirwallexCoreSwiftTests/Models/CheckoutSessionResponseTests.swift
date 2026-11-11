@@ -99,6 +99,56 @@ struct CheckoutSessionResponseTests {
         #expect(method.resources.logoURL == nil)
         #expect(method.includingMaestroIfNeeded().cardSchemes == nil)
     }
+
+    @Test func supportedCardSchemeNamesPrefersNetworksAndAddsMaestro() {
+        let response = checkoutResponse(
+            networks: ["visa", "mastercard"],
+            cardSchemes: ["amex"]
+        )
+        #expect(response.supportedCardSchemeNames == ["visa", "mastercard", "maestro"])
+    }
+
+    @Test func supportedCardSchemeNamesKeepsExistingMaestro() {
+        let response = checkoutResponse(networks: ["mastercard", "Maestro"])
+        #expect(response.supportedCardSchemeNames == ["mastercard", "Maestro"])
+    }
+
+    @Test func supportedCardSchemeNamesFallsBackWithoutAddingMaestro() {
+        let response = checkoutResponse(networks: [], cardSchemes: ["visa", "amex"])
+        #expect(response.supportedCardSchemeNames == ["visa", "amex"])
+    }
+
+    @Test func supportedCardSchemeNamesIsEmptyWhenNeitherSourceHasSchemes() {
+        let response = checkoutResponse()
+        #expect(response.supportedCardSchemeNames.isEmpty)
+    }
+}
+
+private func checkoutResponse(
+    networks: [String]? = nil,
+    cardSchemes: [String]? = nil
+) -> CheckoutSessionResponse {
+    let methods = cardSchemes.map { schemes in
+        [
+            PaymentMethodTypeConfig(
+                name: "card",
+                displayName: "Card",
+                transactionMode: "oneoff",
+                cardSchemes: schemes,
+                resources: .init()
+            )
+        ]
+    }
+    return CheckoutSessionResponse(
+        sellerId: "seller",
+        uiMode: "HOSTED",
+        mode: .payment,
+        status: .requested,
+        expiresAt: "2026-10-26T00:00:00Z",
+        configuration: .init(paymentOptions: .init(supportedCardNetworks: networks)),
+        dataCollection: .init(),
+        availablePaymentMethods: methods
+    )
 }
 
 private let requiredCheckoutJSON = """

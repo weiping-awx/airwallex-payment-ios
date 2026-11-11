@@ -273,7 +273,7 @@ class NewCardPaymentSectionController: NSObject, PaymentSectionController {
             paymentMethodView: .card,
             extraInfo: [
                 .subtype: Self.subType,
-                .supportedSchemes: methodType.cardSchemes ?? []
+                .supportedSchemes: supportedCardSchemeNames
             ]
         )
     }
@@ -294,6 +294,13 @@ private extension NewCardPaymentSectionController {
             return false
         }
         return true
+    }
+
+    var supportedCardSchemeNames: [String] {
+        if session.isCheckoutSession {
+            return session.checkoutSession?.supportedCardSchemeNames ?? []
+        }
+        return methodType.cardSchemes ?? []
     }
 
     var checkoutPaymentMethodSaveMode: CheckoutSessionResponse.PaymentMethodSave.Mode {
@@ -539,7 +546,7 @@ private extension NewCardPaymentSectionController {
     func createViewModelForRequiredFields() {
         viewModelForCardInfo = CardInfoCollectorCellViewModel(
             itemIdentifier: .cardInfo,
-            cardSchemes: methodType.cardSchemes ?? [],
+            cardSchemes: supportedCardSchemeNames,
             language: language,
             returnActionHandler: { [weak self] identifier, _ in
                 guard let self else { return false }

@@ -154,6 +154,52 @@ class ProviderValidationTests: XCTestCase {
                 return
             }
         }
+
+        let checkoutMethod = mockMethodType.with(name: PaymentMethodKeys.card, cardSchemes: [])
+        let checkoutWithNetworks = makeCheckoutSession(networks: ["visa"])
+        XCTAssertNoThrow(
+            try CardProvider.validateMethodTypeAndSession(paymentMethodType: checkoutMethod, session: checkoutWithNetworks)
+        )
+
+        let checkoutWithoutNetworks = makeCheckoutSession(networks: nil)
+        XCTAssertThrowsError(
+            try CardProvider.validateMethodTypeAndSession(paymentMethodType: checkoutMethod, session: checkoutWithoutNetworks)
+        ) { error in
+            guard case CardProvider.ValidationError.invalidCardSchemes(_) = error else {
+                XCTFail("Expected CardProvider.ValidationError.invalidCardSchemes, but got \(error)")
+                return
+            }
+        }
+
+        let checkoutWithUnknownName = makeCheckoutSession(networks: ["unknown"])
+        XCTAssertThrowsError(
+            try CardProvider.validateMethodTypeAndSession(paymentMethodType: checkoutMethod, session: checkoutWithUnknownName)
+        ) { error in
+            guard case CardProvider.ValidationError.invalidCardSchemes(_) = error else {
+                XCTFail("Expected CardProvider.ValidationError.invalidCardSchemes, but got \(error)")
+                return
+            }
+        }
+    }
+
+    private func makeCheckoutSession(networks: [String]?) -> Session {
+        let session = Session(checkoutToken: "checkout-token")
+        session.apply(
+            CheckoutSessionResponse(
+                sellerId: "seller",
+                uiMode: "HOSTED",
+                mode: .payment,
+                status: .requested,
+                expiresAt: "2026-10-26T00:00:00Z",
+                configuration: .init(paymentOptions: .init(supportedCardNetworks: networks)),
+                dataCollection: .init(),
+                amount: 1,
+                currency: "AUD",
+                ipCountryCode: "AU",
+                clientSecret: "secret"
+            )
+        )
+        return session
     }
     
     func testCardProviderValidationWithInvalidCardNubmer() {

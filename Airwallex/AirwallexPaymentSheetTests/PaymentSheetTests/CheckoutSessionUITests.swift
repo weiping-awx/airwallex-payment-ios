@@ -98,7 +98,7 @@ struct CheckoutSessionUITests {
         #expect(sheet.configuration.checkoutButton.title == "Pay now")
         #expect(sheet.configuration.autoSaveCardForFuturePayments == false)
         #expect(sheet.configuration.hidePaymentConsents == true)
-        #expect(sheet.configuration.supportedCardBrands == [.mastercard])
+        #expect(sheet.configuration.supportedCardBrands == [.mastercard, .maestro])
         #expect(sheet.configuration.paymentMethods == ["ideal", "card"])
         #expect(sheet.configuration.requiredBillingContactFields == [.name, .phone, .address, .countryCode])
         #expect(sheet.context.session.applePayOptions?.supportedNetworks == [PKPaymentNetwork.visa])

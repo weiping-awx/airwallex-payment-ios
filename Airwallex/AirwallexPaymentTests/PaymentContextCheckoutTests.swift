@@ -162,6 +162,32 @@ class PaymentContextCheckoutTests: XCTestCase {
             resources: .init()
         )
         XCTAssertFalse(canHandle(methodType: withoutSchemes, session: session))
+
+        let checkoutWithNetworks = makeCheckoutSession(networks: ["visa"])
+        XCTAssertTrue(canHandle(methodType: withoutSchemes, session: checkoutWithNetworks))
+
+        let checkoutWithoutNetworks = makeCheckoutSession(networks: nil)
+        XCTAssertFalse(canHandle(methodType: withoutSchemes, session: checkoutWithoutNetworks))
+    }
+
+    private func makeCheckoutSession(networks: [String]?) -> Session {
+        let session = Session(checkoutToken: "checkout-token")
+        session.apply(
+            CheckoutSessionResponse(
+                sellerId: "seller",
+                uiMode: "HOSTED",
+                mode: .payment,
+                status: .requested,
+                expiresAt: "2026-10-26T00:00:00Z",
+                configuration: .init(paymentOptions: .init(supportedCardNetworks: networks)),
+                dataCollection: .init(),
+                amount: 1,
+                currency: "AUD",
+                ipCountryCode: "AU",
+                clientSecret: "secret"
+            )
+        )
+        return session
     }
     
     func testCanHandleWithApplePay() {
