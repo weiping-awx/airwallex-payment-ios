@@ -113,7 +113,7 @@ class GetPaymentMethodsViewController: UITableViewController {
         }
     }
     
-    private func requestPaymentMethods() async throws -> GetPaymentMethodTypesResponse {
+    private func requestPaymentMethods() async throws -> PagedResponse<PaymentMethodTypeConfig> {
         let context = try await contextForRequest()
         let request = GetPaymentMethodTypesRequest()
         request.transactionCurrency = ExamplesKeys.currency

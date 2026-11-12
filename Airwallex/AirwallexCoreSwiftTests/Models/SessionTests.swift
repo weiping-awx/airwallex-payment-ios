@@ -205,7 +205,6 @@ struct SessionTests {
         let method = response.paymentConsentList?.first?.paymentMethod
         #expect(method?.type == "card")
         #expect(method?.id == "mtd_1")
-        #expect(method?.card?.bin == "411111")
         #expect(method?.card?.brand == "visa")
         #expect(method?.card?.last4 == "1111")
         #expect(method?.card?.numberType == "PAN")

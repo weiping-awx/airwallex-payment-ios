@@ -29,14 +29,14 @@ final class CheckoutSessionMethodProvider: PaymentMethodProvider {
     }
 
     var methods = [PaymentMethodTypeConfig]()
-    var consents = [AWXPaymentConsent]()
+    var consents = [PaymentConsent]()
     let isApplePayShownAsPrimaryButton: Bool
     let hidePaymentConsents: Bool
     /// Invoked after the checkout session is loaded and before the method list is published.
     var onCheckoutLoaded: ((CheckoutSessionResponse) -> Void)?
 
     /// fingerprint -> MIT consent object
-    private var mitConsents = [String: AWXPaymentConsent]()
+    private var mitConsents = [String: PaymentConsent]()
 
     init(
         context: PaymentContext,
@@ -61,8 +61,7 @@ final class CheckoutSessionMethodProvider: PaymentMethodProvider {
             consents = []
             mitConsents = [:]
         } else {
-            let converted = (checkoutResponse.paymentConsentList ?? []).map { $0.makePaymentConsent() }
-            let (filteredConsents, mitConsents) = filterConsents(converted)
+            let (filteredConsents, mitConsents) = filterConsents(checkoutResponse.paymentConsentList ?? [])
             consents = filteredConsents
             self.mitConsents = mitConsents
         }
@@ -88,9 +87,8 @@ final class CheckoutSessionMethodProvider: PaymentMethodProvider {
         return try await apiClient.getPaymentMethodSchema(request)
     }
 
-    func disable(consent: AWXPaymentConsent) async throws {
-        let request = AWXDisablePaymentConsentRequest()
-        request.id = consent.id
+    func disable(consent: PaymentConsent) async throws {
+        let request = DisablePaymentConsentRequest(id: consent.id)
         try await apiClient.disablePaymentConsent(request)
         let result = removeConsent(consentId: consent.id)
         assert(result, "consent should exist until it is removed")
@@ -116,11 +114,11 @@ final class CheckoutSessionMethodProvider: PaymentMethodProvider {
         return false
     }
 
-    private func filterConsents(_ consents: [AWXPaymentConsent]) -> ([AWXPaymentConsent], [String: AWXPaymentConsent]) {
+    private func filterConsents(_ consents: [PaymentConsent]) -> ([PaymentConsent], [String: PaymentConsent]) {
         var displayedFingerprints = Set<String>()
-        var mitConsents = [String: AWXPaymentConsent]()
-        var filteredConsents = [AWXPaymentConsent]()
-        let cardConsents = consents.compactMap { consent -> (String, AWXPaymentConsent)? in
+        var mitConsents = [String: PaymentConsent]()
+        var filteredConsents = [PaymentConsent]()
+        let cardConsents = consents.compactMap { consent -> (String, PaymentConsent)? in
             guard let method = consent.paymentMethod,
                   method.type == PaymentMethodKeys.card,
                   method.card != nil,

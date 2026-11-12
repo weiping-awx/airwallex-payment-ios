@@ -85,32 +85,6 @@ public final class GetAvailableBanksRequest: AWXRequest, APIRequestDescribing {
     }
 }
 
-/// Paged bank list for a redirect payment method.
-public struct GetAvailableBanksResponse: Decodable, Equatable {
-    /// Whether another page is available. Decoded and unused by the bank picker.
-    public let hasMore: Bool
-    /// Banks on this page.
-    public let items: [AvailableBank]
-
-    public init(hasMore: Bool = false, items: [AvailableBank] = []) {
-        self.hasMore = hasMore
-        self.items = items
-    }
-
-    private enum CodingKeys: String, CodingKey {
-        case hasMore
-        case items
-    }
-
-    public init(from decoder: any Decoder) throws {
-        let container = try decoder.container(keyedBy: CodingKeys.self)
-        self.init(
-            hasMore: try container.decodeIfPresent(Bool.self, forKey: .hasMore) ?? false,
-            items: try container.decodeIfPresent([AvailableBank].self, forKey: .items) ?? []
-        )
-    }
-}
-
 /// One bank, normalized from the payment-intent and checkout-session payloads.
 public struct AvailableBank: Decodable, Equatable {
     /// Value submitted for the schema bank field.

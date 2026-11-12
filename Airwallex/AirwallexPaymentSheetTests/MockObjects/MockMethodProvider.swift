@@ -13,14 +13,14 @@ import Combine
 import Foundation
 
 class MockMethodProvider: PaymentMethodProvider {
-    func disable(consent: AWXPaymentConsent) async throws {
+    func disable(consent: PaymentConsent) async throws {
         consents.removeAll(where: { $0.id == consent.id })
     }
 
     var apiClient: MockAPIClient
     var context: PaymentContext
 
-    init(methods: [PaymentMethodTypeConfig], consents: [AWXPaymentConsent]) {
+    init(methods: [PaymentMethodTypeConfig], consents: [PaymentConsent]) {
         let intent = PaymentIntent(
             id: "intent_id",
             status: .requiresPaymentMethod,
@@ -57,7 +57,7 @@ class MockMethodProvider: PaymentMethodProvider {
     
     var methods: [PaymentMethodTypeConfig]
     
-    var consents: [AWXPaymentConsent]
+    var consents: [PaymentConsent]
 
     var isApplePayShownAsPrimaryButton: Bool = true
 

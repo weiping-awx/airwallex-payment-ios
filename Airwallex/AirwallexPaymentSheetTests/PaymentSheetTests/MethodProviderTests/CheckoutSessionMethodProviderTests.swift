@@ -56,8 +56,8 @@ struct CheckoutSessionMethodProviderTests {
         #expect(provider.selectedMethod?.name == "card")
         let savedConsent = try #require(provider.consents.first)
         #expect(provider.consents.map(\.id) == ["cst_1"])
-        #expect(savedConsent.status == "VERIFIED")
-        #expect(savedConsent.nextTriggeredBy == NextTriggerBy.customer.rawValue)
+        #expect(savedConsent.status == .verified)
+        #expect(savedConsent.nextTriggeredBy == .customer)
         #expect(savedConsent.paymentMethod?.id == "mtd_1")
         #expect(savedConsent.paymentMethod?.card?.brand == "visa")
         #expect(savedConsent.paymentMethod?.card?.last4 == "1111")
@@ -154,8 +154,7 @@ struct CheckoutSessionMethodProviderTests {
         let apiClient = MockAPIClient()
         apiClient.disablePaymentConsent.handler = { _ in }
         let provider = makeProvider(response: makeResponse(), apiClient: apiClient)
-        let consent = AWXPaymentConsent()
-        consent.id = "cst_disable"
+        let consent = PaymentConsent(id: "cst_disable")
         provider.consents = [consent]
 
         try await provider.disable(consent: consent)

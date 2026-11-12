@@ -39,7 +39,7 @@ class SinglePaymentMethodProvider: PaymentMethodProvider {
     
     var methods = [PaymentMethodTypeConfig]()
     
-    var consents = [AWXPaymentConsent]()
+    var consents = [PaymentConsent]()
 
     let context: PaymentContext
 
@@ -109,5 +109,5 @@ class SinglePaymentMethodProvider: PaymentMethodProvider {
         return try await task.value
     }
     
-    func disable(consent: AWXPaymentConsent) async throws {}
+    func disable(consent: PaymentConsent) async throws {}
 }

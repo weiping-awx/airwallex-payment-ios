@@ -109,6 +109,10 @@ package extension PaymentContext {
         return result
     }
 
+    func confirmConsentPayment(with consent: PaymentConsent) async -> PaymentResult {
+        await confirmConsentPayment(with: consent.makePaymentConsent())
+    }
+
     func confirmConsentPayment(with consent: AWXPaymentConsent) async -> PaymentResult {
         if let failure = await ensureCheckoutSessionIfNecessary() { return failure }
         let cardProvider = providerFactory.cardProvider(context: self)

@@ -22,24 +22,14 @@ public struct Card: Codable, Equatable, Sendable {
     public let name: String?
     /// CVC code of this card. Required for all transactions except merchant initiated transactions and network tokenized transactions.
     public let cvc: String?
-    /// Bank identify number of this card.
-    public let bin: String?
     /// Last four digits of the card number.
     public let last4: String?
     /// Brand of the card. One of `mastercard`, `visa`, `union pay`, `american express`, `jcb`, `discover`, `diners club international`.
     public let brand: String?
-    /// Country code of the card issuer.
-    public let issuerCountryCode: String?
-    /// Funding type of the card.
-    public let cardType: String?
     /// Fingerprint of the card.
     public let fingerprint: String?
     /// Billing information.
     public let billing: ContactInfo?
-    /// Issuer name.
-    public let issuerName: String?
-    /// A boolean field referring whether the card is commercial or not.
-    public let isCommercial: Bool?
     /// Type of the number. One of `PAN`, `EXTERNAL_NETWORK_TOKEN`, `AIRWALLEX_NETWORK_TOKEN`.
     public let numberType: String?
 
@@ -49,15 +39,10 @@ public struct Card: Codable, Equatable, Sendable {
         expiryYear: String? = nil,
         name: String? = nil,
         cvc: String? = nil,
-        bin: String? = nil,
         last4: String? = nil,
         brand: String? = nil,
-        issuerCountryCode: String? = nil,
-        cardType: String? = nil,
         fingerprint: String? = nil,
         billing: ContactInfo? = nil,
-        issuerName: String? = nil,
-        isCommercial: Bool? = nil,
         numberType: String? = nil
     ) {
         self.number = number
@@ -65,15 +50,10 @@ public struct Card: Codable, Equatable, Sendable {
         self.expiryYear = expiryYear
         self.name = name
         self.cvc = cvc
-        self.bin = bin
         self.last4 = last4
         self.brand = brand
-        self.issuerCountryCode = issuerCountryCode
-        self.cardType = cardType
         self.fingerprint = fingerprint
         self.billing = billing
-        self.issuerName = issuerName
-        self.isCommercial = isCommercial
         self.numberType = numberType
     }
 
@@ -89,6 +69,21 @@ public struct Card: Codable, Equatable, Sendable {
 }
 
 extension Card {
+    package func withCVC(_ cvc: String) -> Card {
+        Card(
+            number: number,
+            expiryMonth: expiryMonth,
+            expiryYear: expiryYear,
+            name: name,
+            cvc: cvc,
+            last4: last4,
+            brand: brand,
+            fingerprint: fingerprint,
+            billing: billing,
+            numberType: numberType
+        )
+    }
+
     package func makeCard() -> AWXCard {
         let value = AWXCard()
         value.number = number
@@ -96,11 +91,8 @@ extension Card {
         value.expiryYear = expiryYear
         value.name = name
         value.cvc = cvc
-        value.bin = bin
         value.last4 = last4
         value.brand = brand
-        value.country = issuerCountryCode
-        value.funding = cardType
         value.fingerprint = fingerprint
         value.numberType = numberType
         return value
@@ -113,7 +105,6 @@ extension Card {
             expiryYear: card.expiryYear,
             name: card.name,
             cvc: card.cvc,
-            bin: card.bin,
             last4: card.last4,
             brand: card.brand,
             fingerprint: card.fingerprint,

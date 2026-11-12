@@ -36,7 +36,7 @@ class CardPaymentConsentSectionController: PaymentSectionController {
         /// display selected consent for checkout
         case consentPayment
     }
-    private var consents: [AWXPaymentConsent]
+    private var consents: [PaymentConsent]
 
     var session: Session {
         methodProvider.session
@@ -50,7 +50,7 @@ class CardPaymentConsentSectionController: PaymentSectionController {
 
     private let addNewCardAction: () -> Void
 
-    private var selectedConsent: AWXPaymentConsent?
+    private var selectedConsent: PaymentConsent?
     private var cvcConfigurer: InfoCollectorTextFieldViewModel?
     var mode: Mode {
         selectedConsent == nil ? .consentList : .consentPayment
@@ -334,7 +334,7 @@ class CardPaymentConsentSectionController: PaymentSectionController {
         )
     }
     
-    private func createCVCConfigurer(consent: AWXPaymentConsent) -> InfoCollectorCellViewModel<String> {
+    private func createCVCConfigurer(consent: PaymentConsent) -> InfoCollectorCellViewModel<String> {
         let validator = CardCVCValidator(
             cardName: consent.paymentMethod?.card?.brand ?? "",
             language: language
@@ -412,7 +412,7 @@ class CardPaymentConsentSectionController: PaymentSectionController {
  
 private extension CardPaymentConsentSectionController {
     // actions
-    func showAlertForDeleteCITConsent(_ consent: AWXPaymentConsent, consentDescription: String) {
+    func showAlertForDeleteCITConsent(_ consent: PaymentConsent, consentDescription: String) {
         let title = NSLocalizedString("Remove %@?", bundle: .paymentSheet.language(language), comment: "consent section - alert title for delete a consent")
         let alert = AWXAlertController(
             title: String(format: title, consentDescription),
@@ -446,7 +446,7 @@ private extension CardPaymentConsentSectionController {
         UIViewController.topMost?.present(alert, animated: true)
     }
     
-    func showAlertForDeleteMITConsent(_ consent: AWXPaymentConsent) {
+    func showAlertForDeleteMITConsent(_ consent: PaymentConsent) {
         do {
             guard let token = session.clientSecret else {
                 throw "clientSecret not found".asError()
@@ -472,7 +472,7 @@ private extension CardPaymentConsentSectionController {
         }
     }
 
-    func checkout(consent: AWXPaymentConsent) {
+    func checkout(consent: PaymentConsent) {
         context.endEditing()
         AnalyticsLogger.log(
             action: .tapPayButton,
@@ -484,11 +484,14 @@ private extension CardPaymentConsentSectionController {
         )
 
         // Validation phase
+        var consent = consent
         if let cvcConfigurer {
             cvcConfigurer.handleDidEndEditing(reconfigureStrategy: .onValidationChange)
             do {
                 try cvcConfigurer.validate()
-                consent.paymentMethod?.card?.cvc = cvcConfigurer.text
+                if let cvc = cvcConfigurer.text {
+                    consent = consent.withCardCVC(cvc)
+                }
             } catch {
                 handleValidationFailure(error)
                 return
@@ -511,7 +514,7 @@ private extension CardPaymentConsentSectionController {
         SDKLogger.error("Payment failed. Intent ID: \(session.paymentIntentId ?? ""). Reason: \(message)")
     }
 
-    func confirmConsentPayment(consent: AWXPaymentConsent) {
+    func confirmConsentPayment(consent: PaymentConsent) {
         RiskLogger.log(.clickPaymentButton, screen: .consent)
 
         confirmPayment(method: PaymentMethodKeys.card) {

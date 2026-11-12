@@ -35,11 +35,11 @@ package final class MockAPIClient: APIClientProtocol {
 
     let confirmPaymentIntent = MockRequestHandler<ConfirmPaymentRequest, PaymentIntent>(name: "confirmPaymentIntent")
     let retrievePaymentIntent = MockRequestHandler<AWXRetrievePaymentIntentRequest, PaymentIntent>(name: "retrievePaymentIntent")
-    let getPaymentMethodTypes = MockRequestHandler<GetPaymentMethodTypesRequest, GetPaymentMethodTypesResponse>(name: "getPaymentMethodTypes")
+    let getPaymentMethodTypes = MockRequestHandler<GetPaymentMethodTypesRequest, PagedResponse<PaymentMethodTypeConfig>>(name: "getPaymentMethodTypes")
     let getPaymentMethodSchema = MockRequestHandler<GetPaymentMethodSchemaRequest, GetPaymentMethodSchemaResponse>(name: "getPaymentMethodSchema")
-    let getPaymentConsents = MockRequestHandler<AWXGetPaymentConsentsRequest, AWXGetPaymentConsentsResponse>(name: "getPaymentConsents")
-    let disablePaymentConsent = MockRequestHandler<AWXDisablePaymentConsentRequest, Void>(name: "disablePaymentConsent")
-    let getAvailableBanks = MockRequestHandler<GetAvailableBanksRequest, GetAvailableBanksResponse>(name: "getAvailableBanks")
+    let getPaymentConsents = MockRequestHandler<GetPaymentConsentsRequest, PagedResponse<PaymentConsent>>(name: "getPaymentConsents")
+    let disablePaymentConsent = MockRequestHandler<DisablePaymentConsentRequest, Void>(name: "disablePaymentConsent")
+    let getAvailableBanks = MockRequestHandler<GetAvailableBanksRequest, PagedResponse<AvailableBank>>(name: "getAvailableBanks")
     let checkoutSessionRequest = MockRequestHandler<String, CheckoutSessionResponse>(name: "requestCheckoutSession")
     let confirmCheckoutSession = MockRequestHandler<ConfirmPaymentRequest, ConfirmCheckoutResponse>(name: "confirmCheckoutSession")
 
@@ -51,7 +51,7 @@ package final class MockAPIClient: APIClientProtocol {
         try await retrievePaymentIntent.call(request)
     }
 
-    public func getPaymentMethodTypes(_ request: GetPaymentMethodTypesRequest) async throws -> GetPaymentMethodTypesResponse {
+    public func getPaymentMethodTypes(_ request: GetPaymentMethodTypesRequest) async throws -> PagedResponse<PaymentMethodTypeConfig> {
         try await getPaymentMethodTypes.call(request)
     }
 
@@ -59,15 +59,15 @@ package final class MockAPIClient: APIClientProtocol {
         try await getPaymentMethodSchema.call(request)
     }
 
-    public func getPaymentConsents(_ request: AWXGetPaymentConsentsRequest) async throws -> AWXGetPaymentConsentsResponse {
+    public func getPaymentConsents(_ request: GetPaymentConsentsRequest) async throws -> PagedResponse<PaymentConsent> {
         try await getPaymentConsents.call(request)
     }
 
-    public func disablePaymentConsent(_ request: AWXDisablePaymentConsentRequest) async throws {
+    public func disablePaymentConsent(_ request: DisablePaymentConsentRequest) async throws {
         try await disablePaymentConsent.call(request)
     }
 
-    public func getAvailableBanks(_ request: GetAvailableBanksRequest) async throws -> GetAvailableBanksResponse {
+    public func getAvailableBanks(_ request: GetAvailableBanksRequest) async throws -> PagedResponse<AvailableBank> {
         try await getAvailableBanks.call(request)
     }
 

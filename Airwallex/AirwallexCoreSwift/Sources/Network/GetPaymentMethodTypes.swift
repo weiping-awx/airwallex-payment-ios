@@ -68,16 +68,3 @@ public class GetPaymentMethodTypesRequest: AWXRequest {
         return parameters
     }
 }
-
-/// Paged catalog of payment method types.
-public struct GetPaymentMethodTypesResponse: Decodable, Equatable {
-    /// Whether another page is available.
-    public let hasMore: Bool
-    /// Methods on this page.
-    public let items: [PaymentMethodTypeConfig]
-
-    public init(hasMore: Bool = false, items: [PaymentMethodTypeConfig] = []) {
-        self.hasMore = hasMore
-        self.items = items
-    }
-}

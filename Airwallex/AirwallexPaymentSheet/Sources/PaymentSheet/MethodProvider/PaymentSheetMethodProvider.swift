@@ -29,13 +29,13 @@ final class PaymentSheetMethodProvider: PaymentMethodProvider {
     }
     
     var methods = [PaymentMethodTypeConfig]()
-    var consents = [AWXPaymentConsent]()
+    var consents = [PaymentConsent]()
     let isApplePayShownAsPrimaryButton: Bool
     var paymentMethods: [String]?
     var hidePaymentConsents: Bool
 
     /// fingerprint -> MIT consent object
-    private var mitConsents = [String: AWXPaymentConsent]()
+    private var mitConsents = [String: PaymentConsent]()
 
     init(context: PaymentContext,
          isApplePayShownAsPrimaryButton: Bool = true,
@@ -58,8 +58,8 @@ final class PaymentSheetMethodProvider: PaymentMethodProvider {
             consents = filteredConsents
             self.mitConsents = mitConsents
         } else {
-            consents = [AWXPaymentConsent]()
-            mitConsents = [String: AWXPaymentConsent]()
+            consents = [PaymentConsent]()
+            mitConsents = [String: PaymentConsent]()
         }
         if let old = selectedMethod, let new = methods.first(where: { $0.name == old.name }) {
             selectedMethod = new
@@ -85,9 +85,8 @@ final class PaymentSheetMethodProvider: PaymentMethodProvider {
         return try await apiClient.getPaymentMethodSchema(request)
     }
     
-    func disable(consent: AWXPaymentConsent) async throws {
-        let request = AWXDisablePaymentConsentRequest()
-        request.id = consent.id
+    func disable(consent: PaymentConsent) async throws {
+        let request = DisablePaymentConsentRequest(id: consent.id)
         try await apiClient.disablePaymentConsent(request)
         let result = removeConsent(consentId: consent.id)
         assert(result, "consent should exist until it is removed")
@@ -109,7 +108,7 @@ private extension PaymentSheetMethodProvider {
         return response.items.map { $0.includingMaestroIfNeeded() }
     }
     
-    func getAllConsents() async throws -> [AWXPaymentConsent] {
+    func getAllConsents() async throws -> [PaymentConsent] {
         guard let customerId = session.customerId,
               !customerId.isEmpty,
               !hidePaymentConsents else {
@@ -121,8 +120,7 @@ private extension PaymentSheetMethodProvider {
                 return []
             }
         }
-        let request = AWXGetPaymentConsentsRequest()
-        request.customerId = customerId
+        let request = GetPaymentConsentsRequest(customerId: customerId)
         request.status = "VERIFIED"
         request.pageNum = 0
         request.pageSize = 1000
@@ -172,11 +170,11 @@ private extension PaymentSheetMethodProvider {
     /// display CIT cosent and keep MIT consent in mitConsents, when CIT consent removed, we should diplay MIT consent instead
     /// - Parameter consents: consents needs to be filtered
     /// - Returns: consents filtered and backup MIT consent
-    func filterConsents(_ consents: [AWXPaymentConsent]) -> ([AWXPaymentConsent], [String: AWXPaymentConsent]) {
+    func filterConsents(_ consents: [PaymentConsent]) -> ([PaymentConsent], [String: PaymentConsent]) {
         var set = Set<String>()
-        var mitConsents = [String: AWXPaymentConsent]()
-        var filteredConsents = [AWXPaymentConsent]()
-        let foo: [(String, AWXPaymentConsent)] = consents.compactMap { consent in
+        var mitConsents = [String: PaymentConsent]()
+        var filteredConsents = [PaymentConsent]()
+        let foo: [(String, PaymentConsent)] = consents.compactMap { consent in
             guard let method = consent.paymentMethod,
                   method.type == PaymentMethodKeys.card,
                   method.card != nil,

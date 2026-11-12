@@ -551,11 +551,10 @@ final class PaymentElementTests: XCTestCase {
         mockMethodProvider.selectedMethod = cardMethod
 
         // Add a consent
-        let consent = AWXPaymentConsent()
-        consent.id = "consent_id"
-        let paymentMethod = AWXPaymentMethod()
-        paymentMethod.type = PaymentMethodKeys.card
-        consent.paymentMethod = paymentMethod
+        let consent = PaymentConsent(
+            id: "consent_id",
+            paymentMethod: PaymentMethod(type: PaymentMethodKeys.card)
+        )
         mockMethodProvider.consents = [consent]
 
         let element = PaymentElement(
@@ -966,11 +965,10 @@ final class PaymentElementTests: XCTestCase {
         mockMethodProvider.methods = [cardMethod, alipayMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
-        let consent = AWXPaymentConsent()
-        consent.id = "consent_id"
-        let paymentMethod = AWXPaymentMethod()
-        paymentMethod.type = PaymentMethodKeys.card
-        consent.paymentMethod = paymentMethod
+        let consent = PaymentConsent(
+            id: "consent_id",
+            paymentMethod: PaymentMethod(type: PaymentMethodKeys.card)
+        )
         mockMethodProvider.consents = [consent]
 
         var configuration = PaymentSheet.Configuration()
@@ -1117,11 +1115,10 @@ final class PaymentElementTests: XCTestCase {
         mockMethodProvider.selectedMethod = cardMethod
 
         // Add a consent
-        let consent = AWXPaymentConsent()
-        consent.id = "consent_id"
-        let paymentMethod = AWXPaymentMethod()
-        paymentMethod.type = PaymentMethodKeys.card
-        consent.paymentMethod = paymentMethod
+        let consent = PaymentConsent(
+            id: "consent_id",
+            paymentMethod: PaymentMethod(type: PaymentMethodKeys.card)
+        )
         mockMethodProvider.consents = [consent]
 
         var configuration = PaymentSheet.Configuration()
@@ -1215,11 +1212,10 @@ final class PaymentElementTests: XCTestCase {
         mockMethodProvider.methods = [cardMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
-        let consent = AWXPaymentConsent()
-        consent.id = "consent_id"
-        let paymentMethod = AWXPaymentMethod()
-        paymentMethod.type = PaymentMethodKeys.card
-        consent.paymentMethod = paymentMethod
+        let consent = PaymentConsent(
+            id: "consent_id",
+            paymentMethod: PaymentMethod(type: PaymentMethodKeys.card)
+        )
         mockMethodProvider.consents = [consent]
 
         let element = PaymentElement(

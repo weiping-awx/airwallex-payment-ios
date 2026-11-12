@@ -65,11 +65,11 @@ public protocol APIClientProtocol: AnyObject {
     func confirmPaymentIntent(_ request: ConfirmPaymentRequest) async throws -> PaymentIntent
     func confirmCheckoutSession(_ request: ConfirmPaymentRequest) async throws -> ConfirmCheckoutResponse
     func retrievePaymentIntent(_ request: AWXRetrievePaymentIntentRequest) async throws -> PaymentIntent
-    func getPaymentMethodTypes(_ request: GetPaymentMethodTypesRequest) async throws -> GetPaymentMethodTypesResponse
+    func getPaymentMethodTypes(_ request: GetPaymentMethodTypesRequest) async throws -> PagedResponse<PaymentMethodTypeConfig>
     func getPaymentMethodSchema(_ request: GetPaymentMethodSchemaRequest) async throws -> GetPaymentMethodSchemaResponse
-    func getPaymentConsents(_ request: AWXGetPaymentConsentsRequest) async throws -> AWXGetPaymentConsentsResponse
-    func disablePaymentConsent(_ request: AWXDisablePaymentConsentRequest) async throws
-    func getAvailableBanks(_ request: GetAvailableBanksRequest) async throws -> GetAvailableBanksResponse
+    func getPaymentConsents(_ request: GetPaymentConsentsRequest) async throws -> PagedResponse<PaymentConsent>
+    func disablePaymentConsent(_ request: DisablePaymentConsentRequest) async throws
+    func getAvailableBanks(_ request: GetAvailableBanksRequest) async throws -> PagedResponse<AvailableBank>
     func requestCheckoutSession() async throws -> CheckoutSessionResponse
 }
 
@@ -229,7 +229,7 @@ extension APIClient: APIClientProtocol {
         try await send(request, keyDecodingStrategy: .convertFromSnakeCase)
     }
 
-    public func getPaymentMethodTypes(_ request: GetPaymentMethodTypesRequest) async throws -> GetPaymentMethodTypesResponse {
+    public func getPaymentMethodTypes(_ request: GetPaymentMethodTypesRequest) async throws -> PagedResponse<PaymentMethodTypeConfig> {
         try await send(request, keyDecodingStrategy: .convertFromSnakeCase)
     }
 
@@ -237,15 +237,15 @@ extension APIClient: APIClientProtocol {
         try await send(request, keyDecodingStrategy: .convertFromSnakeCase)
     }
 
-    public func getPaymentConsents(_ request: AWXGetPaymentConsentsRequest) async throws -> AWXGetPaymentConsentsResponse {
-        try await send(request)
+    public func getPaymentConsents(_ request: GetPaymentConsentsRequest) async throws -> PagedResponse<PaymentConsent> {
+        try await send(request, keyDecodingStrategy: .convertFromSnakeCase)
     }
 
-    public func disablePaymentConsent(_ request: AWXDisablePaymentConsentRequest) async throws {
-        let _: AWXDisablePaymentConsentResponse = try await send(request)
+    public func disablePaymentConsent(_ request: DisablePaymentConsentRequest) async throws {
+        let _: PaymentConsent = try await send(request, keyDecodingStrategy: .convertFromSnakeCase)
     }
 
-    public func getAvailableBanks(_ request: GetAvailableBanksRequest) async throws -> GetAvailableBanksResponse {
+    public func getAvailableBanks(_ request: GetAvailableBanksRequest) async throws -> PagedResponse<AvailableBank> {
         try await send(request, keyDecodingStrategy: .convertFromSnakeCase)
     }
 

@@ -29,7 +29,7 @@ class SchemaPaymentSectionControllerTests: BasePaymentSectionControllerTests {
         decoder.keyDecodingStrategy = .convertFromSnakeCase
         let mockSchemaDetails = try! decoder.decode(GetPaymentMethodSchemaResponse.self, from: mockOnlineBankingData)
         mockMethodProvider.mockSchemaDetails = mockSchemaDetails
-        let banks = try! decoder.decode(GetAvailableBanksResponse.self, from: Bundle.dataOfFile("bank_list")!)
+        let banks = try! decoder.decode(PagedResponse<AvailableBank>.self, from: Bundle.dataOfFile("bank_list")!)
         mockMethodProvider.apiClient.getAvailableBanks.handler = { _ in banks }
         
         mockMethodProvider.methods = [mockSchemaMethod]

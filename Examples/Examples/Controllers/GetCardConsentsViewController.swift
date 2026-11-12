@@ -79,7 +79,7 @@ class GetPaymentConsentsViewController: UITableViewController {
     private var paymentContext: PaymentContext?
     private var paymentIntent: PaymentIntent?
 
-    private lazy var items = [AWXPaymentConsent]()
+    private lazy var items = [PaymentConsent]()
     private var expandedConsentIDs = Set<String>()
 
     private let consentReuseIdentifier = "consentReuseIdentifier"
@@ -155,15 +155,14 @@ class GetPaymentConsentsViewController: UITableViewController {
         }
     }
     
-    private func requestCardConsents() async throws -> AWXGetPaymentConsentsResponse {
+    private func requestCardConsents() async throws -> PagedResponse<PaymentConsent> {
         
         guard let customerId = ExamplesKeys.customerId else {
             throw NSError.airwallexError(localizedMessage: "Customer ID is required")
         }
         
         let context = try await contextForRequest()
-        let request = AWXGetPaymentConsentsRequest()
-        request.customerId = customerId
+        let request = GetPaymentConsentsRequest(customerId: customerId)
         request.status = "VERIFIED"
         request.nextTriggeredBy = NextTriggerBy.customer.rawValue
         request.pageNum = 0
@@ -226,12 +225,12 @@ class GetPaymentConsentsViewController: UITableViewController {
         }
     }
 
-    private func consent(withID id: String) -> AWXPaymentConsent? {
+    private func consent(withID id: String) -> PaymentConsent? {
         items.first { $0.id == id }
     }
 
     private func consentCell(
-        for consent: AWXPaymentConsent,
+        for consent: PaymentConsent,
         tableView: UITableView,
         indexPath: IndexPath
     ) -> UITableViewCell {
@@ -258,7 +257,7 @@ class GetPaymentConsentsViewController: UITableViewController {
         return cell
     }
 
-    private func showDetails(for consent: AWXPaymentConsent) {
+    private func showDetails(for consent: PaymentConsent) {
         guard let card = consent.paymentMethod?.card,
               let brand = card.brand else {
             assertionFailure("Invalid card consent")
@@ -280,7 +279,7 @@ class GetPaymentConsentsViewController: UITableViewController {
         return intent
     }
 
-    private func pay(with consent: AWXPaymentConsent) {
+    private func pay(with consent: PaymentConsent) {
         Task {
             do {
                 let paymentIntent = try await ensurePaymentIntent()
@@ -311,18 +310,12 @@ class GetPaymentConsentsViewController: UITableViewController {
         }
     }
     
-    private func descriptionForConsent(_ consent: AWXPaymentConsent) -> String {
-        var result = "AWXPaymentConsent:\n"
+    private func descriptionForConsent(_ consent: PaymentConsent) -> String {
+        var result = "PaymentConsent:\n"
         result += "- ID: \(consent.id)\n"
-        result += "- Request ID: \(consent.requestId)\n"
-        result += "- Customer ID: \(consent.customerId)\n"
-        result += "- Status: \(consent.status)\n"
+        result += "- Status: \(consent.status.rawValue)\n"
         result += "- Payment Method: \(consent.paymentMethod?.type ?? "None")\n"
-        result += "- Next Triggered By: \(consent.nextTriggeredBy)\n"
-        result += "- Merchant Trigger Reason: \(consent.merchantTriggerReason)\n"
-        result += "- Created At: \(consent.createdAt)\n"
-        result += "- Updated At: \(consent.updatedAt)\n"
-        result += "- Client Secret: \(consent.clientSecret)\n"
+        result += "- Next Triggered By: \(consent.nextTriggeredBy.rawValue)\n"
         return result
     }
     

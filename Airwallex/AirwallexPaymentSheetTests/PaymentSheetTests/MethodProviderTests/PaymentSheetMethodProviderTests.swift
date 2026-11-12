@@ -71,13 +71,15 @@ import XCTest
         apiClient.getPaymentMethodTypes.handler = { _ in
             let decoder = JSONDecoder()
             decoder.keyDecodingStrategy = .convertFromSnakeCase
-            return try decoder.decode(GetPaymentMethodTypesResponse.self, from: data)
+            return try decoder.decode(PagedResponse<PaymentMethodTypeConfig>.self, from: data)
         }
     }
 
     private func stubConsents(_ data: Data) {
         apiClient.getPaymentConsents.handler = { _ in
-            AWXGetPaymentConsentsResponse.parse(data) as! AWXGetPaymentConsentsResponse
+            let decoder = JSONDecoder()
+            decoder.keyDecodingStrategy = .convertFromSnakeCase
+            return try decoder.decode(PagedResponse<PaymentConsent>.self, from: data)
         }
     }
     
@@ -136,7 +138,7 @@ import XCTest
             return
         }
         
-        XCTAssertEqual(consent.nextTriggeredBy, NextTriggerBy.customer.rawValue)
+        XCTAssertEqual(consent.nextTriggeredBy, NextTriggerBy.customer)
         // check fallback to MIT consenty
         let count  = provider.consents.count
         try await provider.disable(consent: consent)
@@ -144,7 +146,7 @@ import XCTest
             XCTFail("MIT consent not found")
             return
         }
-        XCTAssertEqual(consent.nextTriggeredBy, NextTriggerBy.merchant.rawValue)
+        XCTAssertEqual(consent.nextTriggeredBy, NextTriggerBy.merchant)
         XCTAssertEqual(
             provider.consents.count,
             count

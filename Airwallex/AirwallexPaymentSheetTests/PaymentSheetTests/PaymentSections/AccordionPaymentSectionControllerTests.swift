@@ -22,7 +22,7 @@ class AccordionPaymentSectionControllerTests: BasePaymentSectionControllerTests 
         let data = Bundle.dataOfFile("method_types")!
         let decoder = JSONDecoder()
         decoder.keyDecodingStrategy = .convertFromSnakeCase
-        let methodTypesResponse = try! decoder.decode(GetPaymentMethodTypesResponse.self, from: data)
+        let methodTypesResponse = try! decoder.decode(PagedResponse<PaymentMethodTypeConfig>.self, from: data)
         var methodTypes = [PaymentMethodTypeConfig]()
         for name in mockMethodNames {
             if let methodType = methodTypesResponse.items.first(where: { $0.name == name }) {

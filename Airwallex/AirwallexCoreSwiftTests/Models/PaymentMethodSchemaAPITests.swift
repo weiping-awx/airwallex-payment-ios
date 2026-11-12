@@ -94,7 +94,7 @@ struct AvailableBanksAPITests {
     }
 
     @Test func decodesPaymentIntentBanksFromPngLogo() throws {
-        let response = try decode(GetAvailableBanksResponse.self, from: fixture("bank_list"))
+        let response = try decode(PagedResponse<AvailableBank>.self, from: fixture("bank_list"))
         let bank = try #require(response.items.first)
 
         #expect(response.hasMore == false)
@@ -104,7 +104,7 @@ struct AvailableBanksAPITests {
     }
 
     @Test func decodesCheckoutBanksAndIgnoresSvgLogo() throws {
-        let response = try decode(GetAvailableBanksResponse.self, from: Data("""
+        let response = try decode(PagedResponse<AvailableBank>.self, from: Data("""
         {
           "hasMore": true,
           "items": [
@@ -136,10 +136,80 @@ struct AvailableBanksAPITests {
     }
 
     @Test func missingHasMoreDecodesAsFalse() throws {
-        let response = try decode(GetAvailableBanksResponse.self, from: Data(#"{"items":[]}"#.utf8))
+        let response = try decode(PagedResponse<AvailableBank>.self, from: Data(#"{"items":[]}"#.utf8))
 
         #expect(response.hasMore == false)
         #expect(response.items.isEmpty)
+    }
+}
+
+@Suite
+struct PaymentConsentsAPITests {
+    @Test func listRequestUsesClientSecretAndSnakeCaseQuery() throws {
+        let request = GetPaymentConsentsRequest(customerId: "cus_1")
+        request.status = "VERIFIED"
+        request.nextTriggeredBy = "customer"
+        request.merchantTriggerReason = "scheduled"
+        request.pageNum = 0
+        request.pageSize = 1000
+
+        let urlRequest = try makeClient().makeURLRequest(for: request)
+        let query = queryItems(in: urlRequest.url)
+
+        #expect(urlRequest.url?.host == "api-demo.airwallex.com")
+        #expect(urlRequest.url?.path == "/api/v1/pa/payment_consents")
+        #expect(urlRequest.httpMethod == "GET")
+        #expect(urlRequest.value(forHTTPHeaderField: "client-secret") == "pa-secret")
+        #expect(query["customer_id"] == "cus_1")
+        #expect(query["status"] == "VERIFIED")
+        #expect(query["next_triggered_by"] == "customer")
+        #expect(query["merchant_trigger_reason"] == "scheduled")
+        #expect(query["page_num"] == "0")
+        #expect(query["page_size"] == "1000")
+        #expect(request.responseClass() == nil)
+    }
+
+    @Test func listRequestOmitsUnsetFilters() throws {
+        let request = GetPaymentConsentsRequest(customerId: "cus_1")
+        let query = queryItems(in: try makeClient().makeURLRequest(for: request).url)
+
+        #expect(query["customer_id"] == "cus_1")
+        #expect(query["page_num"] == "0")
+        #expect(query["page_size"] == "20")
+        #expect(query["status"] == nil)
+        #expect(query["next_triggered_by"] == nil)
+        #expect(query["merchant_trigger_reason"] == nil)
+    }
+
+    @Test func decodesVerifiedCardConsent() throws {
+        let response = try decode(PagedResponse<PaymentConsent>.self, from: try fixture("payment_consents"))
+        let consent = try #require(response.items.first)
+
+        #expect(response.hasMore == false)
+        #expect(consent.id == "cst_hkdmkbln4h6eoud0ua4")
+        #expect(consent.status == .verified)
+        #expect(consent.nextTriggeredBy == .customer)
+        #expect(consent.customerId == "cus_hkdmfsn96h5vft0gz56")
+        #expect(consent.createdAt == "2025-04-14T02:18:19+0000")
+        #expect(consent.updatedAt == "2025-04-14T02:18:19+0000")
+        #expect(consent.clientSecret == nil)
+        #expect(consent.merchantTriggerReason == nil)
+        #expect(consent.paymentMethod?.type == "card")
+        #expect(consent.paymentMethod?.card?.fingerprint == "RZIQ1oT3j70T7OtvANY8YIz7FKM=")
+        #expect(consent.paymentMethod?.card?.numberType == "PAN")
+    }
+
+    @Test func disableRequestPostsConsentIdAndRequestId() throws {
+        let request = DisablePaymentConsentRequest(id: "cst_1")
+        let urlRequest = try makeClient().makeURLRequest(for: request)
+        let body = try #require(urlRequest.httpBody)
+        let json = try #require(JSONSerialization.jsonObject(with: body) as? [String: String])
+
+        #expect(urlRequest.url?.path == "/api/v1/pa/payment_consents/cst_1/disable")
+        #expect(urlRequest.httpMethod == "POST")
+        #expect(urlRequest.value(forHTTPHeaderField: "client-secret") == "pa-secret")
+        #expect(json["request_id"] == request.requestId)
+        #expect(request.responseClass() == nil)
     }
 }
 

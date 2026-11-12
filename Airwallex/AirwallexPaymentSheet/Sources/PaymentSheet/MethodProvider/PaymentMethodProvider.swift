@@ -16,7 +16,7 @@ import AirwallexPayment
 enum PaymentMethodProviderUpdateType {
     case listUpdated
     case methodSelected(PaymentMethodTypeConfig)
-    case consentDeleted(AWXPaymentConsent)
+    case consentDeleted(PaymentConsent)
 }
 
 /// A protocol that defines a provider responsible for managing payment methods.
@@ -35,7 +35,7 @@ enum PaymentMethodProviderUpdateType {
     var methods: [PaymentMethodTypeConfig] { get }
     
     /// A list of available card payment consents.
-    var consents: [AWXPaymentConsent] { get }
+    var consents: [PaymentConsent] { get }
     
     /// Fetches the available payment method types.
     /// - Throws: An error if the request fails.
@@ -48,7 +48,7 @@ enum PaymentMethodProviderUpdateType {
     
     /// Revokes a payment consent.
     /// - Parameter consent: The payment consent to be disabled.
-    func disable(consent: AWXPaymentConsent) async throws
+    func disable(consent: PaymentConsent) async throws
 }
 
 extension PaymentMethodProvider {
@@ -71,14 +71,14 @@ extension PaymentMethodProvider {
         methods.first { $0.name.lowercased() == name.lowercased() }
     }
     
-    func consent(for identifier: String) -> AWXPaymentConsent? {
+    func consent(for identifier: String) -> PaymentConsent? {
         consents.first { $0.id == identifier }
     }
     
     /// Retrieves a list of available banks for certain online banking payment methods that require bank selection.
     /// - Parameter name: The name of the payment method.
     /// - Returns: A response containing the list of available banks.
-    func getBankList(name: String) async throws -> GetAvailableBanksResponse {
+    func getBankList(name: String) async throws -> PagedResponse<AvailableBank> {
         let request = GetAvailableBanksRequest(
             paymentMethodType: name,
             isCheckoutSession: session.isCheckoutSession,

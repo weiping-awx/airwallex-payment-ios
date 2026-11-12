@@ -28,8 +28,13 @@ class CardPaymentConsentSectionControllerTests: BasePaymentSectionControllerTest
         mockMethodProvider.methods = [methodType]
         mockMethodProvider.selectedMethod = methodType
         
-        guard let data = Bundle.dataOfFile("payment_consents"),
-              let response = AWXGetPaymentConsentsResponse.parse(data) as? AWXGetPaymentConsentsResponse,
+        guard let data = Bundle.dataOfFile("payment_consents") else {
+            XCTFail()
+            return
+        }
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        guard let response = try? decoder.decode(PagedResponse<PaymentConsent>.self, from: data),
               response.items.count == 2 else {
             XCTFail()
             return
@@ -182,7 +187,7 @@ class CardPaymentConsentSectionControllerTests: BasePaymentSectionControllerTest
         await waitUntilTrue { mockProviders.confirmConsentPaymentCalled }
 
         XCTAssertTrue(mockProviders.confirmConsentPaymentCalled)
-        XCTAssertNotNil(mockProviders.confirmConsentPaymentConsent)
+        XCTAssertEqual(mockProviders.confirmConsentPaymentConsent?.paymentMethod?.card?.cvc, "123")
     }
 
     func testCheckout_ValidCVC_ForwardsResultToDelegate() async {
