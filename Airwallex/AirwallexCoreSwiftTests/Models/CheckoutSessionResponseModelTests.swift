@@ -23,7 +23,9 @@ struct CheckoutSessionResponseModelTests {
             "id": "int_sgstp594mhnvjkrlkk6",
             "latestPaymentAttempt": {
               "id": "att_sgst5js4mhnvjkrp6ea_krlkk6",
-              "status": "AUTHORIZED"
+              "status": "AUTHORIZED",
+              "paymentConsentId": "cst_sgstxmgqcho35i0zy99",
+              "paymentIntentId": "int_sgstp594mhnvjkrlkk6"
             },
             "nextAction": null,
             "status": "SUCCEEDED"
@@ -47,6 +49,8 @@ struct CheckoutSessionResponseModelTests {
         #expect(response.paymentIntent?.status == .succeeded)
         #expect(response.paymentIntent?.latestPaymentAttempt?.id == "att_sgst5js4mhnvjkrp6ea_krlkk6")
         #expect(response.paymentIntent?.latestPaymentAttempt?.status == .authorized)
+        #expect(response.paymentIntent?.latestPaymentAttempt?.paymentConsentId == "cst_sgstxmgqcho35i0zy99")
+        #expect(response.paymentIntent?.latestPaymentAttempt?.paymentIntentId == "int_sgstp594mhnvjkrlkk6")
         #expect(response.paymentIntent?.nextAction == nil)
         #expect(response.nextAction == nil)
         #expect(response.consentId == nil)

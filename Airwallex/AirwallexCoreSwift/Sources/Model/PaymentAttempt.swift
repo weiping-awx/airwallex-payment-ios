@@ -91,4 +91,22 @@ public struct PaymentAttempt: Decodable, Equatable, Sendable {
     public let status: Status
     /// Present when the attempt failed.
     public let failureDetails: FailureDetails?
+    /// Unique identifier of the Payment Consent related to this attempt.
+    public let paymentConsentId: String?
+    /// Unique identifier of the Payment Intent this attempt belongs to.
+    public let paymentIntentId: String?
+
+    public init(
+        id: String,
+        status: Status,
+        failureDetails: FailureDetails? = nil,
+        paymentConsentId: String? = nil,
+        paymentIntentId: String? = nil
+    ) {
+        self.id = id
+        self.status = status
+        self.failureDetails = failureDetails
+        self.paymentConsentId = paymentConsentId
+        self.paymentIntentId = paymentIntentId
+    }
 }

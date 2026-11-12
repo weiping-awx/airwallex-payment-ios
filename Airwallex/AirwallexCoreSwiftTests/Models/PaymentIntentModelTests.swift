@@ -30,6 +30,8 @@ struct PaymentIntentModelTests {
           },
           "latest_payment_attempt": {
             "id": "att_hkstwghgwguqxyqmp6p",
+            "payment_consent_id": "cst_from_attempt",
+            "payment_intent_id": "int_hkstwghgwguqxxwstg1",
             "status": "AUTHENTICATION_REDIRECTED",
             "failure_details": {
               "code": "issuer_declined",
@@ -60,6 +62,8 @@ struct PaymentIntentModelTests {
         #expect(intent.nextAction?.fallbackUrl == "https://example.com/fallback")
         #expect(intent.nextAction?.stage == "WAITING_DEVICE_DATA_COLLECTION")
         #expect(intent.latestPaymentAttempt?.id == "att_hkstwghgwguqxyqmp6p")
+        #expect(intent.latestPaymentAttempt?.paymentConsentId == "cst_from_attempt")
+        #expect(intent.latestPaymentAttempt?.paymentIntentId == "int_hkstwghgwguqxxwstg1")
         #expect(intent.latestPaymentAttempt?.status == .authenticationRedirected)
         #expect(intent.latestPaymentAttempt?.failureDetails?.code == "issuer_declined")
         #expect(intent.latestPaymentAttempt?.failureDetails?.message == "The card was declined")
@@ -88,5 +92,7 @@ struct PaymentIntentModelTests {
         let intent = try JSONDecoder().decode(PaymentIntent.self, from: data)
         #expect(intent.status == .unknown("PARTIALLY_CAPTURED"))
         #expect(intent.latestPaymentAttempt?.status == .unknown("REQUESTED_CAPTURE"))
+        #expect(intent.latestPaymentAttempt?.paymentConsentId == nil)
+        #expect(intent.latestPaymentAttempt?.paymentIntentId == nil)
     }
 }
