@@ -8,7 +8,7 @@
 
 #import "AWXAPIClient.h"
 
-@class AWXPaymentMethod, AWXPaymentConsent, AWXSchema, AWXBank;
+@class AWXPaymentMethod, AWXSchema, AWXBank;
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -75,18 +75,6 @@ NS_ASSUME_NONNULL_BEGIN
  Payment methods.
  */
 @property (nonatomic, readonly) NSArray<AWXBank *> *items;
-
-@end
-
-/**
- `AWXDisablePaymentMethodResponse` includes the payment method disabled.
- */
-@interface AWXDisablePaymentConsentResponse : AWXResponse
-
-/**
- Payment method object.
- */
-@property (nonatomic, readonly) AWXPaymentConsent *paymentConsent;
 
 @end
 

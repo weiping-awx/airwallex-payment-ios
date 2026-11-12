@@ -9,44 +9,6 @@
 #import "AWXPaymentIntentResponse.h"
 #import "AWXPaymentMethod.h"
 
-@interface AWXConfirmPaymentIntentResponse ()
-
-@property (nonatomic, copy, readwrite) NSDecimalNumber *amount;
-@property (nonatomic, copy, readwrite) NSString *currency;
-@property (nonatomic, copy, readwrite) NSString *status;
-@property (nonatomic, strong, readwrite, nullable) AWXConfirmPaymentNextAction *nextAction;
-@property (nonatomic, strong, readwrite, nullable) AWXPaymentAttempt *latestPaymentAttempt;
-@property (nonatomic, copy, readwrite, nullable) NSString *paymentConsentId;
-
-@end
-
-@implementation AWXConfirmPaymentIntentResponse
-
-+ (AWXResponse *)parse:(NSData *)data {
-    NSError *error = nil;
-    id json = [NSJSONSerialization JSONObjectWithData:data options:NSJSONReadingMutableContainers error:&error];
-    AWXConfirmPaymentIntentResponse *response = [[AWXConfirmPaymentIntentResponse alloc] init];
-    NSNumber *amount = json[@"amount"];
-    response.amount = [NSDecimalNumber decimalNumberWithDecimal:amount.decimalValue];
-    response.currency = json[@"currency"];
-    response.status = json[@"status"];
-    NSDictionary *nextAction = json[@"next_action"];
-    if (nextAction && [nextAction isKindOfClass:[NSDictionary class]]) {
-        response.nextAction = [AWXConfirmPaymentNextAction decodeFromJSON:nextAction];
-    }
-    NSDictionary *latestPaymentAttempt = json[@"latest_payment_attempt"];
-    if (latestPaymentAttempt && [latestPaymentAttempt isKindOfClass:[NSDictionary class]]) {
-        response.latestPaymentAttempt = [AWXPaymentAttempt decodeFromJSON:latestPaymentAttempt];
-    }
-    NSString *paymentConsentId = json[@"payment_consent_id"];
-    if (paymentConsentId && [paymentConsentId isKindOfClass:[NSString class]]) {
-        response.paymentConsentId = paymentConsentId;
-    }
-    return response;
-}
-
-@end
-
 @interface AWXConfirmPaymentNextAction ()
 
 @property (nonatomic, copy, readwrite) NSString *type;

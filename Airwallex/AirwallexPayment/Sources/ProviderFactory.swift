@@ -51,7 +51,7 @@ protocol CardProviderProtocol: AnyObject {
 
     func confirmIntentWithCard(_ card: AWXCard, billing: AWXPlaceDetails?, saveCard: Bool) async -> PaymentResult
 
-    func confirmIntentWithConsent(_ consent: AWXPaymentConsent) async -> PaymentResult
+    func confirmIntentWithConsent(_ consent: PaymentConsent) async -> PaymentResult
 
     func confirmIntentWithConsent(_ consentId: String, requiresCVC: Bool) async -> PaymentResult
 }

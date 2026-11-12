@@ -303,9 +303,7 @@ final class APIClientTests: XCTestCase {
     func testConfirmCheckoutSessionRequestEncodesAdditionalParamsInCamelCaseAndOmitsEmptyIds() throws {
         let request = ConfirmPaymentRequest()
         request.customerId = ""
-        let emptyConsent = AWXPaymentConsent()
-        emptyConsent.id = ""
-        request.paymentConsent = PaymentConsent(emptyConsent)
+        request.paymentConsent = PaymentConsent(id: "")
 
         let awxMethod = AWXPaymentMethod()
         awxMethod.type = "online_banking"

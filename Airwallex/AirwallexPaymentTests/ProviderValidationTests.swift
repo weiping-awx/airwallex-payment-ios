@@ -267,8 +267,7 @@ class ProviderValidationTests: XCTestCase {
         mockMethodType = mockMethodType.with(name: PaymentMethodKeys.card)
         
         // Test valid consent for one-off session (no consent options)
-        let validConsent = AWXPaymentConsent()
-        validConsent.id = "cst_validConsentId"
+        let validConsent = PaymentConsent(id: "cst_validConsentId")
         XCTAssertNoThrow(try CardProvider.validate(consent: validConsent, session: mockSession))
     }
     
@@ -276,8 +275,7 @@ class ProviderValidationTests: XCTestCase {
         mockMethodType = mockMethodType.with(name: PaymentMethodKeys.card)
         
         // Test empty consent ID
-        let invalidConsent = AWXPaymentConsent()
-        invalidConsent.id = ""
+        let invalidConsent = PaymentConsent(id: "")
         XCTAssertThrowsError(try CardProvider.validate(consent: invalidConsent, session: mockSession)) { error in
             guard case CardProvider.ValidationError.invalidConsent(_) = error else {
                 XCTFail("Expected CardProvider.ValidationError.invalidConsent, but got \(error)")
@@ -298,10 +296,10 @@ class ProviderValidationTests: XCTestCase {
         mockMethodType = mockMethodType.with(name: PaymentMethodKeys.card)
         
         // Test consent without payment method ID (should fail for recurring)
-        let consentWithoutMethodId = AWXPaymentConsent()
-        consentWithoutMethodId.id = "cst_validConsentId"
-        consentWithoutMethodId.paymentMethod = AWXPaymentMethod()
-        // paymentMethod.id is nil
+        let consentWithoutMethodId = PaymentConsent(
+            id: "cst_validConsentId",
+            paymentMethod: PaymentMethod(type: PaymentMethodKeys.card)
+        )
         
         XCTAssertThrowsError(try CardProvider.validate(consent: consentWithoutMethodId, session: sessionWithConsent)) { error in
             guard case CardProvider.ValidationError.invalidConsent(let message) = error else {
@@ -312,10 +310,10 @@ class ProviderValidationTests: XCTestCase {
         }
         
         // Test consent with payment method ID (should pass)
-        let consentWithMethodId = AWXPaymentConsent()
-        consentWithMethodId.id = "cst_validConsentId"
-        consentWithMethodId.paymentMethod = AWXPaymentMethod()
-        consentWithMethodId.paymentMethod?.id = "pm_validMethodId"
+        let consentWithMethodId = PaymentConsent(
+            id: "cst_validConsentId",
+            paymentMethod: PaymentMethod(type: PaymentMethodKeys.card, id: "pm_validMethodId")
+        )
         
         XCTAssertNoThrow(try CardProvider.validate(consent: consentWithMethodId, session: sessionWithConsent))
     }

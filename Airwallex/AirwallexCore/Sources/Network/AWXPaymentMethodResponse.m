@@ -7,7 +7,6 @@
 //
 
 #import "AWXPaymentMethodResponse.h"
-#import "AWXPaymentConsent.h"
 #import "AWXPaymentMethod.h"
 
 @interface AWXGetPaymentMethodsResponse ()
@@ -90,24 +89,6 @@
         }
     }
     response.items = items;
-    return response;
-}
-
-@end
-
-@interface AWXDisablePaymentConsentResponse ()
-
-@property (nonatomic, strong, readwrite) AWXPaymentConsent *paymentConsent;
-
-@end
-
-@implementation AWXDisablePaymentConsentResponse
-
-+ (AWXResponse *)parse:(NSData *)data {
-    NSError *error = nil;
-    id responseObject = [NSJSONSerialization JSONObjectWithData:data options:NSJSONReadingMutableContainers error:&error];
-    AWXDisablePaymentConsentResponse *response = [AWXDisablePaymentConsentResponse new];
-    response.paymentConsent = [AWXPaymentConsent decodeFromJSON:responseObject];
     return response;
 }
 

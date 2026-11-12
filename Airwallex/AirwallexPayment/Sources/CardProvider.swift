@@ -63,7 +63,7 @@ final class CardProvider: PaymentProvider {
 
     /// Confirms a payment intent using an existing payment consent
     /// - Parameter consent: The payment consent to use for confirmation
-    func confirmIntentWithConsent(_ consent: AWXPaymentConsent) async -> PaymentResult {
+    func confirmIntentWithConsent(_ consent: PaymentConsent) async -> PaymentResult {
         do {
             try CardProvider.validate(consent: consent, session: session)
             let methodId = consent.paymentMethod?.id
@@ -144,14 +144,14 @@ final class CardProvider: PaymentProvider {
     /// - Parameters:
     ///   - card: The card to collect CVC for
     ///   - consent: The associated payment consent
-    @MainActor private func collectCVC(for consent: AWXPaymentConsent? = nil) async throws -> String {
+    @MainActor private func collectCVC(for consent: PaymentConsent? = nil) async throws -> String {
         guard let hostVC = context.presentingViewController else {
             throw "Host view controller not found".asError()
         }
         
         let cvc: String = try await withCheckedThrowingContinuation { continuation in
             let controller = CardCVCViewController(
-                card: consent?.paymentMethod?.card,
+                card: consent?.paymentMethod?.card?.makeCard(),
                 totalAmountText: session.totalAmountText,
                 language: session.resolvedPaymentLanguage
             ) { cvc, cancelled in
@@ -173,8 +173,7 @@ final class CardProvider: PaymentProvider {
 extension CardProvider {
     
     func createPaymentRequestWithExistingConsent(consentId: String, cvc: String?) async throws -> ConfirmPaymentRequest {
-        let consent = AWXPaymentConsent()
-        consent.id = consentId
+        let consent = PaymentConsent(id: consentId)
         let method = AWXPaymentMethod()
         method.type = PaymentMethodKeys.card
         if let cvc {
@@ -253,7 +252,7 @@ extension CardProvider {
         }
     }
 
-    static func validate(consent: AWXPaymentConsent, session: Session) throws {
+    static func validate(consent: PaymentConsent, session: Session) throws {
         try validateMethodTypeAndSession(paymentMethodType: nil, session: session)
         guard !consent.id.isEmpty else {
             throw ValidationError.invalidConsent(

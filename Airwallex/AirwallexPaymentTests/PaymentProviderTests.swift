@@ -150,15 +150,14 @@ class PaymentProviderTests: XCTestCase {
         
         let method = AWXPaymentMethod()
         method.type = PaymentMethodKeys.card
-        let consent = AWXPaymentConsent()
-        consent.id = "test_consent_id"
+        let consent = PaymentConsent(id: "test_consent_id")
         
         let request = try await provider.createConfirmIntentRequest(method: method, consent: consent, consentOptions: nil)
         
         XCTAssertEqual(request.paymentIntentId, mockPaymentIntent.id)
         XCTAssertEqual(request.customerId, mockPaymentIntent.customerId)
         XCTAssertEqual(request.paymentMethod, PaymentMethod(method))
-        XCTAssertEqual(request.paymentConsent, PaymentConsent(consent))
+        XCTAssertEqual(request.paymentConsent, consent)
         XCTAssertNotNil(request.device)
         XCTAssertEqual(request.returnURL, URLStrings.threeDSReturnURL)
         XCTAssertNotNil(request.options)
@@ -173,8 +172,7 @@ class PaymentProviderTests: XCTestCase {
         
         let method = AWXPaymentMethod()
         method.type = PaymentMethodKeys.card
-        let consent = AWXPaymentConsent()
-        consent.id = "test_consent_id"
+        let consent = PaymentConsent(id: "test_consent_id")
         
         let request = try await provider.createConfirmIntentRequest(
             method: method,
@@ -285,8 +283,7 @@ class PaymentProviderTests: XCTestCase {
 
         let method = AWXPaymentMethod()
         method.type = PaymentMethodKeys.card
-        let consent = AWXPaymentConsent()
-        consent.id = "cst_checkout"
+        let consent = PaymentConsent(id: "cst_checkout")
 
         let request = try await provider.createConfirmIntentRequest(
             method: method,
@@ -297,7 +294,7 @@ class PaymentProviderTests: XCTestCase {
         XCTAssertNil(request.paymentIntentId)
         XCTAssertEqual(request.customerId, "cus_checkout")
         XCTAssertEqual(request.paymentMethod, PaymentMethod(method))
-        XCTAssertEqual(request.paymentConsent, PaymentConsent(consent))
+        XCTAssertEqual(request.paymentConsent, consent)
         XCTAssertNotNil(request.device)
         XCTAssertEqual(request.returnURL, URLStrings.threeDSReturnURL)
         XCTAssertEqual(request.options?.card?.autoCapture, false)

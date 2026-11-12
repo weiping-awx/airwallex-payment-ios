@@ -308,37 +308,17 @@ struct CheckoutSessionResponseModelTests {
         awxMethod.card = awxCard
         awxMethod.billing = awxBilling
 
-        let awxConsent = AWXPaymentConsent()
-        awxConsent.id = "cst_1"
-        awxConsent.requestId = "req_1"
-        awxConsent.customerId = "cus_1"
-        awxConsent.nextTriggeredBy = "customer"
-        awxConsent.merchantTriggerReason = "unscheduled"
-        awxConsent.status = "VERIFIED"
-        awxConsent.createdAt = "2026-10-28T00:00:00Z"
-        awxConsent.updatedAt = "2026-10-28T01:00:00Z"
-        awxConsent.clientSecret = "cst_secret"
-        awxConsent.paymentMethod = awxMethod
-
-        let consent = PaymentConsent(awxConsent)
-        #expect(consent.id == "cst_1")
-        #expect(consent.nextTriggeredBy == .customer)
-        #expect(consent.status == .verified)
-        #expect(consent.customerId == "cus_1")
-        #expect(consent.clientSecret == "cst_secret")
-        #expect(consent.createdAt == "2026-10-28T00:00:00Z")
-        #expect(consent.updatedAt == "2026-10-28T01:00:00Z")
-        #expect(consent.merchantTriggerReason == .unscheduled)
-        #expect(consent.paymentMethod?.type == "card")
-        #expect(consent.paymentMethod?.id == "mtd_1")
-        #expect(consent.paymentMethod?.card?.number == "4242424242424242")
-        #expect(consent.paymentMethod?.card?.cvc == "123")
-        #expect(consent.paymentMethod?.card?.brand == "visa")
-        #expect(consent.paymentMethod?.card?.fingerprint == "fp_123")
-        #expect(consent.paymentMethod?.card?.billing?.firstName == "Jane")
-        #expect(consent.paymentMethod?.card?.billing?.lastName == "Doe")
-        #expect(consent.paymentMethod?.card?.billing?.email == "jane@example.com")
-        #expect(consent.paymentMethod?.card?.billing?.address?.countryCode == "US")
+        let method = PaymentMethod(awxMethod)
+        #expect(method.type == "card")
+        #expect(method.id == "mtd_1")
+        #expect(method.card?.number == "4242424242424242")
+        #expect(method.card?.cvc == "123")
+        #expect(method.card?.brand == "visa")
+        #expect(method.card?.fingerprint == "fp_123")
+        #expect(method.card?.billing?.firstName == "Jane")
+        #expect(method.card?.billing?.lastName == "Doe")
+        #expect(method.card?.billing?.email == "jane@example.com")
+        #expect(method.card?.billing?.address?.countryCode == "US")
     }
 
     private func makeResponse(

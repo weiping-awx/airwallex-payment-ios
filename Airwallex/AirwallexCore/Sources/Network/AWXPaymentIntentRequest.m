@@ -10,63 +10,10 @@
 #import "AWXAPIClient.h"
 #import "AWXConstants.h"
 #import "AWXDevice.h"
-#import "AWXPaymentConsent.h"
 #import "AWXPaymentIntentResponse.h"
 #import "AWXPaymentMethod.h"
 #import "AWXPaymentMethodOptions.h"
 #import <UIKit/UIKit.h>
-
-@implementation AWXConfirmPaymentIntentRequest
-
-- (NSString *)path {
-    return [NSString stringWithFormat:@"/api/v1/pa/payment_intents/%@/confirm", self.intentId];
-}
-
-- (AWXHTTPMethod)method {
-    return AWXHTTPMethodPOST;
-}
-
-- (nullable NSDictionary *)parameters {
-    NSMutableDictionary *parameters = [NSMutableDictionary dictionary];
-    parameters[@"request_id"] = self.requestId;
-    if (self.customerId.length > 0) {
-        parameters[@"customer_id"] = self.customerId;
-    }
-
-    if (self.paymentConsent && self.paymentConsent.Id) {
-        // API version 2024-02-22+: a payment using an existing verified consent references
-        // the consent via the top-level `payment_consent_id`, and the `cvc` (when present)
-        // now lives in `payment_method.card` instead of the removed `payment_consent_reference`
-        // object. `triggered_by` must NOT be sent here — the backend only accepts it together
-        // with a `payment_method.id` (the consent-creation path), and rejects it otherwise.
-        parameters[@"payment_consent_id"] = self.paymentConsent.Id;
-    }
-    parameters[@"payment_method"] = self.paymentMethod.encodeToJSON;
-
-    if (self.options) {
-        parameters[@"payment_method_options"] = self.options.encodeToJSON;
-    }
-    if (self.returnURL) {
-        parameters[@"return_url"] = self.returnURL;
-    }
-
-    if (self.device) {
-        parameters[@"device_data"] = [self.device encodeToJSON];
-    }
-    parameters[@"integration_data"] = @{@"type": @"mobile_sdk",
-                                        @"version": [NSString stringWithFormat:@"ios-%@-%@", @"release", AIRWALLEX_VERSION]};
-    //  for simplified consent flow
-    if (self.consentOptions) {
-        parameters[@"payment_consent"] = self.consentOptions;
-    }
-    return parameters;
-}
-
-- (Class)responseClass {
-    return AWXConfirmPaymentIntentResponse.class;
-}
-
-@end
 
 @implementation AWXRetrievePaymentIntentRequest
 

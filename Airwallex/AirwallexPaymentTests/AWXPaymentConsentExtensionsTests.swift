@@ -1,66 +1,43 @@
 //
 //  AWXPaymentConsentExtensionsTests.swift
-//  PaymentTests
+//  AirwallexPaymentTests
 //
-//  Created by Weiping Li on 29/8/25.
+//  Created by Weiping Li on 25/8/25.
 //  Copyright © 2025 Airwallex. All rights reserved.
 //
 
-import AirwallexCore
 @testable import AirwallexPayment
 import XCTest
 
 class AWXPaymentConsentExtensionsTests: XCTestCase {
-    
-    private var paymentConsent: AWXPaymentConsent!
-    
-    override func setUp() {
-        super.setUp()
-        paymentConsent = AWXPaymentConsent()
+
+    func testIsCITConsentWhenNextTriggeredByCustomer() {
+        let paymentConsent = PaymentConsent(id: "cst_1", nextTriggeredBy: .customer)
+        XCTAssertTrue(paymentConsent.isCITConsent)
     }
-    
-    override func tearDown() {
-        paymentConsent = nil
-        super.tearDown()
+
+    func testIsCITConsentWhenNextTriggeredByMerchant() {
+        let paymentConsent = PaymentConsent(id: "cst_1", nextTriggeredBy: .merchant)
+        XCTAssertFalse(paymentConsent.isCITConsent)
     }
-    
-    func testIsCITConsent_WhenNextTriggeredByIsCustomerType_ReturnsTrue() {
-        // Arrange
-        paymentConsent.nextTriggeredBy = NextTriggerBy.customer.rawValue
-        
-        // Act & Assert
-        XCTAssertTrue(paymentConsent.isCITConsent, "isCITConsent should return true when nextTriggeredBy is customerType")
+
+    func testIsCITConsentWhenNextTriggeredByUnknown() {
+        let paymentConsent = PaymentConsent(id: "cst_1", nextTriggeredBy: .unknown(""))
+        XCTAssertFalse(paymentConsent.isCITConsent)
     }
-    
-    func testIsCITConsent_WhenNextTriggeredByIsNotCustomerType_ReturnsFalse() {
-        // Arrange
-        paymentConsent.nextTriggeredBy = NextTriggerBy.merchant.rawValue
-        
-        // Act & Assert
-        XCTAssertFalse(paymentConsent.isCITConsent, "isCITConsent should return false when nextTriggeredBy is not customerType")
-        
-        // Additional check with empty value
-        paymentConsent.nextTriggeredBy = ""
-        XCTAssertFalse(paymentConsent.isCITConsent, "isCITConsent should return false when nextTriggeredBy is nil")
+
+    func testIsMITConsentWhenNextTriggeredByMerchant() {
+        let paymentConsent = PaymentConsent(id: "cst_1", nextTriggeredBy: .merchant)
+        XCTAssertTrue(paymentConsent.isMITConsent)
     }
-    
-    func testIsMITConsent_WhenNextTriggeredByIsMerchantType_ReturnsTrue() {
-        // Arrange
-        paymentConsent.nextTriggeredBy = NextTriggerBy.merchant.rawValue
-        
-        // Act & Assert
-        XCTAssertTrue(paymentConsent.isMITConsent, "isMITConsent should return true when nextTriggeredBy is merchantType")
+
+    func testIsMITConsentWhenNextTriggeredByCustomer() {
+        let paymentConsent = PaymentConsent(id: "cst_1", nextTriggeredBy: .customer)
+        XCTAssertFalse(paymentConsent.isMITConsent)
     }
-    
-    func testIsMITConsent_WhenNextTriggeredByIsNotMerchantType_ReturnsFalse() {
-        // Arrange
-        paymentConsent.nextTriggeredBy = NextTriggerBy.customer.rawValue
-        
-        // Act & Assert
-        XCTAssertFalse(paymentConsent.isMITConsent, "isMITConsent should return false when nextTriggeredBy is not merchantType")
-        
-        // Additional check with empty value
-        paymentConsent.nextTriggeredBy = ""
-        XCTAssertFalse(paymentConsent.isMITConsent, "isMITConsent should return false when nextTriggeredBy is nil")
+
+    func testIsMITConsentWhenNextTriggeredByUnknown() {
+        let paymentConsent = PaymentConsent(id: "cst_1", nextTriggeredBy: .unknown(""))
+        XCTAssertFalse(paymentConsent.isMITConsent)
     }
 }

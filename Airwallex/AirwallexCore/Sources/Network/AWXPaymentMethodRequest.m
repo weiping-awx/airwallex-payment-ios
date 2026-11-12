@@ -124,23 +124,3 @@
 }
 
 @end
-
-@implementation AWXDisablePaymentConsentRequest
-
-- (NSString *)path {
-    return [NSString stringWithFormat:@"/api/v1/pa/payment_consents/%@/disable", self.Id];
-}
-
-- (AWXHTTPMethod)method {
-    return AWXHTTPMethodPOST;
-}
-
-- (nullable NSDictionary *)parameters {
-    return @{@"request_id": self.requestId};
-}
-
-- (Class)responseClass {
-    return AWXDisablePaymentConsentResponse.class;
-}
-
-@end

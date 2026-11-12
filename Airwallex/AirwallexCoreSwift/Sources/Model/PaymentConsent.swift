@@ -5,9 +5,6 @@
 //  Copyright © 2026 Airwallex. All rights reserved.
 //
 
-#if canImport(AirwallexCore)
-import AirwallexCore
-#endif
 import Foundation
 
 /// One saved or confirmed Payment Consent.
@@ -130,48 +127,5 @@ extension PaymentConsent {
             updatedAt: updatedAt,
             merchantTriggerReason: merchantTriggerReason
         )
-    }
-
-    package func makePaymentConsent() -> AWXPaymentConsent {
-        let value = AWXPaymentConsent()
-        value.id = id
-        value.status = status.rawValue
-        value.nextTriggeredBy = nextTriggeredBy.rawValue
-        value.paymentMethod = paymentMethod?.makePaymentMethod()
-        if let customerId {
-            value.customerId = customerId
-        }
-        if let clientSecret {
-            value.clientSecret = clientSecret
-        }
-        if let createdAt {
-            value.createdAt = createdAt
-        }
-        if let updatedAt {
-            value.updatedAt = updatedAt
-        }
-        if let merchantTriggerReason {
-            value.merchantTriggerReason = merchantTriggerReason.rawValue
-        }
-        return value
-    }
-
-    package init(_ consent: AWXPaymentConsent) {
-        self.init(
-            id: consent.id,
-            paymentMethod: consent.paymentMethod.map(PaymentMethod.init),
-            status: Status(rawValue: consent.status) ?? .unknown(""),
-            nextTriggeredBy: NextTriggerBy(rawValue: consent.nextTriggeredBy) ?? .customer,
-            customerId: Self.present(consent.customerId),
-            clientSecret: Self.present(consent.clientSecret),
-            createdAt: Self.present(consent.createdAt),
-            updatedAt: Self.present(consent.updatedAt),
-            merchantTriggerReason: MerchantTriggerReason(rawValue: consent.merchantTriggerReason)
-        )
-    }
-
-    private static func present(_ value: String?) -> String? {
-        guard let value, !value.isEmpty else { return nil }
-        return value
     }
 }

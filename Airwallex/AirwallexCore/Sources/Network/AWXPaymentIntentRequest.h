@@ -11,55 +11,8 @@
 @class AWXPaymentMethod;
 @class AWXPaymentMethodOptions;
 @class AWXDevice;
-@class AWXPaymentConsent;
 
 NS_ASSUME_NONNULL_BEGIN
-
-/**
- `AWXConfirmPaymentIntentRequest` includes all of the parameters needed to confirm payment intent.
- */
-@interface AWXConfirmPaymentIntentRequest : AWXRequest
-
-/**
- Return url (only be valid for recurring)
- */
-@property (nonatomic, copy, nullable) NSString *returnURL;
-
-/**
- Intent ID.
- */
-@property (nonatomic, copy) NSString *intentId;
-
-/**
- Customer ID.
- */
-@property (nonatomic, copy, nullable) NSString *customerId;
-
-/**
- Payment method object.
- */
-@property (nonatomic, strong, nullable) AWXPaymentMethod *paymentMethod;
-
-/**
- PaymentConsent method object.
- */
-@property (nonatomic, strong, nullable) AWXPaymentConsent *paymentConsent;
-
-/**
- Options object.
- */
-@property (nonatomic, strong, nullable) AWXPaymentMethodOptions *options;
-
-/**
- Device object.
- */
-@property (nonatomic, strong, nullable) AWXDevice *device;
-
-/// object for simplified consent flow
-/// info for The associated PaymentConsent to set up along with the PaymentIntent.
-@property (nonatomic, strong, nullable) NSDictionary *consentOptions;
-
-@end
 
 /**
  `AWXRetrievePaymentIntentRequest` includes all of the parameters needed to get payment intent.

@@ -24,7 +24,7 @@ class MockCheckoutProviders: ProviderFactoryProtocol, ApplePayProviderProtocol, 
     var cardPaymentResult: PaymentResult = .success(consentId: nil)
 
     var confirmConsentPaymentCalled = false
-    var confirmConsentPaymentConsent: AWXPaymentConsent?
+    var confirmConsentPaymentConsent: PaymentConsent?
     var consentPaymentResult: PaymentResult = .success(consentId: nil)
 
     var confirmRedirectPaymentCalled = false
@@ -58,7 +58,7 @@ class MockCheckoutProviders: ProviderFactoryProtocol, ApplePayProviderProtocol, 
         return cardPaymentResult
     }
 
-    func confirmIntentWithConsent(_ consent: AWXPaymentConsent) async -> PaymentResult {
+    func confirmIntentWithConsent(_ consent: PaymentConsent) async -> PaymentResult {
         confirmConsentPaymentCalled = true
         confirmConsentPaymentConsent = consent
         return consentPaymentResult
@@ -66,8 +66,7 @@ class MockCheckoutProviders: ProviderFactoryProtocol, ApplePayProviderProtocol, 
 
     func confirmIntentWithConsent(_ consentId: String, requiresCVC _: Bool) async -> PaymentResult {
         confirmConsentPaymentCalled = true
-        let consent = AWXPaymentConsent()
-        consent.id = consentId
+        let consent = PaymentConsent(id: consentId)
         confirmConsentPaymentConsent = consent
         return consentPaymentResult
     }

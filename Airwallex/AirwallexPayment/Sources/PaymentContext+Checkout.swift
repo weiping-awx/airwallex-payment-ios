@@ -66,7 +66,7 @@ public extension PaymentContext {
     }
 
     /// Initiates a consent-based payment using a previously obtained payment consent object.
-    func startConsentPayment(with consent: AWXPaymentConsent) async -> PaymentResult {
+    func startConsentPayment(with consent: PaymentConsent) async -> PaymentResult {
         logPaymentLaunched(PaymentMethodKeys.card, extraInfo: [.consentId: consent.id])
         return await confirmConsentPayment(with: consent)
     }
@@ -110,10 +110,6 @@ package extension PaymentContext {
     }
 
     func confirmConsentPayment(with consent: PaymentConsent) async -> PaymentResult {
-        await confirmConsentPayment(with: consent.makePaymentConsent())
-    }
-
-    func confirmConsentPayment(with consent: AWXPaymentConsent) async -> PaymentResult {
         if let failure = await ensureCheckoutSessionIfNecessary() { return failure }
         let cardProvider = providerFactory.cardProvider(context: self)
         let result = await cardProvider.confirmIntentWithConsent(consent)

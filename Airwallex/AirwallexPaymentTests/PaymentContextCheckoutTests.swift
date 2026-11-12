@@ -333,8 +333,7 @@ class PaymentContextCheckoutTests: XCTestCase {
     
     func testConsentPaymentHappyPath() async {
         // Create valid consent
-        let consent = AWXPaymentConsent()
-        consent.id = "cst_123456789"
+        let consent = PaymentConsent(id: "cst_123456789")
         
         // Create mock provider factory with a success-returning MockCardProvider
         let mockFactory = MockProviderFactory()
@@ -360,8 +359,7 @@ class PaymentContextCheckoutTests: XCTestCase {
     
     func testConsentPaymentHappyPathWithID() async {
         // Create valid consent
-        let consent = AWXPaymentConsent()
-        consent.id = "cst_123456789"
+        let consent = PaymentConsent(id: "cst_123456789")
         
         // Create mock provider factory with a success-returning MockCardProvider
         let mockFactory = MockProviderFactory()

@@ -13,43 +13,6 @@ NS_ASSUME_NONNULL_BEGIN
 
 @class AWXConfirmPaymentNextAction, AWXPaymentAttempt, AWXPaymentMethod;
 
-/**
- `AWXConfirmPaymentIntentResponse` includes the result of payment flow.
- */
-@interface AWXConfirmPaymentIntentResponse : AWXResponse
-
-/**
- Currency.
- */
-@property (nonatomic, readonly) NSString *currency;
-
-/**
- Payment amount.
- */
-@property (nonatomic, readonly) NSDecimalNumber *amount;
-
-/**
- Payment status.
- */
-@property (nonatomic, readonly) NSString *status;
-
-/**
- Next action.
- */
-@property (nonatomic, readonly, nullable) AWXConfirmPaymentNextAction *nextAction;
-
-/**
- The latest payment attempt object.
- */
-@property (nonatomic, readonly, nullable) AWXPaymentAttempt *latestPaymentAttempt;
-
-/**
- ID of the PaymentConsent related to this PaymentIntent
- */
-@property (nonatomic, readonly, nullable) NSString *paymentConsentId;
-
-@end
-
 @class AWXWeChatPaySDKResponse, AWXRedirectResponse;
 
 /**

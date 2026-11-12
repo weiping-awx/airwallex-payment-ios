@@ -94,22 +94,16 @@ private extension UIIntegrationDemoViewController {
         Task {
             startLoading()
             do {
-//                let session = try await createPaymentSession()
-//                var configuration = PaymentSheet.Configuration()
-//                configuration.layout = ExamplesKeys.paymentLayout
-//                let sheet = try PaymentSheet(
-//                    context: PaymentContext(session: session, hostViewController: self),
-//                    configuration: configuration
-//                ) { [weak self = self] paymentMethod, result in
-//                    self?.handlePaymentResult(paymentMethod, result)
-//                }
-//                try sheet.launch(style: launchStyle)
-                let session = Session(checkoutToken: "eyJraWQiOiJjNmJiYWM3NTgzZmY0ZjA5YjVlZDVmZGZkNWU3MWI4MSIsImFsZyI6IkhTMjU2In0.eyJ0eXBlIjoicmVzb3VyY2Vfc2NvcGVkIiwicmVzb3VyY2VfaWQiOiJmYjdiOWRmMS04NzMxLTRmMDEtOWYyMy1iZThjNGNmNzk3ZDQ6YmNvX3Nnc3R3ZnhkOGhvMzFseno1ajYiLCJkYyI6InNnIiwicGFkYyI6IlNHIiwiYXVkIjoiYmlsbGluZzpjaGVja291dHMiLCJleHAiOjE3OTQ0NjgxMDB9.GPyld7Yl2BCB2ND2gUbicHKAjxhs3JeSH7d1RBBY3C4")
-                let context = PaymentContext(session: session)
-                let sheet = try PaymentSheet(checkoutContext: context) { paymentMethod, result in
-                    self.handlePaymentResult(paymentMethod, result)
+                let session = try await createPaymentSession()
+                var configuration = PaymentSheet.Configuration()
+                configuration.layout = ExamplesKeys.paymentLayout
+                let sheet = try PaymentSheet(
+                    context: PaymentContext(session: session, hostViewController: self),
+                    configuration: configuration
+                ) { [weak self = self] paymentMethod, result in
+                    self?.handlePaymentResult(paymentMethod, result)
                 }
-                try sheet.launch()
+                try sheet.launch(style: launchStyle)
             } catch {
                 showAlert(message: error.localizedDescription)
             }

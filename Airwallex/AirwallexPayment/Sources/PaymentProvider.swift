@@ -30,7 +30,7 @@ extension PaymentProvider {
     /// - Returns: request object
     /// - Throws: An error if the payment intent cannot be ensured
     @MainActor func createConfirmIntentRequest(method: AWXPaymentMethod,
-                                               consent: AWXPaymentConsent?,
+                                               consent: PaymentConsent?,
                                                consentOptions: PaymentConsentOptions?) async throws -> ConfirmPaymentRequest {
         let request = ConfirmPaymentRequest()
         if session.isCheckoutSession {
@@ -41,7 +41,7 @@ extension PaymentProvider {
             request.customerId = intent.customerId
         }
         request.paymentMethod = PaymentMethod(method)
-        request.paymentConsent = consent.map(PaymentConsent.init)
+        request.paymentConsent = consent
         request.device = .withRiskSessionId()
         request.consentOptions = consentOptions.map {
             resolvedConsentOptions($0, for: method)
