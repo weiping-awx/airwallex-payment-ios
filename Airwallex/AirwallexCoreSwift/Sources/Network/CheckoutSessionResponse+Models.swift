@@ -39,7 +39,11 @@ extension CheckoutSessionResponse: PaymentResultResponse {
     }
 
     package var consentId: String? {
-        let candidates = [paymentConsentId, paymentConsent?.id]
+        let candidates = [
+            paymentConsentId,
+            paymentConsent?.id,
+            paymentIntent?.latestPaymentAttempt?.paymentConsentId
+        ]
         return candidates.compactMap { $0 }.first { !$0.isEmpty }
     }
 }
