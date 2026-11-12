@@ -70,12 +70,7 @@ struct PaymentIntentModelTests {
         #expect(intent.latestPaymentAttempt?.failureDetails?.details?.originalResponseCode == "05")
         #expect(intent.latestPaymentAttempt?.failureDetails?.details?.originalResponseMessage == "Do not honor")
 
-        let result = PaymentIntentResult(intent)
-        #expect(result.consentId == "cst_from_confirm")
-        #expect(result.nextAction?.type == "redirect_form")
-        #expect(result.nextAction?.method == "POST")
-        #expect(result.nextAction?.url == "https://example.com/3ds")
-        #expect(result.nextAction?.fallbackUrl == "https://example.com/fallback")
+        #expect(intent.consentId == "cst_from_confirm")
     }
 
     @Test func preservesUnrecognizedStatuses() throws {
@@ -94,5 +89,18 @@ struct PaymentIntentModelTests {
         #expect(intent.latestPaymentAttempt?.status == .unknown("REQUESTED_CAPTURE"))
         #expect(intent.latestPaymentAttempt?.paymentConsentId == nil)
         #expect(intent.latestPaymentAttempt?.paymentIntentId == nil)
+    }
+
+    @Test func consentIdFallsBackToLatestAttempt() {
+        let intent = PaymentIntent(
+            id: "int_1",
+            status: .succeeded,
+            latestPaymentAttempt: PaymentAttempt(
+                id: "att_1",
+                status: .authorized,
+                paymentConsentId: "cst_attempt"
+            )
+        )
+        #expect(intent.consentId == "cst_attempt")
     }
 }

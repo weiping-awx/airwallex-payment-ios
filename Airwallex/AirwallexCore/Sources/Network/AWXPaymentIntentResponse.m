@@ -9,35 +9,6 @@
 #import "AWXPaymentIntentResponse.h"
 #import "AWXPaymentMethod.h"
 
-@interface AWXConfirmPaymentNextAction ()
-
-@property (nonatomic, copy, readwrite) NSString *type;
-@property (nonatomic, copy, readwrite) NSString *url;
-@property (nonatomic, copy, readwrite) NSString *fallbackUrl;
-@property (nonatomic, copy, readwrite) NSString *method;
-@property (nonatomic, copy, readwrite) NSString *stage;
-@property (nonatomic, copy, readwrite) NSDictionary *payload;
-
-@end
-
-@implementation AWXConfirmPaymentNextAction
-
-+ (id)decodeFromJSON:(NSDictionary *)json {
-    AWXConfirmPaymentNextAction *response = [[AWXConfirmPaymentNextAction alloc] init];
-    response.type = json[@"type"];
-    response.url = json[@"url"];
-    response.fallbackUrl = json[@"fallback_url"];
-    response.method = json[@"method"];
-    response.stage = json[@"stage"];
-    NSDictionary *data = json[@"data"];
-    if (data) {
-        response.payload = data;
-    }
-    return response;
-}
-
-@end
-
 @interface AWXPaymentAttempt ()
 
 @property (nonatomic, copy, readwrite) NSString *Id;
@@ -109,57 +80,6 @@
     authenticationData.avsResult = json[@"avs_result"];
     authenticationData.cvcResult = json[@"cvc_result"];
     return authenticationData;
-}
-
-@end
-
-@interface AWXGetPaymentIntentResponse ()
-
-@property (nonatomic, copy, readwrite) NSString *Id;
-@property (nonatomic, copy, readwrite) NSString *requestId;
-@property (nonatomic, copy, readwrite) NSDecimalNumber *amount;
-@property (nonatomic, copy, readwrite) NSString *currency;
-@property (nonatomic, copy, readwrite) NSString *merchantOrderId;
-@property (nonatomic, copy, readwrite) NSDictionary *order;
-@property (nonatomic, copy, readwrite) NSString *customerId;
-@property (nonatomic, copy, readwrite) NSString *status;
-@property (nonatomic, copy, readwrite) NSDecimalNumber *capturedAmount;
-@property (nonatomic, copy, readwrite) NSString *createdAt;
-@property (nonatomic, copy, readwrite) NSString *updatedAt;
-@property (nonatomic, copy, readwrite) NSArray<NSString *> *availablePaymentMethodTypes;
-@property (nonatomic, copy, readwrite) NSString *clientSecret;
-@property (nonatomic, copy, readwrite) NSString *paymentConsentId;
-@property (nonatomic, strong, readwrite, nullable) AWXConfirmPaymentNextAction *nextAction;
-
-@end
-
-@implementation AWXGetPaymentIntentResponse
-
-+ (AWXResponse *)parse:(NSData *)data {
-    NSError *error = nil;
-    id json = [NSJSONSerialization JSONObjectWithData:data options:NSJSONReadingMutableContainers error:&error];
-    AWXGetPaymentIntentResponse *response = [[AWXGetPaymentIntentResponse alloc] init];
-    response.Id = json[@"id"];
-    response.requestId = json[@"request_id"];
-    NSNumber *amount = json[@"amount"];
-    response.amount = [NSDecimalNumber decimalNumberWithDecimal:amount.decimalValue];
-    response.currency = json[@"currency"];
-    response.merchantOrderId = json[@"merchant_order_id"];
-    response.order = json[@"order"];
-    response.customerId = json[@"customer_id"];
-    response.status = json[@"status"];
-    NSNumber *capturedAmount = json[@"captured_amount"];
-    response.capturedAmount = [NSDecimalNumber decimalNumberWithDecimal:capturedAmount.decimalValue];
-    response.createdAt = json[@"created_at"];
-    response.updatedAt = json[@"updated_at"];
-    response.availablePaymentMethodTypes = json[@"available_payment_method_types"];
-    response.clientSecret = json[@"client_secret"];
-    response.paymentConsentId = json[@"payment_consent_id"];
-    NSDictionary *nextAction = json[@"next_action"];
-    if (nextAction && [nextAction isKindOfClass:[NSDictionary class]]) {
-        response.nextAction = [AWXConfirmPaymentNextAction decodeFromJSON:nextAction];
-    }
-    return response;
 }
 
 @end

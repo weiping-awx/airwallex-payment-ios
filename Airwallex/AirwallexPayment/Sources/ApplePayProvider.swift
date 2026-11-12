@@ -200,7 +200,7 @@ final class ApplePayProvider: NSObject, PaymentProvider {
                 session.apply(checkoutResponse)
                 response = checkoutResponse
             } else {
-                response = PaymentIntentResult(try await apiClient.confirmPaymentIntent(request))
+                response = try await apiClient.confirmPaymentIntent(request)
             }
             paymentState = .complete(response, nil)
             if didDismissWhilePending {

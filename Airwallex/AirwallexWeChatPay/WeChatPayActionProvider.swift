@@ -34,10 +34,10 @@ package final class WeChatPayActionProvider: NSObject, ActionProvider {
         super.init()
     }
 
-    package func handleNextAction(_ nextAction: AWXConfirmPaymentNextAction) async -> PaymentResult {
+    package func handleNextAction(_ nextAction: NextAction) async -> PaymentResult {
         let response: WeChatPaySDKResponse
         do {
-            response = try WeChatPaySDKResponse(payload: nextAction.payload)
+            response = try WeChatPaySDKResponse(payload: nextAction.data)
         } catch {
             return .failure(error)
         }

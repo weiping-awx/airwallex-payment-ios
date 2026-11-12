@@ -6,9 +6,6 @@
 //
 
 import Foundation
-#if canImport(AirwallexCore)
-import AirwallexCore
-#endif
 
 /// Payload from `POST /api/v1/payer/checkout_sessions/confirm`.
 ///
@@ -73,8 +70,8 @@ public struct ConfirmCheckoutResponse: Decodable, Equatable {
 }
 
 extension ConfirmCheckoutResponse: PaymentResultResponse {
-    package var nextAction: AWXConfirmPaymentNextAction? {
-        (paymentIntent?.nextAction ?? paymentConsent?.nextAction)?.confirmPaymentNextAction
+    package var nextAction: NextAction? {
+        paymentIntent?.nextAction ?? paymentConsent?.nextAction
     }
 
     package var consentId: String? {

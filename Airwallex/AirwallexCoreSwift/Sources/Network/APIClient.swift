@@ -64,13 +64,14 @@ extension APIRequestDescribing {
 public protocol APIClientProtocol: AnyObject {
     func confirmPaymentIntent(_ request: ConfirmPaymentRequest) async throws -> PaymentIntent
     func confirmCheckoutSession(_ request: ConfirmPaymentRequest) async throws -> ConfirmCheckoutResponse
-    func retrievePaymentIntent(_ request: AWXRetrievePaymentIntentRequest) async throws -> PaymentIntent
+    func retrievePaymentIntent(_ request: RetrievePaymentIntentRequest) async throws -> PaymentIntent
     func getPaymentMethodTypes(_ request: GetPaymentMethodTypesRequest) async throws -> PagedResponse<PaymentMethodTypeConfig>
     func getPaymentMethodSchema(_ request: GetPaymentMethodSchemaRequest) async throws -> GetPaymentMethodSchemaResponse
     func getPaymentConsents(_ request: GetPaymentConsentsRequest) async throws -> PagedResponse<PaymentConsent>
     func disablePaymentConsent(_ request: DisablePaymentConsentRequest) async throws
     func getAvailableBanks(_ request: GetAvailableBanksRequest) async throws -> PagedResponse<AvailableBank>
     func requestCheckoutSession() async throws -> CheckoutSessionResponse
+    func retrieveCheckoutSession() async throws -> CheckoutSessionResponse
 }
 
 /// Sends `AWXRequest` values. `PaymentContext` creates this for a session.
@@ -225,7 +226,7 @@ extension APIClient: APIClientProtocol {
         try await send(request)
     }
 
-    public func retrievePaymentIntent(_ request: AWXRetrievePaymentIntentRequest) async throws -> PaymentIntent {
+    public func retrievePaymentIntent(_ request: RetrievePaymentIntentRequest) async throws -> PaymentIntent {
         try await send(request, keyDecodingStrategy: .convertFromSnakeCase)
     }
 
@@ -252,6 +253,10 @@ extension APIClient: APIClientProtocol {
     public func requestCheckoutSession() async throws -> CheckoutSessionResponse {
         try await send(RequestCheckoutSessionRequest())
     }
+
+    public func retrieveCheckoutSession() async throws -> CheckoutSessionResponse {
+        try await send(RetrieveCheckoutSessionRequest())
+    }
 }
 
 package final class RequestCheckoutSessionRequest: AWXRequest, APIRequestDescribing {
@@ -267,6 +272,46 @@ package final class RequestCheckoutSessionRequest: AWXRequest, APIRequestDescrib
     }
 
     package override func responseClass() -> AnyClass? {
+        nil
+    }
+}
+
+package final class RetrieveCheckoutSessionRequest: AWXRequest, APIRequestDescribing {
+    package var credential: APICredential { .checkoutToken }
+    package var baseURL: APIBaseURL { .checkout }
+
+    package override func path() -> String {
+        "/api/v1/payer/checkout_sessions"
+    }
+
+    package override func method() -> AWXHTTPMethod {
+        AWXHTTPMethodGET
+    }
+
+    package override func responseClass() -> AnyClass? {
+        nil
+    }
+}
+
+/// `GET /api/v1/pa/payment_intents/{id}`.
+public final class RetrievePaymentIntentRequest: AWXRequest {
+    /// Payment Intent unique identifier.
+    public let intentId: String
+
+    public init(intentId: String) {
+        self.intentId = intentId
+        super.init()
+    }
+
+    public override func path() -> String {
+        "/api/v1/pa/payment_intents/\(intentId)"
+    }
+
+    public override func method() -> AWXHTTPMethod {
+        AWXHTTPMethodGET
+    }
+
+    public override func responseClass() -> AnyClass? {
         nil
     }
 }

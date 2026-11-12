@@ -17,10 +17,10 @@ struct WeChatPaySDKResponse: Decodable {
     let package: String
     let sign: String
 
-    init(payload: [AnyHashable: Any]?) throws {
+    init(payload: [String: Any]?) throws {
         guard let payload else {
             throw DecodingError.valueNotFound(
-                [AnyHashable: Any].self,
+                [String: Any].self,
                 DecodingError.Context(codingPath: [], debugDescription: "Missing WeChat Pay payload.")
             )
         }

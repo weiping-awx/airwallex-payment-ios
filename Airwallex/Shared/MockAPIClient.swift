@@ -34,20 +34,21 @@ package final class MockAPIClient: APIClientProtocol {
     }
 
     let confirmPaymentIntent = MockRequestHandler<ConfirmPaymentRequest, PaymentIntent>(name: "confirmPaymentIntent")
-    let retrievePaymentIntent = MockRequestHandler<AWXRetrievePaymentIntentRequest, PaymentIntent>(name: "retrievePaymentIntent")
+    let retrievePaymentIntent = MockRequestHandler<RetrievePaymentIntentRequest, PaymentIntent>(name: "retrievePaymentIntent")
     let getPaymentMethodTypes = MockRequestHandler<GetPaymentMethodTypesRequest, PagedResponse<PaymentMethodTypeConfig>>(name: "getPaymentMethodTypes")
     let getPaymentMethodSchema = MockRequestHandler<GetPaymentMethodSchemaRequest, GetPaymentMethodSchemaResponse>(name: "getPaymentMethodSchema")
     let getPaymentConsents = MockRequestHandler<GetPaymentConsentsRequest, PagedResponse<PaymentConsent>>(name: "getPaymentConsents")
     let disablePaymentConsent = MockRequestHandler<DisablePaymentConsentRequest, Void>(name: "disablePaymentConsent")
     let getAvailableBanks = MockRequestHandler<GetAvailableBanksRequest, PagedResponse<AvailableBank>>(name: "getAvailableBanks")
     let checkoutSessionRequest = MockRequestHandler<String, CheckoutSessionResponse>(name: "requestCheckoutSession")
+    let checkoutSessionRetrieve = MockRequestHandler<String, CheckoutSessionResponse>(name: "retrieveCheckoutSession")
     let confirmCheckoutSession = MockRequestHandler<ConfirmPaymentRequest, ConfirmCheckoutResponse>(name: "confirmCheckoutSession")
 
     public func confirmPaymentIntent(_ request: ConfirmPaymentRequest) async throws -> PaymentIntent {
         try await confirmPaymentIntent.call(request)
     }
 
-    public func retrievePaymentIntent(_ request: AWXRetrievePaymentIntentRequest) async throws -> PaymentIntent {
+    public func retrievePaymentIntent(_ request: RetrievePaymentIntentRequest) async throws -> PaymentIntent {
         try await retrievePaymentIntent.call(request)
     }
 
@@ -73,6 +74,10 @@ package final class MockAPIClient: APIClientProtocol {
 
     public func requestCheckoutSession() async throws -> CheckoutSessionResponse {
         try await checkoutSessionRequest.call("")
+    }
+
+    public func retrieveCheckoutSession() async throws -> CheckoutSessionResponse {
+        try await checkoutSessionRetrieve.call("")
     }
 
     public func confirmCheckoutSession(_ request: ConfirmPaymentRequest) async throws -> ConfirmCheckoutResponse {

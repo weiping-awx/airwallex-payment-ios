@@ -41,10 +41,7 @@ class RedirectActionProviderTests: XCTestCase {
     }
 
     func testFactoryResolvesProvider() throws {
-        let nextAction = AWXConfirmPaymentNextAction.decode(fromJSON: [
-            "type": "redirect",
-            "url": "https://example.com"
-        ]) as! AWXConfirmPaymentNextAction
+        let nextAction = NextAction(type: "redirect", url: "https://example.com")
         let resolved = ActionProviderFactory.make(
             for: nextAction,
             context: PaymentContext(session: session, hostViewController: nil)
@@ -53,9 +50,7 @@ class RedirectActionProviderTests: XCTestCase {
     }
 
     func testFactoryCallSDKWithoutWeChatReturnsUnknown() throws {
-        let nextAction = AWXConfirmPaymentNextAction.decode(fromJSON: [
-            "type": "call_sdk"
-        ]) as! AWXConfirmPaymentNextAction
+        let nextAction = NextAction(type: "call_sdk")
         let resolved = ActionProviderFactory.make(
             for: nextAction,
             context: PaymentContext(session: session, hostViewController: nil)
@@ -70,9 +65,7 @@ class RedirectActionProviderTests: XCTestCase {
             return true
         }
 
-        let nextAction = AWXConfirmPaymentNextAction.decode(fromJSON: [
-            "url": "http://abc.net"
-        ]) as! AWXConfirmPaymentNextAction
+        let nextAction = NextAction(type: "redirect", url: "http://abc.net")
         let result = await provider.handleNextAction(nextAction)
 
         XCTAssertTrue(hostViewController.spyPresented.dismissCalled)
@@ -88,10 +81,7 @@ class RedirectActionProviderTests: XCTestCase {
             return url.absoluteString.contains("example")
         }
 
-        let nextAction = AWXConfirmPaymentNextAction.decode(fromJSON: [
-            "url": "http://abc.net",
-            "fallback_url": "http://example.com"
-        ]) as! AWXConfirmPaymentNextAction
+        let nextAction = NextAction(type: "redirect", url: "http://abc.net", fallbackUrl: "http://example.com")
         let result = await provider.handleNextAction(nextAction)
 
         XCTAssertEqual(opened.map(\.absoluteString), ["http://abc.net", "http://example.com"])
@@ -101,10 +91,7 @@ class RedirectActionProviderTests: XCTestCase {
     func testHandleFailsWhenPrimaryAndFallbackOpenFail() async {
         provider.openURL = { _ in false }
 
-        let nextAction = AWXConfirmPaymentNextAction.decode(fromJSON: [
-            "url": "http://abc.net",
-            "fallback_url": "http://example.com"
-        ]) as! AWXConfirmPaymentNextAction
+        let nextAction = NextAction(type: "redirect", url: "http://abc.net", fallbackUrl: "http://example.com")
         let result = await provider.handleNextAction(nextAction)
 
         XCTAssertTrue(result.isFailure)
@@ -115,9 +102,7 @@ class RedirectActionProviderTests: XCTestCase {
     func testHandleFailsWhenPrimaryOpenFailsWithoutFallback() async {
         provider.openURL = { _ in false }
 
-        let nextAction = AWXConfirmPaymentNextAction.decode(fromJSON: [
-            "url": "http://abc.net"
-        ]) as! AWXConfirmPaymentNextAction
+        let nextAction = NextAction(type: "redirect", url: "http://abc.net")
         let result = await provider.handleNextAction(nextAction)
 
         XCTAssertTrue(result.isFailure)

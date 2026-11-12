@@ -25,7 +25,7 @@ final class ThreeDSActionProvider: ActionProvider {
         self.context = context
     }
 
-    func handleNextAction(_ nextAction: AWXConfirmPaymentNextAction) async -> PaymentResult {
+    func handleNextAction(_ nextAction: NextAction) async -> PaymentResult {
         guard let urlString = nextAction.url, !urlString.isEmpty, let url = URL(string: urlString)?.appendingThemeColorQuery() else {
             return .failure(
                 NSError(
@@ -94,23 +94,22 @@ final class ThreeDSActionProvider: ActionProvider {
                 )
             )
         }
-        if context.session.transactionMode == TransactionMode.recurring {
-            return await retrieveIntent()
-        } else {
-            return .success(consentId: nil)
-        }
+        return await retrieveIntent()
     }
 
-    /// Fetches the finalised PaymentIntent so the provider can report the terminal status.
+    /// Fetches the consent id after 3DS. Checkout sessions use the payer session; payment intents use the intent API.
     func retrieveIntent() async -> PaymentResult {
         if let retrieveIntentOverride {
             return await retrieveIntentOverride()
         }
-        let request = AWXRetrievePaymentIntentRequest()
-        request.intentId = context.session.paymentIntentId ?? ""
         do {
+            if context.session.isCheckoutSession {
+                let response = try await context.apiClient.retrieveCheckoutSession()
+                return .success(consentId: response.consentId)
+            }
+            let request = RetrievePaymentIntentRequest(intentId: context.session.paymentIntentId ?? "")
             let intent = try await context.apiClient.retrievePaymentIntent(request)
-            return .success(consentId: PaymentIntentResult(intent).consentId)
+            return .success(consentId: intent.consentId)
         } catch {
             return .failure(error)
         }

@@ -5,9 +5,6 @@
 //  Copyright © 2026 Airwallex. All rights reserved.
 //
 
-#if canImport(AirwallexCore)
-import AirwallexCore
-#endif
 import Foundation
 
 /// Next action for merchant.
@@ -88,17 +85,5 @@ public struct NextAction: Codable, Equatable, @unchecked Sendable {
             && lhs.stage == rhs.stage
             && lhs.qrcode == rhs.qrcode
             && lhs.data.flatMap(JSONValue.init(any:)) == rhs.data.flatMap(JSONValue.init(any:))
-    }
-}
-
-extension NextAction {
-    package var confirmPaymentNextAction: AWXConfirmPaymentNextAction? {
-        let encoder = JSONEncoder()
-        encoder.keyEncodingStrategy = .convertToSnakeCase
-        guard let encoded = try? encoder.encode(self),
-              let json = try? JSONSerialization.jsonObject(with: encoded) as? [AnyHashable: Any] else {
-            return nil
-        }
-        return AWXConfirmPaymentNextAction.decode(fromJSON: json) as? AWXConfirmPaymentNextAction
     }
 }

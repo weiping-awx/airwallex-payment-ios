@@ -97,10 +97,7 @@ class WeChatPayActionProviderTests: XCTestCase {
     }
 
     func testHandleNextActionInvalidPayloadFailure() async {
-        let nextAction = AWXConfirmPaymentNextAction.decode(fromJSON: [
-            "type": "call_sdk",
-            "data": ["timeStamp": "not-a-number"]
-        ]) as! AWXConfirmPaymentNextAction
+        let nextAction = NextAction(type: "call_sdk", data: ["timeStamp": "not-a-number"])
 
         let result = await provider.handleNextAction(nextAction)
 
@@ -109,9 +106,7 @@ class WeChatPayActionProviderTests: XCTestCase {
     }
 
     func testHandleNextActionMissingPayloadFailure() async {
-        let nextAction = AWXConfirmPaymentNextAction.decode(fromJSON: [
-            "type": "call_sdk"
-        ]) as! AWXConfirmPaymentNextAction
+        let nextAction = NextAction(type: "call_sdk")
 
         let result = await provider.handleNextAction(nextAction)
 
@@ -137,10 +132,10 @@ private extension PaymentResult {
     }
 }
 
-private func nextAction(prepayId: String = "wx_prepay") -> AWXConfirmPaymentNextAction {
-    AWXConfirmPaymentNextAction.decode(fromJSON: [
-        "type": "call_sdk",
-        "data": [
+private func nextAction(prepayId: String = "wx_prepay") -> NextAction {
+    NextAction(
+        type: "call_sdk",
+        data: [
             "appId": "wx123",
             "timeStamp": "1710000000",
             "nonceStr": "nonce",
@@ -149,5 +144,5 @@ private func nextAction(prepayId: String = "wx_prepay") -> AWXConfirmPaymentNext
             "package": "Sign=WXPay",
             "sign": "ABCD"
         ]
-    ]) as! AWXConfirmPaymentNextAction
+    )
 }

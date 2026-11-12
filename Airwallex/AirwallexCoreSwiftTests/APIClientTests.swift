@@ -81,6 +81,46 @@ final class APIClientTests: XCTestCase {
         XCTAssertNil(urlRequest.httpBody)
     }
 
+    func testRetrieveCheckoutSessionUsesCheckoutHostBearerTokenAndGet() throws {
+        let client = makeClient(
+            baseURL: URL(string: "https://api-staging.airwallex.com/")!,
+            checkoutBaseURL: URL(string: "https://checkout-staging.airwallex.com/")!
+        ) { kind in
+            kind == .checkoutToken ? "jwt.tok" : "should-not-be-sent"
+        }
+        let urlRequest = try client.makeURLRequest(for: RetrieveCheckoutSessionRequest())
+
+        XCTAssertEqual(
+            urlRequest.url?.absoluteString,
+            "https://checkout-staging.airwallex.com/api/v1/payer/checkout_sessions"
+        )
+        XCTAssertEqual(urlRequest.httpMethod, "GET")
+        XCTAssertEqual(urlRequest.value(forHTTPHeaderField: "Authorization"), "Bearer jwt.tok")
+        XCTAssertNil(urlRequest.value(forHTTPHeaderField: "client-secret"))
+        XCTAssertNil(urlRequest.httpBody)
+    }
+
+    func testRetrievePaymentIntentUsesPaymentHostClientSecretAndGet() throws {
+        let client = makeClient(
+            baseURL: URL(string: "https://api-staging.airwallex.com/")!,
+            checkoutBaseURL: URL(string: "https://checkout-staging.airwallex.com/")!
+        ) { kind in
+            kind == .clientSecret ? "pa-secret" : "should-not-be-sent"
+        }
+        let request = RetrievePaymentIntentRequest(intentId: "int_123")
+        let urlRequest = try client.makeURLRequest(for: request)
+
+        XCTAssertEqual(
+            urlRequest.url?.absoluteString,
+            "https://api-staging.airwallex.com/api/v1/pa/payment_intents/int_123"
+        )
+        XCTAssertEqual(urlRequest.httpMethod, "GET")
+        XCTAssertEqual(urlRequest.value(forHTTPHeaderField: "client-secret"), "pa-secret")
+        XCTAssertNil(urlRequest.value(forHTTPHeaderField: "Authorization"))
+        XCTAssertNil(request.responseClass())
+        XCTAssertNil(urlRequest.httpBody)
+    }
+
     func testEnsurePaymentIntentUpdatesOnlyClientSecret() async throws {
         let provider = FixedSecretIntentProvider(clientSecret: "replaced-intent-secret")
         let session = Session(paymentIntentProvider: provider, countryCode: "AU")

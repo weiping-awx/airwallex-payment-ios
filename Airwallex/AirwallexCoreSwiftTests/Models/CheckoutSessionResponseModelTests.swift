@@ -53,7 +53,7 @@ struct CheckoutSessionResponseModelTests {
         #expect(response.paymentIntent?.latestPaymentAttempt?.paymentIntentId == "int_sgstp594mhnvjkrlkk6")
         #expect(response.paymentIntent?.nextAction == nil)
         #expect(response.nextAction == nil)
-        #expect(response.consentId == nil)
+        #expect(response.consentId == "cst_sgstxmgqcho35i0zy99")
     }
 
     @Test func decodesSavedPaymentConsent() throws {
@@ -273,9 +273,9 @@ struct CheckoutSessionResponseModelTests {
         #expect(response.nextAction?.fallbackUrl == "https://example.com/fallback")
         #expect(response.nextAction?.method == "POST")
         #expect(response.nextAction?.stage == "verify")
-        #expect(response.nextAction?.payload?["appId"] as? String == "wx_123")
-        #expect(response.nextAction?.payload?["timeStamp"] as? Int == 100)
-        let nested = response.nextAction?.payload?["nestedObject"] as? [String: Any]
+        #expect(response.nextAction?.data?["appId"] as? String == "wx_123")
+        #expect(response.nextAction?.data?["timeStamp"] as? Int == 100)
+        let nested = response.nextAction?.data?["nestedObject"] as? [String: Any]
         #expect(nested?["camelCaseKey"] as? String == "preserved")
     }
 

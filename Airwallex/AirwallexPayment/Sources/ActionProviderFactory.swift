@@ -16,7 +16,7 @@ import UIKit
 
 package enum ActionProviderFactory {
     @MainActor
-    package static func make(for nextAction: AWXConfirmPaymentNextAction, context: PaymentContext) -> any ActionProvider {
+    package static func make(for nextAction: NextAction, context: PaymentContext) -> any ActionProvider {
         switch NextActionType(rawValue: nextAction.type) {
         case .redirectIframe:
             return ThreeDSActionProvider(context: context)

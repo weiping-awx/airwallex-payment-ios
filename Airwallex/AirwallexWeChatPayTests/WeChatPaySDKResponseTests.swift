@@ -55,7 +55,7 @@ class WeChatPaySDKResponseTests: XCTestCase {
     }
 
     func testInitThrowsWhenPayloadIsNotValidJSON() {
-        XCTAssertThrowsError(try WeChatPaySDKResponse(payload: [1: "wx123"])) { error in
+        XCTAssertThrowsError(try WeChatPaySDKResponse(payload: ["appId": NotJSON()])) { error in
             guard case DecodingError.dataCorrupted = error else {
                 XCTFail("Expected dataCorrupted, got \(error)")
                 return
@@ -82,6 +82,8 @@ class WeChatPaySDKResponseTests: XCTestCase {
     }
 }
 
+private final class NotJSON {}
+
 private func payload(
     appId: String = "wx123",
     timeStamp: Any = "1710000000",
@@ -90,7 +92,7 @@ private func payload(
     partnerId: String = "190000",
     package: String = "Sign=WXPay",
     sign: String = "ABCD"
-) -> [AnyHashable: Any] {
+) -> [String: Any] {
     [
         "appId": appId,
         "timeStamp": timeStamp,

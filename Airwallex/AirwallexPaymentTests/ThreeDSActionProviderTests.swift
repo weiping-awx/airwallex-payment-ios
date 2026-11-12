@@ -56,11 +56,11 @@ class ThreeDSActionProviderTests: XCTestCase {
     // MARK: - handleNextAction
 
     func testHandleNextAction_withURL_presentsWebView() async {
-        let nextAction = AWXConfirmPaymentNextAction.decode(fromJSON: [
-            "type": "redirect_iframe",
-            "method": "GET",
-            "url": "https://pci-api.airwallex.com/api/v1/pa/gateway/nl/domain_secure/redirect/start?key=abc"
-        ]) as! AWXConfirmPaymentNextAction
+        let nextAction = NextAction(
+            type: "redirect_iframe",
+            url: "https://pci-api.airwallex.com/api/v1/pa/gateway/nl/domain_secure/redirect/start?key=abc",
+            method: "GET"
+        )
 
         let task = Task {
             await provider.handleNextAction(nextAction)
@@ -79,9 +79,7 @@ class ThreeDSActionProviderTests: XCTestCase {
     }
 
     func testHandleNextAction_withMissingURL_completesWithError() async {
-        let nextAction = AWXConfirmPaymentNextAction.decode(fromJSON: [
-            "type": "redirect_iframe"
-        ]) as! AWXConfirmPaymentNextAction
+        let nextAction = NextAction(type: "redirect_iframe")
 
         let result = await provider.handleNextAction(nextAction)
 
@@ -91,10 +89,7 @@ class ThreeDSActionProviderTests: XCTestCase {
     }
 
     func testFactoryResolvesProvider() throws {
-        let nextAction = AWXConfirmPaymentNextAction.decode(fromJSON: [
-            "type": "redirect_iframe",
-            "url": "https://example.com"
-        ]) as! AWXConfirmPaymentNextAction
+        let nextAction = NextAction(type: "redirect_iframe", url: "https://example.com")
         let resolved = ActionProviderFactory.make(
             for: nextAction,
             context: PaymentContext(session: session, hostViewController: host)
@@ -140,16 +135,99 @@ class ThreeDSActionProviderTests: XCTestCase {
         XCTAssertEqual((result.error as NSError?)?.localizedDescription, "Authentication failed")
     }
 
-    func testHandleReturnURL_withSuccessURL_oneOffCompletesWithoutRetrievingIntent() async {
+    func testHandleReturnURL_withSuccessURL_oneOffRetrievesConsent() async {
         var retrieveIntentCount = 0
         provider.retrieveIntentOverride = {
             retrieveIntentCount += 1
-            return .success(consentId: nil)
+            return .success(consentId: "cst_oneoff")
         }
 
         let result = await provider.handleReturnURL("https://www.airwallex.com/?payment_intent_id=int_123", error: nil)
 
-        XCTAssertEqual(retrieveIntentCount, 0)
+        XCTAssertEqual(retrieveIntentCount, 1)
+        XCTAssertTrue(result.isSuccess)
+        XCTAssertEqual(result.consentId, "cst_oneoff")
+    }
+
+    func testHandleReturnURL_checkoutSessionRetrievesConsentId() async {
+        let apiClient = MockAPIClient()
+        apiClient.checkoutSessionRetrieve.handler = { _ in
+            CheckoutSessionResponse(
+                sellerId: "seller",
+                uiMode: "HOSTED",
+                mode: .payment,
+                status: .completed,
+                expiresAt: "2026-10-26T00:00:00Z",
+                configuration: .init(),
+                dataCollection: .init(),
+                paymentIntent: PaymentIntent(
+                    id: "int_checkout",
+                    status: .succeeded,
+                    latestPaymentAttempt: PaymentAttempt(
+                        id: "att_1",
+                        status: .authorized,
+                        paymentConsentId: "cst_checkout"
+                    )
+                )
+            )
+        }
+        provider = ThreeDSActionProvider(
+            context: PaymentContext(
+                session: Session(checkoutToken: "checkout-token"),
+                hostViewController: host,
+                apiClient: apiClient
+            )
+        )
+
+        let result = await provider.handleReturnURL("https://www.airwallex.com/?payment_intent_id=int_checkout", error: nil)
+
+        XCTAssertEqual(apiClient.checkoutSessionRetrieve.requests.count, 1)
+        XCTAssertTrue(apiClient.retrievePaymentIntent.requests.isEmpty)
+        XCTAssertTrue(result.isSuccess)
+        XCTAssertEqual(result.consentId, "cst_checkout")
+    }
+
+    func testHandleReturnURL_paymentIntentRetrievesConsentId() async {
+        let apiClient = MockAPIClient()
+        apiClient.retrievePaymentIntent.handler = { request in
+            XCTAssertEqual(request.intentId, "int_123")
+            return PaymentIntent(
+                id: "int_123",
+                status: .succeeded,
+                paymentConsentId: "cst_intent"
+            )
+        }
+        provider = ThreeDSActionProvider(
+            context: PaymentContext(
+                session: session,
+                hostViewController: host,
+                apiClient: apiClient
+            )
+        )
+
+        let result = await provider.handleReturnURL("https://www.airwallex.com/?payment_intent_id=int_123", error: nil)
+
+        XCTAssertEqual(apiClient.retrievePaymentIntent.requests.count, 1)
+        XCTAssertTrue(apiClient.checkoutSessionRetrieve.requests.isEmpty)
+        XCTAssertTrue(result.isSuccess)
+        XCTAssertEqual(result.consentId, "cst_intent")
+    }
+
+    func testHandleReturnURL_missingConsentIdSucceedsWithNil() async {
+        let apiClient = MockAPIClient()
+        apiClient.retrievePaymentIntent.handler = { _ in
+            PaymentIntent(id: "int_123", status: .succeeded)
+        }
+        provider = ThreeDSActionProvider(
+            context: PaymentContext(
+                session: session,
+                hostViewController: host,
+                apiClient: apiClient
+            )
+        )
+
+        let result = await provider.handleReturnURL("https://www.airwallex.com/?payment_intent_id=int_123", error: nil)
+
         XCTAssertTrue(result.isSuccess)
         XCTAssertNil(result.consentId)
     }

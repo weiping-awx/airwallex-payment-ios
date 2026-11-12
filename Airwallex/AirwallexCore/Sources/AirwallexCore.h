@@ -24,10 +24,8 @@ FOUNDATION_EXPORT const unsigned char AirwallexCoreVersionString[];
 #import "AWXDevice.h"
 
 #import "AWXPaymentIntent.h"
-#import "AWXPaymentIntentRequest.h"
 #import "AWXPaymentIntentResponse.h"
+#import "AWXPaymentMethod.h"
 #import "AWXPaymentMethodOptions.h"
-#import "AWXPaymentMethodRequest.h"
-#import "AWXPaymentMethodResponse.h"
 #import "AWXPlaceDetails.h"
 #import "AWXUtils.h"

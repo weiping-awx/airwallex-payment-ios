@@ -26,7 +26,7 @@ final class RedirectActionProvider: ActionProvider {
         self.context = context
     }
 
-    func handleNextAction(_ nextAction: AWXConfirmPaymentNextAction) async -> PaymentResult {
+    func handleNextAction(_ nextAction: NextAction) async -> PaymentResult {
         context.dismissPresented()
 
         guard let urlString = nextAction.url, let url = URL(string: urlString) else {

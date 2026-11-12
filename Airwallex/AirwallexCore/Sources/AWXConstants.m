@@ -9,7 +9,6 @@
 #import "AWXConstants.h"
 #import "AWXAPIClient.h"
 #import "AWXCardValidator.h"
-#import "AWXPaymentIntentResponse.h"
 #import "AWXPaymentMethod.h"
 
 NSErrorDomain const AWXSDKErrorDomain = @"com.airwallex.error";

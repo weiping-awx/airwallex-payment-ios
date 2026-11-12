@@ -5,9 +5,6 @@
 //  Copyright © 2026 Airwallex. All rights reserved.
 //
 
-#if canImport(AirwallexCore)
-import AirwallexCore
-#endif
 import Foundation
 
 extension CheckoutSessionResponse {
@@ -34,8 +31,8 @@ extension CheckoutSessionResponse {
 }
 
 extension CheckoutSessionResponse: PaymentResultResponse {
-    package var nextAction: AWXConfirmPaymentNextAction? {
-        (paymentIntent?.nextAction ?? paymentConsent?.nextAction)?.confirmPaymentNextAction
+    package var nextAction: NextAction? {
+        paymentIntent?.nextAction ?? paymentConsent?.nextAction
     }
 
     package var consentId: String? {

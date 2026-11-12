@@ -9,8 +9,6 @@
 #import <Foundation/Foundation.h>
 #import <UIKit/UIKit.h>
 
-@class AWXConfirmPaymentNextAction;
-
 NS_ASSUME_NONNULL_BEGIN
 
 #define AIRWALLEX_VERSION (@"6.7.0")

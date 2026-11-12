@@ -433,8 +433,8 @@ class PaymentProviderTests: XCTestCase {
         )
     }
 
-    private func confirmResponse(_ json: [String: Any]) throws -> PaymentIntentResult {
-        PaymentIntentResult(try TestSessionFactory.paymentIntent(json: json))
+    private func confirmResponse(_ json: [String: Any]) throws -> PaymentIntent {
+        try TestSessionFactory.paymentIntent(json: json)
     }
 }
 
