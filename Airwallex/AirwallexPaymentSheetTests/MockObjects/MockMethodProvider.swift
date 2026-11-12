@@ -61,7 +61,7 @@ class MockMethodProvider: PaymentMethodProvider {
 
     var isApplePayShownAsPrimaryButton: Bool = true
 
-    var mockSchemaDetails: AWXGetPaymentMethodTypeResponse?
+    var mockSchemaDetails: GetPaymentMethodSchemaResponse?
     
     var getPaymentMethodTypesError: Error?
 
@@ -72,7 +72,7 @@ class MockMethodProvider: PaymentMethodProvider {
         // Mock implementation - methods are already set via init
     }
     
-    func getPaymentMethodTypeDetails(name: String) async throws -> AWXGetPaymentMethodTypeResponse {
+    func getPaymentMethodTypeDetails(name: String) async throws -> GetPaymentMethodSchemaResponse {
         if let mockSchemaDetails {
             return mockSchemaDetails
         }

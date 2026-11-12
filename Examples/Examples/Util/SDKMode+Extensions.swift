@@ -9,7 +9,7 @@
 import Airwallex
 
 extension SDKMode {
-    /// PA API host used by the example app. The SDK sends its own requests to `checkoutBaseURL`.
+    /// PA API host used by the example app. The SDK sends payment requests to this host and checkout payer requests to the checkout host.
     var defaultBaseURL: URL {
         switch self {
         case .staging:

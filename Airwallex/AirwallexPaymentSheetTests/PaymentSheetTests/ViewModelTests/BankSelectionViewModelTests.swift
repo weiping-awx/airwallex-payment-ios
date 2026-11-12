@@ -7,21 +7,19 @@
 //
 
 import AirwallexCore
+import AirwallexCoreSwift
 @testable import AirwallexPaymentSheet
 import UIKit
 import XCTest
 
 class BankSelectionViewModelTests: XCTestCase {
 
-    private var mockBank: AWXBank!
+    private var mockBank: AvailableBank!
     private let mockIdentifier = "identifier"
     
     override func setUp() {
         super.setUp()
-        mockBank = AWXBank()
-        mockBank.name = "bank"
-        mockBank.displayName = "Mock Bank"
-        mockBank.resources = AWXResources()
+        mockBank = AvailableBank(name: "bank", displayName: "Mock Bank")
     }
     
     func testInit() {
@@ -88,5 +86,18 @@ class BankSelectionViewModelTests: XCTestCase {
         cellViewModel.bank = mockBank
         XCTAssertTrue(cellViewModel.isValid)
         XCTAssertNil(cellViewModel.errorHint)
+    }
+
+    func testMissingDisplayNameUsesCapitalizedSubmittedName() {
+        let bank = AvailableBank(name: "ing")
+        let viewModel = BankSelectionViewModel(
+            fieldName: "bank_name",
+            bank: bank,
+            handleUserInteraction: {},
+            reconfigureHandler: { _, _ in }
+        )
+
+        XCTAssertNil(viewModel.bank?.displayName)
+        XCTAssertEqual(viewModel.text, "Ing")
     }
 }

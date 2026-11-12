@@ -27,6 +27,25 @@ struct PaymentContextTests {
         #expect(checkoutHost() == "https://checkout.sandbox.airwallex.com/")
     }
 
+    @Test func contextRoutesCheckoutPayerCallsToTheCheckoutHost() throws {
+        PaymentContext.resetConfigurationForTesting()
+        try PaymentContext.configure(mode: .staging)
+        let session = Session(checkoutToken: "jwt")
+        let context = PaymentContext(session: session)
+        let client = try #require(context.apiClient as? APIClient)
+
+        let banks = GetAvailableBanksRequest(
+            paymentMethodType: "ideal",
+            isCheckoutSession: true
+        )
+        let bankRequest = try client.makeURLRequest(for: banks)
+        #expect(bankRequest.url?.host == "checkout-staging.airwallex.com")
+
+        let schema = GetPaymentMethodSchemaRequest(name: "card")
+        let schemaRequest = try client.makeURLRequest(for: schema)
+        #expect(schemaRequest.url?.host == "api-staging.airwallex.com")
+    }
+
     @Test func resolvedCheckoutBaseURLUsesCustomHost() throws {
         try PaymentContext.configure(mode: .staging, baseURL: URL(string: "https://example.test"))
         #expect(checkoutHost() == "https://example.test/")

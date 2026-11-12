@@ -50,7 +50,9 @@ import XCTest
 
     private func stubMethodType(_ data: Data) {
         apiClient.getPaymentMethodSchema.handler = { _ in
-            AWXGetPaymentMethodTypeResponse.parse(data) as! AWXGetPaymentMethodTypeResponse
+            let decoder = JSONDecoder()
+            decoder.keyDecodingStrategy = .convertFromSnakeCase
+            return try decoder.decode(GetPaymentMethodSchemaResponse.self, from: data)
         }
     }
     

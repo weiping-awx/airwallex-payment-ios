@@ -1,5 +1,5 @@
 //
-//  AWXSchema+Extensions.swift
+//  PaymentMethodSchema+Extensions.swift
 //  Airwallex
 //
 //  Created by Weiping Li on 2025/1/14.
@@ -12,81 +12,63 @@ import AirwallexCore
 import AirwallexPayment
 #endif
 
-extension AWXSchema {
-    var bankField: AWXField? {
+extension PaymentMethodSchema {
+    var bankField: SchemaField? {
         fields.first { field in
-            !field.hidden && field.type == AWXField.FieldType.banks && field.uiType == AWXField.UIType.logoList
+            !field.hidden && field.type == SchemaField.FieldType.banks && field.uiType == SchemaField.UIType.logoList
         }
     }
     
-    var uiFields: [AWXField] {
+    var uiFields: [SchemaField] {
         fields.filter { field in
             guard !field.hidden else { return false }
-            return field.uiType == AWXField.UIType.text || field.uiType == AWXField.UIType.email || field.uiType == AWXField.UIType.phone
+            return field.uiType == SchemaField.UIType.text || field.uiType == SchemaField.UIType.email || field.uiType == SchemaField.UIType.phone
         }
     }
     
-    var hiddenFields: [AWXField] {
+    var hiddenFields: [SchemaField] {
         fields.filter { $0.hidden }
     }
     
-    func parametersForHiddenFields(session: AWXSession) -> [String: Any] {
+    func parametersForHiddenFields(session: Session) -> [String: Any] {
         let fields = hiddenFields
         var params = [String: Any]()
         // flow
-        if let flowField = fields.first(where: { $0.name == AWXField.Name.flow }) {
+        if let flowField = fields.first(where: { $0.name == SchemaField.Name.flow }) {
             if flowField.candidates.contains(where: { $0.value == PaymentMethodFlow.app }) {
-                params[AWXField.Name.flow] = PaymentMethodFlow.app
+                params[SchemaField.Name.flow] = PaymentMethodFlow.app
             } else {
-                params[AWXField.Name.flow] = flowField.candidates.first?.value
+                params[SchemaField.Name.flow] = flowField.candidates.first?.value
             }
         }
         // osType
-        if fields.contains(where: { $0.name == AWXField.Name.osType }) {
-            params[AWXField.Name.osType] = "ios"
+        if fields.contains(where: { $0.name == SchemaField.Name.osType }) {
+            params[SchemaField.Name.osType] = "ios"
         }
         // country_code
-        if fields.contains(where: { $0.name == AWXField.Name.countryCode }) {
-            params[AWXField.Name.countryCode] = session.countryCode
+        if fields.contains(where: { $0.name == SchemaField.Name.countryCode }) {
+            params[SchemaField.Name.countryCode] = session.countryCode
         }
         // shipping
-        if fields.contains(where: { $0.name == AWXField.Name.shipping }),
-           let shipping = session.billing?.encodeToJSON() {
-            params[AWXField.Name.shipping] = shipping
+        if fields.contains(where: { $0.name == SchemaField.Name.shipping }),
+           let shipping = session.billing?.placeDetails?.encodeToJSON() {
+            params[SchemaField.Name.shipping] = shipping
         }
 
         return params
     }
 }
 
-extension AWXField {
-    struct UIType {
-        static let text = "text"
-        static let email = "email"
-        static let phone = "phone"
-        static let logoList = "logo_list"
-    }
-    
-    struct FieldType {
-        static let banks = "banks"
-    }
-    
-    struct Name {
-        static let flow = "flow"
-        static let osType = "osType"
-        static let countryCode = "country_code"
-        static let shipping = "shipping"
-    }
-    
+extension SchemaField {
     var textFieldType: TextFieldType {
         Self.textFieldType(uiType: uiType)
     }
     
-    static func textFieldType(uiType: String) -> TextFieldType {
+    static func textFieldType(uiType: UIType) -> TextFieldType {
         switch uiType {
-        case UIType.email:
+        case .email:
             return .email
-        case UIType.phone:
+        case .phone:
             return .phoneNumber
         default:
             return .default

@@ -14,9 +14,9 @@ import AirwallexPayment
 
 class BankSelectionViewModel: InfoCollectorTextFieldViewModel, OptionSelectionViewConfiguring {
     
-    var bank: AWXBank? {
+    var bank: AvailableBank? {
         didSet {
-            text = bank?.displayName
+            text = bank?.displayTitle
             handleDidEndEditing(reconfigureStrategy: .always)
         }
     }
@@ -37,7 +37,7 @@ class BankSelectionViewModel: InfoCollectorTextFieldViewModel, OptionSelectionVi
     var handleUserInteraction: () -> Void
     
     init(fieldName: String,
-         bank: AWXBank? = nil,
+         bank: AvailableBank? = nil,
          language: AWXPaymentLanguage = .english,
          handleUserInteraction: @escaping () -> Void,
          reconfigureHandler: @escaping ReconfigureHandler) {
@@ -47,7 +47,7 @@ class BankSelectionViewModel: InfoCollectorTextFieldViewModel, OptionSelectionVi
         super.init(
             fieldName: fieldName,
             title: NSLocalizedString("Bank", bundle: .paymentSheet.language(language), comment: "title for bank selection"),
-            text: bank?.displayName,
+            text: bank?.displayTitle,
             placeholder: NSLocalizedString("Select...", bundle: .paymentSheet.language(language), comment: "bank selection placeholder"),
             isRequired: true,
             reconfigureHandler: reconfigureHandler
@@ -67,7 +67,7 @@ class BankSelectionViewModel: InfoCollectorTextFieldViewModel, OptionSelectionVi
 class BankSelectionCellViewModel: BankSelectionViewModel, CellViewModelIdentifiable {
     let itemIdentifier: String
     init(fieldName: String,
-         bank: AWXBank? = nil,
+         bank: AvailableBank? = nil,
          itemIdentifier: String,
          language: AWXPaymentLanguage = .english,
          handleUserInteraction: @escaping () -> Void,
@@ -80,5 +80,15 @@ class BankSelectionCellViewModel: BankSelectionViewModel, CellViewModelIdentifia
             handleUserInteraction: handleUserInteraction,
             reconfigureHandler: { cellReconfigureHandler(itemIdentifier, $1) }
         )
+    }
+}
+
+extension AvailableBank {
+    /// Label for the bank picker. A missing or blank display name uses the capitalized submitted name.
+    var displayTitle: String {
+        if let displayName, !displayName.isEmpty {
+            return displayName
+        }
+        return name.capitalized
     }
 }

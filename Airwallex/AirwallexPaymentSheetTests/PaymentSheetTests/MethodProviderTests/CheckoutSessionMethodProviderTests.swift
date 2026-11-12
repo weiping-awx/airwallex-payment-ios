@@ -139,9 +139,7 @@ struct CheckoutSessionMethodProviderTests {
     @Test func schemaLookupDoesNotCreatePaymentIntent() async throws {
         let apiClient = MockAPIClient()
         apiClient.getPaymentMethodSchema.handler = { request in
-            let response = AWXGetPaymentMethodTypeResponse()
-            response.name = request.name
-            return response
+            GetPaymentMethodSchemaResponse(name: request.name)
         }
         let provider = makeProvider(response: makeResponse(), apiClient: apiClient)
 

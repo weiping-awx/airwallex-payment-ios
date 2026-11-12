@@ -14,13 +14,13 @@ import Foundation
 
 struct SchemaFieldValidator: UserInputValidator {
     
-    let validation: AWXFieldValidation
+    let validation: SchemaField.Validation
     let displayName: String?
     let language: AWXPaymentLanguage
     
-    init?(field: AWXField, language: AWXPaymentLanguage = .english) {
+    init?(field: SchemaField, language: AWXPaymentLanguage = .english) {
         guard let validation = field.validations,
-              validation.regex != nil || validation.max > 0 else {
+              validation.regex != nil || (validation.max ?? -1) > 0 else {
             return nil
         }
         self.validation = validation
@@ -33,8 +33,8 @@ struct SchemaFieldValidator: UserInputValidator {
             throw NSLocalizedString("Invalid user input", bundle: .paymentSheet.language(language), comment: "invalid user input").asError()
         }
         
-        if validation.max > 0 {
-            guard text.count <= validation.max else {
+        if let max = validation.max, max > 0 {
+            guard text.count <= max else {
                 throw NSLocalizedString("Input is too long.", bundle: .paymentSheet.language(language), comment: "invalid user input").asError()
             }
         }

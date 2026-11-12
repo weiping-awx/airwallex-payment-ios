@@ -43,8 +43,8 @@ enum PaymentMethodProviderUpdateType {
     
     /// Retrieves the payment method details for a payment method, typically used for LPM.
     /// - Parameter name: The name of the payment method.
-    /// - Returns: A response containing the payment method details, including a list of `AWXSchema` objects.
-    func getPaymentMethodTypeDetails(name: String) async throws -> AWXGetPaymentMethodTypeResponse
+    /// - Returns: A response containing the payment method details, including a list of field schemas.
+    func getPaymentMethodTypeDetails(name: String) async throws -> GetPaymentMethodSchemaResponse
     
     /// Revokes a payment consent.
     /// - Parameter consent: The payment consent to be disabled.
@@ -78,11 +78,13 @@ extension PaymentMethodProvider {
     /// Retrieves a list of available banks for certain online banking payment methods that require bank selection.
     /// - Parameter name: The name of the payment method.
     /// - Returns: A response containing the list of available banks.
-    func getBankList(name: String) async throws -> AWXGetAvailableBanksResponse {
-        let request = AWXGetAvailableBanksRequest()
-        request.paymentMethodType = name
-        request.countryCode = session.countryCode
-        request.lang = language.rawValue
+    func getBankList(name: String) async throws -> GetAvailableBanksResponse {
+        let request = GetAvailableBanksRequest(
+            paymentMethodType: name,
+            isCheckoutSession: session.isCheckoutSession,
+            countryCode: session.countryCode,
+            lang: language.rawValue
+        )
         return try await apiClient.getAvailableBanks(request)
     }
     

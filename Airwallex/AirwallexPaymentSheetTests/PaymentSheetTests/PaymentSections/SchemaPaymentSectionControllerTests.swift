@@ -25,9 +25,11 @@ class SchemaPaymentSectionControllerTests: BasePaymentSectionControllerTests {
         )
         
         let mockOnlineBankingData = Bundle.dataOfFile("method_type_online_banking")!
-        let mockSchemaDetails = AWXGetPaymentMethodTypeResponse.parse(mockOnlineBankingData) as! AWXGetPaymentMethodTypeResponse
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        let mockSchemaDetails = try! decoder.decode(GetPaymentMethodSchemaResponse.self, from: mockOnlineBankingData)
         mockMethodProvider.mockSchemaDetails = mockSchemaDetails
-        let banks = AWXGetAvailableBanksResponse.parse(Bundle.dataOfFile("bank_list")!) as! AWXGetAvailableBanksResponse
+        let banks = try! decoder.decode(GetAvailableBanksResponse.self, from: Bundle.dataOfFile("bank_list")!)
         mockMethodProvider.apiClient.getAvailableBanks.handler = { _ in banks }
         
         mockMethodProvider.methods = [mockSchemaMethod]

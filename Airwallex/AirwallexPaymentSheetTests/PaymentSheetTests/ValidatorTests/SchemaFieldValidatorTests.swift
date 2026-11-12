@@ -16,17 +16,12 @@ class SchemaFieldValidatorTests: XCTestCase {
     
     // MARK: - Helper Methods
     
-    private func createField(name: String, displayName: String, regex: String? = nil, maxLength: Int = 0) -> AWXField? {
-        let json: [String: Any] = [
-            "name": name,
-            "display_name": displayName,
-            "validations": [
-                "regex": regex as Any,
-                "max": maxLength
-            ]
-        ]
-        
-        return AWXField.decode(fromJSON: json) as? AWXField
+    private func createField(name: String, displayName: String, regex: String? = nil, maxLength: Int = 0) -> SchemaField? {
+        SchemaField(
+            name: name,
+            displayName: displayName,
+            validations: SchemaField.Validation(regex: regex, max: maxLength)
+        )
     }
     
     // MARK: - Initialization Tests

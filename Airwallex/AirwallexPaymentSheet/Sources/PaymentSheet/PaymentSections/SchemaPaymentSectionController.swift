@@ -33,8 +33,8 @@ class SchemaPaymentSectionController: NSObject, PaymentSectionController {
     }
 
     // data from method details API
-    private var schema: AWXSchema?
-    private var bankList: [AWXBank]?
+    private var schema: PaymentMethodSchema?
+    private var bankList: [AvailableBank]?
     private var task: Task<Void, Never>?
     private var bankSelectionViewModel: BankSelectionCellViewModel?
     
@@ -175,7 +175,7 @@ class SchemaPaymentSectionController: NSObject, PaymentSectionController {
                 //  request method details from server
                 let response = try await methodProvider.getPaymentMethodTypeDetails(name: name)
                 //  check schema
-                let schema = response.schemas.first { $0.transactionMode == session.transactionMode }
+                let schema = response.fieldSchemas.first { $0.transactionMode == session.transactionMode }
                 guard let schema, !schema.fields.isEmpty else {
                     throw NSLocalizedString("Invalid schema", bundle: .paymentSheet.language(language), comment: "schema section - invalid schema data").asError()
                 }
@@ -229,20 +229,20 @@ class SchemaPaymentSectionController: NSObject, PaymentSectionController {
                             self.context.reconfigure(items: [sectionItem(itemIdentifier)], invalidateLayout: invalidateLayout)
                         }
                     )
-                    if field.uiType == AWXField.UIType.phone {
-                        let prefix = AWXField.phonePrefix(
+                    switch field.uiType {
+                    case .phone:
+                        let prefix = SchemaField.phonePrefix(
                             countryCode: session.countryCode,
                             currencyCode: session.currency
                         )
                         
                         if let prefix, !prefix.isEmpty {
                             // prefill with phone number in shipping address if it has the expected prefix
-                            if let phoneNumber = self.session.billing?.phoneNumber {
-                                if phoneNumber.hasPrefix(prefix) {
-                                    viewModel.text = phoneNumber
-                                } else {
-                                    viewModel.text = prefix
-                                }
+                            if let phoneNumber = self.session.billing?.phoneNumber,
+                               phoneNumber.hasPrefix(prefix) {
+                                viewModel.text = phoneNumber
+                            } else {
+                                viewModel.text = prefix
                             }
                             viewModel.inputValidator = PrefixPhoneNumberValidator(
                                 prefix: prefix,
@@ -251,12 +251,14 @@ class SchemaPaymentSectionController: NSObject, PaymentSectionController {
                         } else {
                             viewModel.text = self.session.billing?.phoneNumber
                         }
-                    } else if field.uiType == AWXField.UIType.email {
+                    case .email:
                         viewModel.text = self.session.billing?.email
-                    } else if field.uiType == AWXField.UIType.text {
+                    case .text:
                         if field.name == "shopper_name" {
                             viewModel.text = self.session.billing?.fullName
                         }
+                    default:
+                        break
                     }
                     if let validator = SchemaFieldValidator(
                         field: field,
@@ -355,7 +357,7 @@ private extension SchemaPaymentSectionController {
         }
     }
 
-    func buildPaymentMethod(schema: AWXSchema) -> AWXPaymentMethod {
+    func buildPaymentMethod(schema: PaymentMethodSchema) -> AWXPaymentMethod {
         let paymentMethod = AWXPaymentMethod()
         paymentMethod.type = name
 

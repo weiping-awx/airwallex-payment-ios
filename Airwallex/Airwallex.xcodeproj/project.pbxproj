@@ -89,6 +89,7 @@
 		A1AP01080000000000000001 /* AWXPaymentIntent+Summary.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1AP01070000000000000001 /* AWXPaymentIntent+Summary.swift */; };
 		A1AP010A0000000000000001 /* PKContact+Request.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1AP01090000000000000001 /* PKContact+Request.swift */; };
 		A1AP010C0000000000000001 /* ContactInfo+PKContact.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1AP010B0000000000000001 /* ContactInfo+PKContact.swift */; };
+		A1BNK0100000000000000002 /* GetAvailableBanks.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1BNK0100000000000000001 /* GetAvailableBanks.swift */; };
 		A1C0E5010000000000000001 /* CheckoutSessionResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C0E5020000000000000001 /* CheckoutSessionResponse.swift */; };
 		A1C0E5030000000000000001 /* MockAPIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8FA10A12F90000100000001 /* MockAPIClient.swift */; };
 		A1C0E5310000000000000001 /* CheckoutSessionResponse+Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C0E5320000000000000001 /* CheckoutSessionResponse+Models.swift */; };
@@ -117,6 +118,7 @@
 		A1FA77400800000000000001 /* AWXPaymentLanguage.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1FA77400700000000000001 /* AWXPaymentLanguage.swift */; };
 		A1FA77403000000000000001 /* AirwallexCoreSwift.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D8C5000530594680001D8141 /* AirwallexCoreSwift.framework */; };
 		A1PMT0100000000000000002 /* GetPaymentMethodTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1PMT0100000000000000001 /* GetPaymentMethodTypes.swift */; };
+		A1SCH0100000000000000002 /* GetPaymentMethodSchema.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1SCH0100000000000000001 /* GetPaymentMethodSchema.swift */; };
 		A1SDKT010000000000000001 /* SDKTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1SDKT020000000000000001 /* SDKTypes.swift */; };
 		D81983492D6F120B008008A3 /* AirwallexPayment.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D81983412D6F120B008008A3 /* AirwallexPayment.framework */; };
 		D81983D62D6F12BD008008A3 /* AirwallexCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 085BD3C823CC62B4002E8F27 /* AirwallexCore.framework */; platformFilter = ios; };
@@ -275,7 +277,7 @@
 		D8D36F302E5C5CB0005618D4 /* WarningViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8D36EE12E5C5CB0005618D4 /* WarningViewCell.swift */; };
 		D8D36F312E5C5CB0005618D4 /* PaymentViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8D36EE32E5C5CB0005618D4 /* PaymentViewController.swift */; };
 		D8D36F322E5C5CB0005618D4 /* AWXAlertController.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8D36EE52E5C5CB0005618D4 /* AWXAlertController.swift */; };
-		D8D36F332E5C5CB0005618D4 /* AWXSchema+Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8D36EE62E5C5CB0005618D4 /* AWXSchema+Extensions.swift */; };
+		D8D36F332E5C5CB0005618D4 /* PaymentMethodSchema+Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8D36EE62E5C5CB0005618D4 /* PaymentMethodSchema+Extensions.swift */; };
 		D8D36F342E5C5CB0005618D4 /* Bundle+PaymentSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8D36EE72E5C5CB0005618D4 /* Bundle+PaymentSheet.swift */; };
 		D8D36F352E5C5CB0005618D4 /* CGFloat+Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8D36EE82E5C5CB0005618D4 /* CGFloat+Extensions.swift */; };
 		D8D36F362E5C5CB0005618D4 /* Font+Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8D36EE92E5C5CB0005618D4 /* Font+Extensions.swift */; };
@@ -510,6 +512,7 @@
 		A1AP01070000000000000001 /* AWXPaymentIntent+Summary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AWXPaymentIntent+Summary.swift"; sourceTree = "<group>"; };
 		A1AP01090000000000000001 /* PKContact+Request.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PKContact+Request.swift"; sourceTree = "<group>"; };
 		A1AP010B0000000000000001 /* ContactInfo+PKContact.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ContactInfo+PKContact.swift"; sourceTree = "<group>"; };
+		A1BNK0100000000000000001 /* GetAvailableBanks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GetAvailableBanks.swift; sourceTree = "<group>"; };
 		A1C0E5020000000000000001 /* CheckoutSessionResponse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CheckoutSessionResponse.swift; sourceTree = "<group>"; };
 		A1C0E5320000000000000001 /* CheckoutSessionResponse+Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CheckoutSessionResponse+Models.swift"; sourceTree = "<group>"; };
 		A1C0E5420000000000000001 /* ConfirmPaymentRequest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConfirmPaymentRequest.swift; sourceTree = "<group>"; };
@@ -536,6 +539,7 @@
 		A1FA77400600000000000001 /* AddressFieldSpec+Label.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AddressFieldSpec+Label.swift"; sourceTree = "<group>"; };
 		A1FA77400700000000000001 /* AWXPaymentLanguage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AWXPaymentLanguage.swift; sourceTree = "<group>"; };
 		A1PMT0100000000000000001 /* GetPaymentMethodTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GetPaymentMethodTypes.swift; sourceTree = "<group>"; };
+		A1SCH0100000000000000001 /* GetPaymentMethodSchema.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GetPaymentMethodSchema.swift; sourceTree = "<group>"; };
 		A1SDKT020000000000000001 /* SDKTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SDKTypes.swift; sourceTree = "<group>"; };
 		D81983412D6F120B008008A3 /* AirwallexPayment.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = AirwallexPayment.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		D81983482D6F120B008008A3 /* AirwallexPaymentTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AirwallexPaymentTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -687,7 +691,7 @@
 		D8D36EE12E5C5CB0005618D4 /* WarningViewCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WarningViewCell.swift; sourceTree = "<group>"; };
 		D8D36EE32E5C5CB0005618D4 /* PaymentViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaymentViewController.swift; sourceTree = "<group>"; };
 		D8D36EE52E5C5CB0005618D4 /* AWXAlertController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AWXAlertController.swift; sourceTree = "<group>"; };
-		D8D36EE62E5C5CB0005618D4 /* AWXSchema+Extensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AWXSchema+Extensions.swift"; sourceTree = "<group>"; };
+		D8D36EE62E5C5CB0005618D4 /* PaymentMethodSchema+Extensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PaymentMethodSchema+Extensions.swift"; sourceTree = "<group>"; };
 		D8D36EE72E5C5CB0005618D4 /* Bundle+PaymentSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Bundle+PaymentSheet.swift"; sourceTree = "<group>"; };
 		D8D36EE82E5C5CB0005618D4 /* CGFloat+Extensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CGFloat+Extensions.swift"; sourceTree = "<group>"; };
 		D8D36EE92E5C5CB0005618D4 /* Font+Extensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Font+Extensions.swift"; sourceTree = "<group>"; };
@@ -717,14 +721,14 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		D8235D36301AEABF005EE91D /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+		D8235D36301AEABF005EE91D /* Exceptions for "AirwallexPaymentTests" folder in "AirwallexPaymentTests" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				NSLayoutConstraintExtensionTests.swift,
 			);
 			target = D81983472D6F120B008008A3 /* AirwallexPaymentTests */;
 		};
-		D85C1E362EC34C8500465FC8 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+		D85C1E362EC34C8500465FC8 /* Exceptions for "AirwallexPaymentTests" folder in "AirwallexPaymentSheetTests" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				MockObjects/MockPaymentIntentProvider.swift,
@@ -732,7 +736,7 @@
 			);
 			target = D85041C32DA7957A0074BA7F /* AirwallexPaymentSheetTests */;
 		};
-		D8E1100530594680001D8141 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+		D8E1100530594680001D8141 /* Exceptions for "AirwallexWeChatPayTests" folder in "AirwallexWeChatPayTests" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Info.plist,
@@ -742,10 +746,53 @@
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		5775CE6B26E5D86100C6AFE3 /* AirwallexWeChatPayTests */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (D8E1100530594680001D8141 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = AirwallexWeChatPayTests; sourceTree = "<group>"; };
-		A1124C020000000000000001 /* AirwallexCoreSwiftTests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = AirwallexCoreSwiftTests; sourceTree = "<group>"; };
-		D8D371412E60566A005618D4 /* AirwallexPaymentTests */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (D8235D36301AEABF005EE91D /* PBXFileSystemSynchronizedBuildFileExceptionSet */, D85C1E362EC34C8500465FC8 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = AirwallexPaymentTests; sourceTree = "<group>"; };
-		D8D371942E605670005618D4 /* AirwallexPaymentSheetTests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = AirwallexPaymentSheetTests; sourceTree = "<group>"; };
+		5775CE6B26E5D86100C6AFE3 /* AirwallexWeChatPayTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				D8E1100530594680001D8141 /* Exceptions for "AirwallexWeChatPayTests" folder in "AirwallexWeChatPayTests" target */,
+			);
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = AirwallexWeChatPayTests;
+			sourceTree = "<group>";
+		};
+		A1124C020000000000000001 /* AirwallexCoreSwiftTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = AirwallexCoreSwiftTests;
+			sourceTree = "<group>";
+		};
+		D8D371412E60566A005618D4 /* AirwallexPaymentTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				D8235D36301AEABF005EE91D /* Exceptions for "AirwallexPaymentTests" folder in "AirwallexPaymentTests" target */,
+				D85C1E362EC34C8500465FC8 /* Exceptions for "AirwallexPaymentTests" folder in "AirwallexPaymentSheetTests" target */,
+			);
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = AirwallexPaymentTests;
+			sourceTree = "<group>";
+		};
+		D8D371942E605670005618D4 /* AirwallexPaymentSheetTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = AirwallexPaymentSheetTests;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -1094,6 +1141,8 @@
 				D8C5003130594680001D8141 /* APIClient.swift */,
 				A1C0E5420000000000000001 /* ConfirmPaymentRequest.swift */,
 				A1PMT0100000000000000001 /* GetPaymentMethodTypes.swift */,
+				A1SCH0100000000000000001 /* GetPaymentMethodSchema.swift */,
+				A1BNK0100000000000000001 /* GetAvailableBanks.swift */,
 				A1CFCF020000000000000001 /* ConfirmCheckoutResponse.swift */,
 				A1C0E5020000000000000001 /* CheckoutSessionResponse.swift */,
 				A1C0E5320000000000000001 /* CheckoutSessionResponse+Models.swift */,
@@ -1471,7 +1520,7 @@
 			isa = PBXGroup;
 			children = (
 				D8D36EE52E5C5CB0005618D4 /* AWXAlertController.swift */,
-				D8D36EE62E5C5CB0005618D4 /* AWXSchema+Extensions.swift */,
+				D8D36EE62E5C5CB0005618D4 /* PaymentMethodSchema+Extensions.swift */,
 				D8D36EE72E5C5CB0005618D4 /* Bundle+PaymentSheet.swift */,
 				D8D36EE82E5C5CB0005618D4 /* CGFloat+Extensions.swift */,
 				D8D36EEA2E5C5CB0005618D4 /* ImageLoader.swift */,
@@ -1994,13 +2043,9 @@
 			inputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-AirwallexCoreTests/Pods-AirwallexCoreTests-frameworks-${CONFIGURATION}-input-files.xcfilelist",
 			);
-			inputPaths = (
-			);
 			name = "[CP] Embed Pods Frameworks";
 			outputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-AirwallexCoreTests/Pods-AirwallexCoreTests-frameworks-${CONFIGURATION}-output-files.xcfilelist",
-			);
-			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
@@ -2191,7 +2236,7 @@
 				D8D36F302E5C5CB0005618D4 /* WarningViewCell.swift in Sources */,
 				D8D36F312E5C5CB0005618D4 /* PaymentViewController.swift in Sources */,
 				D8D36F322E5C5CB0005618D4 /* AWXAlertController.swift in Sources */,
-				D8D36F332E5C5CB0005618D4 /* AWXSchema+Extensions.swift in Sources */,
+				D8D36F332E5C5CB0005618D4 /* PaymentMethodSchema+Extensions.swift in Sources */,
 				D8D36F342E5C5CB0005618D4 /* Bundle+PaymentSheet.swift in Sources */,
 				D8D36F352E5C5CB0005618D4 /* CGFloat+Extensions.swift in Sources */,
 				D8D36F372E5C5CB0005618D4 /* ImageLoader.swift in Sources */,
@@ -2285,6 +2330,8 @@
 				A1C0E5310000000000000001 /* CheckoutSessionResponse+Models.swift in Sources */,
 				A1C0E5410000000000000001 /* ConfirmPaymentRequest.swift in Sources */,
 				A1PMT0100000000000000002 /* GetPaymentMethodTypes.swift in Sources */,
+				A1SCH0100000000000000002 /* GetPaymentMethodSchema.swift in Sources */,
+				A1BNK0100000000000000002 /* GetAvailableBanks.swift in Sources */,
 				A1C0E5510000000000000001 /* Address.swift in Sources */,
 				A1C0E5530000000000000001 /* ContactInfo.swift in Sources */,
 				A1C0E5550000000000000001 /* Card.swift in Sources */,

@@ -76,11 +76,12 @@ final class PaymentSheetMethodProvider: PaymentMethodProvider {
         }
     }
     
-    func getPaymentMethodTypeDetails(name: String) async throws -> AWXGetPaymentMethodTypeResponse {
-        let request = AWXGetPaymentMethodTypeRequest()
-        request.name = name
-        request.transactionMode = session.transactionMode
-        request.lang = language.rawValue
+    func getPaymentMethodTypeDetails(name: String) async throws -> GetPaymentMethodSchemaResponse {
+        let request = GetPaymentMethodSchemaRequest(
+            name: name,
+            transactionMode: session.transactionMode,
+            lang: language.rawValue
+        )
         return try await apiClient.getPaymentMethodSchema(request)
     }
     

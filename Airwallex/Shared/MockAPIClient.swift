@@ -36,10 +36,10 @@ package final class MockAPIClient: APIClientProtocol {
     let confirmPaymentIntent = MockRequestHandler<ConfirmPaymentRequest, PaymentIntent>(name: "confirmPaymentIntent")
     let retrievePaymentIntent = MockRequestHandler<AWXRetrievePaymentIntentRequest, PaymentIntent>(name: "retrievePaymentIntent")
     let getPaymentMethodTypes = MockRequestHandler<GetPaymentMethodTypesRequest, GetPaymentMethodTypesResponse>(name: "getPaymentMethodTypes")
-    let getPaymentMethodSchema = MockRequestHandler<AWXGetPaymentMethodTypeRequest, AWXGetPaymentMethodTypeResponse>(name: "getPaymentMethodSchema")
+    let getPaymentMethodSchema = MockRequestHandler<GetPaymentMethodSchemaRequest, GetPaymentMethodSchemaResponse>(name: "getPaymentMethodSchema")
     let getPaymentConsents = MockRequestHandler<AWXGetPaymentConsentsRequest, AWXGetPaymentConsentsResponse>(name: "getPaymentConsents")
     let disablePaymentConsent = MockRequestHandler<AWXDisablePaymentConsentRequest, Void>(name: "disablePaymentConsent")
-    let getAvailableBanks = MockRequestHandler<AWXGetAvailableBanksRequest, AWXGetAvailableBanksResponse>(name: "getAvailableBanks")
+    let getAvailableBanks = MockRequestHandler<GetAvailableBanksRequest, GetAvailableBanksResponse>(name: "getAvailableBanks")
     let checkoutSessionRequest = MockRequestHandler<String, CheckoutSessionResponse>(name: "requestCheckoutSession")
     let confirmCheckoutSession = MockRequestHandler<ConfirmPaymentRequest, ConfirmCheckoutResponse>(name: "confirmCheckoutSession")
 
@@ -55,7 +55,7 @@ package final class MockAPIClient: APIClientProtocol {
         try await getPaymentMethodTypes.call(request)
     }
 
-    public func getPaymentMethodSchema(_ request: AWXGetPaymentMethodTypeRequest) async throws -> AWXGetPaymentMethodTypeResponse {
+    public func getPaymentMethodSchema(_ request: GetPaymentMethodSchemaRequest) async throws -> GetPaymentMethodSchemaResponse {
         try await getPaymentMethodSchema.call(request)
     }
 
@@ -67,7 +67,7 @@ package final class MockAPIClient: APIClientProtocol {
         try await disablePaymentConsent.call(request)
     }
 
-    public func getAvailableBanks(_ request: AWXGetAvailableBanksRequest) async throws -> AWXGetAvailableBanksResponse {
+    public func getAvailableBanks(_ request: GetAvailableBanksRequest) async throws -> GetAvailableBanksResponse {
         try await getAvailableBanks.call(request)
     }
 

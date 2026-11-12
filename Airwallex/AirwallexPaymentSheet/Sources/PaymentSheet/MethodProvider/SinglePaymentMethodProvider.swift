@@ -43,8 +43,8 @@ class SinglePaymentMethodProvider: PaymentMethodProvider {
 
     let context: PaymentContext
 
-    private var methodTypeDetails: AWXGetPaymentMethodTypeResponse?
-    private var task: Task<AWXGetPaymentMethodTypeResponse, Error>?
+    private var methodTypeDetails: GetPaymentMethodSchemaResponse?
+    private var task: Task<GetPaymentMethodSchemaResponse, Error>?
     
     func getPaymentMethodTypes() async throws {
         let method: PaymentMethodTypeConfig
@@ -87,15 +87,16 @@ class SinglePaymentMethodProvider: PaymentMethodProvider {
         updatePublisher.send(.listUpdated)
     }
     
-    func getPaymentMethodTypeDetails(name: String) async throws -> AWXGetPaymentMethodTypeResponse {
+    func getPaymentMethodTypeDetails(name: String) async throws -> GetPaymentMethodSchemaResponse {
         if let methodTypeDetails, name == self.name {
             return methodTypeDetails
         }
         guard let task, !task.isCancelled else {
-            let request = AWXGetPaymentMethodTypeRequest()
-            request.name = name
-            request.transactionMode = session.transactionMode
-            request.lang = language.rawValue
+            let request = GetPaymentMethodSchemaRequest(
+                name: name,
+                transactionMode: session.transactionMode,
+                lang: language.rawValue
+            )
             let task = Task {
                 try await context.ensurePaymentIntent()
                 return try await apiClient.getPaymentMethodSchema(request)

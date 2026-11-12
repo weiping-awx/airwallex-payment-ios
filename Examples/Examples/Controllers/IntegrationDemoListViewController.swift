@@ -279,6 +279,7 @@ extension IntegrationDemoListViewController {
                     startLoading()
                     await startPollingForPaymentIntent(intentId, clientSecret: clientSecret)
                     stopLoading()
+                    // TODO: polling for checkout session
                 }
             }
         case .failure(let error):
