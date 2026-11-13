@@ -78,7 +78,7 @@ extension PaymentMethodProvider {
     /// Retrieves a list of available banks for certain online banking payment methods that require bank selection.
     /// - Parameter name: The name of the payment method.
     /// - Returns: A response containing the list of available banks.
-    func getBankList(name: String) async throws -> PagedResponse<AvailableBank> {
+    func getBankList(name: String) async throws -> PagedResponse<Bank> {
         let request = GetAvailableBanksRequest(
             paymentMethodType: name,
             isCheckoutSession: session.isCheckoutSession,

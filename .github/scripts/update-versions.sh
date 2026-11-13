@@ -13,7 +13,7 @@ else
 fi
 
 echo "Updating version to $VERSION."
-sed -i '' 's/\(AIRWALLEX_VERSION (@"\)[^"]*/\1'"$VERSION"'/g' ./Airwallex/AirwallexCore/Sources/AWXConstants.h
+sed -i '' 's/\(static let current = "\)[^"]*/\1'"$VERSION"'/g' ./Airwallex/AirwallexCoreSwift/Sources/SDKTypes.swift
 sed -i '' 's/\(s.version *= *"\)[^"]*/\1'"$VERSION"'/g' ./Airwallex.podspec
 sed -i '' 's/\(AIRWALLEX_VERSION *= *\).*/\1'"$VERSION"'/g' ./Airwallex/Airwallex.xcconfig
 

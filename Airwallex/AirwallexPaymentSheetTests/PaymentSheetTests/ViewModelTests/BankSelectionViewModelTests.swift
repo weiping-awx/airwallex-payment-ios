@@ -14,12 +14,12 @@ import XCTest
 
 class BankSelectionViewModelTests: XCTestCase {
 
-    private var mockBank: AvailableBank!
+    private var mockBank: Bank!
     private let mockIdentifier = "identifier"
     
     override func setUp() {
         super.setUp()
-        mockBank = AvailableBank(name: "bank", displayName: "Mock Bank")
+        mockBank = Bank(name: "bank", displayName: "Mock Bank")
     }
     
     func testInit() {
@@ -89,7 +89,7 @@ class BankSelectionViewModelTests: XCTestCase {
     }
 
     func testMissingDisplayNameUsesCapitalizedSubmittedName() {
-        let bank = AvailableBank(name: "ing")
+        let bank = Bank(name: "ing")
         let viewModel = BankSelectionViewModel(
             fieldName: "bank_name",
             bank: bank,

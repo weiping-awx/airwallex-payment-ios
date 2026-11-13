@@ -34,7 +34,7 @@ class SchemaPaymentSectionController: NSObject, PaymentSectionController {
 
     // data from method details API
     private var schema: PaymentMethodSchema?
-    private var bankList: [AvailableBank]?
+    private var bankList: [Bank]?
     private var task: Task<Void, Never>?
     private var bankSelectionViewModel: BankSelectionCellViewModel?
     

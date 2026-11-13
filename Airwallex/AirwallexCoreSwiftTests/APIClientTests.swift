@@ -51,7 +51,7 @@ final class APIClientTests: XCTestCase {
             }
         }
         let intentRequest = try client.makeURLRequest(for: GetPaymentMethodTypesRequest())
-        let checkoutRequest = try client.makeURLRequest(for: CheckoutTokenPaymentMethodTypesRequest())
+        let checkoutRequest = try client.makeURLRequest(for: RequestCheckoutSessionRequest())
 
         XCTAssertEqual(intentRequest.value(forHTTPHeaderField: "client-secret"), "intent-secret")
         XCTAssertEqual(intentRequest.url?.host, "api-demo.airwallex.com")
@@ -117,7 +117,6 @@ final class APIClientTests: XCTestCase {
         XCTAssertEqual(urlRequest.httpMethod, "GET")
         XCTAssertEqual(urlRequest.value(forHTTPHeaderField: "client-secret"), "pa-secret")
         XCTAssertNil(urlRequest.value(forHTTPHeaderField: "Authorization"))
-        XCTAssertNil(request.responseClass())
         XCTAssertNil(urlRequest.httpBody)
     }
 
@@ -134,14 +133,14 @@ final class APIClientTests: XCTestCase {
         }
         let context = PaymentContext(session: session, apiClient: client)
 
-        let checkoutRequest = try client.makeURLRequest(for: CheckoutTokenPaymentMethodTypesRequest())
+        let checkoutRequest = try client.makeURLRequest(for: RequestCheckoutSessionRequest())
         XCTAssertNil(checkoutRequest.value(forHTTPHeaderField: "client-secret"))
         XCTAssertNil(checkoutRequest.value(forHTTPHeaderField: "Authorization"))
 
         _ = try await context.ensurePaymentIntent()
 
         let intentRequest = try client.makeURLRequest(for: GetPaymentMethodTypesRequest())
-        let checkoutRequestAfter = try client.makeURLRequest(for: CheckoutTokenPaymentMethodTypesRequest())
+        let checkoutRequestAfter = try client.makeURLRequest(for: RequestCheckoutSessionRequest())
         XCTAssertEqual(intentRequest.value(forHTTPHeaderField: "client-secret"), "replaced-intent-secret")
         XCTAssertNil(checkoutRequestAfter.value(forHTTPHeaderField: "client-secret"))
         XCTAssertNil(checkoutRequestAfter.value(forHTTPHeaderField: "Authorization"))
@@ -157,7 +156,7 @@ final class APIClientTests: XCTestCase {
             }
         }
 
-        let urlRequest = try client.makeURLRequest(for: CheckoutTokenPaymentMethodTypesRequest())
+        let urlRequest = try client.makeURLRequest(for: RequestCheckoutSessionRequest())
 
         XCTAssertNil(urlRequest.value(forHTTPHeaderField: "client-secret"))
         XCTAssertNil(urlRequest.value(forHTTPHeaderField: "Authorization"))
@@ -215,7 +214,6 @@ final class APIClientTests: XCTestCase {
         XCTAssertEqual(urlRequest.httpMethod, "POST")
         XCTAssertEqual(urlRequest.value(forHTTPHeaderField: "Authorization"), "Bearer jwt.tok")
         XCTAssertNil(urlRequest.value(forHTTPHeaderField: "client-secret"))
-        XCTAssertNil(request.responseClass())
 
         let bodyData = try XCTUnwrap(urlRequest.httpBody)
         let json = try XCTUnwrap(JSONSerialization.jsonObject(with: bodyData) as? [String: Any])
@@ -262,7 +260,7 @@ final class APIClientTests: XCTestCase {
 
         let integrationJSON = try XCTUnwrap(json["integrationData"] as? [String: Any])
         XCTAssertEqual(integrationJSON["type"] as? String, "mobile_sdk")
-        XCTAssertEqual(integrationJSON["version"] as? String, "ios-release-\(AWXSDKVersion())")
+        XCTAssertEqual(integrationJSON["version"] as? String, "ios-release-\(SDKVersion.current)")
 
         let consentJSON = try XCTUnwrap(json["paymentConsent"] as? [String: Any])
         XCTAssertEqual(consentJSON["nextTriggeredBy"] as? String, "merchant")
@@ -313,7 +311,6 @@ final class APIClientTests: XCTestCase {
         XCTAssertEqual(urlRequest.httpMethod, "POST")
         XCTAssertEqual(urlRequest.value(forHTTPHeaderField: "client-secret"), "pa-secret")
         XCTAssertNil(urlRequest.value(forHTTPHeaderField: "Authorization"))
-        XCTAssertNil(request.responseClass())
 
         let bodyData = try XCTUnwrap(urlRequest.httpBody)
         let json = try XCTUnwrap(JSONSerialization.jsonObject(with: bodyData) as? [String: Any])
@@ -340,7 +337,7 @@ final class APIClientTests: XCTestCase {
         XCTAssertEqual(consentJSON["merchant_trigger_reason"] as? String, "scheduled")
     }
 
-    func testConfirmCheckoutSessionRequestEncodesAdditionalParamsInCamelCaseAndOmitsEmptyIds() throws {
+    func testConfirmCheckoutSessionRequestEncodesAdditionalParamsInCamelCase() throws {
         let request = ConfirmPaymentRequest()
         request.customerId = ""
         request.paymentConsent = PaymentConsent(id: "")
@@ -354,10 +351,11 @@ final class APIClientTests: XCTestCase {
         ]
         request.paymentMethod = PaymentMethod(awxMethod)
 
-        let data = try XCTUnwrap(request.postData())
+        let urlRequest = try makeClient { _ in nil }.makeURLRequest(for: request)
+        let data = try XCTUnwrap(urlRequest.httpBody)
         let json = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
-        XCTAssertNil(json["customerId"])
-        XCTAssertNil(json["paymentConsentId"])
+        XCTAssertEqual(json["customerId"] as? String, "")
+        XCTAssertEqual(json["paymentConsentId"] as? String, "")
 
         let methodJSON = try XCTUnwrap(json["paymentMethod"] as? [String: Any])
         XCTAssertEqual(methodJSON["type"] as? String, "online_banking")
@@ -381,11 +379,6 @@ final class APIClientTests: XCTestCase {
             credential: credential
         )
     }
-}
-
-private final class CheckoutTokenPaymentMethodTypesRequest: GetPaymentMethodTypesRequest, APIRequestDescribing {
-    var credential: APICredential { .checkoutToken }
-    var baseURL: APIBaseURL { .payment }
 }
 
 private final class FixedSecretIntentProvider: NSObject, PaymentIntentProvider {

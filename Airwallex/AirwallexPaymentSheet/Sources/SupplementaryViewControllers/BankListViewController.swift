@@ -52,7 +52,7 @@ private class BankCell: UITableViewCell {
         fatalError("init(coder:) has not been implemented")
     }
 
-    func configure(bank: AvailableBank, imageLoader: ImageLoader) {
+    func configure(bank: Bank, imageLoader: ImageLoader) {
         nameLabel.text = bank.displayTitle
         if let logoURL = bank.logoURL {
             logoView.loadImage(logoURL, imageLoader: imageLoader)
@@ -92,9 +92,9 @@ private class BankCell: UITableViewCell {
 
 class BankListViewController: UIViewController {
 
-    private let banks: [AvailableBank]
+    private let banks: [Bank]
     private let imageLoader: ImageLoader
-    private let onBankSelected: (AvailableBank) -> Void
+    private let onBankSelected: (Bank) -> Void
     private let language: AWXPaymentLanguage
 
     // Retained to keep the transitioning delegate alive during presentation
@@ -113,10 +113,10 @@ class BankListViewController: UIViewController {
         return table
     }()
 
-    init(banks: [AvailableBank],
+    init(banks: [Bank],
          imageLoader: ImageLoader,
          language: AWXPaymentLanguage = .english,
-         onBankSelected: @escaping (AvailableBank) -> Void) {
+         onBankSelected: @escaping (Bank) -> Void) {
         self.banks = banks
         self.imageLoader = imageLoader
         self.language = language

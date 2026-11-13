@@ -7,7 +7,6 @@
 //
 
 #import "AWXUtils.h"
-#import "AWXAPIClient.h"
 
 @implementation NSDictionary (Utils)
 

@@ -212,18 +212,17 @@ public final class PaymentContext {
     }
 
     private static func logAPIError(
-        request: AWXRequest,
-        errorResponse: AWXAPIErrorResponse,
-        url: URL?,
-        statusCode: Int,
+        request: APIRequest,
+        errorResponse: APIErrorResponse,
+        response: HTTPURLResponse?,
         networkError: Error?
     ) {
         AnalyticsLogger.shared.logRequestFailure(
-            name: request.eventName(),
+            name: request.eventName,
             failure: HTTPErrorLog(
                 requestID: request.requestId,
-                url: url,
-                statusCode: statusCode,
+                url: response?.url,
+                statusCode: response?.statusCode ?? -1,
                 errorResponse: errorResponse,
                 networkError: networkError
             )

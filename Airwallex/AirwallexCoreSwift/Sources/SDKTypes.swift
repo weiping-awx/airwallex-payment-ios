@@ -7,6 +7,11 @@
 
 import Foundation
 
+/// Product version. `.github/scripts/update-versions.sh` rewrites this literal.
+public enum SDKVersion {
+    public static let current = "6.7.0"
+}
+
 /// Terminal result of a payment.
 public enum PaymentResult {
     case success(consentId: String?)

@@ -14,8 +14,6 @@ FOUNDATION_EXPORT double AirwallexCoreVersionNumber;
 //! Project version string for Airwallex.
 FOUNDATION_EXPORT const unsigned char AirwallexCoreVersionString[];
 
-#import "AWXAPIClient.h"
-#import "AWXAPIResponse.h"
 #import "AWXAddress.h"
 #import "AWXCard.h"
 #import "AWXCardValidator.h"
@@ -24,7 +22,6 @@ FOUNDATION_EXPORT const unsigned char AirwallexCoreVersionString[];
 #import "AWXDevice.h"
 
 #import "AWXPaymentIntent.h"
-#import "AWXPaymentIntentResponse.h"
 #import "AWXPaymentMethod.h"
 #import "AWXPaymentMethodOptions.h"
 #import "AWXPlaceDetails.h"

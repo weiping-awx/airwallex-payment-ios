@@ -124,7 +124,7 @@ struct AnalyticsLoggerTests {
                 requestID: "123456",
                 url: URL(string: "http://airwallex.com"),
                 statusCode: 400,
-                errorResponse: AWXAPIErrorResponse(message: "abc", code: "invalid_key"),
+                errorResponse: APIErrorResponse(message: "abc", code: "invalid_key"),
                 networkError: nil
             )
         )
@@ -151,7 +151,7 @@ struct AnalyticsLoggerTests {
                 requestID: "req",
                 url: nil,
                 statusCode: 500,
-                errorResponse: AWXAPIErrorResponse(message: "", code: ""),
+                errorResponse: APIErrorResponse(message: "", code: ""),
                 networkError: networkError
             )
         )

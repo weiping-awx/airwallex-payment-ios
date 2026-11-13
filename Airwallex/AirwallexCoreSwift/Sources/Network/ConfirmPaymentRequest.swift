@@ -5,24 +5,42 @@
 //  Copyright © 2026 Airwallex. All rights reserved.
 //
 
-#if canImport(AirwallexCore)
-import AirwallexCore
-#endif
 import Foundation
 
 /// Confirms a Payment Intent (`POST /api/v1/pa/payment_intents/{id}/confirm`)
 /// or a Checkout Session (`POST /api/v1/payer/checkout_sessions/confirm`).
-public final class ConfirmPaymentRequest: AWXRequest, APIRequestDescribing {
+public final class ConfirmPaymentRequest: APIRequest {
     private var isCheckoutSession: Bool {
         (paymentIntentId ?? "").isEmpty
     }
 
-    package var credential: APICredential {
+    package override var credential: APICredential {
         isCheckoutSession ? .checkoutToken : .clientSecret
     }
 
-    package var baseURL: APIBaseURL {
+    package override var baseURL: APIBaseURL {
         isCheckoutSession ? .checkout : .payment
+    }
+
+    package override var keyEncodingStrategy: JSONEncoder.KeyEncodingStrategy {
+        isCheckoutSession ? .convertToCamelCase : .convertToSnakeCase
+    }
+
+    package override var keyDecodingStrategy: JSONDecoder.KeyDecodingStrategy {
+        isCheckoutSession ? .useDefaultKeys : .convertFromSnakeCase
+    }
+
+    package override var payload: (any Encodable)? {
+        Body(
+            requestId: requestId,
+            customerId: customerId,
+            paymentConsentId: paymentConsent?.id,
+            paymentMethod: paymentMethod,
+            paymentMethodOptions: options,
+            returnUrl: returnURL,
+            deviceData: device,
+            paymentConsent: consentOptions
+        )
     }
 
     /// Payment Intent unique identifier. Nil for Checkout Session confirmation.
@@ -49,66 +67,29 @@ public final class ConfirmPaymentRequest: AWXRequest, APIRequestDescribing {
     /// The associated Payment Consent to set up along with the Payment Intent.
     public var consentOptions: PaymentConsentOptions?
 
-    public override func path() -> String {
+    package override var path: String {
         if let paymentIntentId, !paymentIntentId.isEmpty {
             return "/api/v1/pa/payment_intents/\(paymentIntentId)/confirm"
         }
         return "/api/v1/payer/checkout_sessions/confirm"
     }
 
-    public override func method() -> AWXHTTPMethod {
-        AWXHTTPMethodPOST
-    }
+    package override var method: HTTPMethod { .post }
 
-    public override func responseClass() -> AnyClass? {
-        nil
-    }
+    private struct Body: Encodable {
+        let requestId: String
+        let customerId: String?
+        let paymentConsentId: String?
+        let paymentMethod: PaymentMethod?
+        let paymentMethodOptions: PaymentMethodOptions?
+        let returnUrl: String?
+        let deviceData: Device?
+        let integrationData = IntegrationData()
+        let paymentConsent: PaymentConsentOptions?
 
-    public override func postData() -> Data? {
-        let encoder = JSONEncoder()
-        encoder.keyEncodingStrategy = isCheckoutSession ? .convertToCamelCase : .convertToSnakeCase
-        do {
-            return try encoder.encode(self)
-        } catch {
-            AnalyticsLogger.shared.logError(error, withEventName: "encoding_failed")
-            SDKLogger.error(error.localizedDescription)
-            return nil
+        struct IntegrationData: Encodable {
+            let type = "mobile_sdk"
+            let version = "ios-release-\(SDKVersion.current)"
         }
-    }
-}
-
-extension ConfirmPaymentRequest: Encodable {
-    private enum CodingKeys: String, CodingKey {
-        case requestId
-        case customerId
-        case paymentConsentId
-        case paymentMethod
-        case paymentMethodOptions
-        case returnUrl
-        case deviceData
-        case integrationData
-        case paymentConsent
-    }
-
-    private struct IntegrationData: Encodable {
-        let type = "mobile_sdk"
-        let version = "ios-release-\(AWXSDKVersion())"
-    }
-
-    public func encode(to encoder: any Encoder) throws {
-        var container = encoder.container(keyedBy: CodingKeys.self)
-        try container.encode(requestId, forKey: .requestId)
-        if let customerId, !customerId.isEmpty {
-            try container.encode(customerId, forKey: .customerId)
-        }
-        if let consentId = paymentConsent?.id, !consentId.isEmpty {
-            try container.encode(consentId, forKey: .paymentConsentId)
-        }
-        try container.encodeIfPresent(paymentMethod, forKey: .paymentMethod)
-        try container.encodeIfPresent(options, forKey: .paymentMethodOptions)
-        try container.encodeIfPresent(returnURL, forKey: .returnUrl)
-        try container.encodeIfPresent(device, forKey: .deviceData)
-        try container.encode(IntegrationData(), forKey: .integrationData)
-        try container.encodeIfPresent(consentOptions, forKey: .paymentConsent)
     }
 }

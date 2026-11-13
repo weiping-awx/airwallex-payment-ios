@@ -38,8 +38,8 @@ package final class MockAPIClient: APIClientProtocol {
     let getPaymentMethodTypes = MockRequestHandler<GetPaymentMethodTypesRequest, PagedResponse<PaymentMethodTypeConfig>>(name: "getPaymentMethodTypes")
     let getPaymentMethodSchema = MockRequestHandler<GetPaymentMethodSchemaRequest, GetPaymentMethodSchemaResponse>(name: "getPaymentMethodSchema")
     let getPaymentConsents = MockRequestHandler<GetPaymentConsentsRequest, PagedResponse<PaymentConsent>>(name: "getPaymentConsents")
-    let disablePaymentConsent = MockRequestHandler<DisablePaymentConsentRequest, Void>(name: "disablePaymentConsent")
-    let getAvailableBanks = MockRequestHandler<GetAvailableBanksRequest, PagedResponse<AvailableBank>>(name: "getAvailableBanks")
+    let disablePaymentConsent = MockRequestHandler<DisablePaymentConsentRequest, PaymentConsent>(name: "disablePaymentConsent")
+    let getAvailableBanks = MockRequestHandler<GetAvailableBanksRequest, PagedResponse<Bank>>(name: "getAvailableBanks")
     let checkoutSessionRequest = MockRequestHandler<String, CheckoutSessionResponse>(name: "requestCheckoutSession")
     let checkoutSessionRetrieve = MockRequestHandler<String, CheckoutSessionResponse>(name: "retrieveCheckoutSession")
     let confirmCheckoutSession = MockRequestHandler<ConfirmPaymentRequest, ConfirmCheckoutResponse>(name: "confirmCheckoutSession")
@@ -64,11 +64,12 @@ package final class MockAPIClient: APIClientProtocol {
         try await getPaymentConsents.call(request)
     }
 
-    public func disablePaymentConsent(_ request: DisablePaymentConsentRequest) async throws {
+    @discardableResult
+    public func disablePaymentConsent(_ request: DisablePaymentConsentRequest) async throws -> PaymentConsent {
         try await disablePaymentConsent.call(request)
     }
 
-    public func getAvailableBanks(_ request: GetAvailableBanksRequest) async throws -> PagedResponse<AvailableBank> {
+    public func getAvailableBanks(_ request: GetAvailableBanksRequest) async throws -> PagedResponse<Bank> {
         try await getAvailableBanks.call(request)
     }
 

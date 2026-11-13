@@ -152,7 +152,9 @@ struct CheckoutSessionMethodProviderTests {
 
     @Test func disableConsentUsesExistingAPI() async throws {
         let apiClient = MockAPIClient()
-        apiClient.disablePaymentConsent.handler = { _ in }
+        apiClient.disablePaymentConsent.handler = { request in
+            PaymentConsent(id: request.id)
+        }
         let provider = makeProvider(response: makeResponse(), apiClient: apiClient)
         let consent = PaymentConsent(id: "cst_disable")
         provider.consents = [consent]

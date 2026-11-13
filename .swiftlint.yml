@@ -8,6 +8,7 @@ excluded:
   - Pods
   - DerivedData
   - .build
+  - Airwallex/build # Xcode build products, including generated asset symbols
   - "**/*Tests"     # Exclude test targets
 
 disabled_rules:

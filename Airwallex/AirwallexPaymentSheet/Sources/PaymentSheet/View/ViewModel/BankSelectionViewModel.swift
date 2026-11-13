@@ -14,7 +14,7 @@ import AirwallexPayment
 
 class BankSelectionViewModel: InfoCollectorTextFieldViewModel, OptionSelectionViewConfiguring {
     
-    var bank: AvailableBank? {
+    var bank: Bank? {
         didSet {
             text = bank?.displayTitle
             handleDidEndEditing(reconfigureStrategy: .always)
@@ -37,7 +37,7 @@ class BankSelectionViewModel: InfoCollectorTextFieldViewModel, OptionSelectionVi
     var handleUserInteraction: () -> Void
     
     init(fieldName: String,
-         bank: AvailableBank? = nil,
+         bank: Bank? = nil,
          language: AWXPaymentLanguage = .english,
          handleUserInteraction: @escaping () -> Void,
          reconfigureHandler: @escaping ReconfigureHandler) {
@@ -67,7 +67,7 @@ class BankSelectionViewModel: InfoCollectorTextFieldViewModel, OptionSelectionVi
 class BankSelectionCellViewModel: BankSelectionViewModel, CellViewModelIdentifiable {
     let itemIdentifier: String
     init(fieldName: String,
-         bank: AvailableBank? = nil,
+         bank: Bank? = nil,
          itemIdentifier: String,
          language: AWXPaymentLanguage = .english,
          handleUserInteraction: @escaping () -> Void,
@@ -83,7 +83,7 @@ class BankSelectionCellViewModel: BankSelectionViewModel, CellViewModelIdentifia
     }
 }
 
-extension AvailableBank {
+extension Bank {
     /// Label for the bank picker. A missing or blank display name uses the capitalized submitted name.
     var displayTitle: String {
         if let displayName, !displayName.isEmpty {

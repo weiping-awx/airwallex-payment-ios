@@ -49,18 +49,7 @@ package enum APIBaseURL: Sendable {
     case checkout
 }
 
-/// Describes how `APIClient` sends a request.
-/// Requests that do not conform use `.clientSecret` and the payment host.
-package protocol APIRequestDescribing {
-    var credential: APICredential { get }
-    var baseURL: APIBaseURL { get }
-}
-
-extension APIRequestDescribing {
-    var baseURL: APIBaseURL { .payment }
-}
-
-/// Payment API used by `PaymentContext`. Each method sends one `AWXRequest` type.
+/// Payment API used by `PaymentContext`. Each method sends one `APIRequest` type.
 public protocol APIClientProtocol: AnyObject {
     func confirmPaymentIntent(_ request: ConfirmPaymentRequest) async throws -> PaymentIntent
     func confirmCheckoutSession(_ request: ConfirmPaymentRequest) async throws -> ConfirmCheckoutResponse
@@ -68,27 +57,28 @@ public protocol APIClientProtocol: AnyObject {
     func getPaymentMethodTypes(_ request: GetPaymentMethodTypesRequest) async throws -> PagedResponse<PaymentMethodTypeConfig>
     func getPaymentMethodSchema(_ request: GetPaymentMethodSchemaRequest) async throws -> GetPaymentMethodSchemaResponse
     func getPaymentConsents(_ request: GetPaymentConsentsRequest) async throws -> PagedResponse<PaymentConsent>
-    func disablePaymentConsent(_ request: DisablePaymentConsentRequest) async throws
-    func getAvailableBanks(_ request: GetAvailableBanksRequest) async throws -> PagedResponse<AvailableBank>
+    @discardableResult
+    func disablePaymentConsent(_ request: DisablePaymentConsentRequest) async throws -> PaymentConsent
+    func getAvailableBanks(_ request: GetAvailableBanksRequest) async throws -> PagedResponse<Bank>
     func requestCheckoutSession() async throws -> CheckoutSessionResponse
     func retrieveCheckoutSession() async throws -> CheckoutSessionResponse
 }
 
-/// Sends `AWXRequest` values. `PaymentContext` creates this for a session.
+/// Sends `APIRequest` values. `PaymentContext` creates this for a session.
 package final class APIClient {
     private let baseURL: URL
     private let checkoutBaseURL: URL
     private let credentialProvider: (APICredential) -> String?
-    private let onAPIError: ((AWXRequest, AWXAPIErrorResponse, URL?, Int, Error?) -> Void)?
+    private let onAPIError: ((APIRequest, APIErrorResponse, HTTPURLResponse?, Error?) -> Void)?
     private let urlSession: URLSession
 
     /// Creates a client that sends payment requests to `baseURL` and checkout payer requests to `checkoutBaseURL`.
-    /// `credential` is read at send time. `onAPIError` is called when the body parses as `AWXAPIErrorResponse`.
+    /// `credential` is read at send time. `onAPIError` is called when the body parses as `APIErrorResponse`.
     package init(
         baseURL: URL,
         checkoutBaseURL: URL,
         credential: @escaping (APICredential) -> String?,
-        onAPIError: ((AWXRequest, AWXAPIErrorResponse, URL?, Int, Error?) -> Void)? = nil,
+        onAPIError: ((APIRequest, APIErrorResponse, HTTPURLResponse?, Error?) -> Void)? = nil,
         urlSessionConfiguration: URLSessionConfiguration = .default
     ) {
         self.baseURL = baseURL
@@ -99,61 +89,27 @@ package final class APIClient {
         SDKLogger.info("Current connected domain:\(baseURL) checkout:\(checkoutBaseURL)")
     }
 
-    /// Sends `request` and decodes a `.legacy` success body with `responseClass.parse`.
-    package func send<Response: AWXResponse>(_ request: AWXRequest) async throws -> Response {
-        let data = try await load(request)
-        guard let responseType = request.responseClass() as? AWXResponse.Type,
-              let response = responseType.parse(data) as? Response else {
-            throw NSError(
-                domain: AWXSDKErrorDomain,
-                code: -1,
-                userInfo: [
-                    NSLocalizedDescriptionKey: "failed to parse response for \(request.path())"
-                ]
-            )
-        }
-        return response
-    }
-
-    /// Sends `request` and decodes a `.decodable` success body with `JSONDecoder`.
-    func send<Response: Decodable>(
-        _ request: AWXRequest,
-        keyDecodingStrategy: JSONDecoder.KeyDecodingStrategy = .useDefaultKeys
-    ) async throws -> Response {
+    /// Sends `request` and decodes a success body with `JSONDecoder`.
+    func send<Response: Decodable>(_ request: APIRequest) async throws -> Response {
         let data = try await load(request)
         let decoder = JSONDecoder()
-        decoder.keyDecodingStrategy = keyDecodingStrategy
+        decoder.keyDecodingStrategy = request.keyDecodingStrategy
         return try decoder.decode(Response.self, from: data)
-    }
-
-    private func description(for request: AWXRequest) -> (any APIRequestDescribing)? {
-        request as? any APIRequestDescribing
-    }
-
-    private func credential(for request: AWXRequest) -> APICredential {
-        description(for: request)?.credential ?? .clientSecret
     }
 
     private func secret(for credential: APICredential) -> String? {
         credentialProvider(credential)
     }
 
-    func makeURLRequest(for request: AWXRequest) throws -> URLRequest {
-        guard let url = makeURL(for: request) else {
-            throw NSError(
-                domain: AWXSDKErrorDomain,
-                code: -1,
-                userInfo: [NSLocalizedDescriptionKey: "Invalid request URL."]
-            )
-        }
+    func makeURLRequest(for request: APIRequest) throws -> URLRequest {
+        let url = try makeURL(for: request)
         SDKLogger.info("URL request: \(url.absoluteString)   Class:\(type(of: request))")
         var urlRequest = URLRequest(url: url)
-        urlRequest.httpMethod = request.method() == AWXHTTPMethodGET ? "GET" : "POST"
-        for (key, value) in request.headers() {
-            guard let field = key as? String else { continue }
-            urlRequest.setValue("\(value)", forHTTPHeaderField: field)
+        urlRequest.httpMethod = request.method.rawValue
+        for (field, value) in request.headers {
+            urlRequest.setValue(value, forHTTPHeaderField: field)
         }
-        switch credential(for: request) {
+        switch request.credential {
         case .clientSecret:
             if let secret = secret(for: .clientSecret) {
                 urlRequest.setValue(secret, forHTTPHeaderField: "client-secret")
@@ -167,59 +123,57 @@ package final class APIClient {
                 SDKLogger.error("Checkout token is not set!")
             }
         }
-        urlRequest.setValue("Airwallex-iOS-SDK", forHTTPHeaderField: "User-Agent")
-        // wpdebug
-        urlRequest.setValue("ahoy=ace-1029", forHTTPHeaderField: "baggage")
-        if request.method() == AWXHTTPMethodPOST,
-           let parameters = request.parameters(),
-           JSONSerialization.isValidJSONObject(parameters) {
-            urlRequest.httpBody = try? JSONSerialization.data(withJSONObject: parameters, options: .prettyPrinted)
-        }
-        if let postData = request.postData() {
-            urlRequest.httpBody = postData
+        if request.method == .post, let httpBody = try request.encodedData() {
+            urlRequest.httpBody = httpBody
         }
         return urlRequest
     }
 
-    private func makeURL(for request: AWXRequest) -> URL? {
-        let root = description(for: request)?.baseURL == .checkout ? checkoutBaseURL : baseURL
-        guard let url = URL(string: request.path(), relativeTo: root)?.absoluteURL else {
-            return nil
+    private func makeURL(for request: APIRequest) throws -> URL {
+        let root = request.baseURL == .checkout ? checkoutBaseURL : baseURL
+        guard let url = URL(string: request.path, relativeTo: root)?.absoluteURL else {
+            throw requestError("Invalid request URL.")
         }
-        guard request.method() == AWXHTTPMethodGET,
-              let parameters = request.parameters(),
-              !parameters.isEmpty,
+        guard request.method == .get,
+              let items = try request.queryItems(),
+              !items.isEmpty,
               var components = URLComponents(url: url, resolvingAgainstBaseURL: false) else {
             return url
         }
-        components.queryItems = parameters.map { key, value in
-            URLQueryItem(name: "\(key)", value: "\(value)")
+        components.queryItems = items
+        guard let queryURL = components.url else {
+            throw requestError("Invalid request URL.")
         }
-        return components.url
+        return queryURL
     }
 
-    private func load(_ request: AWXRequest) async throws -> Data {
+    private func requestError(_ message: String) -> NSError {
+        NSError(
+            domain: AWXSDKErrorDomain,
+            code: AWXSDKErrorCode.internalError.rawValue,
+            userInfo: [NSLocalizedDescriptionKey: message]
+        )
+    }
+
+    private func load(_ request: APIRequest) async throws -> Data {
         let urlRequest = try makeURLRequest(for: request)
         let (data, response) = try await urlSession.data(for: urlRequest)
-        let statusCode = (response as? HTTPURLResponse)?.statusCode ?? -1
+        let httpResponse = response as? HTTPURLResponse
+        let statusCode = httpResponse?.statusCode ?? -1
         if (200..<300).contains(statusCode) {
             return data
         }
-        if let errorResponse = AWXResponse.parseError(data) as? AWXAPIErrorResponse {
-            onAPIError?(request, errorResponse, urlRequest.url, statusCode, nil)
+        if let errorResponse = try? JSONDecoder().decode(APIErrorResponse.self, from: data) {
+            onAPIError?(request, errorResponse, httpResponse, nil)
             throw errorResponse.error
         }
-        throw NSError(
-            domain: AWXSDKErrorDomain,
-            code: statusCode,
-            userInfo: [NSLocalizedDescriptionKey: "Couldn't parse response."]
-        )
+        throw requestError("Couldn't parse response.")
     }
 }
 
 extension APIClient: APIClientProtocol {
     public func confirmPaymentIntent(_ request: ConfirmPaymentRequest) async throws -> PaymentIntent {
-        try await send(request, keyDecodingStrategy: .convertFromSnakeCase)
+        try await send(request)
     }
 
     public func confirmCheckoutSession(_ request: ConfirmPaymentRequest) async throws -> ConfirmCheckoutResponse {
@@ -227,27 +181,28 @@ extension APIClient: APIClientProtocol {
     }
 
     public func retrievePaymentIntent(_ request: RetrievePaymentIntentRequest) async throws -> PaymentIntent {
-        try await send(request, keyDecodingStrategy: .convertFromSnakeCase)
+        try await send(request)
     }
 
     public func getPaymentMethodTypes(_ request: GetPaymentMethodTypesRequest) async throws -> PagedResponse<PaymentMethodTypeConfig> {
-        try await send(request, keyDecodingStrategy: .convertFromSnakeCase)
+        try await send(request)
     }
 
     public func getPaymentMethodSchema(_ request: GetPaymentMethodSchemaRequest) async throws -> GetPaymentMethodSchemaResponse {
-        try await send(request, keyDecodingStrategy: .convertFromSnakeCase)
+        try await send(request)
     }
 
     public func getPaymentConsents(_ request: GetPaymentConsentsRequest) async throws -> PagedResponse<PaymentConsent> {
-        try await send(request, keyDecodingStrategy: .convertFromSnakeCase)
+        try await send(request)
     }
 
-    public func disablePaymentConsent(_ request: DisablePaymentConsentRequest) async throws {
-        let _: PaymentConsent = try await send(request, keyDecodingStrategy: .convertFromSnakeCase)
+    @discardableResult
+    public func disablePaymentConsent(_ request: DisablePaymentConsentRequest) async throws -> PaymentConsent {
+        try await send(request)
     }
 
-    public func getAvailableBanks(_ request: GetAvailableBanksRequest) async throws -> PagedResponse<AvailableBank> {
-        try await send(request, keyDecodingStrategy: .convertFromSnakeCase)
+    public func getAvailableBanks(_ request: GetAvailableBanksRequest) async throws -> PagedResponse<Bank> {
+        try await send(request)
     }
 
     public func requestCheckoutSession() async throws -> CheckoutSessionResponse {
@@ -256,62 +211,5 @@ extension APIClient: APIClientProtocol {
 
     public func retrieveCheckoutSession() async throws -> CheckoutSessionResponse {
         try await send(RetrieveCheckoutSessionRequest())
-    }
-}
-
-package final class RequestCheckoutSessionRequest: AWXRequest, APIRequestDescribing {
-    package var credential: APICredential { .checkoutToken }
-    package var baseURL: APIBaseURL { .checkout }
-
-    package override func path() -> String {
-        "/api/v1/payer/checkout_sessions/request"
-    }
-
-    package override func method() -> AWXHTTPMethod {
-        AWXHTTPMethodPOST
-    }
-
-    package override func responseClass() -> AnyClass? {
-        nil
-    }
-}
-
-package final class RetrieveCheckoutSessionRequest: AWXRequest, APIRequestDescribing {
-    package var credential: APICredential { .checkoutToken }
-    package var baseURL: APIBaseURL { .checkout }
-
-    package override func path() -> String {
-        "/api/v1/payer/checkout_sessions"
-    }
-
-    package override func method() -> AWXHTTPMethod {
-        AWXHTTPMethodGET
-    }
-
-    package override func responseClass() -> AnyClass? {
-        nil
-    }
-}
-
-/// `GET /api/v1/pa/payment_intents/{id}`.
-public final class RetrievePaymentIntentRequest: AWXRequest {
-    /// Payment Intent unique identifier.
-    public let intentId: String
-
-    public init(intentId: String) {
-        self.intentId = intentId
-        super.init()
-    }
-
-    public override func path() -> String {
-        "/api/v1/pa/payment_intents/\(intentId)"
-    }
-
-    public override func method() -> AWXHTTPMethod {
-        AWXHTTPMethodGET
-    }
-
-    public override func responseClass() -> AnyClass? {
-        nil
     }
 }

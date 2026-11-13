@@ -1,0 +1,68 @@
+//
+//  GetPaymentConsentsRequest.swift
+//  AirwallexCoreSwift
+//
+//  Copyright © 2026 Airwallex. All rights reserved.
+//
+
+import Foundation
+
+/// `GET /api/v1/pa/payment_consents`.
+public class GetPaymentConsentsRequest: APIRequest, Encodable {
+    /// Customer whose consents should be listed.
+    public let customerId: String
+    /// Consent status filter, for example `VERIFIED`.
+    public var status: String?
+    /// `customer` or `merchant`.
+    public var nextTriggeredBy: String?
+    /// Merchant trigger reason. One of `scheduled`, `unscheduled`, or `installments`.
+    public var merchantTriggerReason: String?
+    /// Page number starting from 0.
+    public var pageNum = 0
+    /// Number of consents per page. Defaults to 20.
+    public var pageSize = 20
+
+    public init(customerId: String) {
+        self.customerId = customerId
+        super.init()
+    }
+
+    package override var path: String {
+        "/api/v1/pa/payment_consents"
+    }
+
+    package override var keyEncodingStrategy: JSONEncoder.KeyEncodingStrategy { .convertToSnakeCase }
+
+    package override var keyDecodingStrategy: JSONDecoder.KeyDecodingStrategy { .convertFromSnakeCase }
+
+    package override var payload: (any Encodable)? { self }
+}
+
+/// `POST /api/v1/pa/payment_consents/{id}/disable`.
+public final class DisablePaymentConsentRequest: APIRequest {
+    /// Consent to disable.
+    public let id: String
+
+    public init(id: String) {
+        self.id = id
+        super.init()
+    }
+
+    package override var path: String {
+        "/api/v1/pa/payment_consents/\(id)/disable"
+    }
+
+    package override var method: HTTPMethod { .post }
+
+    package override var keyEncodingStrategy: JSONEncoder.KeyEncodingStrategy { .convertToSnakeCase }
+
+    package override var keyDecodingStrategy: JSONDecoder.KeyDecodingStrategy { .convertFromSnakeCase }
+
+    package override var payload: (any Encodable)? {
+        Body(requestId: requestId)
+    }
+
+    private struct Body: Encodable {
+        let requestId: String
+    }
+}

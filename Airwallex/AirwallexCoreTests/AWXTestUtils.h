@@ -6,7 +6,6 @@
 //  Copyright © 2020 Airwallex. All rights reserved.
 //
 
-#import "AWXAPIClient.h"
 #import <Foundation/Foundation.h>
 
 NS_ASSUME_NONNULL_BEGIN

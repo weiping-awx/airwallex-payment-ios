@@ -8,7 +8,7 @@
 
 import AirwallexCore
 #if canImport(AirwallexCoreSwift)
-import AirwallexCoreSwift
+@testable import AirwallexCoreSwift
 #endif
 @testable import AirwallexPayment
 import XCTest
@@ -130,7 +130,7 @@ class LPMProviderTests: XCTestCase {
 
         XCTAssertTrue(result.isSuccess)
         XCTAssertNil(result.error)
-        XCTAssertEqual(apiClient.confirmPaymentIntent.requests.last?.path(), "/api/v1/pa/payment_intents/test_intent_id/confirm")
+        XCTAssertEqual(apiClient.confirmPaymentIntent.requests.last?.path, "/api/v1/pa/payment_intents/test_intent_id/confirm")
     }
 
     func testOneOffConfirmWithPaymentMethod() async {
@@ -142,7 +142,7 @@ class LPMProviderTests: XCTestCase {
         let result = await provider.confirmPaymentIntent(with: method)
 
         XCTAssertTrue(result.isSuccess)
-        XCTAssertEqual(apiClient.confirmPaymentIntent.requests.last?.path(), "/api/v1/pa/payment_intents/test_intent_id/confirm")
+        XCTAssertEqual(apiClient.confirmPaymentIntent.requests.last?.path, "/api/v1/pa/payment_intents/test_intent_id/confirm")
     }
 
     func testOneOffConfirmFailure() async {
@@ -170,7 +170,7 @@ class LPMProviderTests: XCTestCase {
 
         XCTAssertTrue(result.isSuccess)
         let request = apiClient.confirmPaymentIntent.requests.last
-        XCTAssertEqual(request?.path(), "/api/v1/pa/payment_intents/test_intent_id/confirm")
+        XCTAssertEqual(request?.path, "/api/v1/pa/payment_intents/test_intent_id/confirm")
         XCTAssertEqual(request?.consentOptions?.nextTriggeredBy, .merchant)
         XCTAssertEqual(request?.consentOptions?.merchantTriggerReason, .undefined)
     }
@@ -195,7 +195,7 @@ class LPMProviderTests: XCTestCase {
         XCTAssertEqual(result.consentId, "cst_lpm_checkout")
         XCTAssertEqual(checkoutSession.paymentIntentId, "int_lpm_checkout")
         let request = apiClient.confirmCheckoutSession.requests.last
-        XCTAssertEqual(request?.path(), "/api/v1/payer/checkout_sessions/confirm")
+        XCTAssertEqual(request?.path, "/api/v1/payer/checkout_sessions/confirm")
         XCTAssertEqual(request?.consentOptions?.nextTriggeredBy, .merchant)
         XCTAssertTrue(apiClient.confirmPaymentIntent.requests.isEmpty)
     }

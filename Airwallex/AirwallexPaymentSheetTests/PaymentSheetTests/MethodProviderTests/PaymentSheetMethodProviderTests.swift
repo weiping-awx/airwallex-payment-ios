@@ -41,7 +41,9 @@ import XCTest
         apiClient = MockAPIClient()
         stubMethodTypes(mockMethodTypesData)
         stubConsents(mockConsentsData)
-        apiClient.disablePaymentConsent.handler = { _ in }
+        apiClient.disablePaymentConsent.handler = { request in
+            PaymentConsent(id: request.id)
+        }
         provider = makeProvider()
         updates = [PaymentMethodProviderUpdateType]()
         cancellable = provider.updatePublisher.sink { [weak self] update in

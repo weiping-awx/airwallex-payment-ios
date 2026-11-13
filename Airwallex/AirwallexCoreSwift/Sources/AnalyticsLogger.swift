@@ -6,9 +6,6 @@
 //
 
 import AirTracker
-#if canImport(AirwallexCore)
-import AirwallexCore
-#endif
 import Foundation
 
 package protocol AnalyticsTracking: AnyObject {
@@ -24,7 +21,7 @@ package struct HTTPErrorLog {
     package let requestID: String
     package let url: URL?
     package let statusCode: Int
-    package let errorResponse: AWXAPIErrorResponse
+    package let errorResponse: APIErrorResponse
     package let networkError: Error?
 }
 
@@ -167,7 +164,7 @@ package final class AnalyticsLogger {
         Tracker(
             config: Config(
                 appName: "pa_mobile_sdk",
-                appVersion: AWXSDKVersion(),
+                appVersion: SDKVersion.current,
                 environment: environment(for: mode)
             )
         )
@@ -187,10 +184,9 @@ package final class AnalyticsLogger {
 
 extension AnalyticsLogger {
     package func logRequestFailure(name: String, failure: HTTPErrorLog) {
-        let code = failure.errorResponse.code.isEmpty ? String(failure.statusCode) : failure.errorResponse.code
-        let message = failure.errorResponse.message.isEmpty
-            ? failure.networkError?.localizedDescription
-            : failure.errorResponse.message
+        let code = failure.errorResponse.code.flatMap { $0.isEmpty ? nil : $0 } ?? String(failure.statusCode)
+        let message = failure.errorResponse.message.flatMap { $0.isEmpty ? nil : $0 }
+            ?? failure.networkError?.localizedDescription
         var info: [String: Any] = [
             "request_id": failure.requestID,
             "eventType": "pa_api_request",

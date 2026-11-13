@@ -31,7 +31,6 @@ struct PaymentMethodSchemaAPITests {
         #expect(query["flow"] == PaymentMethodFlow.app)
         #expect(query["transaction_mode"] == "oneoff")
         #expect(query["lang"] == "en")
-        #expect(request.responseClass() == nil)
     }
 
     @Test func decodesOnlineBankingSchema() throws {
@@ -94,7 +93,7 @@ struct AvailableBanksAPITests {
     }
 
     @Test func decodesPaymentIntentBanksFromPngLogo() throws {
-        let response = try decode(PagedResponse<AvailableBank>.self, from: fixture("bank_list"))
+        let response = try decode(PagedResponse<Bank>.self, from: fixture("bank_list"))
         let bank = try #require(response.items.first)
 
         #expect(response.hasMore == false)
@@ -104,7 +103,7 @@ struct AvailableBanksAPITests {
     }
 
     @Test func decodesCheckoutBanksAndIgnoresSvgLogo() throws {
-        let response = try decode(PagedResponse<AvailableBank>.self, from: Data("""
+        let response = try decode(PagedResponse<Bank>.self, from: Data("""
         {
           "hasMore": true,
           "items": [
@@ -136,7 +135,7 @@ struct AvailableBanksAPITests {
     }
 
     @Test func missingHasMoreDecodesAsFalse() throws {
-        let response = try decode(PagedResponse<AvailableBank>.self, from: Data(#"{"items":[]}"#.utf8))
+        let response = try decode(PagedResponse<Bank>.self, from: Data(#"{"items":[]}"#.utf8))
 
         #expect(response.hasMore == false)
         #expect(response.items.isEmpty)
@@ -166,7 +165,6 @@ struct PaymentConsentsAPITests {
         #expect(query["merchant_trigger_reason"] == "scheduled")
         #expect(query["page_num"] == "0")
         #expect(query["page_size"] == "1000")
-        #expect(request.responseClass() == nil)
     }
 
     @Test func listRequestOmitsUnsetFilters() throws {
@@ -209,7 +207,29 @@ struct PaymentConsentsAPITests {
         #expect(urlRequest.httpMethod == "POST")
         #expect(urlRequest.value(forHTTPHeaderField: "client-secret") == "pa-secret")
         #expect(json["request_id"] == request.requestId)
-        #expect(request.responseClass() == nil)
+    }
+}
+
+@Suite
+struct PaymentMethodTypesAPITests {
+    @Test func listRequestUsesSnakeCaseQueryAndBooleanTrue() throws {
+        let request = GetPaymentMethodTypesRequest()
+        request.transactionCurrency = "AUD"
+        request.transactionMode = "oneoff"
+        request.countryCode = "AU"
+        request.lang = "en"
+
+        let query = queryItems(in: try makeClient().makeURLRequest(for: request).url)
+
+        #expect(query["active"] == "true")
+        #expect(query["page_num"] == "0")
+        #expect(query["page_size"] == "20")
+        #expect(query["flow"] == "inapp")
+        #expect(query["transaction_currency"] == "AUD")
+        #expect(query["transaction_mode"] == "oneoff")
+        #expect(query["country_code"] == "AU")
+        #expect(query["lang"] == "en")
+        #expect(query["__resources"] == "true")
     }
 }
 
