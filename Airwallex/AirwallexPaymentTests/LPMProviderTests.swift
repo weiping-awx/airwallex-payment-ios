@@ -137,8 +137,7 @@ class LPMProviderTests: XCTestCase {
         let provider = makeProvider()
         apiClient.confirmPaymentIntent.handler = { _ in PaymentIntent(id: "int_test", status: .succeeded) }
 
-        let method = AWXPaymentMethod()
-        method.type = "paypal"
+        let method = PaymentMethod(type: "paypal")
         let result = await provider.confirmPaymentIntent(with: method)
 
         XCTAssertTrue(result.isSuccess)
@@ -171,8 +170,8 @@ class LPMProviderTests: XCTestCase {
         XCTAssertTrue(result.isSuccess)
         let request = apiClient.confirmPaymentIntent.requests.last
         XCTAssertEqual(request?.path, "/api/v1/pa/payment_intents/test_intent_id/confirm")
-        XCTAssertEqual(request?.consentOptions?.nextTriggeredBy, .merchant)
-        XCTAssertEqual(request?.consentOptions?.merchantTriggerReason, .undefined)
+        XCTAssertEqual(request?.paymentConsent?.nextTriggeredBy, .merchant)
+        XCTAssertEqual(request?.paymentConsent?.merchantTriggerReason, .undefined)
     }
 
     // MARK: - Checkout Session confirm
@@ -196,7 +195,7 @@ class LPMProviderTests: XCTestCase {
         XCTAssertEqual(checkoutSession.paymentIntentId, "int_lpm_checkout")
         let request = apiClient.confirmCheckoutSession.requests.last
         XCTAssertEqual(request?.path, "/api/v1/payer/checkout_sessions/confirm")
-        XCTAssertEqual(request?.consentOptions?.nextTriggeredBy, .merchant)
+        XCTAssertEqual(request?.paymentConsent?.nextTriggeredBy, .merchant)
         XCTAssertTrue(apiClient.confirmPaymentIntent.requests.isEmpty)
     }
 

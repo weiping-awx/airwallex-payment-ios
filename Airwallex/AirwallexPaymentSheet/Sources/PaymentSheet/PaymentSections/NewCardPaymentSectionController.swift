@@ -9,7 +9,6 @@
 import AirwallexRisk
 import UIKit
 #if canImport(AirwallexPayment)
-import AirwallexCore
 import AirwallexPayment
 #endif
     
@@ -343,12 +342,12 @@ private extension NewCardPaymentSectionController {
         RiskLogger.log(.clickPaymentButton, screen: .createCard)
         SDKLogger.info("Start payment. Intent ID: \(session.paymentIntentId ?? "")")
 
-        let card = viewModelForCardInfo.cardFromCollectedInfo()
-        if let name = viewModelForCardholderName?.text?.trimmed {
-            card.name = name
-        }
         let billingInfo = createBillingInfo()
-        confirmCardPayment(card: card, billing: billingInfo)
+        let card = viewModelForCardInfo.cardFromCollectedInfo(
+            name: viewModelForCardholderName?.text?.trimmed,
+            billing: billingInfo.populated
+        )
+        confirmCardPayment(card: card)
     }
 
     func validateForCheckout() throws {
@@ -430,11 +429,10 @@ private extension NewCardPaymentSectionController {
         }
     }
 
-    func confirmCardPayment(card: AWXCard, billing: ContactInfo) {
+    func confirmCardPayment(card: Card) {
         confirmPayment(method: PaymentMethodKeys.card) {
             await self.methodProvider.context.confirmCardPayment(
                 with: card,
-                billing: billing.placeDetails,
                 saveCard: self.shouldSaveCard
             )
         }

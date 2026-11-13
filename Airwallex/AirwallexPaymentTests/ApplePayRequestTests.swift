@@ -5,34 +5,12 @@
 //  Copyright © 2026 Airwallex. All rights reserved.
 //
 
-@testable import AirwallexCore
 @testable import AirwallexPayment
 import Contacts
 import PassKit
 import XCTest
 
 final class ApplePayRequestTests: XCTestCase {
-    func testPaymentSummaryItemUsesLabelAndAmount() {
-        let intent = AWXPaymentIntent()
-        let amount = NSDecimalNumber(string: "1234.5")
-        intent.amount = amount
-
-        let item = intent.paymentSummaryItem(withTotalPriceLabel: "label")
-
-        XCTAssertEqual(item.label, "label")
-        XCTAssertEqual(item.type, .final)
-        XCTAssertEqual(item.amount, amount)
-    }
-
-    func testPaymentSummaryItemUsesEmptyLabelWhenMissing() {
-        let intent = AWXPaymentIntent()
-        intent.amount = NSDecimalNumber(string: "1234.5")
-
-        let item = intent.paymentSummaryItem(withTotalPriceLabel: nil)
-
-        XCTAssertEqual(item.label, "")
-    }
-
     func testConvertToPaymentContact() {
         let details = ContactInfo(
             firstName: "firstName",

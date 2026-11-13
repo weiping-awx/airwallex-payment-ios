@@ -5,9 +5,6 @@
 //  Copyright © 2026 Airwallex. All rights reserved.
 //
 
-#if canImport(AirwallexCore)
-import AirwallexCore
-#endif
 import Foundation
 
 /// The Payment Method to use for the Payment Intent or stored on a Payment Consent.
@@ -68,23 +65,14 @@ public struct PaymentMethod: Codable, Equatable, @unchecked Sendable {
 }
 
 extension PaymentMethod {
-    package func makePaymentMethod() -> AWXPaymentMethod {
-        let value = AWXPaymentMethod()
-        value.type = type
-        value.id = id
-        value.card = card?.makeCard()
-        value.billing = card?.billing?.placeDetails
-        value.additionalParams = additionalParams
-        return value
-    }
-
-    package init(_ method: AWXPaymentMethod) {
-        let billing = method.billing.map(ContactInfo.init)
-        self.init(
-            type: method.type,
-            id: method.id,
-            card: method.card.map { Card($0, billing: billing) },
-            additionalParams: method.additionalParams as? [String: Any]
+    package func appendingAdditionalParams(_ params: [String: Any]) -> PaymentMethod {
+        var merged = additionalParams ?? [:]
+        merged.merge(params) { _, new in new }
+        return PaymentMethod(
+            type: type,
+            id: id,
+            card: card,
+            additionalParams: merged
         )
     }
 }

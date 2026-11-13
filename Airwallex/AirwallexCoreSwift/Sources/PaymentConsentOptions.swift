@@ -75,26 +75,3 @@ extension PaymentConsentOptions: Encodable {
         try container.encodeIfPresent(termsOfUse, forKey: .termsOfUse)
     }
 }
-
-extension PaymentConsentOptions: AWXJSONEncodable {
-    public func encodeToJSON() -> [AnyHashable: Any] {
-        let encoder = JSONEncoder()
-        encoder.keyEncodingStrategy = .convertToSnakeCase
-        do {
-            let data = try encoder.encode(self)
-            let jsonObject = try JSONSerialization.jsonObject(with: data)
-            guard let jsonObject = jsonObject as? [AnyHashable: Any] else {
-                throw NSError(
-                    domain: AWXSDKErrorDomain,
-                    code: -1,
-                    userInfo: [NSLocalizedDescriptionKey: "encoded json object can not be casted to [AnyHashable : Any]"]
-                )
-            }
-            return jsonObject
-        } catch {
-            SDKLogger.error(error.localizedDescription)
-            assert(false, error.localizedDescription)
-            return [:]
-        }
-    }
-}

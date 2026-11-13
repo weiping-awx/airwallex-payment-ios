@@ -6,6 +6,9 @@
 //  Copyright © 2025 Airwallex. All rights reserved.
 //
 
+#if canImport(AirwallexCoreSwift)
+import AirwallexCoreSwift
+#endif
 import UIKit
 
 protocol OptionSelectionViewConfiguring: InfoCollectorTextFieldConfiguring {

@@ -18,8 +18,7 @@ class MockCheckoutProviders: ProviderFactoryProtocol, ApplePayProviderProtocol, 
     var applePayResult: PaymentResult = .success(consentId: nil)
 
     var confirmCardPaymentCalled = false
-    var confirmCardPaymentCard: AWXCard?
-    var confirmCardPaymentBilling: AWXPlaceDetails?
+    var confirmCardPaymentCard: Card?
     var confirmCardPaymentSaveCard: Bool?
     var cardPaymentResult: PaymentResult = .success(consentId: nil)
 
@@ -28,7 +27,7 @@ class MockCheckoutProviders: ProviderFactoryProtocol, ApplePayProviderProtocol, 
     var consentPaymentResult: PaymentResult = .success(consentId: nil)
 
     var confirmRedirectPaymentCalled = false
-    var confirmRedirectPaymentMethod: AWXPaymentMethod?
+    var confirmRedirectPaymentMethod: PaymentMethod?
     var redirectPaymentResult: PaymentResult = .success(consentId: nil)
 
     @MainActor
@@ -50,10 +49,9 @@ class MockCheckoutProviders: ProviderFactoryProtocol, ApplePayProviderProtocol, 
         return applePayResult
     }
 
-    func confirmIntentWithCard(_ card: AWXCard, billing: AWXPlaceDetails?, saveCard: Bool) async -> PaymentResult {
+    func confirmIntentWithCard(_ card: Card, saveCard: Bool) async -> PaymentResult {
         confirmCardPaymentCalled = true
         confirmCardPaymentCard = card
-        confirmCardPaymentBilling = billing
         confirmCardPaymentSaveCard = saveCard
         return cardPaymentResult
     }
@@ -71,15 +69,13 @@ class MockCheckoutProviders: ProviderFactoryProtocol, ApplePayProviderProtocol, 
         return consentPaymentResult
     }
 
-    func confirmPaymentIntent(with name: String, additionalInfo _: [String: String]?) async -> PaymentResult {
+    func confirmPaymentIntent(with name: String, additionalInfo: [String: String]?) async -> PaymentResult {
         confirmRedirectPaymentCalled = true
-        let paymentMethod = AWXPaymentMethod()
-        paymentMethod.type = name
-        confirmRedirectPaymentMethod = paymentMethod
+        confirmRedirectPaymentMethod = PaymentMethod(type: name, additionalParams: additionalInfo)
         return redirectPaymentResult
     }
 
-    func confirmPaymentIntent(with paymentMethod: AWXPaymentMethod) async -> PaymentResult {
+    func confirmPaymentIntent(with paymentMethod: PaymentMethod) async -> PaymentResult {
         confirmRedirectPaymentCalled = true
         confirmRedirectPaymentMethod = paymentMethod
         return redirectPaymentResult

@@ -180,18 +180,18 @@ final class ApplePayProvider: NSObject, PaymentProvider {
     func handleControllerDidAuthorize(payment: PKPayment) async -> PKPaymentAuthorizationResult {
         SDKLogger.info()
         AnalyticsLogger.log(action: .applePayAuthorized, extraInfo: extraEventInfo)
-        let method = AWXPaymentMethod()
-        method.type = PaymentMethodKeys.applePay
-        method.customerId = session.customerId
 
         let billingPayload = payment.billingContact?.payloadForRequest()
         do {
             let applePayParams = try payment.token.payloadForRequest(withBilling: billingPayload)
-            method.appendAdditionalParams(applePayParams)
+            let method = PaymentMethod(
+                type: PaymentMethodKeys.applePay,
+                additionalParams: applePayParams
+            )
             paymentState = .pending
             let request = try await createConfirmIntentRequest(
                 method: method,
-                consent: nil,
+                consentId: nil,
                 consentOptions: session.paymentConsentOptions
             )
             let response: any PaymentResultResponse

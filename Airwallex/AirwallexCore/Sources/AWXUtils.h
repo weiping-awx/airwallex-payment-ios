@@ -7,21 +7,8 @@
 //
 
 #import <Foundation/Foundation.h>
-#import <UIKit/UIKit.h>
 
 NS_ASSUME_NONNULL_BEGIN
-
-@interface NSDictionary (Utils)
-
-- (NSString *)queryURLEncoding;
-
-@end
-
-@interface NSString (Utils)
-
-- (NSString *)stringByInsertingBetweenWordsWithString:(NSString *)separator;
-
-@end
 
 @interface NSLocale (Utils)
 
@@ -32,12 +19,6 @@ NS_ASSUME_NONNULL_BEGIN
 @interface NSDecimalNumber (Utils)
 
 - (NSString *)stringWithCurrencyCode:(NSString *)currencyCode;
-
-@end
-
-@interface UIImage (Utils)
-
-+ (nullable UIImage *)imageNamed:(NSString *)name inBundle:(nullable NSBundle *)bundle;
 
 @end
 

@@ -207,7 +207,7 @@ struct SessionTests {
         #expect(method?.id == "mtd_1")
         #expect(method?.card?.brand == "visa")
         #expect(method?.card?.last4 == "1111")
-        #expect(method?.card?.numberType == "PAN")
+        #expect(method?.card?.numberType == .pan)
         #expect(method?.card?.expiryMonth == "12")
         #expect(method?.card?.expiryYear == "2030")
         #expect(method?.card?.name == "Jane Doe")

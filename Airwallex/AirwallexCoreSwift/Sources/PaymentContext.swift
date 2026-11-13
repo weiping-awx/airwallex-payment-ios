@@ -220,9 +220,8 @@ public final class PaymentContext {
         AnalyticsLogger.shared.logRequestFailure(
             name: request.eventName,
             failure: HTTPErrorLog(
-                requestID: request.requestId,
-                url: response?.url,
-                statusCode: response?.statusCode ?? -1,
+                requestID: (request as? any IdentifiableRequest)?.requestId,
+                response: response,
                 errorResponse: errorResponse,
                 networkError: networkError
             )

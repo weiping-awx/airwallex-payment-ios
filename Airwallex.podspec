@@ -41,10 +41,7 @@ Pod::Spec.new do |s|
     plugin.source_files = [ 'Airwallex/Airwallex/Airwallex.h', 'Airwallex/AirwallexCore/Sources/**/*.{swift,h,m}']
     plugin.public_header_files = [
       'Airwallex/Airwallex/Airwallex.h',
-      'Airwallex/AirwallexCore/Sources/*.h',
-      'Airwallex/AirwallexCore/Sources/Model/*.h',
-      'Airwallex/AirwallexCore/Sources/Logging/*.h',
-      'Airwallex/AirwallexCore/Sources/Network/*.h'
+      'Airwallex/AirwallexCore/Sources/*.h'
     ]
     plugin.resource_bundle = {
         'AirwallexCore' => 'Airwallex/AirwallexCore/Resources/**/*'

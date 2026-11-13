@@ -11,7 +11,7 @@ import Foundation
 
 struct DemoDataSource {
     
-    static var testCard: AWXCard? {
+    static var testCard: Card? {
         let cardNumber = [
             SDKMode.staging: [
                 CheckoutMode.oneOff: "4012000300001003",
@@ -28,16 +28,16 @@ struct DemoDataSource {
         guard let cardNumber = cardNumber[ExamplesKeys.environment]?[ExamplesKeys.checkoutMode] else {
             return nil
         }
-        let card = AWXCard()
-        card.number = cardNumber
-        card.name = "John Citizen"
-        card.expiryMonth = "12"
-        card.expiryYear = "2029"
-        card.cvc = "737"
-        return card
+        return Card(
+            number: cardNumber,
+            expiryMonth: "12",
+            expiryYear: "2029",
+            cvc: "737",
+            name: "John Citizen"
+        )
     }
     
-    static var testCard3DS: AWXCard? {
+    static var testCard3DS: Card? {
         
         let cardNumber = [
             SDKMode.staging: [
@@ -55,13 +55,13 @@ struct DemoDataSource {
         guard let cardNumber = cardNumber[ExamplesKeys.environment]?[ExamplesKeys.checkoutMode] else {
             return nil
         }
-        let card = AWXCard()
-        card.number = cardNumber
-        card.name = "John Citizen"
-        card.expiryMonth = "12"
-        card.expiryYear = "2029"
-        card.cvc = "737"
-        return card
+        return Card(
+            number: cardNumber,
+            expiryMonth: "12",
+            expiryYear: "2029",
+            cvc: "737",
+            name: "John Citizen"
+        )
     }
     
     static var applePayOptions: ApplePayOptions {

@@ -15,12 +15,15 @@ package enum HTTPMethod: String {
     case post = "POST"
 }
 
+/// Implemented by requests that carry an idempotency `requestId` in their payload.
+package protocol IdentifiableRequest {
+    var requestId: String { get }
+}
+
 /// Base type for payment and checkout requests sent by `APIClient`.
 public class APIRequest {
     /// API version sent as `x-api-version`.
     package static let apiVersion = "2026-08-21"
-
-    public var requestId = UUID().uuidString
 
     package var path: String {
         preconditionFailure("path required")

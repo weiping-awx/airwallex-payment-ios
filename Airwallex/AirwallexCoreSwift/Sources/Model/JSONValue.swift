@@ -63,6 +63,10 @@ package enum JSONValue: Codable, Equatable, Sendable {
             self = .object(mapped)
         } else if let array = value as? [Any] {
             self = .array(array.compactMap { JSONValue(any: $0) })
+        } else if let encodable = value as? any Encodable,
+                  let data = try? JSONEncoder().encode(encodable),
+                  let jsonObject = try? JSONSerialization.jsonObject(with: data, options: [.fragmentsAllowed]) {
+            self.init(any: jsonObject)
         } else {
             return nil
         }

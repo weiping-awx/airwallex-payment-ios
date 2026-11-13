@@ -13,7 +13,7 @@ import AirwallexCore
 
 package extension AWXCardValidator {
         
-    static func validate(card: AWXCard,
+    static func validate(card: Card,
                          nameRequired: Bool,
                          supportedSchemes: [String] = [],
                          language: AWXPaymentLanguage = .english) throws {

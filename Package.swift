@@ -87,12 +87,7 @@ let package = Package(
             exclude: [ "Sources/Empty.swift" ],
             sources: [ "Sources" ],
             resources: [ .process("Resources")],
-            publicHeadersPath: "include",
-            cSettings: [
-                .headerSearchPath("Sources/Logging/Internal"),
-                .headerSearchPath("Sources/Model/Internal"),
-                .headerSearchPath("Sources/UI/Internal"),
-            ]
+            publicHeadersPath: "include"
         ),
         .target(
             name: "AirwallexWeChatPay",

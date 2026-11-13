@@ -96,15 +96,15 @@ class CardInfoCollectorCellViewModel: CellViewModelIdentifiable {
 }
 
 extension CardInfoCollectorCellViewModel {
-    func cardFromCollectedInfo() -> AWXCard {
-        let card = AWXCard(
-            name: "",
-            cardNumber: cardNumberConfigurer.text ?? "",
-            expiryMonth: String(expireDataConfigurer.text?.prefix(2) ?? ""),
-            expiryYear: String(expireDataConfigurer.text?.suffix(2) ?? ""),
-            cvc: cvcConfigurer.text ?? ""
+    func cardFromCollectedInfo(name: String? = nil, billing: ContactInfo? = nil) -> Card {
+        Card(
+            number: cardNumberConfigurer.text,
+            expiryMonth: expireDataConfigurer.text.map { String($0.prefix(2)) },
+            expiryYear: expireDataConfigurer.text.map { String($0.suffix(2)) },
+            cvc: cvcConfigurer.text,
+            name: name,
+            billing: billing
         )
-        return card
     }
     
     func updateValidStatusForCheckout() {

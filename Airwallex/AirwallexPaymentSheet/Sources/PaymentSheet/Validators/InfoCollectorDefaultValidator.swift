@@ -8,7 +8,6 @@
 
 import Foundation
 #if canImport(AirwallexPayment)
-import AirwallexCore
 import AirwallexPayment
 #endif
 

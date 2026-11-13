@@ -25,12 +25,12 @@ extension PaymentProvider {
     /// Creates a request to confirm a payment intent or checkout session with the provided payment method and consent information.
     /// - Parameters:
     ///   - method: The payment method to use for confirming the payment.
-    ///   - consent: The payment consent information. Optional.
+    ///   - consentId: The existing payment consent identifier. Optional.
     ///   - consentOptions: The associated PaymentConsent to set up along with the PaymentIntent. Optional
     /// - Returns: request object
     /// - Throws: An error if the payment intent cannot be ensured
-    @MainActor func createConfirmIntentRequest(method: AWXPaymentMethod,
-                                               consent: PaymentConsent?,
+    @MainActor func createConfirmIntentRequest(method: PaymentMethod,
+                                               consentId: String?,
                                                consentOptions: PaymentConsentOptions?) async throws -> ConfirmPaymentRequest {
         let request = ConfirmPaymentRequest()
         if session.isCheckoutSession {
@@ -40,18 +40,18 @@ extension PaymentProvider {
             request.paymentIntentId = intent.id
             request.customerId = intent.customerId
         }
-        request.paymentMethod = PaymentMethod(method)
-        request.paymentConsent = consent
-        request.device = .withRiskSessionId()
-        request.consentOptions = consentOptions.map {
+        request.paymentMethod = method
+        request.paymentConsentId = consentId
+        request.deviceData = .withRiskSessionId()
+        request.paymentConsent = consentOptions.map {
             resolvedConsentOptions($0, for: method)
         }
         if [PaymentMethodKeys.card, PaymentMethodKeys.applePay].contains(method.type) {
-            request.returnURL = URLStrings.threeDSReturnURL
+            request.returnUrl = URLStrings.threeDSReturnURL
         } else {
-            request.returnURL = session.returnURL
+            request.returnUrl = session.returnURL
         }
-        request.options = createPaymentMethodOptions(method)
+        request.paymentMethodOptions = createPaymentMethodOptions(method)
         return request
     }
 
@@ -72,7 +72,7 @@ extension PaymentProvider {
         return .success(consentId: response?.consentId)
     }
 
-    func createPaymentMethodOptions(_ paymentMethod: AWXPaymentMethod) -> PaymentMethodOptions? {
+    func createPaymentMethodOptions(_ paymentMethod: PaymentMethod) -> PaymentMethodOptions? {
         guard [PaymentMethodKeys.applePay, PaymentMethodKeys.card].contains(paymentMethod.type) else {
             return nil
         }
@@ -84,7 +84,7 @@ extension PaymentProvider {
 
     /// Card and Apple Pay keep the caller-supplied trigger. LPM consents are always merchant-triggered,
     /// matching Checkout UI and the Android SDK.
-    func resolvedConsentOptions(_ options: PaymentConsentOptions, for method: AWXPaymentMethod) -> PaymentConsentOptions {
+    func resolvedConsentOptions(_ options: PaymentConsentOptions, for method: PaymentMethod) -> PaymentConsentOptions {
         if [PaymentMethodKeys.card, PaymentMethodKeys.applePay].contains(method.type) || options.nextTriggeredBy == .merchant {
             return options
         }

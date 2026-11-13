@@ -5,9 +5,6 @@
 //  Copyright © 2026 Airwallex. All rights reserved.
 //
 
-#if canImport(AirwallexCore)
-import AirwallexCore
-#endif
 import Foundation
 
 /// Customer or billing information.
@@ -111,28 +108,6 @@ extension ContactInfo {
     /// This contact when at least one field is set. Nil when every field is missing or empty.
     package var populated: ContactInfo? {
         hasContactData ? self : nil
-    }
-
-    package init(_ billing: AWXPlaceDetails) {
-        self.init(
-            firstName: billing.firstName,
-            lastName: billing.lastName,
-            email: billing.email,
-            phoneNumber: billing.phoneNumber,
-            address: billing.address.map(Address.init)
-        )
-    }
-
-    /// Converts this contact into `AWXPlaceDetails`. Nil when the contact has no data.
-    package var placeDetails: AWXPlaceDetails? {
-        guard hasContactData else { return nil }
-        let billing = AWXPlaceDetails()
-        billing.firstName = firstName ?? ""
-        billing.lastName = lastName ?? ""
-        billing.email = email
-        billing.phoneNumber = phoneNumber
-        billing.address = address?.awxAddress
-        return billing
     }
 
     private var hasContactData: Bool {

@@ -70,8 +70,7 @@ class PaymentProviderTests: XCTestCase {
         )
         
         // Create a card payment method
-        let cardMethod = AWXPaymentMethod()
-        cardMethod.type = PaymentMethodKeys.card
+        let cardMethod = PaymentMethod(type: PaymentMethodKeys.card)
         
         // Test creating options for card payment
         let options = provider.createPaymentMethodOptions(cardMethod)
@@ -89,8 +88,7 @@ class PaymentProviderTests: XCTestCase {
         )
         
         // Create an Apple Pay payment method
-        let applePayMethod = AWXPaymentMethod()
-        applePayMethod.type = PaymentMethodKeys.applePay
+        let applePayMethod = PaymentMethod(type: PaymentMethodKeys.applePay)
         
         // Test creating options for Apple Pay
         let options = provider.createPaymentMethodOptions(applePayMethod)
@@ -108,8 +106,7 @@ class PaymentProviderTests: XCTestCase {
         )
         
         // Create an unsupported payment method
-        let unsupportedMethod = AWXPaymentMethod()
-        unsupportedMethod.type = "unsupported_method"
+        let unsupportedMethod = PaymentMethod(type: "unsupported_method")
         
         // Test creating options for unsupported method
         let options = provider.createPaymentMethodOptions(unsupportedMethod)
@@ -125,21 +122,20 @@ class PaymentProviderTests: XCTestCase {
         )
         
         // Create a payment method
-        let method = AWXPaymentMethod()
-        method.type = PaymentMethodKeys.card
+        let method = PaymentMethod(type: PaymentMethodKeys.card)
         
         // Test creating confirm intent request with method
-        let request = try await provider.createConfirmIntentRequest(method: method, consent: nil, consentOptions: nil)
+        let request = try await provider.createConfirmIntentRequest(method: method, consentId: nil, consentOptions: nil)
         
         // Verify request is correctly configured
         XCTAssertEqual(request.paymentIntentId, mockPaymentIntent.id)
         XCTAssertEqual(request.customerId, mockPaymentIntent.customerId)
-        XCTAssertEqual(request.paymentMethod, PaymentMethod(method))
+        XCTAssertEqual(request.paymentMethod, method)
+        XCTAssertNil(request.paymentConsentId)
+        XCTAssertNotNil(request.deviceData)
+        XCTAssertEqual(request.returnUrl, URLStrings.threeDSReturnURL)
+        XCTAssertNotNil(request.paymentMethodOptions)
         XCTAssertNil(request.paymentConsent)
-        XCTAssertNotNil(request.device)
-        XCTAssertEqual(request.returnURL, URLStrings.threeDSReturnURL)
-        XCTAssertNotNil(request.options)
-        XCTAssertNil(request.consentOptions)
     }
     
     func testCreateConfirmIntentRequestWithConsent() async throws {
@@ -148,20 +144,18 @@ class PaymentProviderTests: XCTestCase {
             context: PaymentContext(session: mockSession, hostViewController: nil)
         )
         
-        let method = AWXPaymentMethod()
-        method.type = PaymentMethodKeys.card
-        let consent = PaymentConsent(id: "test_consent_id")
+        let method = PaymentMethod(type: PaymentMethodKeys.card)
         
-        let request = try await provider.createConfirmIntentRequest(method: method, consent: consent, consentOptions: nil)
+        let request = try await provider.createConfirmIntentRequest(method: method, consentId: "test_consent_id", consentOptions: nil)
         
         XCTAssertEqual(request.paymentIntentId, mockPaymentIntent.id)
         XCTAssertEqual(request.customerId, mockPaymentIntent.customerId)
-        XCTAssertEqual(request.paymentMethod, PaymentMethod(method))
-        XCTAssertEqual(request.paymentConsent, consent)
-        XCTAssertNotNil(request.device)
-        XCTAssertEqual(request.returnURL, URLStrings.threeDSReturnURL)
-        XCTAssertNotNil(request.options)
-        XCTAssertNil(request.consentOptions)
+        XCTAssertEqual(request.paymentMethod, method)
+        XCTAssertEqual(request.paymentConsentId, "test_consent_id")
+        XCTAssertNotNil(request.deviceData)
+        XCTAssertEqual(request.returnUrl, URLStrings.threeDSReturnURL)
+        XCTAssertNotNil(request.paymentMethodOptions)
+        XCTAssertNil(request.paymentConsent)
     }
     
     func testCreateConfirmIntentRequestWithConsentOptions() async throws {
@@ -170,13 +164,11 @@ class PaymentProviderTests: XCTestCase {
             context: PaymentContext(session: mockSession, hostViewController: nil)
         )
         
-        let method = AWXPaymentMethod()
-        method.type = PaymentMethodKeys.card
-        let consent = PaymentConsent(id: "test_consent_id")
+        let method = PaymentMethod(type: PaymentMethodKeys.card)
         
         let request = try await provider.createConfirmIntentRequest(
             method: method,
-            consent: consent,
+            consentId: "test_consent_id",
             consentOptions: PaymentConsentOptions(
                 nextTriggeredBy: .merchant,
                 merchantTriggerReason: .installments
@@ -184,9 +176,9 @@ class PaymentProviderTests: XCTestCase {
         )
         
         // Verify request is correctly configured
-        XCTAssertNotNil(request.consentOptions)
-        XCTAssertEqual(request.consentOptions?.nextTriggeredBy, .merchant)
-        XCTAssertEqual(request.consentOptions?.merchantTriggerReason, .installments)
+        XCTAssertNotNil(request.paymentConsent)
+        XCTAssertEqual(request.paymentConsent?.nextTriggeredBy, .merchant)
+        XCTAssertEqual(request.paymentConsent?.merchantTriggerReason, .installments)
     }
 
     func testCreateConfirmIntentRequestForLPMForcesMerchantTrigger() async throws {
@@ -194,17 +186,16 @@ class PaymentProviderTests: XCTestCase {
             context: PaymentContext(session: mockSession, hostViewController: nil)
         )
 
-        let method = AWXPaymentMethod()
-        method.type = "paypal"
+        let method = PaymentMethod(type: "paypal")
 
         let request = try await provider.createConfirmIntentRequest(
             method: method,
-            consent: nil,
+            consentId: nil,
             consentOptions: PaymentConsentOptions(nextTriggeredBy: .customer)
         )
 
-        XCTAssertEqual(request.consentOptions?.nextTriggeredBy, .merchant)
-        XCTAssertEqual(request.consentOptions?.merchantTriggerReason, .undefined)
+        XCTAssertEqual(request.paymentConsent?.nextTriggeredBy, .merchant)
+        XCTAssertEqual(request.paymentConsent?.merchantTriggerReason, .undefined)
     }
 
     func testCreateConfirmIntentRequestForLPMPreservesMerchantTriggerReason() async throws {
@@ -212,20 +203,19 @@ class PaymentProviderTests: XCTestCase {
             context: PaymentContext(session: mockSession, hostViewController: nil)
         )
 
-        let method = AWXPaymentMethod()
-        method.type = "paypal"
+        let method = PaymentMethod(type: "paypal")
 
         let request = try await provider.createConfirmIntentRequest(
             method: method,
-            consent: nil,
+            consentId: nil,
             consentOptions: PaymentConsentOptions(
                 nextTriggeredBy: .merchant,
                 merchantTriggerReason: .scheduled
             )
         )
 
-        XCTAssertEqual(request.consentOptions?.nextTriggeredBy, .merchant)
-        XCTAssertEqual(request.consentOptions?.merchantTriggerReason, .scheduled)
+        XCTAssertEqual(request.paymentConsent?.nextTriggeredBy, .merchant)
+        XCTAssertEqual(request.paymentConsent?.merchantTriggerReason, .scheduled)
     }
 
     func testCreateConfirmIntentRequestForApplePayKeepsCustomerTrigger() async throws {
@@ -233,16 +223,15 @@ class PaymentProviderTests: XCTestCase {
             context: PaymentContext(session: mockSession, hostViewController: nil)
         )
 
-        let method = AWXPaymentMethod()
-        method.type = PaymentMethodKeys.applePay
+        let method = PaymentMethod(type: PaymentMethodKeys.applePay)
 
         let request = try await provider.createConfirmIntentRequest(
             method: method,
-            consent: nil,
+            consentId: nil,
             consentOptions: PaymentConsentOptions(nextTriggeredBy: .customer)
         )
 
-        XCTAssertEqual(request.consentOptions?.nextTriggeredBy, .customer)
+        XCTAssertEqual(request.paymentConsent?.nextTriggeredBy, .customer)
     }
 
     func testCreateConfirmIntentRequestForLPMUsesSessionReturnURL() async throws {
@@ -250,14 +239,13 @@ class PaymentProviderTests: XCTestCase {
             context: PaymentContext(session: mockSession, hostViewController: nil)
         )
 
-        let method = AWXPaymentMethod()
-        method.type = "paypal"
+        let method = PaymentMethod(type: "paypal")
 
-        let request = try await provider.createConfirmIntentRequest(method: method, consent: nil, consentOptions: nil)
+        let request = try await provider.createConfirmIntentRequest(method: method, consentId: nil, consentOptions: nil)
 
-        XCTAssertEqual(request.returnURL, mockSession.returnURL)
-        XCTAssertNil(request.options)
-        XCTAssertEqual(request.paymentMethod, PaymentMethod(method))
+        XCTAssertEqual(request.returnUrl, mockSession.returnURL)
+        XCTAssertNil(request.paymentMethodOptions)
+        XCTAssertEqual(request.paymentMethod, method)
     }
 
     func testCreateConfirmIntentRequestForCheckoutSessionWithCard() async throws {
@@ -281,24 +269,22 @@ class PaymentProviderTests: XCTestCase {
             context: PaymentContext(session: checkoutSession, hostViewController: nil, apiClient: nil)
         )
 
-        let method = AWXPaymentMethod()
-        method.type = PaymentMethodKeys.card
-        let consent = PaymentConsent(id: "cst_checkout")
+        let method = PaymentMethod(type: PaymentMethodKeys.card)
 
         let request = try await provider.createConfirmIntentRequest(
             method: method,
-            consent: consent,
+            consentId: "cst_checkout",
             consentOptions: PaymentConsentOptions(nextTriggeredBy: .customer)
         )
 
         XCTAssertNil(request.paymentIntentId)
         XCTAssertEqual(request.customerId, "cus_checkout")
-        XCTAssertEqual(request.paymentMethod, PaymentMethod(method))
-        XCTAssertEqual(request.paymentConsent, consent)
-        XCTAssertNotNil(request.device)
-        XCTAssertEqual(request.returnURL, URLStrings.threeDSReturnURL)
-        XCTAssertEqual(request.options?.card?.autoCapture, false)
-        XCTAssertEqual(request.consentOptions?.nextTriggeredBy, .customer)
+        XCTAssertEqual(request.paymentMethod, method)
+        XCTAssertEqual(request.paymentConsentId, "cst_checkout")
+        XCTAssertNotNil(request.deviceData)
+        XCTAssertEqual(request.returnUrl, URLStrings.threeDSReturnURL)
+        XCTAssertEqual(request.paymentMethodOptions?.card?.autoCapture, false)
+        XCTAssertEqual(request.paymentConsent?.nextTriggeredBy, .customer)
     }
 
     func testCreateConfirmIntentRequestForCheckoutSessionLPMForcesMerchantTriggerAndUsesSessionReturnURL() async throws {
@@ -322,19 +308,18 @@ class PaymentProviderTests: XCTestCase {
             context: PaymentContext(session: checkoutSession, hostViewController: nil, apiClient: nil)
         )
 
-        let method = AWXPaymentMethod()
-        method.type = "paypal"
+        let method = PaymentMethod(type: "paypal")
 
         let request = try await provider.createConfirmIntentRequest(
             method: method,
-            consent: nil,
+            consentId: nil,
             consentOptions: PaymentConsentOptions(nextTriggeredBy: .customer)
         )
 
         XCTAssertNil(request.paymentIntentId)
-        XCTAssertEqual(request.returnURL, "https://example.com/checkout-return")
-        XCTAssertNil(request.options)
-        XCTAssertEqual(request.consentOptions?.nextTriggeredBy, .merchant)
+        XCTAssertEqual(request.returnUrl, "https://example.com/checkout-return")
+        XCTAssertNil(request.paymentMethodOptions)
+        XCTAssertEqual(request.paymentConsent?.nextTriggeredBy, .merchant)
     }
 
     func testHandlePaymentResponseSuccessReturnsConsentId() async throws {

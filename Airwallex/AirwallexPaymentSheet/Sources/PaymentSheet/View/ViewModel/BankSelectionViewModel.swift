@@ -6,9 +6,8 @@
 //  Copyright © 2025 Airwallex. All rights reserved.
 //
 
-import Foundation
+import UIKit
 #if canImport(AirwallexPayment)
-import AirwallexCore
 import AirwallexPayment
 #endif
 

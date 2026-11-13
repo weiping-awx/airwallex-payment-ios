@@ -1,1 +1,1 @@
-../Sources/Model/AWXCardValidator.h
+../Sources/AWXCardValidator.h

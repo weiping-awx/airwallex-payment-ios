@@ -82,12 +82,12 @@ class AWXCardValidatorExtensionTests: XCTestCase {
     }
     
     func testValidateCard() {
-        let validCard = AWXCard(name: "John Doe", cardNumber: "4111111111111111", expiryMonth: "12", expiryYear: "2030", cvc: "123")
-        let invalidSchema = AWXCard(name: "John Doe", cardNumber: "34111111111111111", expiryMonth: "12", expiryYear: "2030", cvc: "123")
-        let invalidCardNumber = AWXCard(name: "John Doe", cardNumber: "4111111122223", expiryMonth: "12", expiryYear: "2030", cvc: "123")
-        let invalidExpiry = AWXCard(name: "John Doe", cardNumber: "4111111111111111", expiryMonth: "13", expiryYear: "2030", cvc: "123")
-        let invalidCVC = AWXCard(name: "John Doe", cardNumber: "4111111111111111", expiryMonth: "12", expiryYear: "2030", cvc: "12")
-        let invalidName = AWXCard(name: "", cardNumber: "4111111111111111", expiryMonth: "12", expiryYear: "2030", cvc: "123")
+        let validCard = Card(number: "4111111111111111", expiryMonth: "12", expiryYear: "2030", cvc: "123", name: "John Doe")
+        let invalidSchema = Card(number: "34111111111111111", expiryMonth: "12", expiryYear: "2030", cvc: "123", name: "John Doe")
+        let invalidCardNumber = Card(number: "4111111122223", expiryMonth: "12", expiryYear: "2030", cvc: "123", name: "John Doe")
+        let invalidExpiry = Card(number: "4111111111111111", expiryMonth: "13", expiryYear: "2030", cvc: "123", name: "John Doe")
+        let invalidCVC = Card(number: "4111111111111111", expiryMonth: "12", expiryYear: "2030", cvc: "12", name: "John Doe")
+        let invalidName = Card(number: "4111111111111111", expiryMonth: "12", expiryYear: "2030", cvc: "123", name: "")
         
         // Valid card
         XCTAssertNoThrow(try AWXCardValidator.validate(

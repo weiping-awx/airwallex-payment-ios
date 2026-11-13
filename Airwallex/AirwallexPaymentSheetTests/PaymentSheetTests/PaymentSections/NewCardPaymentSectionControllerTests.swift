@@ -15,7 +15,7 @@ import XCTest
 
 class NewCardPaymentSectionControllerTests: BasePaymentSectionControllerTests {
     
-    var mockCard: AWXCard!
+    var mockCard: Card!
     
     override func setUp() {
         super.setUp()
@@ -42,12 +42,12 @@ class NewCardPaymentSectionControllerTests: BasePaymentSectionControllerTests {
         mockMethodProvider.consents = response.items
         mockSectionProvider.preferConsentPayment = false
         // setup valid card info
-        mockCard = AWXCard(
-            name: "John Appleseed",
-            cardNumber: "4111111111111111",
+        mockCard = Card(
+            number: "4111111111111111",
             expiryMonth: "12",
             expiryYear: "2099",
-            cvc: "333"
+            cvc: "333",
+            name: "John Appleseed"
         )
     }
     

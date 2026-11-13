@@ -18,9 +18,8 @@ extension Tracker: AnalyticsTracking {}
 
 /// Raw API failure passed from `APIClient` so the logger can build the analytics payload.
 package struct HTTPErrorLog {
-    package let requestID: String
-    package let url: URL?
-    package let statusCode: Int
+    package let requestID: String?
+    package let response: HTTPURLResponse?
     package let errorResponse: APIErrorResponse
     package let networkError: Error?
 }
@@ -184,15 +183,21 @@ package final class AnalyticsLogger {
 
 extension AnalyticsLogger {
     package func logRequestFailure(name: String, failure: HTTPErrorLog) {
-        let code = failure.errorResponse.code.flatMap { $0.isEmpty ? nil : $0 } ?? String(failure.statusCode)
+        let statusCode = failure.response?.statusCode ?? -1
+        let code = failure.errorResponse.code.flatMap { $0.isEmpty ? nil : $0 } ?? String(statusCode)
         let message = failure.errorResponse.message.flatMap { $0.isEmpty ? nil : $0 }
             ?? failure.networkError?.localizedDescription
         var info: [String: Any] = [
-            "request_id": failure.requestID,
             "eventType": "pa_api_request",
             "code": code
         ]
-        if let absoluteString = failure.url?.absoluteString, !absoluteString.isEmpty {
+        if let requestID = failure.requestID, !requestID.isEmpty {
+            info["request_id"] = requestID
+        }
+        if let traceID = failure.response?.value(forHTTPHeaderField: "x-b3-traceid"), !traceID.isEmpty {
+            info["trace_id"] = traceID
+        }
+        if let absoluteString = failure.response?.url?.absoluteString, !absoluteString.isEmpty {
             info["url"] = absoluteString
         }
         if let message, !message.isEmpty {

@@ -18,8 +18,7 @@ class MockCardProvider: CardProviderProtocol {
     var startConsentPaymentCalled = false
     var result: PaymentResult
 
-    var lastCardUsed: AWXCard?
-    var lastBillingUsed: AWXPlaceDetails?
+    var lastCardUsed: Card?
     var lastSaveCardValue = false
     var lastConsentUsed: PaymentConsent?
     var lastConsentIdUsed: String?
@@ -43,10 +42,9 @@ class MockCardProvider: CardProviderProtocol {
         }
     }
 
-    func confirmIntentWithCard(_ card: AWXCard, billing: AWXPlaceDetails?, saveCard: Bool) async -> PaymentResult {
+    func confirmIntentWithCard(_ card: Card, saveCard: Bool) async -> PaymentResult {
         startPaymentCalled = true
         lastCardUsed = card
-        lastBillingUsed = billing
         lastSaveCardValue = saveCard
         return result
     }

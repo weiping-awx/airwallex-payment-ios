@@ -39,9 +39,12 @@ public class GetPaymentConsentsRequest: APIRequest, Encodable {
 }
 
 /// `POST /api/v1/pa/payment_consents/{id}/disable`.
-public final class DisablePaymentConsentRequest: APIRequest {
+public final class DisablePaymentConsentRequest: APIRequest, Encodable, IdentifiableRequest {
     /// Consent to disable.
     public let id: String
+
+    /// Unique identifier for the request.
+    public var requestId = UUID().uuidString
 
     public init(id: String) {
         self.id = id
@@ -58,11 +61,9 @@ public final class DisablePaymentConsentRequest: APIRequest {
 
     package override var keyDecodingStrategy: JSONDecoder.KeyDecodingStrategy { .convertFromSnakeCase }
 
-    package override var payload: (any Encodable)? {
-        Body(requestId: requestId)
-    }
+    package override var payload: (any Encodable)? { self }
 
-    private struct Body: Encodable {
-        let requestId: String
+    private enum CodingKeys: String, CodingKey {
+        case requestId
     }
 }

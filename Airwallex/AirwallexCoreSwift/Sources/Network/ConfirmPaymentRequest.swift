@@ -9,7 +9,7 @@ import Foundation
 
 /// Confirms a Payment Intent (`POST /api/v1/pa/payment_intents/{id}/confirm`)
 /// or a Checkout Session (`POST /api/v1/payer/checkout_sessions/confirm`).
-public final class ConfirmPaymentRequest: APIRequest {
+public final class ConfirmPaymentRequest: APIRequest, Encodable, IdentifiableRequest {
     private var isCheckoutSession: Bool {
         (paymentIntentId ?? "").isEmpty
     }
@@ -30,66 +30,61 @@ public final class ConfirmPaymentRequest: APIRequest {
         isCheckoutSession ? .useDefaultKeys : .convertFromSnakeCase
     }
 
-    package override var payload: (any Encodable)? {
-        Body(
-            requestId: requestId,
-            customerId: customerId,
-            paymentConsentId: paymentConsent?.id,
-            paymentMethod: paymentMethod,
-            paymentMethodOptions: options,
-            returnUrl: returnURL,
-            deviceData: device,
-            paymentConsent: consentOptions
-        )
-    }
+    package override var payload: (any Encodable)? { self }
 
     /// Payment Intent unique identifier. Nil for Checkout Session confirmation.
     public var paymentIntentId: String?
 
+    /// Unique identifier for the confirmation request.
+    public var requestId = UUID().uuidString
+
     /// Customer who intends to pay for the Payment Intent.
     public var customerId: String?
+
+    /// Unique identifier of the Payment Consent referenced for this payment.
+    public var paymentConsentId: String?
 
     /// The Payment Method to use for the Payment Intent.
     public var paymentMethod: PaymentMethod?
 
-    /// The Payment Consent referenced for this recurring payment.
-    public var paymentConsent: PaymentConsent?
-
     /// Options for Payment Method.
-    public var options: PaymentMethodOptions?
-
-    /// Client device information. It is recommended to provide this data to increase the odds of having frictionless 3DS.
-    public var device: Device?
+    public var paymentMethodOptions: PaymentMethodOptions?
 
     /// The web page URL or application scheme URI to redirect the customer after payment authentication or cancellation.
-    public var returnURL: String?
+    public var returnUrl: String?
+
+    /// Client device information. It is recommended to provide this data to increase the odds of having frictionless 3DS.
+    public var deviceData: Device?
 
     /// The associated Payment Consent to set up along with the Payment Intent.
-    public var consentOptions: PaymentConsentOptions?
+    public var paymentConsent: PaymentConsentOptions?
+
+    private let integrationData = IntegrationData()
 
     package override var path: String {
         if let paymentIntentId, !paymentIntentId.isEmpty {
             return "/api/v1/pa/payment_intents/\(paymentIntentId)/confirm"
+        } else {
+            return "/api/v1/payer/checkout_sessions/confirm"
         }
-        return "/api/v1/payer/checkout_sessions/confirm"
     }
 
     package override var method: HTTPMethod { .post }
 
-    private struct Body: Encodable {
-        let requestId: String
-        let customerId: String?
-        let paymentConsentId: String?
-        let paymentMethod: PaymentMethod?
-        let paymentMethodOptions: PaymentMethodOptions?
-        let returnUrl: String?
-        let deviceData: Device?
-        let integrationData = IntegrationData()
-        let paymentConsent: PaymentConsentOptions?
+    private enum CodingKeys: String, CodingKey {
+        case requestId
+        case customerId
+        case paymentConsentId
+        case paymentMethod
+        case paymentMethodOptions
+        case returnUrl
+        case deviceData
+        case integrationData
+        case paymentConsent
+    }
 
-        struct IntegrationData: Encodable {
-            let type = "mobile_sdk"
-            let version = "ios-release-\(SDKVersion.current)"
-        }
+    private struct IntegrationData: Encodable {
+        let type = "mobile_sdk"
+        let version = "ios-release-\(SDKVersion.current)"
     }
 }

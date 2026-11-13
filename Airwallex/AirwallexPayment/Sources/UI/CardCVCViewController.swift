@@ -8,6 +8,9 @@
 #if canImport(AirwallexCore)
 import AirwallexCore
 #endif
+#if canImport(AirwallexCoreSwift)
+import AirwallexCoreSwift
+#endif
 import UIKit
 
 /// Collects CVC/CVV for API-integration consent payments.
@@ -15,7 +18,7 @@ final class CardCVCViewController: UIViewController {
 
     let onComplete: (_ cvc: String, _ cancelled: Bool) -> Void
 
-    private let card: AWXCard?
+    private let card: Card?
     private let totalAmountText: String
     private let language: AWXPaymentLanguage
     private let requiredCVCLength: Int
@@ -89,7 +92,7 @@ final class CardCVCViewController: UIViewController {
     }()
 
     init(
-        card: AWXCard?,
+        card: Card?,
         totalAmountText: String,
         language: AWXPaymentLanguage = .english,
         onComplete: @escaping (_ cvc: String, _ cancelled: Bool) -> Void

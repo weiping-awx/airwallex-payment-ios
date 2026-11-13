@@ -10,9 +10,6 @@ import UIKit
 #if canImport(AirwallexPayment)
 import AirwallexPayment
 #endif
-#if canImport(AirwallexCore)
-import AirwallexCore
-#endif
 
 protocol EditingEventObserver {
     func handleEditingEvent(event: UITextField.Event, for textField: UITextField)

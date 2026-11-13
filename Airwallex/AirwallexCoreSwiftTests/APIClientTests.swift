@@ -173,8 +173,8 @@ final class APIClientTests: XCTestCase {
         let request = ConfirmPaymentRequest()
         request.requestId = "req_123"
         request.customerId = "cus_456"
-        request.returnURL = "https://www.airwallex.com"
-        request.paymentConsent = PaymentConsent(id: "cst_789")
+        request.returnUrl = "https://www.airwallex.com"
+        request.paymentConsentId = "cst_789"
         request.paymentMethod = PaymentMethod(
             type: "card",
             id: "mtd_111",
@@ -182,8 +182,8 @@ final class APIClientTests: XCTestCase {
                 number: "4242424242424242",
                 expiryMonth: "12",
                 expiryYear: "2030",
-                name: "Jane Buyer",
                 cvc: "123",
+                name: "Jane Buyer",
                 billing: ContactInfo(
                     firstName: "Jane",
                     lastName: "Buyer",
@@ -199,9 +199,9 @@ final class APIClientTests: XCTestCase {
                 )
             )
         )
-        request.options = PaymentMethodOptions(card: .init(autoCapture: true))
-        request.device = Device(deviceId: "dev_999")
-        request.consentOptions = PaymentConsentOptions(
+        request.paymentMethodOptions = PaymentMethodOptions(card: .init(autoCapture: true))
+        request.deviceData = Device(deviceId: "dev_999")
+        request.paymentConsent = PaymentConsentOptions(
             nextTriggeredBy: .merchant,
             merchantTriggerReason: .scheduled
         )
@@ -279,8 +279,8 @@ final class APIClientTests: XCTestCase {
         request.paymentIntentId = "int_123"
         request.requestId = "req_123"
         request.customerId = "cus_456"
-        request.returnURL = "https://www.airwallex.com"
-        request.paymentConsent = PaymentConsent(id: "cst_789")
+        request.returnUrl = "https://www.airwallex.com"
+        request.paymentConsentId = "cst_789"
         request.paymentMethod = PaymentMethod(
             type: "card",
             id: "mtd_111",
@@ -288,8 +288,8 @@ final class APIClientTests: XCTestCase {
                 number: "4242424242424242",
                 expiryMonth: "12",
                 expiryYear: "2030",
-                name: "Jane Buyer",
                 cvc: "123",
+                name: "Jane Buyer",
                 billing: ContactInfo(
                     firstName: "Jane",
                     lastName: "Buyer",
@@ -297,8 +297,8 @@ final class APIClientTests: XCTestCase {
                 )
             )
         )
-        request.options = PaymentMethodOptions(card: .init(autoCapture: false))
-        request.consentOptions = PaymentConsentOptions(
+        request.paymentMethodOptions = PaymentMethodOptions(card: .init(autoCapture: false))
+        request.paymentConsent = PaymentConsentOptions(
             nextTriggeredBy: .merchant,
             merchantTriggerReason: .scheduled
         )
@@ -315,6 +315,7 @@ final class APIClientTests: XCTestCase {
         let bodyData = try XCTUnwrap(urlRequest.httpBody)
         let json = try XCTUnwrap(JSONSerialization.jsonObject(with: bodyData) as? [String: Any])
 
+        XCTAssertNil(json["payment_intent_id"])
         XCTAssertEqual(json["request_id"] as? String, "req_123")
         XCTAssertEqual(json["customer_id"] as? String, "cus_456")
         XCTAssertEqual(json["payment_consent_id"] as? String, "cst_789")
@@ -340,16 +341,16 @@ final class APIClientTests: XCTestCase {
     func testConfirmCheckoutSessionRequestEncodesAdditionalParamsInCamelCase() throws {
         let request = ConfirmPaymentRequest()
         request.customerId = ""
-        request.paymentConsent = PaymentConsent(id: "")
+        request.paymentConsentId = ""
 
-        let awxMethod = AWXPaymentMethod()
-        awxMethod.type = "online_banking"
-        awxMethod.additionalParams = [
-            "bank_name": "INGBNL2A",
-            "shopper_name": "Jane Buyer",
-            "billing": ["first_name": "Jane", "address": ["country_code": "NL"]]
-        ]
-        request.paymentMethod = PaymentMethod(awxMethod)
+        request.paymentMethod = PaymentMethod(
+            type: "online_banking",
+            additionalParams: [
+                "bank_name": "INGBNL2A",
+                "shopper_name": "Jane Buyer",
+                "billing": ["first_name": "Jane", "address": ["country_code": "NL"]]
+            ]
+        )
 
         let urlRequest = try makeClient { _ in nil }.makeURLRequest(for: request)
         let data = try XCTUnwrap(urlRequest.httpBody)

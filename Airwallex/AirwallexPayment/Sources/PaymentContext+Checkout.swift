@@ -58,11 +58,10 @@ public extension PaymentContext {
 
     /// Initiates a card payment transaction.
     /// The caller owns any loading UI around this await. The result is returned here, including a consent ID when one was created.
-    func startCardPayment(with card: AWXCard,
-                          billing: ContactInfo?,
+    func startCardPayment(with card: Card,
                           saveCard: Bool = false) async -> PaymentResult {
         logPaymentLaunched(PaymentMethodKeys.card)
-        return await confirmCardPayment(with: card, billing: billing?.placeDetails, saveCard: saveCard)
+        return await confirmCardPayment(with: card, saveCard: saveCard)
     }
 
     /// Initiates a consent-based payment using a previously obtained payment consent object.
@@ -95,14 +94,12 @@ package extension PaymentContext {
         return result
     }
 
-    func confirmCardPayment(with card: AWXCard,
-                            billing: AWXPlaceDetails?,
+    func confirmCardPayment(with card: Card,
                             saveCard: Bool = false) async -> PaymentResult {
         if let failure = await ensureCheckoutSessionIfNecessary() { return failure }
         let provider = providerFactory.cardProvider(context: self)
         let result = await provider.confirmIntentWithCard(
             card,
-            billing: billing,
             saveCard: saveCard
         )
         logPaymentComplete(methodName: PaymentMethodKeys.card, result: result)
@@ -134,7 +131,7 @@ package extension PaymentContext {
         return result
     }
 
-    func confirmRedirectPayment(with paymentMethod: AWXPaymentMethod) async -> PaymentResult {
+    func confirmRedirectPayment(with paymentMethod: PaymentMethod) async -> PaymentResult {
         if let failure = await ensureCheckoutSessionIfNecessary() { return failure }
         let redirectAction = providerFactory.redirectProvider(context: self)
         let result = await redirectAction.confirmPaymentIntent(with: paymentMethod)

@@ -8,7 +8,6 @@
 
 import Foundation
 #if canImport(AirwallexPayment)
-import AirwallexCore
 import AirwallexPayment
 #endif
 
@@ -51,7 +50,7 @@ extension PaymentMethodSchema {
         }
         // shipping
         if fields.contains(where: { $0.name == SchemaField.Name.shipping }),
-           let shipping = session.billing?.placeDetails?.encodeToJSON() {
+           let shipping = session.billing?.populated {
             params[SchemaField.Name.shipping] = shipping
         }
 

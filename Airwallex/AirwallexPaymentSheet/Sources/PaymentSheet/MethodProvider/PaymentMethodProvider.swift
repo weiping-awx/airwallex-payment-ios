@@ -8,8 +8,7 @@
 
 import Combine
 import Foundation
-#if canImport(AirwallexCore)
-import AirwallexCore
+#if canImport(AirwallexPayment)
 import AirwallexPayment
 #endif
 

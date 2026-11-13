@@ -7,22 +7,23 @@
 //
 
 import AirwallexCore
+import AirwallexCoreSwift
 @testable import AirwallexPaymentSheet
 import UIKit
 import XCTest
 
 class CardInfoCollectorCellViewModelTests: XCTestCase {
     
-    private var mockCard: AWXCard!
+    private var mockCard: Card!
     
     override func setUp() {
         super.setUp()
-        mockCard = AWXCard(
-            name: "",
-            cardNumber: "4012000300000005",
+        mockCard = Card(
+            number: "4012000300000005",
             expiryMonth: "12",
             expiryYear: "2029",
-            cvc: "737"
+            cvc: "737",
+            name: ""
         )
     }
     

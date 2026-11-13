@@ -20,7 +20,7 @@ PaymentContext.isAnalyticsEnabled = true
 PaymentContext.isLocalLogFileEnabled = false
 let sheet = PaymentSheet(context: context, configuration: configuration) { paymentMethod, result in }
 try sheet.launch()
-let result = await context.startCardPayment(with: card, billing: billing)
+let result = await context.startCardPayment(with: card)
 let element = try await PaymentElement(context: context, configuration: configuration, delegate: self)
 let methods = try await context.apiClient.getPaymentMethodTypes(request)
 ```
@@ -142,7 +142,7 @@ You no longer need to interact with providers like `AWXCardProvider` or `AWXAppl
 try PaymentContext.configure(mode: .demo)
 let context = PaymentContext(session: session, hostViewController: self)
 
-let result = await context.startCardPayment(with: card, billing: billing)
+let result = await context.startCardPayment(with: card)
 let result = await context.startConsentPayment(with: consent)
 let result = await context.startConsentPayment(withId: consentId)
 let result = await context.startApplePay()

@@ -5,9 +5,6 @@
 //  Copyright © 2026 Airwallex. All rights reserved.
 //
 
-#if canImport(AirwallexCore)
-import AirwallexCore
-#endif
 import Foundation
 
 /// Customer or billing address.
@@ -35,29 +32,5 @@ public struct Address: Codable, Equatable, Sendable {
         self.city = city
         self.street = street
         self.postcode = postcode
-    }
-}
-
-extension Address {
-    package init(_ address: AWXAddress) {
-        self.init(
-            countryCode: address.countryCode,
-            state: address.state,
-            city: address.city,
-            street: address.street,
-            postcode: address.postcode
-        )
-    }
-
-    package var awxAddress: AWXAddress? {
-        let fields = [countryCode, state, city, street, postcode]
-        guard fields.contains(where: { ($0 ?? "").isEmpty == false }) else { return nil }
-        let value = AWXAddress()
-        value.countryCode = countryCode
-        value.state = state
-        value.city = city
-        value.street = street
-        value.postcode = postcode
-        return value
     }
 }

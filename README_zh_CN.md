@@ -230,7 +230,7 @@ class MyPaymentIntentProvider: NSObject, PaymentIntentProvider {
     let currency: String = "USD"
     let customerId: String? = "customer_123"
 
-    func createPaymentIntent() async throws -> AWXPaymentIntent {
+    func createPaymentIntent() async throws -> PaymentIntent {
         // 调用后端创建 payment intent
         let response = try await MyBackendAPI.createPaymentIntent(
             amount: amount,
@@ -556,17 +556,16 @@ let context = PaymentContext(session: session, hostViewController: self)
 
 #### 使用卡支付
 ```swift
-// 使用卡和账单信息确认支付。await 期间请自行展示加载界面。
+// 使用卡和账单信息（Card.billing）确认支付。await 期间请自行展示加载界面。
 let result = await context.startCardPayment(
-    with: "自定义 UI 收集的 AWXCard",
-    billing: "自定义 UI 收集的 ContactInfo"
+    with: "自定义 UI 收集的 Card"
 )
 // 创建了 consent 时，result.consentId 会有值
 ```
 
 #### 使用保存的卡支付
 
-- 使用 `AWXPaymentConsent` 支付： 
+- 使用 `PaymentConsent` 支付： 
 ```swift
 let result = await context.startConsentPayment(with: "payment consent")
 ```

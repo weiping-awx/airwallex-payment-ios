@@ -6,7 +6,6 @@
 //
 
 #if canImport(AirwallexPayment)
-import AirwallexCore
 import AirwallexPayment
 #endif
 import Combine

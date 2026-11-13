@@ -22,8 +22,7 @@ class ProviderValidationTests: XCTestCase {
     private var mockApplePayOptions: ApplePayOptions!
     
     private var mockMethodType: PaymentMethodTypeConfig!
-    private var mockValidCard: AWXCard!
-    private var mockValidBilling: AWXPlaceDetails!
+    private var mockValidCard: Card!
 
     override func setUpWithError() throws {
         try super.setUpWithError()
@@ -53,26 +52,13 @@ class ProviderValidationTests: XCTestCase {
             applePayOptions: mockApplePayOptions
         )
         
-        mockValidCard = AWXCard(
-            name: "John Doe",
-            cardNumber: "4111111111111111",
+        mockValidCard = Card(
+            number: "4111111111111111",
             expiryMonth: "12",
             expiryYear: "2030",
-            cvc: "123"
+            cvc: "123",
+            name: "John Doe"
         )
-        let billing = AWXPlaceDetails()
-        let address = AWXAddress()
-        address.street = "street"
-        address.city = "city"
-        address.state = "state"
-        address.countryCode = "AU"
-        address.postcode = "1234"
-        billing.address = address
-        billing.firstName = "John"
-        billing.lastName = "Doe"
-        billing.email = "test@test.com"
-        billing.phoneNumber = "+1234567890"
-        mockValidBilling = billing
     }
     
     func testApplePayProviderInvalidMethodType() {
@@ -203,9 +189,14 @@ class ProviderValidationTests: XCTestCase {
     }
     
     func testCardProviderValidationWithInvalidCardNubmer() {
-        // Test invalid card number
-        mockValidCard.number = "123"
-        XCTAssertThrowsError(try CardProvider.validate(card: mockValidCard, session: mockSession)) { error in
+        let invalidCard = Card(
+            number: "123",
+            expiryMonth: mockValidCard.expiryMonth,
+            expiryYear: mockValidCard.expiryYear,
+            cvc: mockValidCard.cvc,
+            name: mockValidCard.name
+        )
+        XCTAssertThrowsError(try CardProvider.validate(card: invalidCard, session: mockSession)) { error in
             guard case CardProvider.ValidationError.invalidCardInfo(_) = error else {
                 XCTFail("Expected CardProvider.ValidationError.invalidCardInfo, but got \(error)")
                 return
@@ -214,9 +205,14 @@ class ProviderValidationTests: XCTestCase {
     }
     
     func testCardProviderValidationWithInvalidCVC() {
-        // Test invalid card cvc
-        mockValidCard.cvc = "1111"
-        XCTAssertThrowsError(try CardProvider.validate(card: mockValidCard, session: mockSession)) { error in
+        let invalidCard = Card(
+            number: mockValidCard.number,
+            expiryMonth: mockValidCard.expiryMonth,
+            expiryYear: mockValidCard.expiryYear,
+            cvc: "1111",
+            name: mockValidCard.name
+        )
+        XCTAssertThrowsError(try CardProvider.validate(card: invalidCard, session: mockSession)) { error in
             guard case CardProvider.ValidationError.invalidCardInfo(_) = error else {
                 XCTFail("Expected CardProvider.ValidationError.invalidCardInfo, but got \(error)")
                 return
@@ -224,17 +220,28 @@ class ProviderValidationTests: XCTestCase {
         }
     }
     func testCardProviderValidationWithInvalidExpiry() {
-        // Test invalid card expiry
-        mockValidCard.expiryMonth = "13"
-        XCTAssertThrowsError(try CardProvider.validate(card: mockValidCard, session: mockSession)) { error in
+        let month13Card = Card(
+            number: mockValidCard.number,
+            expiryMonth: "13",
+            expiryYear: mockValidCard.expiryYear,
+            cvc: mockValidCard.cvc,
+            name: mockValidCard.name
+        )
+        XCTAssertThrowsError(try CardProvider.validate(card: month13Card, session: mockSession)) { error in
             guard case CardProvider.ValidationError.invalidCardInfo(_) = error else {
                 XCTFail("Expected CardProvider.ValidationError.invalidCardInfo, but got \(error)")
                 return
             }
         }
         
-        mockValidCard.expiryMonth = "0"
-        XCTAssertThrowsError(try CardProvider.validate(card: mockValidCard, session: mockSession)) { error in
+        let month0Card = Card(
+            number: mockValidCard.number,
+            expiryMonth: "0",
+            expiryYear: mockValidCard.expiryYear,
+            cvc: mockValidCard.cvc,
+            name: mockValidCard.name
+        )
+        XCTAssertThrowsError(try CardProvider.validate(card: month0Card, session: mockSession)) { error in
             guard case CardProvider.ValidationError.invalidCardInfo(_) = error else {
                 XCTFail("Expected CardProvider.ValidationError.invalidCardInfo, but got \(error)")
                 return
@@ -253,9 +260,14 @@ class ProviderValidationTests: XCTestCase {
         } else {
             month -= 1
         }
-        mockValidCard.expiryMonth = "\(month)"
-        mockValidCard.expiryYear = "\(year)"
-        XCTAssertThrowsError(try CardProvider.validate(card: mockValidCard, session: mockSession)) { error in
+        let expiredCard = Card(
+            number: mockValidCard.number,
+            expiryMonth: "\(month)",
+            expiryYear: "\(year)",
+            cvc: mockValidCard.cvc,
+            name: mockValidCard.name
+        )
+        XCTAssertThrowsError(try CardProvider.validate(card: expiredCard, session: mockSession)) { error in
             guard case CardProvider.ValidationError.invalidCardInfo(_) = error else {
                 XCTFail("Expected CardProvider.ValidationError.invalidCardInfo, but got \(error)")
                 return

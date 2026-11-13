@@ -104,18 +104,20 @@ class CardProviderTests: XCTestCase {
         apiClient.confirmPaymentIntent.handler = { _ in PaymentIntent(id: "int_test", status: .succeeded) }
         
         // Create test card and billing info
-        let card = AWXCard()
-        card.number = "4242424242424242"
-        card.expiryMonth = "12"
-        card.expiryYear = "2030"
-        card.cvc = "123"
-        
-        let billing = AWXPlaceDetails()
-        billing.firstName = "Test"
-        billing.lastName = "User"
+        let billing = ContactInfo(
+            firstName: "Test",
+            lastName: "User"
+        )
+        let card = Card(
+            number: "4242424242424242",
+            expiryMonth: "12",
+            expiryYear: "2030",
+            cvc: "123",
+            billing: billing
+        )
         
         // Call the method under test
-        let result = await provider.confirmIntentWithCard(card, billing: billing, saveCard: false)
+        let result = await provider.confirmIntentWithCard(card, saveCard: false)
         
         // Verify the API client was called correctly
         XCTAssertTrue(result.isSuccess)
@@ -134,11 +136,12 @@ class CardProviderTests: XCTestCase {
         apiClient.confirmPaymentIntent.handler = { _ in PaymentIntent(id: "int_test", status: .succeeded) }
         
         // Create test card
-        let card = AWXCard()
-        card.number = "4242424242424242"
-        card.expiryMonth = "12"
-        card.expiryYear = "2030"
-        card.cvc = "123"
+        let card = Card(
+            number: "4242424242424242",
+            expiryMonth: "12",
+            expiryYear: "2030",
+            cvc: "123"
+        )
         
         // Call the method under test with saveCard = true
         let result = await provider.confirmIntentWithCard(card, saveCard: true)
@@ -156,11 +159,12 @@ class CardProviderTests: XCTestCase {
         // Leave the default handler, which throws.
         
         // Create test card
-        let card = AWXCard()
-        card.number = "4242424242424242"
-        card.expiryMonth = "12"
-        card.expiryYear = "2030"
-        card.cvc = "123"
+        let card = Card(
+            number: "4242424242424242",
+            expiryMonth: "12",
+            expiryYear: "2030",
+            cvc: "123"
+        )
         
         // Call the method under test
         let result = await provider.confirmIntentWithCard(card, saveCard: false)
@@ -182,11 +186,12 @@ class CardProviderTests: XCTestCase {
         mockSession = session
 
         let provider = makeProvider()
-        let card = AWXCard()
-        card.number = "4242424242424242"
-        card.expiryMonth = "12"
-        card.expiryYear = "2030"
-        card.cvc = "123"
+        let card = Card(
+            number: "4242424242424242",
+            expiryMonth: "12",
+            expiryYear: "2030",
+            cvc: "123"
+        )
 
         let result = await provider.confirmIntentWithCard(card, saveCard: false)
         guard case .failure(let error) = result else {
@@ -221,7 +226,7 @@ class CardProviderTests: XCTestCase {
             paymentMethod: PaymentMethod(
                 type: PaymentMethodKeys.card,
                 id: "method_123",
-                card: Card(cvc: "123", numberType: "PAN")
+                card: Card(cvc: "123", numberType: .pan)
             ),
             nextTriggeredBy: .customer
         )
@@ -289,7 +294,7 @@ class CardProviderTests: XCTestCase {
             paymentMethod: PaymentMethod(
                 type: PaymentMethodKeys.card,
                 id: "method_123",
-                card: Card(numberType: "PAN")
+                card: Card(numberType: .pan)
             ),
             nextTriggeredBy: .customer
         )
@@ -323,7 +328,7 @@ class CardProviderTests: XCTestCase {
             paymentMethod: PaymentMethod(
                 type: PaymentMethodKeys.card,
                 id: "method_123",
-                card: Card(numberType: "PAN")
+                card: Card(numberType: .pan)
             ),
             nextTriggeredBy: .customer
         )
@@ -439,11 +444,12 @@ class CardProviderTests: XCTestCase {
                 "payment_consent_id": "cst_from_confirm"
             ])
         }
-        let card = AWXCard()
-        card.number = "4242424242424242"
-        card.expiryMonth = "12"
-        card.expiryYear = "2030"
-        card.cvc = "123"
+        let card = Card(
+            number: "4242424242424242",
+            expiryMonth: "12",
+            expiryYear: "2030",
+            cvc: "123"
+        )
 
         let result = await provider.confirmIntentWithCard(card, saveCard: false)
         XCTAssertEqual(result.consentId, "cst_from_confirm")
@@ -459,11 +465,12 @@ class CardProviderTests: XCTestCase {
                 "next_action": ["type": "unknown_action"]
             ])
         }
-        let card = AWXCard()
-        card.number = "4242424242424242"
-        card.expiryMonth = "12"
-        card.expiryYear = "2030"
-        card.cvc = "123"
+        let card = Card(
+            number: "4242424242424242",
+            expiryMonth: "12",
+            expiryYear: "2030",
+            cvc: "123"
+        )
 
         let result = await provider.confirmIntentWithCard(card, saveCard: false)
         guard case .failure(let error) = result else {
@@ -475,7 +482,7 @@ class CardProviderTests: XCTestCase {
     }
 
     func testConfirmIntentWithInvalidCardReturnsFailure() async {
-        let result = await makeProvider().confirmIntentWithCard(AWXCard(), saveCard: false)
+        let result = await makeProvider().confirmIntentWithCard(Card(), saveCard: false)
         guard case .failure(let error) = result,
               case CardProvider.ValidationError.invalidCardInfo = error else {
             XCTFail("Expected invalid card info, got \(result)")
@@ -493,20 +500,20 @@ class CardProviderTests: XCTestCase {
         let request1 = try await provider.createPaymentRequestWithExistingConsent(consentId: "consent_123", cvc: nil)
 
         // Verify the request properties
-        XCTAssertEqual(request1.paymentConsent?.id, "consent_123")
+        XCTAssertEqual(request1.paymentConsentId, "consent_123")
         XCTAssertNotNil(request1.paymentMethod)
         XCTAssertEqual(request1.paymentIntentId, mockPaymentIntent.id)
-        XCTAssertNotNil(request1.options)
+        XCTAssertNotNil(request1.paymentMethodOptions)
 
         // Test with CVC
         let request2 = try await provider.createPaymentRequestWithExistingConsent(consentId: "consent_123", cvc: "123")
 
         // Verify the request properties
-        XCTAssertEqual(request2.paymentConsent?.id, "consent_123")
+        XCTAssertEqual(request2.paymentConsentId, "consent_123")
         XCTAssertEqual(request2.paymentMethod?.type, PaymentMethodKeys.card)
         XCTAssertEqual(request2.paymentMethod?.card?.cvc, "123")
         XCTAssertEqual(request2.paymentIntentId, mockPaymentIntent.id)
-        XCTAssertNotNil(request2.options)
+        XCTAssertNotNil(request2.paymentMethodOptions)
     }
     
     func testCreateRequestForConsentConversion() async throws {
@@ -525,8 +532,8 @@ class CardProviderTests: XCTestCase {
         XCTAssertEqual(request1.paymentMethod?.type, PaymentMethodKeys.card)
         XCTAssertNil(request1.paymentMethod?.card?.cvc)
         XCTAssertEqual(request1.paymentIntentId, mockPaymentIntent.id)
-        XCTAssertNil(request1.paymentConsent)
-        XCTAssertEqual(request1.consentOptions?.nextTriggeredBy, .customer)
+        XCTAssertNil(request1.paymentConsentId)
+        XCTAssertEqual(request1.paymentConsent?.nextTriggeredBy, .customer)
 
         // Test with CVC
         let request2 = try await provider.createPaymentRequestWithConsentCreation(
@@ -543,9 +550,9 @@ class CardProviderTests: XCTestCase {
         XCTAssertEqual(request2.paymentMethod?.type, PaymentMethodKeys.card)
         XCTAssertEqual(request2.paymentMethod?.card?.cvc, "123")
         XCTAssertEqual(request2.paymentIntentId, mockPaymentIntent.id)
-        XCTAssertNil(request2.paymentConsent)
-        XCTAssertEqual(request2.consentOptions?.nextTriggeredBy, .merchant)
-        XCTAssertEqual(request2.consentOptions?.merchantTriggerReason, .unscheduled)
+        XCTAssertNil(request2.paymentConsentId)
+        XCTAssertEqual(request2.paymentConsent?.nextTriggeredBy, .merchant)
+        XCTAssertEqual(request2.paymentConsent?.merchantTriggerReason, .unscheduled)
     }
 
     // MARK: - Checkout Session Confirm Tests
@@ -560,11 +567,12 @@ class CardProviderTests: XCTestCase {
         )
         apiClient.confirmCheckoutSession.handler = { _ in confirmResponse }
 
-        let card = AWXCard()
-        card.number = "4242424242424242"
-        card.expiryMonth = "12"
-        card.expiryYear = "2030"
-        card.cvc = "123"
+        let card = Card(
+            number: "4242424242424242",
+            expiryMonth: "12",
+            expiryYear: "2030",
+            cvc: "123"
+        )
 
         let result = await provider.confirmIntentWithCard(card, saveCard: true)
 
@@ -572,7 +580,7 @@ class CardProviderTests: XCTestCase {
         XCTAssertEqual(result.consentId, "cst_checkout_card")
         XCTAssertEqual(checkoutSession.paymentIntentId, "int_checkout_card")
         XCTAssertEqual(apiClient.confirmCheckoutSession.requests.count, 1)
-        XCTAssertEqual(apiClient.confirmCheckoutSession.requests.first?.consentOptions?.nextTriggeredBy, .customer)
+        XCTAssertEqual(apiClient.confirmCheckoutSession.requests.first?.paymentConsent?.nextTriggeredBy, .customer)
         XCTAssertTrue(apiClient.confirmPaymentIntent.requests.isEmpty)
     }
 
@@ -589,7 +597,7 @@ class CardProviderTests: XCTestCase {
 
         XCTAssertTrue(result.isSuccess)
         XCTAssertEqual(apiClient.confirmCheckoutSession.requests.count, 1)
-        XCTAssertEqual(apiClient.confirmCheckoutSession.requests.first?.paymentConsent?.id, "cst_existing")
+        XCTAssertEqual(apiClient.confirmCheckoutSession.requests.first?.paymentConsentId, "cst_existing")
         XCTAssertTrue(apiClient.confirmPaymentIntent.requests.isEmpty)
     }
 
@@ -606,11 +614,12 @@ class CardProviderTests: XCTestCase {
         )
         apiClient.confirmCheckoutSession.handler = { _ in confirmResponse }
 
-        let card = AWXCard()
-        card.number = "4242424242424242"
-        card.expiryMonth = "12"
-        card.expiryYear = "2030"
-        card.cvc = "123"
+        let card = Card(
+            number: "4242424242424242",
+            expiryMonth: "12",
+            expiryYear: "2030",
+            cvc: "123"
+        )
 
         let result = await provider.confirmIntentWithCard(card, saveCard: false)
         guard case .failure(let error) = result else {

@@ -8,38 +8,6 @@
 
 #import "AWXUtils.h"
 
-@implementation NSDictionary (Utils)
-
-- (NSString *)queryURLEncoding {
-    NSMutableArray<NSString *> *parametersArray = [NSMutableArray array];
-    [self enumerateKeysAndObjectsUsingBlock:^(NSString *_Nonnull key, id _Nonnull obj, BOOL *_Nonnull stop) {
-        NSString *queryString = [[NSString stringWithFormat:@"%@", obj] stringByAddingPercentEncodingWithAllowedCharacters:[NSCharacterSet URLQueryAllowedCharacterSet]];
-        [parametersArray addObject:[NSString stringWithFormat:@"%@=%@", key, queryString]];
-    }];
-    return [parametersArray componentsJoinedByString:@"&"];
-}
-
-@end
-
-@implementation NSString (Utils)
-
-- (NSString *)stringByInsertingBetweenWordsWithString:(NSString *)separator {
-    int index = 1;
-    NSMutableString *mutableInputString = self.mutableCopy;
-
-    while (index < mutableInputString.length) {
-        if ([[NSCharacterSet uppercaseLetterCharacterSet] characterIsMember:[mutableInputString characterAtIndex:index]]) {
-            [mutableInputString insertString:separator atIndex:index];
-            index++;
-        }
-        index++;
-    }
-
-    return mutableInputString;
-}
-
-@end
-
 @implementation NSLocale (Utils)
 
 + (NSLocale *)localeWithCurrency:(NSString *)currency {
@@ -63,14 +31,6 @@
     formatter.numberStyle = NSNumberFormatterCurrencyStyle;
     formatter.usesGroupingSeparator = YES;
     return [formatter stringFromNumber:self];
-}
-
-@end
-
-@implementation UIImage (Utils)
-
-+ (nullable UIImage *)imageNamed:(NSString *)name inBundle:(nullable NSBundle *)bundle {
-    return [UIImage imageNamed:name inBundle:bundle compatibleWithTraitCollection:nil];
 }
 
 @end

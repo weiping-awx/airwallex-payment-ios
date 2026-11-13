@@ -49,7 +49,7 @@ extension ApplePayProvider: ApplePayProviderProtocol {}
 
 protocol CardProviderProtocol: AnyObject {
 
-    func confirmIntentWithCard(_ card: AWXCard, billing: AWXPlaceDetails?, saveCard: Bool) async -> PaymentResult
+    func confirmIntentWithCard(_ card: Card, saveCard: Bool) async -> PaymentResult
 
     func confirmIntentWithConsent(_ consent: PaymentConsent) async -> PaymentResult
 
@@ -61,7 +61,7 @@ extension CardProvider: CardProviderProtocol {}
 protocol RedirectProviderProtocol: AnyObject {
     func confirmPaymentIntent(with name: String, additionalInfo: [String: String]?) async -> PaymentResult
 
-    func confirmPaymentIntent(with paymentMethod: AWXPaymentMethod) async -> PaymentResult
+    func confirmPaymentIntent(with paymentMethod: PaymentMethod) async -> PaymentResult
 }
 
 extension LPMProvider: RedirectProviderProtocol {}

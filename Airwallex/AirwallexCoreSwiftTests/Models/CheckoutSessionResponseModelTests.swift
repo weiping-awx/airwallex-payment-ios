@@ -5,8 +5,8 @@
 //  Copyright © 2026 Airwallex. All rights reserved.
 //
 
-import AirwallexCore
 @testable import AirwallexCoreSwift
+import Foundation
 import Testing
 
 @Suite
@@ -98,7 +98,7 @@ struct CheckoutSessionResponseModelTests {
         #expect(consent.paymentMethod?.card?.fingerprint == "qwPGaVtAJ85dRyfAjRS8+PZuPZs=")
         #expect(consent.paymentMethod?.card?.last4 == "1111")
         #expect(consent.paymentMethod?.card?.name == "")
-        #expect(consent.paymentMethod?.card?.numberType == "PAN")
+        #expect(consent.paymentMethod?.card?.numberType == .pan)
     }
 
     @Test func paymentModeHasNoConsentOptions() {
@@ -277,52 +277,6 @@ struct CheckoutSessionResponseModelTests {
         #expect(response.nextAction?.data?["timeStamp"] as? Int == 100)
         let nested = response.nextAction?.data?["nestedObject"] as? [String: Any]
         #expect(nested?["camelCaseKey"] as? String == "preserved")
-    }
-
-    @Test func objCModelToSwiftModelConversions() {
-        let awxAddress = AWXAddress()
-        awxAddress.countryCode = "US"
-        awxAddress.state = "CA"
-        awxAddress.city = "SF"
-        awxAddress.street = "1 Market St"
-        awxAddress.postcode = "94105"
-
-        let awxBilling = AWXPlaceDetails()
-        awxBilling.firstName = "Jane"
-        awxBilling.lastName = "Doe"
-        awxBilling.email = "jane@example.com"
-        awxBilling.phoneNumber = "+14155550100"
-        awxBilling.address = awxAddress
-
-        let awxCard = AWXCard()
-        awxCard.number = "4242424242424242"
-        awxCard.expiryMonth = "12"
-        awxCard.expiryYear = "2030"
-        awxCard.name = "Jane Doe"
-        awxCard.cvc = "123"
-        awxCard.bin = "424242"
-        awxCard.brand = "visa"
-        awxCard.last4 = "4242"
-        awxCard.fingerprint = "fp_123"
-        awxCard.numberType = "PAN"
-
-        let awxMethod = AWXPaymentMethod()
-        awxMethod.type = "card"
-        awxMethod.id = "mtd_1"
-        awxMethod.card = awxCard
-        awxMethod.billing = awxBilling
-
-        let method = PaymentMethod(awxMethod)
-        #expect(method.type == "card")
-        #expect(method.id == "mtd_1")
-        #expect(method.card?.number == "4242424242424242")
-        #expect(method.card?.cvc == "123")
-        #expect(method.card?.brand == "visa")
-        #expect(method.card?.fingerprint == "fp_123")
-        #expect(method.card?.billing?.firstName == "Jane")
-        #expect(method.card?.billing?.lastName == "Doe")
-        #expect(method.card?.billing?.email == "jane@example.com")
-        #expect(method.card?.billing?.address?.countryCode == "US")
     }
 
     private func makeResponse(

@@ -7,7 +7,6 @@
 
 import UIKit
 #if canImport(AirwallexPayment)
-import AirwallexCore
 import AirwallexPayment
 #endif
 

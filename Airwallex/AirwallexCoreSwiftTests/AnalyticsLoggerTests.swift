@@ -118,12 +118,17 @@ struct AnalyticsLoggerTests {
     }
 
     @Test func logRequestFailure() {
+        let responseWithTrace = HTTPURLResponse(
+            url: URL(string: "http://airwallex.com")!,
+            statusCode: 400,
+            httpVersion: nil,
+            headerFields: ["X-B3-TraceId": "trace_789"]
+        )
         logger.logRequestFailure(
             name: "confirm_payment",
             failure: HTTPErrorLog(
                 requestID: "123456",
-                url: URL(string: "http://airwallex.com"),
-                statusCode: 400,
+                response: responseWithTrace,
                 errorResponse: APIErrorResponse(message: "abc", code: "invalid_key"),
                 networkError: nil
             )
@@ -136,7 +141,8 @@ struct AnalyticsLoggerTests {
                 "code": "invalid_key",
                 "eventType": "pa_api_request",
                 "url": "http://airwallex.com",
-                "request_id": "123456"
+                "request_id": "123456",
+                "trace_id": "trace_789"
             ]
         )
 
@@ -145,12 +151,17 @@ struct AnalyticsLoggerTests {
             code: NSURLErrorTimedOut,
             userInfo: [NSLocalizedDescriptionKey: "timed out"]
         )
+        let responseWithoutTrace = HTTPURLResponse(
+            url: URL(string: "http://airwallex.com")!,
+            statusCode: 500,
+            httpVersion: nil,
+            headerFields: nil
+        )
         logger.logRequestFailure(
             name: "confirm_payment",
             failure: HTTPErrorLog(
-                requestID: "req",
-                url: nil,
-                statusCode: 500,
+                requestID: nil,
+                response: responseWithoutTrace,
                 errorResponse: APIErrorResponse(message: "", code: ""),
                 networkError: networkError
             )
@@ -158,9 +169,27 @@ struct AnalyticsLoggerTests {
         expectInfo(
             tracker.errorEvents[1].info,
             equals: [
-                "request_id": "req",
                 "eventType": "pa_api_request",
                 "code": "500",
+                "url": "http://airwallex.com",
+                "message": "timed out"
+            ]
+        )
+
+        logger.logRequestFailure(
+            name: "get_payment_consents",
+            failure: HTTPErrorLog(
+                requestID: nil,
+                response: nil,
+                errorResponse: APIErrorResponse(message: "", code: ""),
+                networkError: networkError
+            )
+        )
+        expectInfo(
+            tracker.errorEvents[2].info,
+            equals: [
+                "eventType": "pa_api_request",
+                "code": "-1",
                 "message": "timed out"
             ]
         )

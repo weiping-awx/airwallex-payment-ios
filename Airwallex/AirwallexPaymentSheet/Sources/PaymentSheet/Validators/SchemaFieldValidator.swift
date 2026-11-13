@@ -6,8 +6,7 @@
 //  Copyright © 2025 Airwallex. All rights reserved.
 //
 
-#if canImport(AirwallexCore)
-import AirwallexCore
+#if canImport(AirwallexPayment)
 import AirwallexPayment
 #endif
 import Foundation

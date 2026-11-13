@@ -6,66 +6,65 @@
 //  Copyright © 2025 Airwallex. All rights reserved.
 //
 
-@testable import AirwallexCore
 @testable import AirwallexCoreSwift
 import XCTest
 
 final class PaymentConsentOptionsTests: XCTestCase {
 
-    override func setUpWithError() throws {
-        // Put setup code here. This method is called before the invocation of each test method in the class.
+    private func encodeToSnakeCaseJSON(_ value: some Encodable) throws -> [String: Any] {
+        let encoder = JSONEncoder()
+        encoder.keyEncodingStrategy = .convertToSnakeCase
+        let data = try encoder.encode(value)
+        return try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
     }
 
-    override func tearDownWithError() throws {
-        // Put teardown code here. This method is called after the invocation of each test method in the class.
-    }
-
-    func testEncoding_customer() {
+    func testEncoding_customer() throws {
         let model = PaymentConsentOptions(nextTriggeredBy: .customer)
-        let jsonObject = model.encodeToJSON()
+        let jsonObject = try encodeToSnakeCaseJSON(model)
         XCTAssertEqual(jsonObject["next_triggered_by"] as? String, "customer")
         XCTAssertEqual(jsonObject.count, 1)
     }
 
-    func testEncoding_merchant() {
+    func testEncoding_merchant() throws {
         let model = PaymentConsentOptions(nextTriggeredBy: .merchant)
-        let jsonObject = model.encodeToJSON()
+        let jsonObject = try encodeToSnakeCaseJSON(model)
         XCTAssertEqual(jsonObject["next_triggered_by"] as? String, "merchant")
         XCTAssertEqual(jsonObject.count, 1)
     }
-    func testEncoding_merchantUnscheduled() {
+
+    func testEncoding_merchantUnscheduled() throws {
         let model = PaymentConsentOptions(nextTriggeredBy: .merchant, merchantTriggerReason: .unscheduled)
-        let jsonObject = model.encodeToJSON()
+        let jsonObject = try encodeToSnakeCaseJSON(model)
         XCTAssertEqual(jsonObject["next_triggered_by"] as? String, "merchant")
         XCTAssertEqual(jsonObject["merchant_trigger_reason"] as? String, "unscheduled")
         XCTAssertEqual(jsonObject.count, 2)
     }
-    
-    func testEncoding_merchantScheduled() {
+
+    func testEncoding_merchantScheduled() throws {
         let model = PaymentConsentOptions(nextTriggeredBy: .merchant, merchantTriggerReason: .scheduled)
-        let jsonObject = model.encodeToJSON()
+        let jsonObject = try encodeToSnakeCaseJSON(model)
         XCTAssertEqual(jsonObject["next_triggered_by"] as? String, "merchant")
         XCTAssertEqual(jsonObject["merchant_trigger_reason"] as? String, "scheduled")
         XCTAssertEqual(jsonObject.count, 2)
     }
-    
-    func testEncoding_merchantUndefined() {
+
+    func testEncoding_merchantUndefined() throws {
         let model = PaymentConsentOptions(nextTriggeredBy: .merchant, merchantTriggerReason: .undefined)
-        let jsonObject = model.encodeToJSON()
+        let jsonObject = try encodeToSnakeCaseJSON(model)
         XCTAssertEqual(jsonObject["next_triggered_by"] as? String, "merchant")
         XCTAssertNil(jsonObject["merchant_trigger_reason"])
         XCTAssertEqual(jsonObject.count, 1)
     }
-    
-    func testEncoding_merchantInstallments() {
+
+    func testEncoding_merchantInstallments() throws {
         let model = PaymentConsentOptions(nextTriggeredBy: .merchant, merchantTriggerReason: .installments)
-        let jsonObject = model.encodeToJSON()
+        let jsonObject = try encodeToSnakeCaseJSON(model)
         XCTAssertEqual(jsonObject["next_triggered_by"] as? String, "merchant")
         XCTAssertEqual(jsonObject["merchant_trigger_reason"] as? String, "installments")
         XCTAssertEqual(jsonObject.count, 2)
     }
-    
-    func testEncoding_withTermsOfUse() {
+
+    func testEncoding_withTermsOfUse() throws {
         let paymentSchedule = PaymentSchedule(period: 3, periodUnit: .month)
         let termsOfUse = TermsOfUse(
             billingCycleChargeDay: 15,
@@ -75,50 +74,49 @@ final class PaymentConsentOptionsTests: XCTestCase {
             paymentSchedule: paymentSchedule,
             totalBillingCycles: 12
         )
-        
+
         let model = PaymentConsentOptions(
             nextTriggeredBy: .merchant,
             merchantTriggerReason: .scheduled,
             termsOfUse: termsOfUse
         )
-        
-        let jsonObject = model.encodeToJSON()
-        
+
+        let jsonObject = try encodeToSnakeCaseJSON(model)
+
         XCTAssertEqual(jsonObject["next_triggered_by"] as? String, "merchant")
         XCTAssertEqual(jsonObject["merchant_trigger_reason"] as? String, "scheduled")
         XCTAssertNotNil(jsonObject["terms_of_use"])
-        
+
         let termsOfUseJSON = jsonObject["terms_of_use"] as! [String: Any]
         XCTAssertEqual(termsOfUseJSON["billing_cycle_charge_day"] as? Int, 15)
         XCTAssertEqual(termsOfUseJSON["fixed_payment_amount"] as? Double, 100.00)
         XCTAssertEqual(termsOfUseJSON["payment_amount_type"] as? String, "FIXED")
         XCTAssertEqual(termsOfUseJSON["payment_currency"] as? String, "USD")
         XCTAssertEqual(termsOfUseJSON["total_billing_cycles"] as? Int, 12)
-        
+
         let paymentScheduleJSON = termsOfUseJSON["payment_schedule"] as! [String: Any]
         XCTAssertEqual(paymentScheduleJSON["period"] as? Int, 3)
         XCTAssertEqual(paymentScheduleJSON["period_unit"] as? String, "MONTH")
-        
+
         XCTAssertEqual(jsonObject.count, 3) // next_triggered_by, merchant_trigger_reason, terms_of_use
     }
-    
-    func testEncoding_withoutTermsOfUse() {
+
+    func testEncoding_withoutTermsOfUse() throws {
         let model = PaymentConsentOptions(
             nextTriggeredBy: .merchant,
             merchantTriggerReason: .scheduled,
             termsOfUse: nil
         )
-        
-        let jsonObject = model.encodeToJSON()
-        
+
+        let jsonObject = try encodeToSnakeCaseJSON(model)
+
         XCTAssertEqual(jsonObject["next_triggered_by"] as? String, "merchant")
         XCTAssertEqual(jsonObject["merchant_trigger_reason"] as? String, "scheduled")
         XCTAssertNil(jsonObject["terms_of_use"])
         XCTAssertEqual(jsonObject.count, 2) // next_triggered_by, merchant_trigger_reason
     }
-    
-    func testValidate() {
 
+    func testValidate() {
         let arr: [MerchantTriggerReason] = [.scheduled, .installments, .unscheduled]
         for reason in arr {
             let model = PaymentConsentOptions(nextTriggeredBy: .customer, merchantTriggerReason: reason)
@@ -135,7 +133,6 @@ final class PaymentConsentOptionsTests: XCTestCase {
     // MARK: - Initializer Logic Tests
 
     func testInit_customerType_automaticallyForcesUndefinedMerchantTriggerReason() {
-        // Test that merchantTriggerReason is automatically set to .undefined when nextTriggeredBy is .customer
         let reasons: [MerchantTriggerReason] = [.scheduled, .unscheduled, .installments, .undefined]
 
         for reason in reasons {
@@ -145,13 +142,15 @@ final class PaymentConsentOptionsTests: XCTestCase {
             )
 
             XCTAssertEqual(model.nextTriggeredBy, .customer)
-            XCTAssertEqual(model.merchantTriggerReason, .undefined,
-                          "merchantTriggerReason should be forced to .undefined when nextTriggeredBy is .customer, regardless of input value")
+            XCTAssertEqual(
+                model.merchantTriggerReason,
+                .undefined,
+                "merchantTriggerReason should be forced to .undefined when nextTriggeredBy is .customer, regardless of input value"
+            )
         }
     }
 
     func testInit_merchantType_preservesMerchantTriggerReason() {
-        // Test that merchantTriggerReason is preserved when nextTriggeredBy is .merchant
         let testCases: [MerchantTriggerReason] = [.scheduled, .unscheduled, .installments, .undefined]
 
         for reason in testCases {
@@ -161,8 +160,11 @@ final class PaymentConsentOptionsTests: XCTestCase {
             )
 
             XCTAssertEqual(model.nextTriggeredBy, .merchant)
-            XCTAssertEqual(model.merchantTriggerReason, reason,
-                          "merchantTriggerReason should be preserved when nextTriggeredBy is .merchant")
+            XCTAssertEqual(
+                model.merchantTriggerReason,
+                reason,
+                "merchantTriggerReason should be preserved when nextTriggeredBy is .merchant"
+            )
         }
     }
 }

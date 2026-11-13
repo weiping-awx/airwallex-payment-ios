@@ -7,7 +7,6 @@
 //
 
 #import "AWXConstants.h"
-#import "AWXPaymentMethod.h"
 #import <XCTest/XCTest.h>
 
 #pragma mark - Sample providers for test purposes

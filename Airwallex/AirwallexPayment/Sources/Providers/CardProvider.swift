@@ -32,17 +32,15 @@ final class CardProvider: PaymentProvider {
         }
     }
 
-    func confirmIntentWithCard(_ card: AWXCard,
-                               billing: AWXPlaceDetails? = nil,
+    func confirmIntentWithCard(_ card: Card,
                                saveCard: Bool) async -> PaymentResult {
         do {
             try CardProvider.validate(card: card, session: session)
             SDKLogger.info("Start payment confirm. Type: Card")
-            let method = AWXPaymentMethod()
-            method.type = PaymentMethodKeys.card
-            method.billing = billing
-            method.card = card
-            method.customerId = session.customerId
+            let method = PaymentMethod(
+                type: PaymentMethodKeys.card,
+                card: card.withBilling(card.billing?.populated)
+            )
 
             let consentOptions = if saveCard, let customerId = session.customerId, !customerId.isEmpty {
                 PaymentConsentOptions(nextTriggeredBy: .customer)
@@ -52,7 +50,7 @@ final class CardProvider: PaymentProvider {
 
             let request = try await createConfirmIntentRequest(
                 method: method,
-                consent: nil,
+                consentId: nil,
                 consentOptions: consentOptions
             )
             return await sendConfirm(request)
@@ -70,7 +68,7 @@ final class CardProvider: PaymentProvider {
             var cvc = consent.paymentMethod?.card?.cvc
             // Collect CVC if needed for PAN cards
             if let card = consent.paymentMethod?.card,
-               card.numberType == "PAN" && (cvc ?? "").isEmpty {
+               card.numberType == .pan && (cvc ?? "").isEmpty {
                 cvc = try await collectCVC(for: consent)
             }
             let request: ConfirmPaymentRequest
@@ -151,7 +149,7 @@ final class CardProvider: PaymentProvider {
         
         let cvc: String = try await withCheckedThrowingContinuation { continuation in
             let controller = CardCVCViewController(
-                card: consent?.paymentMethod?.card?.makeCard(),
+                card: consent?.paymentMethod?.card,
                 totalAmountText: session.totalAmountText,
                 language: session.resolvedPaymentLanguage
             ) { cvc, cancelled in
@@ -173,25 +171,20 @@ final class CardProvider: PaymentProvider {
 extension CardProvider {
     
     func createPaymentRequestWithExistingConsent(consentId: String, cvc: String?) async throws -> ConfirmPaymentRequest {
-        let consent = PaymentConsent(id: consentId)
-        let method = AWXPaymentMethod()
-        method.type = PaymentMethodKeys.card
-        if let cvc {
-            method.card = AWXCard()
-            method.card?.cvc = cvc
-        }
-        return try await createConfirmIntentRequest(method: method, consent: consent, consentOptions: nil)
+        let method = PaymentMethod(
+            type: PaymentMethodKeys.card,
+            card: cvc.map { Card(cvc: $0) }
+        )
+        return try await createConfirmIntentRequest(method: method, consentId: consentId, consentOptions: nil)
     }
 
     func createPaymentRequestWithConsentCreation(methodId: String?, cvc: String?, consentOptions: PaymentConsentOptions) async throws -> ConfirmPaymentRequest {
-        let method = AWXPaymentMethod()
-        method.id = methodId
-        method.type = PaymentMethodKeys.card
-        if let cvc {
-            method.card = AWXCard()
-            method.card?.cvc = cvc
-        }
-        return try await createConfirmIntentRequest(method: method, consent: nil, consentOptions: consentOptions)
+        let method = PaymentMethod(
+            type: PaymentMethodKeys.card,
+            id: methodId,
+            card: cvc.map { Card(cvc: $0) }
+        )
+        return try await createConfirmIntentRequest(method: method, consentId: nil, consentOptions: consentOptions)
     }
 
 }
@@ -236,7 +229,7 @@ extension CardProvider {
         }
     }
 
-    static func validate(card: AWXCard, session: Session) throws {
+    static func validate(card: Card, session: Session) throws {
         try validateMethodTypeAndSession(paymentMethodType: nil, session: session)
         do {
             // Merchant card schemes and billing fields are enforced by the payment sheet.

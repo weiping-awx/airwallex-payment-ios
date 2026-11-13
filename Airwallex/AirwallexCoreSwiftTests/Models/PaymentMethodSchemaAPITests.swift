@@ -194,7 +194,7 @@ struct PaymentConsentsAPITests {
         #expect(consent.merchantTriggerReason == nil)
         #expect(consent.paymentMethod?.type == "card")
         #expect(consent.paymentMethod?.card?.fingerprint == "RZIQ1oT3j70T7OtvANY8YIz7FKM=")
-        #expect(consent.paymentMethod?.card?.numberType == "PAN")
+        #expect(consent.paymentMethod?.card?.numberType == .pan)
     }
 
     @Test func disableRequestPostsConsentIdAndRequestId() throws {

@@ -10,9 +10,9 @@ import Foundation
 /// One saved or confirmed Payment Consent.
 ///
 /// Fields match what checkout returns for a consent the client uses.
-public struct PaymentConsent: Codable, Equatable, Sendable {
+public struct PaymentConsent: Decodable, Equatable, Sendable {
     /// Lifecycle of a Payment Consent. A value this SDK does not recognize is preserved.
-    public enum Status: Codable, Equatable, Sendable, RawRepresentable {
+    public enum Status: Decodable, Equatable, Sendable, RawRepresentable {
         /// Populate `payment_method` when calling verify. Returned when `payment_method` is null, or verification failed and a different payment method should be provided.
         case requiresPaymentMethod
         /// Pending customer action. See `next_action` for details.

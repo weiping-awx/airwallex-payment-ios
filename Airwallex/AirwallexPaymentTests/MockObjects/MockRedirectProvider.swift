@@ -45,7 +45,7 @@ class MockRedirectProvider: RedirectProviderProtocol {
         return result
     }
 
-    func confirmPaymentIntent(with paymentMethod: AWXPaymentMethod) async -> PaymentResult {
+    func confirmPaymentIntent(with paymentMethod: PaymentMethod) async -> PaymentResult {
         await confirmPaymentIntent(with: paymentMethod.type, additionalInfo: nil)
     }
 }

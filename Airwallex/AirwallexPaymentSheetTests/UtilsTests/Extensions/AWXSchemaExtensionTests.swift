@@ -6,7 +6,6 @@
 //  Copyright © 2025 Airwallex. All rights reserved.
 //
 
-import AirwallexCore
 @testable import AirwallexPayment
 @testable import AirwallexPaymentSheet
 import UIKit
@@ -65,10 +64,9 @@ class AWXSchemaExtensionTests: XCTestCase {
         let session = TestSessionFactory.session(billing: billing)
 
         let params = schema.parametersForHiddenFields(session: session)
-        let shipping = params[SchemaField.Name.shipping] as? [AnyHashable: Any]
+        let shipping = params[SchemaField.Name.shipping] as? ContactInfo
 
-        XCTAssertEqual(shipping?["first_name"] as? String, "Jason")
-        XCTAssertEqual(shipping?["last_name"] as? String, "Wang")
+        XCTAssertEqual(shipping, billing)
     }
 
     func testParametersForHiddenFieldsOmitsShippingWhenBillingIsNil() {

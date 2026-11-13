@@ -78,7 +78,7 @@ public struct PaymentMethodTypeConfig: Decodable, Equatable {
         return names
     }
 
-    /// Logo and schema availability. `logoURL` is the PNG logo, matching `AWXResources`.
+    /// Logo and schema availability. `logoURL` is the PNG logo.
     public struct Resources: Decodable, Equatable {
         public let hasSchema: Bool
         public let logoURL: URL?

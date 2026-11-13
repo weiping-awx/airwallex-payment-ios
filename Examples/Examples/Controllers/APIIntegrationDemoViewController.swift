@@ -124,7 +124,7 @@ private extension APIIntegrationDemoViewController {
         Task {
             startLoading()
             do {
-                let card = try await confirmCardInfo(testCard)
+                let card = try await confirmCardInfo(testCard, billing: shippingAddress)
                 let session = try await createPaymentSession(force3DS: force3DS)
                 let context = PaymentContext(
                     session: session,
@@ -132,7 +132,6 @@ private extension APIIntegrationDemoViewController {
                 )
                 let result = await context.startCardPayment(
                     with: card,
-                    billing: shippingAddress,
                     saveCard: saveCard
                 )
                 present(result)
@@ -228,7 +227,7 @@ private extension APIIntegrationDemoViewController {
         textField.leftViewMode = .always
     }
 
-    func confirmCardInfo(_ testCard: AWXCard?) async throws -> AWXCard {
+    func confirmCardInfo(_ testCard: Card?, billing: ContactInfo? = nil) async throws -> Card {
         let alertController = UIAlertController(
             title: "Card Info",
             message: "Environment: \(ExamplesKeys.environment.displayName.capitalized)",
@@ -278,19 +277,15 @@ private extension APIIntegrationDemoViewController {
 
         return try await withCheckedThrowingContinuation { continuation in
             let payAction = UIAlertAction(title: "Pay", style: .cancel) { _ in
-                let card = AWXCard()
-                card.number = alertController.textFields![0].text ?? ""
-                card.name = alertController.textFields![1].text ?? ""
-                card.expiryYear = alertController.textFields![2].text ?? ""
-                card.expiryMonth = alertController.textFields![3].text ?? ""
-                card.cvc = alertController.textFields![4].text ?? ""
-
-                if let message = card.validate() {
-                    // TODO: more validation
-                    continuation.resume(throwing: NSError.airwallexError(localizedMessage: message))
-                } else {
-                    continuation.resume(returning: card)
-                }
+                let card = Card(
+                    number: alertController.textFields![0].text,
+                    expiryMonth: alertController.textFields![3].text,
+                    expiryYear: alertController.textFields![2].text,
+                    cvc: alertController.textFields![4].text,
+                    name: alertController.textFields![1].text,
+                    billing: billing
+                )
+                continuation.resume(returning: card)
             }
 
             let cancelAction = UIAlertAction(title: "Cancel", style: .default) { _ in

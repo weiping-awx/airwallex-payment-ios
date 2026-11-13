@@ -32,25 +32,24 @@ class LPMProvider: PaymentProvider {
     }
 
     func confirmPaymentIntent(with name: String, additionalInfo: [String: String]?) async -> PaymentResult {
-        let method = AWXPaymentMethod()
-        method.type = name
-        if let additionalInfo {
-            method.additionalParams = additionalInfo
-        }
+        let method = PaymentMethod(
+            type: name,
+            additionalParams: additionalInfo
+        )
         return await confirmPayment(with: method)
     }
 
-    func confirmPaymentIntent(with paymentMethod: AWXPaymentMethod) async -> PaymentResult {
+    func confirmPaymentIntent(with paymentMethod: PaymentMethod) async -> PaymentResult {
         await confirmPayment(with: paymentMethod)
     }
 
-    func confirmPayment(with method: AWXPaymentMethod) async -> PaymentResult {
+    func confirmPayment(with method: PaymentMethod) async -> PaymentResult {
         do {
             try LPMProvider.validate(name: method.type, paymentMethodType: nil, session: session)
-            applyFlowMetadata(to: method)
+            let method = applyingFlowMetadata(to: method)
             let request = try await createConfirmIntentRequest(
                 method: method,
-                consent: nil,
+                consentId: nil,
                 consentOptions: session.paymentConsentOptions
             )
             return await sendConfirm(request)
@@ -118,8 +117,8 @@ extension LPMProvider {
         }
     }
 
-    func applyFlowMetadata(to method: AWXPaymentMethod) {
-        method.appendAdditionalParams([
+    func applyingFlowMetadata(to method: PaymentMethod) -> PaymentMethod {
+        method.appendingAdditionalParams([
             "flow": PaymentMethodFlow.app,
             "os_type": "ios"
         ])

@@ -8,7 +8,6 @@
 
 import UIKit
 #if canImport(AirwallexPayment)
-import AirwallexCore
 import AirwallexPayment
 #endif
     
@@ -357,28 +356,29 @@ private extension SchemaPaymentSectionController {
         }
     }
 
-    func buildPaymentMethod(schema: PaymentMethodSchema) -> AWXPaymentMethod {
-        let paymentMethod = AWXPaymentMethod()
-        paymentMethod.type = name
+    func buildPaymentMethod(schema: PaymentMethodSchema) -> PaymentMethod {
+        var paymentMethod = PaymentMethod(type: name)
 
         // update bank selection
         if let bankSelectionViewModel {
-            paymentMethod.appendAdditionalParams([bankSelectionViewModel.fieldName: bankSelectionViewModel.bank?.name ?? ""])
+            paymentMethod = paymentMethod.appendingAdditionalParams([
+                bankSelectionViewModel.fieldName: bankSelectionViewModel.bank?.name ?? ""
+            ])
         }
 
         // update from UI fields
         let inputContents = uiFieldViewModels.reduce(into: [String: String]()) { partialResult, viewModel in
             partialResult[viewModel.fieldName] = viewModel.text?.trimmingCharacters(in: .whitespacesAndNewlines)
         }
-        paymentMethod.appendAdditionalParams(inputContents)
+        paymentMethod = paymentMethod.appendingAdditionalParams(inputContents)
 
         // update hidden fields
-        paymentMethod.appendAdditionalParams(schema.parametersForHiddenFields(session: session))
+        paymentMethod = paymentMethod.appendingAdditionalParams(schema.parametersForHiddenFields(session: session))
 
         return paymentMethod
     }
 
-    func confirmRedirectPayment(paymentMethod: AWXPaymentMethod) {
+    func confirmRedirectPayment(paymentMethod: PaymentMethod) {
         confirmPayment(method: name) {
             await self.methodProvider.context.confirmRedirectPayment(with: paymentMethod)
         }

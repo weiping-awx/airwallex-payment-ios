@@ -12,7 +12,7 @@ The Airwallex iOS SDK is a flexible tool that enables you to integrate payment m
 ## Topics
 
 ### Preparation
-- ``AWXPaymentIntent``
+- ``PaymentIntent``
 - ``Session``
 - ``PaymentConsentOptions``
 - ``ApplePayOptions``
@@ -25,7 +25,8 @@ The Airwallex iOS SDK is a flexible tool that enables you to integrate payment m
 
 ### API Integration
 - ``PaymentContext``
-- ``AWXPaymentConsent``
+- ``Card``
+- ``PaymentConsent``
 
 ### Payment Result
 - ``PaymentResult``

@@ -231,7 +231,7 @@ class MyPaymentIntentProvider: NSObject, PaymentIntentProvider {
     let currency: String = "USD"
     let customerId: String? = "customer_123"
 
-    func createPaymentIntent() async throws -> AWXPaymentIntent {
+    func createPaymentIntent() async throws -> PaymentIntent {
         // Call your backend to create the payment intent
         let response = try await MyBackendAPI.createPaymentIntent(
             amount: amount,
@@ -557,17 +557,16 @@ let context = PaymentContext(session: session, hostViewController: self)
 
 #### Pay with Card
 ```swift
-// Confirm intent with card and billing. Show your own loading UI around the await.
+// Confirm intent with card (including optional billing ContactInfo on Card). Show your own loading UI around the await.
 let result = await context.startCardPayment(
-    with: "The AWXCard object collected by your custom UI",
-    billing: "The ContactInfo collected by your custom UI"
+    with: "The Card object collected by your custom UI"
 )
 // result.consentId is set when a consent was created
 ```
 
 #### Pay with Saved Card (Consent)
 
-- Pay with a consent object (`AWXPaymentConsent`):
+- Pay with a consent object (`PaymentConsent`):
 ```swift
 let result = await context.startConsentPayment(with: "payment consent")
 ```

@@ -8,7 +8,7 @@
 import Foundation
 
 /// Next action for merchant.
-public struct NextAction: Codable, Equatable, @unchecked Sendable {
+public struct NextAction: Decodable, Equatable, @unchecked Sendable {
     /// Type of next action. One of `render_qrcode`, `call_sdk`, `redirect`, `redirect_iframe`, `request_pin`.
     public let type: String
     /// The redirect url.
@@ -62,19 +62,6 @@ public struct NextAction: Codable, Equatable, @unchecked Sendable {
         let decodedData = try container.decodeIfPresent([String: JSONValue].self, forKey: .data)
         data = decodedData?.mapValues(\.rawValue)
         qrcode = try container.decodeIfPresent(String.self, forKey: .qrcode)
-    }
-
-    public func encode(to encoder: any Encoder) throws {
-        var container = encoder.container(keyedBy: CodingKeys.self)
-        try container.encode(type, forKey: .type)
-        try container.encodeIfPresent(url, forKey: .url)
-        try container.encodeIfPresent(fallbackUrl, forKey: .fallbackUrl)
-        try container.encodeIfPresent(method, forKey: .method)
-        try container.encodeIfPresent(stage, forKey: .stage)
-        if let data, case .object(let dict) = JSONValue(any: data) {
-            try container.encode(dict, forKey: .data)
-        }
-        try container.encodeIfPresent(qrcode, forKey: .qrcode)
     }
 
     public static func == (lhs: NextAction, rhs: NextAction) -> Bool {

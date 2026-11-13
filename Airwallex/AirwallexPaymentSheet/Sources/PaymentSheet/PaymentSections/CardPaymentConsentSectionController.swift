@@ -114,7 +114,7 @@ class CardPaymentConsentSectionController: PaymentSectionController {
         if let selectedConsent {
             // payment mode
             items.append(.selectedConsent)
-            if selectedConsent.paymentMethod?.card?.numberType == AWXCard.NumberType.PAN {
+            if selectedConsent.paymentMethod?.card?.numberType == .pan {
                 items.append(.cvcField)
             }
             items.append(.checkoutButton)
