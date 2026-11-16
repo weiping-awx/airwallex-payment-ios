@@ -125,7 +125,7 @@ struct PaymentSheetTests {
         var configuration = PaymentSheet.Configuration()
         configuration.elementType = .component
         configuration.paymentMethodName = PaymentMethodKeys.card
-        configuration.supportedCardBrands = [AWXCardBrand(rawValue: "invalid_brand")]
+        configuration.supportedCardBrands = [CardBrand(rawValue: "invalid_brand")]
 
         let error = #expect(throws: PaymentSheet.LaunchError.self) {
             try present(session: fixture.session, host: fixture.host, configuration: configuration, style: .present)
@@ -218,7 +218,7 @@ struct PaymentSheetTests {
     private func configuration(
         elementType: PaymentSheet.ElementType = .paymentSheet,
         paymentMethods: [String]? = nil,
-        supportedCardBrands: [AWXCardBrand] = AWXCardBrand.allAvailable
+        supportedCardBrands: [CardBrand] = CardBrand.allAvailable
     ) -> PaymentSheet.Configuration {
         var configuration = PaymentSheet.Configuration()
         configuration.elementType = elementType

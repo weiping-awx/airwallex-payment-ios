@@ -272,7 +272,7 @@ class NewCardPaymentSectionController: NSObject, PaymentSectionController {
             paymentMethodView: .card,
             extraInfo: [
                 .subtype: Self.subType,
-                .supportedSchemes: supportedCardSchemeNames
+                .supportedSchemes: supportedCardSchemes.map(\.rawValue)
             ]
         )
     }
@@ -295,11 +295,13 @@ private extension NewCardPaymentSectionController {
         return true
     }
 
-    var supportedCardSchemeNames: [String] {
-        if session.isCheckoutSession {
-            return session.checkoutSession?.supportedCardSchemeNames ?? []
+    var supportedCardSchemes: [CardBrand] {
+        let schemes = if session.isCheckoutSession {
+            session.checkoutSession?.supportedCardSchemes ?? []
+        } else {
+            methodType.cardSchemes ?? []
         }
-        return methodType.cardSchemes ?? []
+        return schemes.includingMaestroIfNeeded
     }
 
     var checkoutPaymentMethodSaveMode: CheckoutSessionResponse.PaymentMethodSave.Mode {
@@ -544,7 +546,7 @@ private extension NewCardPaymentSectionController {
     func createViewModelForRequiredFields() {
         viewModelForCardInfo = CardInfoCollectorCellViewModel(
             itemIdentifier: .cardInfo,
-            cardSchemes: supportedCardSchemeNames,
+            cardSchemes: supportedCardSchemes,
             language: language,
             returnActionHandler: { [weak self] identifier, _ in
                 guard let self else { return false }
@@ -666,6 +668,14 @@ extension NewCardPaymentSectionController: SubdivisionListViewControllerDelegate
     func subdivisionListViewController(_ controller: SubdivisionListViewController, didSelect option: SubdivisionOption) {
         controller.dismiss(animated: true)
         viewModelForBillingAddress?.stateDropdownConfigurer?.selection = option
+    }
+}
+
+extension Array where Element == CardBrand {
+    /// Appends `.maestro` when `.mastercard` is supported and `.maestro` is absent.
+    var includingMaestroIfNeeded: [CardBrand] {
+        guard contains(.mastercard) && !contains(.maestro) else { return self }
+        return self + [.maestro]
     }
 }
     

@@ -167,7 +167,7 @@ extension PaymentSheet {
         ///
         /// Applies when `elementType` is `.addCard`, and when `elementType` is `.component` with `paymentMethodName` `"card"`.
         /// Defaults to all available card brands.
-        public var supportedCardBrands: [AWXCardBrand] = AWXCardBrand.allAvailable
+        public var supportedCardBrands: [CardBrand] = CardBrand.allAvailable
 
         /// Whether the save-card toggle starts selected.
         ///
@@ -259,15 +259,12 @@ extension PaymentSheet {
             return sheet
         }
 
-        private static func cardBrands(from response: CheckoutSessionResponse) -> [AWXCardBrand] {
-            let knownBrands = Dictionary(
-                uniqueKeysWithValues: AWXCardBrand.allAvailable.map { ($0.rawValue.lowercased(), $0) }
-            )
-            var brands = [AWXCardBrand]()
-            var seen = Set<String>()
-            for name in response.supportedCardSchemeNames {
-                let key = name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-                guard let brand = knownBrands[key], seen.insert(key).inserted else { continue }
+        private static func cardBrands(from response: CheckoutSessionResponse) -> [CardBrand] {
+            let knownBrands = Set(CardBrand.allAvailable)
+            var brands = [CardBrand]()
+            var seen = Set<CardBrand>()
+            for brand in response.supportedCardSchemes {
+                guard knownBrands.contains(brand), seen.insert(brand).inserted else { continue }
                 brands.append(brand)
             }
             return brands

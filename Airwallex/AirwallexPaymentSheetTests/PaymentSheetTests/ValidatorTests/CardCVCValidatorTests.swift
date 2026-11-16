@@ -6,11 +6,11 @@
 //  Copyright © 2025 Airwallex. All rights reserved.
 //
 
-import UIKit
-import XCTest
+import AirwallexCore
 @testable import AirwallexPayment
 @testable import AirwallexPaymentSheet
-import AirwallexCore
+import UIKit
+import XCTest
 
 class CardCVCValidatorTests: XCTestCase {
     
@@ -34,10 +34,10 @@ class CardCVCValidatorTests: XCTestCase {
         let dynamicLengthValidator = CardCVCValidator(maxLengthGetter: { return 4 })
         XCTAssertEqual(dynamicLengthValidator.maxLength, 4, "Dynamic length validator should have maxLength of 4")
         
-        let visaValidator = CardCVCValidator(cardName: AWXCardBrand.visa.rawValue)
+        let visaValidator = CardCVCValidator(brand: .visa)
         XCTAssertEqual(visaValidator.maxLength, 3)
         
-        let amexValidator = CardCVCValidator(cardName: AWXCardBrand.amex.rawValue)
+        let amexValidator = CardCVCValidator(brand: .amex)
         XCTAssertEqual(amexValidator.maxLength, 4)
     }
     

@@ -15,7 +15,7 @@ import AirwallexPayment
 struct CardCVCValidator: UserInputValidator, UserInputFormatter {
     
     var maxLength: Int {
-        lengthGetter?() ?? fixedLength ?? AWXCardValidator.cvcLength(for: .unknown)
+        lengthGetter?() ?? fixedLength ?? CardValidator.cvcLength(for: .unknown(""))
     }
     
     private let fixedLength: Int?
@@ -37,8 +37,8 @@ struct CardCVCValidator: UserInputValidator, UserInputFormatter {
     }
     
     func validateUserInput(_ text: String?) throws {
-        let cvcLength = lengthGetter?() ?? fixedLength ?? AWXCardValidator.cvcLength(for: .unknown)
-        try AWXCardValidator.validate(
+        let cvcLength = lengthGetter?() ?? fixedLength ?? CardValidator.cvcLength(for: .unknown(""))
+        try CardValidator.validate(
             cvc: text,
             requiredLength: cvcLength,
             language: language
@@ -57,10 +57,9 @@ struct CardCVCValidator: UserInputValidator, UserInputFormatter {
 }
 
 extension CardCVCValidator {
-    init(cardName: String,
+    init(brand: CardBrand?,
          language: AWXPaymentLanguage = .english) {
-        let brand = AWXCardValidator.shared().brand(forCardName: cardName)
-        let cvcLength = AWXCardValidator.cvcLength(for: brand?.type ?? .unknown)
+        let cvcLength = CardValidator.cvcLength(for: brand ?? .unknown(""))
         self.init(maxLength: cvcLength, language: language)
     }
 }

@@ -36,11 +36,11 @@ struct CheckoutSessionResponseTests {
         let response = try JSONDecoder().decode(CheckoutSessionResponse.self, from: data)
         let methods = response.availablePaymentMethods
         #expect(methods?.map(\.name) == ["card", "wechatpay"])
-        #expect(methods?.first?.cardSchemes == ["visa", "mastercard"])
+        #expect(methods?.first?.cardSchemes == [.visa, .mastercard])
         #expect(methods?.first?.active == true)
     }
 
-    @Test func decodedPaymentMethodKeepsSchemesUntilNormalized() throws {
+    @Test func decodedPaymentMethodPreservesRawSchemes() throws {
         let data = Data("""
         {
           \(requiredCheckoutJSON),
@@ -71,13 +71,9 @@ struct CheckoutSessionResponseTests {
         )
         #expect(method.displayName == "Card")
         #expect(method.transactionMode == "oneoff")
-        #expect(method.cardSchemes == ["visa", "mastercard"])
+        #expect(method.cardSchemes == [.visa, .mastercard])
         #expect(method.resources.hasSchema == false)
         #expect(method.resources.logoURL == URL(string: "https://example.com/card.png"))
-
-        let normalized = method.includingMaestroIfNeeded()
-        #expect(normalized.cardSchemes == ["visa", "mastercard", "maestro"])
-        #expect(normalized.resources.logoURL == URL(string: "https://example.com/card.png"))
     }
 
     @Test func decodedPaymentMethodTypeUsesFallbacks() throws {
@@ -97,36 +93,36 @@ struct CheckoutSessionResponseTests {
         #expect(method.transactionMode == "")
         #expect(!method.resources.hasSchema)
         #expect(method.resources.logoURL == nil)
-        #expect(method.includingMaestroIfNeeded().cardSchemes == nil)
+        #expect(method.cardSchemes == nil)
     }
 
-    @Test func supportedCardSchemeNamesPrefersNetworksAndAddsMaestro() {
+    @Test func supportedCardSchemesPrefersNetworksOverMethodSchemes() {
         let response = checkoutResponse(
-            networks: ["visa", "mastercard"],
-            cardSchemes: ["amex"]
+            networks: [.visa, .mastercard],
+            cardSchemes: [.amex]
         )
-        #expect(response.supportedCardSchemeNames == ["visa", "mastercard", "maestro"])
+        #expect(response.supportedCardSchemes == [.visa, .mastercard])
     }
 
-    @Test func supportedCardSchemeNamesKeepsExistingMaestro() {
-        let response = checkoutResponse(networks: ["mastercard", "Maestro"])
-        #expect(response.supportedCardSchemeNames == ["mastercard", "Maestro"])
+    @Test func supportedCardSchemesPreservesMaestroCaseInsensitively() {
+        let response = checkoutResponse(networks: [.mastercard, CardBrand(rawValue: "Maestro")])
+        #expect(response.supportedCardSchemes == [.mastercard, .maestro])
     }
 
-    @Test func supportedCardSchemeNamesFallsBackWithoutAddingMaestro() {
-        let response = checkoutResponse(networks: [], cardSchemes: ["visa", "amex"])
-        #expect(response.supportedCardSchemeNames == ["visa", "amex"])
+    @Test func supportedCardSchemesFallsBackToMethodSchemes() {
+        let response = checkoutResponse(networks: [], cardSchemes: [.visa, .amex])
+        #expect(response.supportedCardSchemes == [.visa, .amex])
     }
 
-    @Test func supportedCardSchemeNamesIsEmptyWhenNeitherSourceHasSchemes() {
+    @Test func supportedCardSchemesIsEmptyWhenNeitherSourceHasSchemes() {
         let response = checkoutResponse()
-        #expect(response.supportedCardSchemeNames.isEmpty)
+        #expect(response.supportedCardSchemes.isEmpty)
     }
 }
 
 private func checkoutResponse(
-    networks: [String]? = nil,
-    cardSchemes: [String]? = nil
+    networks: [CardBrand]? = nil,
+    cardSchemes: [CardBrand]? = nil
 ) -> CheckoutSessionResponse {
     let methods = cardSchemes.map { schemes in
         [

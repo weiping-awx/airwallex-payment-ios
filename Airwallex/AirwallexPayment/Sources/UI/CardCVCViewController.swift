@@ -101,12 +101,7 @@ final class CardCVCViewController: UIViewController {
         self.totalAmountText = totalAmountText
         self.language = language
         self.onComplete = onComplete
-        if let brandName = card?.brand,
-           let brand = AWXCardValidator.shared().brand(forCardName: brandName) {
-            self.requiredCVCLength = AWXCardValidator.cvcLength(for: brand.type)
-        } else {
-            self.requiredCVCLength = AWXCardValidator.cvcLength(for: .unknown)
-        }
+        self.requiredCVCLength = CardValidator.cvcLength(for: card?.resolvedBrand ?? .unknown(""))
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -210,9 +205,9 @@ final class CardCVCViewController: UIViewController {
     private func setupContent() {
         let strings = Bundle.payment.language(language)
 
-        if let brand = card?.brand, !brand.isEmpty,
+        if let brandName = card?.displayBrandName,
            let last4 = card?.last4, !last4.isEmpty {
-            let cardInfo = "\(brand.capitalized) •••• \(last4)"
+            let cardInfo = "\(brandName) •••• \(last4)"
             let format = NSLocalizedString(
                 "Enter CVC/CVV for\n%@",
                 bundle: strings,

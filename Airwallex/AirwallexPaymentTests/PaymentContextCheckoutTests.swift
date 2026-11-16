@@ -145,7 +145,7 @@ class PaymentContextCheckoutTests: XCTestCase {
             name: PaymentMethodKeys.card,
             displayName: "Card",
             transactionMode: TransactionMode.oneOff,
-            cardSchemes: AWXCardBrand.allAvailable.map(\.rawValue),
+            cardSchemes: CardBrand.allAvailable,
             resources: .init()
         )
         let session = Session(
@@ -164,14 +164,14 @@ class PaymentContextCheckoutTests: XCTestCase {
         )
         XCTAssertFalse(canHandle(methodType: withoutSchemes, session: session))
 
-        let checkoutWithNetworks = makeCheckoutSession(networks: ["visa"])
+        let checkoutWithNetworks = makeCheckoutSession(networks: [.visa])
         XCTAssertTrue(canHandle(methodType: withoutSchemes, session: checkoutWithNetworks))
 
         let checkoutWithoutNetworks = makeCheckoutSession(networks: nil)
         XCTAssertFalse(canHandle(methodType: withoutSchemes, session: checkoutWithoutNetworks))
     }
 
-    private func makeCheckoutSession(networks: [String]?) -> Session {
+    private func makeCheckoutSession(networks: [CardBrand]?) -> Session {
         let session = Session(checkoutToken: "checkout-token")
         session.apply(
             CheckoutSessionResponse(

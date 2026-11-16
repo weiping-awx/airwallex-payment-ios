@@ -34,7 +34,7 @@ struct PaymentMethodCellViewModel: CellViewModelIdentifiable, CardBrandViewConfi
     }
     let isSelected: Bool
     let imageLoader: ImageLoader
-    let cardBrands: [AWXBrandType]
+    let cardBrands: [CardBrand]
 }
 
 class PaymentMethodCell: UICollectionViewCell, ViewReusable, ViewConfigurable {

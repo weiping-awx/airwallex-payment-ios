@@ -56,7 +56,7 @@ class ProviderFactoryTests: XCTestCase {
         mockMethodType = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "Card",
-            cardSchemes: AWXCardBrand.allAvailable.map(\.rawValue),
+            cardSchemes: CardBrand.allAvailable,
             resources: .init()
         )
         

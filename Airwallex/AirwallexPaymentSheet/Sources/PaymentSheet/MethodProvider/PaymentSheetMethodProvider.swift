@@ -104,7 +104,7 @@ private extension PaymentSheetMethodProvider {
         request.pageNum = 0
         request.pageSize = 1000
         let response = try await apiClient.getPaymentMethodTypes(request)
-        return response.items.map { $0.includingMaestroIfNeeded() }
+        return response.items
     }
     
     func getAllConsents() async throws -> [PaymentConsent] {

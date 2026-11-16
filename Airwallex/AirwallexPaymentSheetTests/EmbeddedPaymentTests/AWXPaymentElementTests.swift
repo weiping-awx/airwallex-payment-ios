@@ -89,7 +89,7 @@ final class PaymentElementTests: XCTestCase {
 
     func testConfiguration_DefaultSupportedCardBrands_IsAllAvailable() {
         let configuration = PaymentSheet.Configuration()
-        XCTAssertEqual(configuration.supportedCardBrands, AWXCardBrand.allAvailable)
+        XCTAssertEqual(configuration.supportedCardBrands, CardBrand.allAvailable)
     }
 
     func testConfiguration_CanSetSupportedCardBrands() {
@@ -253,7 +253,7 @@ final class PaymentElementTests: XCTestCase {
                 XCTFail("Expected invalidCardBrand error")
                 return
             }
-            XCTAssertEqual(message, "make sure you only include card brands defined in AWXCardBrand")
+            XCTAssertEqual(message, "make sure you only include card brands defined in CardBrand")
         }
     }
 

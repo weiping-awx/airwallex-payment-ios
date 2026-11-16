@@ -16,11 +16,11 @@ import AirwallexPayment
 class SinglePaymentMethodProvider: PaymentMethodProvider {
     
     let name: String
-    private var supportedCardBrands: [AWXCardBrand]?
+    private var supportedCardBrands: [CardBrand]?
     
     init(context: PaymentContext,
          name: String,
-         supportedCardBrands: [AWXCardBrand]? = nil) {
+         supportedCardBrands: [CardBrand]? = nil) {
         self.context = context
         self.name = name
         self.supportedCardBrands = supportedCardBrands
@@ -57,16 +57,12 @@ class SinglePaymentMethodProvider: PaymentMethodProvider {
                 resources: .init()
             )
         case PaymentMethodKeys.card:
-            var brands = supportedCardBrands ?? AWXCardBrand.allAvailable
-            // Maestro is offered wherever Mastercard is supported.
-            if brands.contains(.mastercard) && !brands.contains(.maestro) {
-                brands.append(.maestro)
-            }
+            let brands = supportedCardBrands ?? CardBrand.allAvailable
             method = PaymentMethodTypeConfig(
                 name: name,
                 displayName: NSLocalizedString("Card", bundle: .paymentSheet.language(language), comment: ""),
                 transactionMode: session.transactionMode,
-                cardSchemes: brands.map(\.rawValue),
+                cardSchemes: brands,
                 resources: .init()
             )
         default:

@@ -19,8 +19,8 @@ public struct PaymentMethodTypeConfig: Decodable, Equatable {
     public let transactionMode: String
     /// Whether the method is active. Missing values decode as `true`.
     public let active: Bool
-    /// Card scheme names. Present for `card`. Optional.
-    public let cardSchemes: [String]?
+    /// Card schemes. Present for `card`. Optional.
+    public let cardSchemes: [CardBrand]?
     /// Logo and schema flag. Decoding uses `hasSchema: false` and no logo when this is missing.
     public let resources: Resources
     /// Whether this method collects extra fields. Same value as `resources.hasSchema`.
@@ -31,7 +31,7 @@ public struct PaymentMethodTypeConfig: Decodable, Equatable {
         displayName: String,
         transactionMode: String = "",
         active: Bool = true,
-        cardSchemes: [String]? = nil,
+        cardSchemes: [CardBrand]? = nil,
         resources: Resources
     ) {
         self.name = name
@@ -61,21 +61,21 @@ public struct PaymentMethodTypeConfig: Decodable, Equatable {
             displayName: displayName ?? name.capitalized,
             transactionMode: transactionMode ?? "",
             active: try container.decodeIfPresent(Bool.self, forKey: .active) ?? true,
-            cardSchemes: try Self.cardSchemeNames(from: container),
+            cardSchemes: try Self.cardSchemes(from: container),
             resources: try container.decodeIfPresent(Resources.self, forKey: .resources) ?? Resources()
         )
     }
 
-    private static func cardSchemeNames(from container: KeyedDecodingContainer<CodingKeys>) throws -> [String]? {
+    private static func cardSchemes(from container: KeyedDecodingContainer<CodingKeys>) throws -> [CardBrand]? {
         guard container.contains(.cardSchemes), try !container.decodeNil(forKey: .cardSchemes) else {
             return nil
         }
         var schemes = try container.nestedUnkeyedContainer(forKey: .cardSchemes)
-        var names = [String]()
+        var brands = [CardBrand]()
         while !schemes.isAtEnd {
-            names.append(try schemes.decode(CardSchemeName.self).name)
+            brands.append(try schemes.decode(CardSchemeEntry.self).brand)
         }
-        return names
+        return brands
     }
 
     /// Logo and schema availability. `logoURL` is the PNG logo.
@@ -107,45 +107,20 @@ public struct PaymentMethodTypeConfig: Decodable, Equatable {
         }
     }
 
-    private struct CardSchemeName: Decodable {
-        let name: String
+    private struct CardSchemeEntry: Decodable {
+        let brand: CardBrand
 
         init(from decoder: any Decoder) throws {
-            if let name = try? decoder.singleValueContainer().decode(String.self) {
-                self.name = name
+            if let brand = try? decoder.singleValueContainer().decode(CardBrand.self) {
+                self.brand = brand
                 return
             }
             let container = try decoder.container(keyedBy: CodingKeys.self)
-            name = try container.decode(String.self, forKey: .name)
+            brand = try container.decode(CardBrand.self, forKey: .name)
         }
 
         private enum CodingKeys: String, CodingKey {
             case name
         }
-    }
-}
-
-extension PaymentMethodTypeConfig {
-    /// Adds Maestro when Mastercard is offered and Maestro is absent.
-    ///
-    /// Decoding leaves the payload unchanged. Method providers call this before showing the method.
-    package func includingMaestroIfNeeded() -> PaymentMethodTypeConfig {
-        guard var names = cardSchemes else { return self }
-        let containsMastercard = names.contains {
-            $0.caseInsensitiveCompare("mastercard") == .orderedSame
-        }
-        let containsMaestro = names.contains {
-            $0.caseInsensitiveCompare("maestro") == .orderedSame
-        }
-        guard containsMastercard && !containsMaestro else { return self }
-        names.append("maestro")
-        return PaymentMethodTypeConfig(
-            name: name,
-            displayName: displayName,
-            transactionMode: transactionMode,
-            active: active,
-            cardSchemes: names,
-            resources: resources
-        )
     }
 }

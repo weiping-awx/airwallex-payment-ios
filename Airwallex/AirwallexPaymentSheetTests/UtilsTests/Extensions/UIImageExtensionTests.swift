@@ -6,10 +6,10 @@
 //  Copyright © 2025 Airwallex. All rights reserved.
 //
 
-import UIKit
-import XCTest
 @testable import AirwallexPayment
 @testable import AirwallexPaymentSheet
+import UIKit
+import XCTest
 
 class UIImageExtensionTests: XCTestCase {
 
@@ -35,7 +35,10 @@ class UIImageExtensionTests: XCTestCase {
         let discoverImage = UIImage.image(for: .discover)
         XCTAssertNotNil(discoverImage, "Discover image should not be nil")
         
-        let unknownImage = UIImage.image(for: .unknown)
+        let maestroImage = UIImage.image(for: .maestro)
+        XCTAssertNotNil(maestroImage, "Maestro image should not be nil")
+        
+        let unknownImage = UIImage.image(for: .unknown(""))
         XCTAssertNotNil(unknownImage, "Unknown brand image should not be nil")
     }
 

@@ -10,7 +10,7 @@ import Foundation
 import UIKit
 #if canImport(AirwallexPayment)
 import AirwallexCore
-import AirwallexPayment
+@_exported import AirwallexPayment
 #endif
 
 /// Presents the Airwallex payment sheet for one checkout.
@@ -210,12 +210,12 @@ extension PaymentSheet {
         }
     }
 
-    static func validateCardBrands(_ brands: [AWXCardBrand]) throws {
+    static func validateCardBrands(_ brands: [CardBrand]) throws {
         guard !brands.isEmpty else {
             throw LaunchError.invalidCardBrand("supportedBrands should not be empty for card payment")
         }
-        guard Set(brands).isSubset(of: AWXCardBrand.allAvailable) else {
-            throw LaunchError.invalidCardBrand("make sure you only include card brands defined in AWXCardBrand")
+        guard Set(brands).isSubset(of: CardBrand.allAvailable) else {
+            throw LaunchError.invalidCardBrand("make sure you only include card brands defined in CardBrand")
         }
     }
 

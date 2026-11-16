@@ -22,7 +22,7 @@ class NewCardPaymentSectionControllerTests: BasePaymentSectionControllerTests {
         let methodType = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
-            cardSchemes: AWXCardBrand.allAvailable.map(\.rawValue),
+            cardSchemes: CardBrand.allAvailable,
             resources: .init(hasSchema: false)
         )
         mockMethodProvider.methods = [methodType]
@@ -592,7 +592,7 @@ class NewCardPaymentSectionControllerTests: BasePaymentSectionControllerTests {
                     name: PaymentMethodKeys.card,
                     displayName: "Card",
                     transactionMode: TransactionMode.oneOff,
-                    cardSchemes: AWXCardBrand.allAvailable.map(\.rawValue),
+                    cardSchemes: CardBrand.allAvailable,
                     resources: .init()
                 )
             ]
@@ -629,6 +629,46 @@ class NewCardPaymentSectionControllerTests: BasePaymentSectionControllerTests {
 
         XCTAssertTrue(mockDelegate.validationFailedCalled)
         XCTAssertNotNil(mockDelegate.validationFailedView)
+    }
+
+    func testCardNumberViewModelIncludesMaestroWhenMastercardSupported() {
+        let mastercardMethod = PaymentMethodTypeConfig(
+            name: PaymentMethodKeys.card,
+            displayName: "Card",
+            cardSchemes: [.visa, .mastercard],
+            resources: .init()
+        )
+        mockMethodProvider.methods = [mastercardMethod]
+        mockMethodProvider.selectedMethod = mastercardMethod
+        mockManager.performUpdates()
+        mockViewController.view.layoutIfNeeded()
+
+        guard let sectionController = getCardSectionController(),
+              let cardInfoCell = sectionController.context.cellForItem(sectionController.sectionItem(.cardInfo)) as? CardInfoCollectorCell else {
+            XCTFail()
+            return
+        }
+        XCTAssertEqual(cardInfoCell.viewModel?.cardNumberConfigurer.supportedBrands, [.visa, .mastercard, .maestro])
+    }
+
+    func testCardNumberViewModelOmitsMaestroWithoutMastercard() {
+        let visaAmexMethod = PaymentMethodTypeConfig(
+            name: PaymentMethodKeys.card,
+            displayName: "Card",
+            cardSchemes: [.visa, .amex],
+            resources: .init()
+        )
+        mockMethodProvider.methods = [visaAmexMethod]
+        mockMethodProvider.selectedMethod = visaAmexMethod
+        mockManager.performUpdates()
+        mockViewController.view.layoutIfNeeded()
+
+        guard let sectionController = getCardSectionController(),
+              let cardInfoCell = sectionController.context.cellForItem(sectionController.sectionItem(.cardInfo)) as? CardInfoCollectorCell else {
+            XCTFail()
+            return
+        }
+        XCTAssertEqual(cardInfoCell.viewModel?.cardNumberConfigurer.supportedBrands, [.visa, .amex])
     }
 
     private func waitUntilTrue(

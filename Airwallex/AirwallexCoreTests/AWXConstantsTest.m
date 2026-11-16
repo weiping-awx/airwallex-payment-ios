@@ -17,14 +17,8 @@
 
 @implementation AWXConstantsTest
 
-- (void)testCardBrands {
-    XCTAssertEqualObjects(AWXCardBrandVisa, @"visa");
-    XCTAssertEqualObjects(AWXCardBrandAmex, @"amex");
-    XCTAssertEqualObjects(AWXCardBrandMastercard, @"mastercard");
-    XCTAssertEqualObjects(AWXCardBrandDiscover, @"discover");
-    XCTAssertEqualObjects(AWXCardBrandJCB, @"jcb");
-    XCTAssertEqualObjects(AWXCardBrandDinersClub, @"diners");
-    XCTAssertEqualObjects(AWXCardBrandUnionPay, @"unionpay");
+- (void)testErrorDomain {
+    XCTAssertEqualObjects(AWXSDKErrorDomain, @"com.airwallex.error");
 }
 
 @end

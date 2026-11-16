@@ -138,3 +138,64 @@ public struct RequiredBillingContactFields: OptionSet {
     public static let address = RequiredBillingContactFields(rawValue: 1 << 3)
     public static let countryCode = RequiredBillingContactFields(rawValue: 1 << 4)
 }
+
+/// Card scheme brand. A value this SDK does not recognize is preserved.
+public enum CardBrand: Codable, Equatable, Hashable, Sendable, RawRepresentable {
+    case visa
+    case amex
+    case mastercard
+    case discover
+    case JCB
+    case dinersClub
+    case unionPay
+    case maestro
+    case unknown(String)
+
+    public static let allAvailable: [CardBrand] = [
+        .visa,
+        .mastercard,
+        .amex,
+        .JCB,
+        .dinersClub,
+        .discover,
+        .unionPay,
+        .maestro
+    ]
+
+    public var rawValue: String {
+        switch self {
+        case .visa: "visa"
+        case .amex: "amex"
+        case .mastercard: "mastercard"
+        case .discover: "discover"
+        case .JCB: "jcb"
+        case .dinersClub: "diners"
+        case .unionPay: "unionpay"
+        case .maestro: "maestro"
+        case .unknown(let value): value
+        }
+    }
+
+    public init(rawValue: String) {
+        switch rawValue.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() {
+        case "visa":
+            self = .visa
+        case "amex", "american express":
+            self = .amex
+        case "mastercard":
+            self = .mastercard
+        case "discover":
+            self = .discover
+        case "jcb":
+            self = .JCB
+        case "diners", "diner", "diners club", "diners club international":
+            self = .dinersClub
+        case "unionpay", "union pay":
+            self = .unionPay
+        case "maestro":
+            self = .maestro
+        default:
+            self = .unknown(rawValue)
+        }
+    }
+}

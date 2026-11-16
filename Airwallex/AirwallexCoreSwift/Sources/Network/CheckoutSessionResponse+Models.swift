@@ -65,34 +65,20 @@ extension CheckoutSessionResponse {
         return nil
     }
 
-    /// Card scheme names the checkout form should offer.
+    /// Card schemes the checkout form should offer.
     ///
     /// Prefers merchant `supportedCardNetworks`. Falls back to the `card` method's schemes.
-    /// Appends Maestro when Mastercard is present and Maestro is absent.
-    public var supportedCardSchemeNames: [String] {
-        let names: [String]
+    public var supportedCardSchemes: [CardBrand] {
         if let merchantNetworks = configuration.paymentOptions?.supportedCardNetworks, !merchantNetworks.isEmpty {
-            names = merchantNetworks
-        } else if let cardSchemes = availablePaymentMethods?
+            return merchantNetworks
+        }
+        if let cardSchemes = availablePaymentMethods?
             .first(where: { $0.name.caseInsensitiveCompare(PaymentMethodKeys.card) == .orderedSame })?
             .cardSchemes,
-                  !cardSchemes.isEmpty {
-            names = cardSchemes
-        } else {
-            return []
+           !cardSchemes.isEmpty {
+            return cardSchemes
         }
-        return Self.includingMaestroIfNeeded(names)
-    }
-
-    private static func includingMaestroIfNeeded(_ names: [String]) -> [String] {
-        let containsMastercard = names.contains {
-            $0.caseInsensitiveCompare("mastercard") == .orderedSame
-        }
-        let containsMaestro = names.contains {
-            $0.caseInsensitiveCompare("maestro") == .orderedSame
-        }
-        guard containsMastercard && !containsMaestro else { return names }
-        return names + ["maestro"]
+        return []
     }
 
     private static func isoCountryCode(_ code: String?) -> String? {

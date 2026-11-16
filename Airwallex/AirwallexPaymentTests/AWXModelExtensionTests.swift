@@ -12,11 +12,6 @@ import UIKit
 import XCTest
 
 class AWXModelExtensionTests: XCTestCase {
-    func testSupportedBrands() {
-        let expectedBrands: [AWXBrandType] = [.visa, .mastercard, .amex, .unionPay, .JCB, .dinersClub, .discover, .maestro]
-        XCTAssertEqual(AWXBrandType.allAvailable, expectedBrands, "Supported brands do not match the expected values.")
-    }
-
     func testCardInitializer() {
         let name = "John Doe"
         let cardNumber = "4111111111111111"
@@ -39,8 +34,8 @@ class AWXModelExtensionTests: XCTestCase {
         XCTAssertEqual(card.cvc, cvc, "CVC does not match.")
     }
 
-    func testAWXCardBrandAll() {
-        let expectedBrands: [AWXCardBrand] = [
+    func testCardBrandAll() {
+        let expectedBrands: [CardBrand] = [
             .visa,
             .mastercard,
             .amex,
@@ -50,6 +45,25 @@ class AWXModelExtensionTests: XCTestCase {
             .unionPay,
             .maestro
         ]
-        XCTAssertEqual(AWXCardBrand.allAvailable, expectedBrands, "Card brands do not match the expected values.")
+        XCTAssertEqual(CardBrand.allAvailable, expectedBrands, "Card brands do not match the expected values.")
+    }
+
+    func testCardResolvedBrandAndDisplayBrandName() {
+        XCTAssertEqual(Card(bin: "560000", brand: "mastercard").resolvedBrand, .maestro)
+        XCTAssertEqual(Card(bin: "670000", brand: "Mastercard").resolvedBrand, .maestro)
+        XCTAssertEqual(Card(bin: "510000", brand: "mastercard").resolvedBrand, .mastercard)
+        XCTAssertEqual(Card(bin: "560000", brand: "visa").resolvedBrand, .visa)
+        XCTAssertEqual(Card(brand: "american express").resolvedBrand, .amex)
+        XCTAssertEqual(Card(brand: "union pay").resolvedBrand, .unionPay)
+        XCTAssertEqual(Card(brand: "diners club international").resolvedBrand, .dinersClub)
+        XCTAssertEqual(Card().resolvedBrand, .unknown(""))
+
+        XCTAssertEqual(Card(bin: "560000", brand: "mastercard").displayBrandName, "Maestro")
+        XCTAssertEqual(Card(brand: "union pay").displayBrandName, "Union Pay")
+        XCTAssertEqual(Card(brand: "american express").displayBrandName, "American Express")
+        XCTAssertEqual(Card(brand: "diners club international").displayBrandName, "Diners Club International")
+        XCTAssertEqual(Card(brand: "visa").displayBrandName, "Visa")
+        XCTAssertNil(Card().displayBrandName)
+        XCTAssertNil(Card(brand: "").displayBrandName)
     }
 }

@@ -5,9 +5,6 @@
 //  Copyright © 2026 Airwallex. All rights reserved.
 //
 
-#if canImport(AirwallexCore)
-import AirwallexCore
-#endif
 import Foundation
 
 /// Card information.
@@ -52,6 +49,8 @@ public struct Card: Codable, Equatable, Sendable {
     public let cvc: String?
     /// Card holder name. Maximum length is 128.
     public let name: String?
+    /// Bank identification number of the card.
+    public let bin: String?
     /// Last four digits of the card number.
     public let last4: String?
     /// Brand of the card. One of `mastercard`, `visa`, `union pay`, `american express`, `jcb`, `discover`, `diners club international`.
@@ -69,6 +68,7 @@ public struct Card: Codable, Equatable, Sendable {
         expiryYear: String? = nil,
         cvc: String? = nil,
         name: String? = nil,
+        bin: String? = nil,
         last4: String? = nil,
         brand: String? = nil,
         fingerprint: String? = nil,
@@ -82,6 +82,7 @@ public struct Card: Codable, Equatable, Sendable {
         }
         self.cvc = cvc
         self.name = name
+        self.bin = bin
         self.last4 = last4
         self.brand = brand
         self.fingerprint = fingerprint
@@ -103,44 +104,6 @@ public struct Card: Codable, Equatable, Sendable {
         case numberType
     }
 
-    public init(from decoder: any Decoder) throws {
-        let container = try decoder.container(keyedBy: CodingKeys.self)
-        let number = try container.decodeIfPresent(String.self, forKey: .number)
-        let expiryMonth = try container.decodeIfPresent(String.self, forKey: .expiryMonth)
-        let expiryYear = try container.decodeIfPresent(String.self, forKey: .expiryYear)
-        let cvc = try container.decodeIfPresent(String.self, forKey: .cvc)
-        let name = try container.decodeIfPresent(String.self, forKey: .name)
-        let bin = try container.decodeIfPresent(String.self, forKey: .bin)
-        let last4 = try container.decodeIfPresent(String.self, forKey: .last4)
-        var brand = try container.decodeIfPresent(String.self, forKey: .brand)
-        let fingerprint = try container.decodeIfPresent(String.self, forKey: .fingerprint)
-        let billing = try container.decodeIfPresent(ContactInfo.self, forKey: .billing)
-        let numberType = try container.decodeIfPresent(NumberType.self, forKey: .numberType)
-
-        // The API reports Maestro cards under the Mastercard brand; correct it locally from the BIN.
-        if let currentBrand = brand,
-           currentBrand.caseInsensitiveCompare(AWXCardBrand.mastercard.rawValue) == .orderedSame,
-           let bin, !bin.isEmpty {
-            let detectedBrand = AWXCardValidator.shared().brand(forCardNumber: bin)
-            if detectedBrand.type == .maestro {
-                brand = AWXCardBrand.maestro.rawValue
-            }
-        }
-
-        self.init(
-            number: number,
-            expiryMonth: expiryMonth,
-            expiryYear: expiryYear,
-            cvc: cvc,
-            name: name,
-            last4: last4,
-            brand: brand,
-            fingerprint: fingerprint,
-            billing: billing,
-            numberType: numberType
-        )
-    }
-
     public func encode(to encoder: any Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encodeIfPresent(number, forKey: .number)
@@ -153,6 +116,26 @@ public struct Card: Codable, Equatable, Sendable {
 }
 
 extension Card {
+    /// Resolves `CardBrand` from `brand` and `bin`, correcting `.maestro` when the API reports it under `.mastercard`.
+    public var resolvedBrand: CardBrand {
+        let current = brand.map(CardBrand.init(rawValue:)) ?? .unknown("")
+        if current == .mastercard,
+           let bin, !bin.isEmpty,
+           CardValidator.brand(forCardNumber: bin) == .maestro {
+            return .maestro
+        }
+        return current
+    }
+
+    /// Capitalized brand name for UI display, preserving the server's `brand` string (or `"Maestro"` when resolved from `bin`).
+    public var displayBrandName: String? {
+        guard let brand, !brand.isEmpty else { return nil }
+        if resolvedBrand == .maestro {
+            return CardBrand.maestro.rawValue.capitalized
+        }
+        return brand.capitalized
+    }
+
     package func withCVC(_ cvc: String) -> Card {
         Card(
             number: number,
@@ -160,6 +143,7 @@ extension Card {
             expiryYear: expiryYear,
             cvc: cvc,
             name: name,
+            bin: bin,
             last4: last4,
             brand: brand,
             fingerprint: fingerprint,
@@ -175,6 +159,7 @@ extension Card {
             expiryYear: expiryYear,
             cvc: cvc,
             name: name,
+            bin: bin,
             last4: last4,
             brand: brand,
             fingerprint: fingerprint,

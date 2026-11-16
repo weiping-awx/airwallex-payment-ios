@@ -286,7 +286,7 @@ struct SessionTests {
         let response = try JSONDecoder().decode(CheckoutSessionResponse.self, from: data)
         let paymentOptions = response.configuration.paymentOptions
         #expect(paymentOptions?.authorizationType == "PRE_AUTH")
-        #expect(paymentOptions?.supportedCardNetworks == ["visa", "mastercard"])
+        #expect(paymentOptions?.supportedCardNetworks == [.visa, .mastercard])
         #expect(paymentOptions?.paymentMethodSave?.mode == .collectConsent)
         #expect(paymentOptions?.paymentMethodSave?.nextTriggeredBy == .customer)
     }

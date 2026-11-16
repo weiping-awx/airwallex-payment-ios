@@ -221,6 +221,58 @@ class CardPaymentConsentSectionControllerTests: BasePaymentSectionControllerTest
         XCTAssertEqual(resultDelegate.error?.localizedDescription, "consent failed")
     }
 
+    func testConsentViewModelResolvesMaestroFromMastercardBin() {
+        let maestroConsent = PaymentConsent(
+            id: "cst_maestro",
+            paymentMethod: PaymentMethod(
+                type: PaymentMethodKeys.card,
+                id: "mtd_maestro",
+                card: Card(bin: "560000", last4: "1234", brand: "mastercard", numberType: .pan)
+            ),
+            status: .verified,
+            nextTriggeredBy: .customer
+        )
+        mockMethodProvider.consents = [maestroConsent]
+        mockManager.performUpdates()
+        mockViewController.view.layoutIfNeeded()
+
+        guard let anySectionController = mockManager.sectionControllers[.cardPaymentConsent],
+              let sectionController = anySectionController.embededSectionController as? CardPaymentConsentSectionController,
+              let cell = sectionController.context.cellForItem(sectionController.sectionItem(.selectedConsent)) as? CardSelectedConsentCell else {
+            XCTFail()
+            return
+        }
+
+        XCTAssertEqual(maestroConsent.paymentMethod?.card?.brand, "mastercard")
+        XCTAssertEqual(cell.viewModel?.text, "Maestro •••• 1234")
+        XCTAssertEqual(cell.viewModel?.image?.pngData(), UIImage.image(for: .maestro)?.pngData())
+    }
+
+    func testConsentViewModelPreservesServerBrandDisplayName() {
+        let unionPayConsent = PaymentConsent(
+            id: "cst_unionpay",
+            paymentMethod: PaymentMethod(
+                type: PaymentMethodKeys.card,
+                id: "mtd_unionpay",
+                card: Card(bin: "620000", last4: "0005", brand: "union pay", numberType: .pan)
+            ),
+            status: .verified,
+            nextTriggeredBy: .customer
+        )
+        mockMethodProvider.consents = [unionPayConsent]
+        mockManager.performUpdates()
+        mockViewController.view.layoutIfNeeded()
+
+        guard let anySectionController = mockManager.sectionControllers[.cardPaymentConsent],
+              let sectionController = anySectionController.embededSectionController as? CardPaymentConsentSectionController,
+              let cell = sectionController.context.cellForItem(sectionController.sectionItem(.selectedConsent)) as? CardSelectedConsentCell else {
+            XCTFail()
+            return
+        }
+        XCTAssertEqual(cell.viewModel?.text, "Union Pay •••• 0005")
+        XCTAssertEqual(cell.viewModel?.image?.pngData(), UIImage.image(for: .unionPay)?.pngData())
+    }
+
     private func waitUntilTrue(
         timeout: TimeInterval = 1,
         _ condition: @escaping () -> Bool

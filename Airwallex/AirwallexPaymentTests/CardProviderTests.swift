@@ -51,7 +51,7 @@ class CardProviderTests: XCTestCase {
         mockMethodType = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "Card",
-            cardSchemes: ["visa", "mastercard"],
+            cardSchemes: [.visa, .mastercard],
             resources: .init()
         )
     }

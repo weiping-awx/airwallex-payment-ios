@@ -15,32 +15,31 @@ class CardNumberTextFieldViewModelTests: XCTestCase {
     
     func testInit() {
         let viewModel = CardNumberTextFieldViewModel(
-            supportedCardSchemes: AWXCardBrand.allAvailable.map(\.rawValue),
+            supportedCardSchemes: CardBrand.allAvailable,
             editingEventObserver: BeginEditingEventObserver(block: {}),
             reconfigureHandler: { _, _ in }
         )
         XCTAssertEqual(viewModel.textFieldType, .cardNumber)
-        XCTAssertEqual(viewModel.supportedBrands, AWXCardBrand.allAvailable.map(\.brandType))
-        XCTAssertEqual(viewModel.currentBrand, .unknown)
+        XCTAssertEqual(viewModel.supportedBrands, CardBrand.allAvailable)
+        XCTAssertEqual(viewModel.currentBrand, .unknown(""))
     }
     
     func testSupportedBrandsAndCurrentBrand() {
-        let cardSchemes = [AWXCardBrand.unionPay, AWXCardBrand.discover, AWXCardBrand.mastercard]
-            .map(\.rawValue)
+        let cardSchemes: [CardBrand] = [.unionPay, .discover, .mastercard]
         let viewModel = CardNumberTextFieldViewModel(
             supportedCardSchemes: cardSchemes,
             editingEventObserver: BeginEditingEventObserver(block: {}),
             reconfigureHandler: { _, _ in }
         )
-        let allPossibleBrands = Set([AWXBrandType.unionPay, AWXBrandType.discover, AWXBrandType.mastercard])
+        let allPossibleBrands = Set([CardBrand.unionPay, CardBrand.discover, CardBrand.mastercard])
         
-        XCTAssertEqual(viewModel.currentBrand, .unknown)
+        XCTAssertEqual(viewModel.currentBrand, .unknown(""))
         XCTAssertEqual(Set(viewModel.cardBrands), allPossibleBrands)// all possible candidates
         
         // brand not supported
         let textField = UITextField()
         _ = viewModel.textField(textField, shouldChangeCharactersIn: NSRange(location: 0, length: 0), replacementString: "4")
-        XCTAssertEqual(viewModel.currentBrand, .unknown)
+        XCTAssertEqual(viewModel.currentBrand, .unknown(""))
         XCTAssertEqual(viewModel.cardBrands, [])
         
         // card number with multiple possible brands
@@ -50,7 +49,7 @@ class CardNumberTextFieldViewModelTests: XCTestCase {
         
         // empty card number
         _ = viewModel.textField(textField, shouldChangeCharactersIn: NSRange(location: 0, length: 1), replacementString: "")
-        XCTAssertEqual(viewModel.currentBrand, .unknown)
+        XCTAssertEqual(viewModel.currentBrand, .unknown(""))
         XCTAssertEqual(Set(viewModel.cardBrands), allPossibleBrands)// all possible candidates
     }
 }

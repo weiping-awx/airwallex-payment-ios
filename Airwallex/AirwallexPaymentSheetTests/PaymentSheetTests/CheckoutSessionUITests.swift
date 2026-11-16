@@ -53,7 +53,7 @@ struct CheckoutSessionUITests {
         var options = ApplePayOptions(merchantIdentifier: "merchant.id")
         options.supportedNetworks = [.visa]
         let response = makeResponse(
-            networks: ["mastercard", "nope", "MASTERCARD"],
+            networks: [.mastercard, CardBrand(rawValue: "nope"), CardBrand(rawValue: "MASTERCARD")],
             methods: [
                 PaymentMethodTypeConfig(
                     name: "ideal",
@@ -65,7 +65,7 @@ struct CheckoutSessionUITests {
                     name: "card",
                     displayName: "Card",
                     transactionMode: TransactionMode.oneOff,
-                    cardSchemes: ["visa"],
+                    cardSchemes: [.visa],
                     resources: .init()
                 )
             ],
@@ -98,7 +98,7 @@ struct CheckoutSessionUITests {
         #expect(sheet.configuration.checkoutButton.title == "Pay now")
         #expect(sheet.configuration.autoSaveCardForFuturePayments == false)
         #expect(sheet.configuration.hidePaymentConsents == true)
-        #expect(sheet.configuration.supportedCardBrands == [.mastercard, .maestro])
+        #expect(sheet.configuration.supportedCardBrands == [.mastercard])
         #expect(sheet.configuration.paymentMethods == ["ideal", "card"])
         #expect(sheet.configuration.requiredBillingContactFields == [.name, .phone, .address, .countryCode])
         #expect(sheet.context.session.applePayOptions?.supportedNetworks == [PKPaymentNetwork.visa])
@@ -120,7 +120,7 @@ struct CheckoutSessionUITests {
                     name: "card",
                     displayName: "Card",
                     transactionMode: TransactionMode.oneOff,
-                    cardSchemes: ["visa", "amex"],
+                    cardSchemes: [.visa, .amex],
                     resources: .init()
                 )
             ]
@@ -145,7 +145,7 @@ struct CheckoutSessionUITests {
                     name: "card",
                     displayName: "Card",
                     transactionMode: TransactionMode.oneOff,
-                    cardSchemes: ["visa"],
+                    cardSchemes: [.visa],
                     resources: .init()
                 )
             ],
@@ -251,7 +251,7 @@ struct CheckoutSessionUITests {
     }
 
     private func makeResponse(
-        networks: [String]? = nil,
+        networks: [CardBrand]? = nil,
         methods: [PaymentMethodTypeConfig]? = nil,
         saveMode: CheckoutSessionResponse.PaymentMethodSave.Mode? = nil,
         dataCollection: CheckoutSessionResponse.DataCollection = CheckoutSessionResponse.DataCollection(),

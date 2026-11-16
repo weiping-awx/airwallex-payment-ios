@@ -9,12 +9,3 @@
 #import "AWXConstants.h"
 
 NSErrorDomain const AWXSDKErrorDomain = @"com.airwallex.error";
-
-AWXCardBrand const AWXCardBrandVisa = @"visa";
-AWXCardBrand const AWXCardBrandAmex = @"amex";
-AWXCardBrand const AWXCardBrandMastercard = @"mastercard";
-AWXCardBrand const AWXCardBrandDiscover = @"discover";
-AWXCardBrand const AWXCardBrandJCB = @"jcb";
-AWXCardBrand const AWXCardBrandDinersClub = @"diners";
-AWXCardBrand const AWXCardBrandUnionPay = @"unionpay";
-AWXCardBrand const AWXCardBrandMaestro = @"maestro";

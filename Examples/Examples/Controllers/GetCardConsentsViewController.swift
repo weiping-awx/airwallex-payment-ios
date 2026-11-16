@@ -51,7 +51,7 @@ class GetPaymentConsentsViewController: UITableViewController {
         }
     }
     
-    private func image(for brand: AWXBrandType) -> UIImage? {
+    private func image(for brand: CardBrand) -> UIImage? {
         var imageName: String?
         switch brand {
         case .visa:
@@ -68,7 +68,7 @@ class GetPaymentConsentsViewController: UITableViewController {
             imageName = "diners"
         case .discover:
             imageName = "discover"
-        default:
+        case .maestro, .unknown:
             imageName = nil
         }
         guard let imageName else { return nil }
@@ -236,17 +236,13 @@ class GetPaymentConsentsViewController: UITableViewController {
     ) -> UITableViewCell {
         let cell = tableView.dequeueReusableCell(withIdentifier: consentReuseIdentifier, for: indexPath)
         guard let card = consent.paymentMethod?.card,
-              let brand = card.brand else {
+              let brandName = card.displayBrandName else {
             assertionFailure("Invalid card consent")
             return cell
         }
         cell.textLabel?.textColor = .awxColor(.textPrimary)
-        cell.textLabel?.text = "\(brand.capitalized) •••• \(card.last4 ?? "")"
-        if let cardBrand = AWXCardValidator.shared().brand(forCardName: brand) {
-            cell.imageView?.image = image(for: cardBrand.type)
-        } else {
-            cell.imageView?.image = nil
-        }
+        cell.textLabel?.text = "\(brandName) •••• \(card.last4 ?? "")"
+        cell.imageView?.image = image(for: card.resolvedBrand)
         let chevronName = expandedConsentIDs.contains(consent.id) ? "chevron.up" : "chevron.down"
         let icon = UIImage(systemName: chevronName)?
             .withTintColor(.tertiaryLabel, renderingMode: .alwaysOriginal)
@@ -259,12 +255,12 @@ class GetPaymentConsentsViewController: UITableViewController {
 
     private func showDetails(for consent: PaymentConsent) {
         guard let card = consent.paymentMethod?.card,
-              let brand = card.brand else {
+              let brandName = card.displayBrandName else {
             assertionFailure("Invalid card consent")
             return
         }
         let viewController = TextContentViewController(
-            infoTitle: "\(brand.capitalized) •••• \(card.last4 ?? "")",
+            infoTitle: "\(brandName) •••• \(card.last4 ?? "")",
             content: descriptionForConsent(consent)
         )
         navigationController?.pushViewController(viewController, animated: true)

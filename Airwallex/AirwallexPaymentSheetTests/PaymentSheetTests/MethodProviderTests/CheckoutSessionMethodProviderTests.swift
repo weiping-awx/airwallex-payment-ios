@@ -33,7 +33,7 @@ struct CheckoutSessionMethodProviderTests {
                     name: "card",
                     displayName: "Card",
                     transactionMode: TransactionMode.oneOff,
-                    cardSchemes: ["visa"],
+                    cardSchemes: [.visa],
                     resources: .init()
                 ),
                 PaymentMethodTypeConfig(
@@ -52,7 +52,7 @@ struct CheckoutSessionMethodProviderTests {
         #expect(provider.methods.map(\.name) == ["card"])
         #expect(provider.methods.first?.displayName == "Card")
         #expect(provider.methods.first?.transactionMode == TransactionMode.oneOff)
-        #expect(provider.methods.first?.cardSchemes == ["visa"])
+        #expect(provider.methods.first?.cardSchemes == [.visa])
         #expect(provider.selectedMethod?.name == "card")
         let savedConsent = try #require(provider.consents.first)
         #expect(provider.consents.map(\.id) == ["cst_1"])
@@ -74,7 +74,7 @@ struct CheckoutSessionMethodProviderTests {
                     displayName: "Card",
                     transactionMode: TransactionMode.oneOff,
                     active: true,
-                    cardSchemes: ["mastercard"],
+                    cardSchemes: [.mastercard],
                     resources: .init(
                         hasSchema: false,
                         logoURL: URL(string: "https://example.com/card.png")
@@ -95,7 +95,7 @@ struct CheckoutSessionMethodProviderTests {
         #expect(provider.methods.map(\.name) == ["card", "ideal"])
         let card = try #require(provider.methods.first)
         let ideal = try #require(provider.methods.last)
-        #expect(card.cardSchemes == ["mastercard", "maestro"])
+        #expect(card.cardSchemes == [.mastercard])
         #expect(card.hasSchema == false)
         #expect(card.resources.logoURL == URL(string: "https://example.com/card.png"))
         #expect(ideal.displayName == "iDEAL")
@@ -111,7 +111,7 @@ struct CheckoutSessionMethodProviderTests {
                     name: "card",
                     displayName: "Card",
                     transactionMode: TransactionMode.oneOff,
-                    cardSchemes: ["visa"],
+                    cardSchemes: [.visa],
                     resources: .init()
                 )
             ],
@@ -173,7 +173,7 @@ struct CheckoutSessionMethodProviderTests {
                     name: "card",
                     displayName: "Card",
                     transactionMode: TransactionMode.oneOff,
-                    cardSchemes: ["visa"],
+                    cardSchemes: [.visa],
                     resources: .init()
                 )
             ]

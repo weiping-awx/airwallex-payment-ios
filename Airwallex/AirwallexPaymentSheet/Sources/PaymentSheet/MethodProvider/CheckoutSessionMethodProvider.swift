@@ -55,7 +55,7 @@ final class CheckoutSessionMethodProvider: PaymentMethodProvider {
             throw PaymentSheet.LaunchError.invalidSession(underlyingError: error)
         }
         onCheckoutLoaded?(checkoutResponse)
-        methods = filterMethods((checkoutResponse.availablePaymentMethods ?? []).map { $0.includingMaestroIfNeeded() })
+        methods = filterMethods(checkoutResponse.availablePaymentMethods ?? [])
         if hidePaymentConsents || !methods.contains(where: { $0.name.lowercased() == PaymentMethodKeys.card }) {
             consents = []
             mitConsents = [:]

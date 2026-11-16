@@ -139,7 +139,7 @@ private extension UIIntegrationDemoViewController {
                 let session = try await createPaymentSession()
                 var configuration = PaymentSheet.Configuration()
                 configuration.elementType = .addCard
-                configuration.supportedCardBrands = AWXCardBrand.allAvailable
+                configuration.supportedCardBrands = CardBrand.allAvailable
                 let sheet = try PaymentSheet(
                     context: PaymentContext(session: session, hostViewController: self),
                     configuration: configuration

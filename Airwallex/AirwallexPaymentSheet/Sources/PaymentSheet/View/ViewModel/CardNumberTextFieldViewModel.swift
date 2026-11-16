@@ -15,17 +15,17 @@ import AirwallexPayment
 #endif
 
 class CardNumberTextFieldViewModel: InfoCollectorTextFieldViewModel, CardBrandViewConfiguring {
-    let supportedBrands: [AWXBrandType]
-    var currentBrand: AWXBrandType {
+    let supportedBrands: [CardBrand]
+    var currentBrand: CardBrand {
         if supportedBrands.contains(formatter.currentBrand) {
             return formatter.currentBrand
         } else {
-            return .unknown
+            return .unknown("")
         }
     }
     
-    private lazy var brandSortingDict: [AWXBrandType: Int] = {
-        var dict = [AWXBrandType: Int]()
+    private lazy var brandSortingDict: [CardBrand: Int] = {
+        var dict = [CardBrand: Int]()
         for (idx, brand) in supportedBrands.enumerated() {
             guard dict[brand] == nil else { continue }
             dict[brand] = idx
@@ -33,7 +33,7 @@ class CardNumberTextFieldViewModel: InfoCollectorTextFieldViewModel, CardBrandVi
         return dict
     }()
     
-    var cardBrands: [AWXBrandType] {
+    var cardBrands: [CardBrand] {
         if (text ?? "").isEmpty {
             return supportedBrands
         }
@@ -51,13 +51,13 @@ class CardNumberTextFieldViewModel: InfoCollectorTextFieldViewModel, CardBrandVi
     
     private let formatter: CardNumberFormatter
     
-    init(supportedCardSchemes: [String],
+    init(supportedCardSchemes: [CardBrand],
          language: AWXPaymentLanguage = .english,
          editingEventObserver: EditingEventObserver?,
          reconfigureHandler: @escaping ReconfigureHandler) {
-        supportedBrands = supportedCardSchemes.compactMap { name in
-            let brand = AWXCardBrand(rawValue: name).brandType
-            return brand == .unknown ? nil : brand
+        supportedBrands = supportedCardSchemes.filter { brand in
+            if case .unknown = brand { return false }
+            return true
         }
         formatter = CardNumberFormatter(candidates: supportedBrands)
         super.init(

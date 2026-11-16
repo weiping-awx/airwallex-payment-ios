@@ -29,7 +29,7 @@ import XCTest
         mockData = Bundle.dataOfFile("method_type_card")!
         apiClient = MockAPIClient()
         stubMethodType(mockData)
-        provider = makeProvider(supportedCardBrands: AWXCardBrand.allAvailable)
+        provider = makeProvider(supportedCardBrands: CardBrand.allAvailable)
         updates = [PaymentMethodProviderUpdateType]()
         cancellable = provider.updatePublisher.sink { [weak self] update in
             self?.updates.append(update)
@@ -39,7 +39,7 @@ import XCTest
     private func makeProvider(
         session: Session? = nil,
         name: String = PaymentMethodKeys.card,
-        supportedCardBrands: [AWXCardBrand]? = nil
+        supportedCardBrands: [CardBrand]? = nil
     ) -> SinglePaymentMethodProvider {
         SinglePaymentMethodProvider(
             context: PaymentContext(session: session ?? mockSession, hostViewController: nil, apiClient: apiClient),
@@ -64,7 +64,7 @@ import XCTest
             XCTFail()
         }
         XCTAssertEqual(provider.selectedMethod?.cardSchemes,
-                       AWXCardBrand.allAvailable.map(\.rawValue))
+                       CardBrand.allAvailable)
     }
 
     func testCardDisplayNameUsesSelectedLanguage() async throws {
@@ -87,9 +87,8 @@ import XCTest
         } catch {
             XCTFail()
         }
-        // Maestro is appended because the supported brands include Mastercard
         XCTAssertEqual(provider.selectedMethod?.cardSchemes,
-                       [AWXCardBrand.amex, AWXCardBrand.visa, AWXCardBrand.mastercard, AWXCardBrand.maestro].map(\.rawValue))
+                       [CardBrand.amex, CardBrand.visa, CardBrand.mastercard])
     }
 
     func testMaestroNotAddedWithoutMastercard() async {
@@ -100,7 +99,7 @@ import XCTest
             XCTFail()
         }
         XCTAssertEqual(provider.selectedMethod?.cardSchemes,
-                       [AWXCardBrand.visa, AWXCardBrand.unionPay].map(\.rawValue))
+                       [CardBrand.visa, CardBrand.unionPay])
     }
 
     func testFetchPaymentMethod() async {
@@ -125,7 +124,7 @@ import XCTest
         XCTAssertNil(provider.applePayMethodType)
         XCTAssertEqual(provider.method(named: PaymentMethodKeys.card), provider.selectedMethod)
         XCTAssertEqual(provider.selectedMethod?.cardSchemes,
-                       AWXCardBrand.allAvailable.map(\.rawValue))
+                       CardBrand.allAvailable)
     }
 
     func testfetchPaymentMethodDetailsMultipleTimes() async {

@@ -6,11 +6,12 @@
 //  Copyright © 2025 Airwallex. All rights reserved.
 //
 
-import UIKit
-import XCTest
+import AirwallexCore
+@testable import AirwallexCoreSwift
 @testable import AirwallexPayment
 @testable import AirwallexPaymentSheet
-import AirwallexCore
+import UIKit
+import XCTest
 
 class CardNumberFormatterTests: XCTestCase {
     
@@ -64,7 +65,7 @@ class CardNumberFormatterTests: XCTestCase {
             replacementString: mockVisaCardNumber
         )
         XCTAssertEqual(formatter.currentBrand, .visa)
-        XCTAssertEqual(formatter.maxLength, AWXCardValidator.shared().maxLength(forCardNumber: mockVisaCardNumber))
+        XCTAssertEqual(formatter.maxLength, CardValidator.maxLength(forCardNumber: mockVisaCardNumber))
     }
     
     func testMaxLengthAndCurrentBrandForAmex() {
@@ -75,7 +76,7 @@ class CardNumberFormatterTests: XCTestCase {
             replacementString: amexCardNumber
         )
         XCTAssertEqual(formatter.currentBrand, .amex)
-        XCTAssertEqual(formatter.maxLength, AWXCardValidator.shared().maxLength(forCardNumber: amexCardNumber))
+        XCTAssertEqual(formatter.maxLength, CardValidator.maxLength(forCardNumber: amexCardNumber))
     }
     
     func testFormatCardNumberLongerThanMaxLength() {
@@ -98,10 +99,10 @@ class CardNumberFormatterTests: XCTestCase {
             replacementString: mockVisaCardNumber
         )
         
-        let format = AWXCardValidator.cardNumberFormat(for: .visa)
+        let format = CardValidator.cardNumberFormat(for: .visa)
         mockTextField.updateContentAndCursor(attributedText: formattedString)
-        _ = format.reduce(-1) { partialResult, number in
-            let position = partialResult + number.intValue
+        _ = format.reduce(-1) { partialResult, segmentLength in
+            let position = partialResult + segmentLength
             if position < formattedString.length - 1 {
                 let attributes = formattedString.attributes(at: position, effectiveRange: nil)
                 let kernValue = attributes[.kern] as? CGFloat
@@ -120,10 +121,10 @@ class CardNumberFormatterTests: XCTestCase {
             replacementString: "378282246310005"
         )
         
-        let format = AWXCardValidator.cardNumberFormat(for: .amex)
+        let format = CardValidator.cardNumberFormat(for: .amex)
         mockTextField.updateContentAndCursor(attributedText: formattedString)
-        _ = format.reduce(-1) { partialResult, number in
-            let position = partialResult + number.intValue
+        _ = format.reduce(-1) { partialResult, segmentLength in
+            let position = partialResult + segmentLength
             if position < formattedString.length - 1 {
                 let attributes = formattedString.attributes(at: position, effectiveRange: nil)
                 let kernValue = attributes[.kern] as? CGFloat
@@ -142,10 +143,10 @@ class CardNumberFormatterTests: XCTestCase {
             replacementString: "3056_930009_020004000"
         )
         
-        let format = AWXCardValidator.cardNumberFormat(for: .dinersClub)
+        let format = CardValidator.cardNumberFormat(for: .dinersClub)
         mockTextField.updateContentAndCursor(attributedText: formattedString)
-        _ = format.reduce(-1) { partialResult, number in
-            let position = partialResult + number.intValue
+        _ = format.reduce(-1) { partialResult, segmentLength in
+            let position = partialResult + segmentLength
             if position < formattedString.length - 1 {
                 let attributes = formattedString.attributes(at: position, effectiveRange: nil)
                 let kernValue = attributes[.kern] as? CGFloat

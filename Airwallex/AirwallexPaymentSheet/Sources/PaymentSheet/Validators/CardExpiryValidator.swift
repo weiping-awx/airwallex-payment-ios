@@ -28,7 +28,7 @@ struct CardExpiryValidator: UserInputValidator {
             throw NSLocalizedString("Card’s expiration date is invalid", bundle: .paymentSheet.language(language), comment: "user input validation").asError()
         }
         let expiryYear = "20\(components.last?.suffix(2) ?? "00")"
-        try AWXCardValidator.validate(
+        try CardValidator.validate(
             expiryMonth: components.first,
             expiryYear: expiryYear,
             language: language

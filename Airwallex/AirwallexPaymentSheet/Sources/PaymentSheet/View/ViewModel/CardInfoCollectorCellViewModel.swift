@@ -34,7 +34,7 @@ class CardInfoCollectorCellViewModel: CellViewModelIdentifiable {
     }
     // MARK: -
     init(itemIdentifier: String,
-         cardSchemes: [String],
+         cardSchemes: [CardBrand],
          language: AWXPaymentLanguage = .english,
          returnActionHandler: CellReturnActionHandler?,
          reconfigureHandler: @escaping CellReconfigureHandler,
@@ -81,8 +81,8 @@ class CardInfoCollectorCellViewModel: CellViewModelIdentifiable {
             },
             cvcValidator: CardCVCValidator(
                 maxLengthGetter: { [weak self] in
-                    guard let self else { return AWXCardValidator.cvcLength(for: .unknown) }
-                    return AWXCardValidator.cvcLength(for: self.cardNumberConfigurer.currentBrand)
+                    guard let self else { return CardValidator.cvcLength(for: .unknown("")) }
+                    return CardValidator.cvcLength(for: self.cardNumberConfigurer.currentBrand)
                 },
                 language: language
             ),

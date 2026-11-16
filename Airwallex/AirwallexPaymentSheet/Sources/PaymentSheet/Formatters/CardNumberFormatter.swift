@@ -14,13 +14,13 @@ import AirwallexPayment
 
 class CardNumberFormatter: UserInputFormatter {
     
-    private(set) var currentBrand: AWXBrandType = .unknown
-    private(set) var candidates: [AWXBrandType]
+    private(set) var currentBrand: CardBrand = .unknown("")
+    private(set) var candidates: [CardBrand]
     
-    private(set) var maxLength: Int = AWXCardValidator.shared().maxLength(forCardNumber: "")
+    private(set) var maxLength: Int = CardValidator.maxLength(forCardNumber: "")
     
-    init(currentBrand: AWXBrandType = .unknown,
-         candidates: [AWXBrandType] = AWXBrandType.allAvailable) {
+    init(currentBrand: CardBrand = .unknown(""),
+         candidates: [CardBrand] = CardBrand.allAvailable) {
         self.currentBrand = currentBrand
         self.candidates = candidates
     }
@@ -32,9 +32,9 @@ class CardNumberFormatter: UserInputFormatter {
             .replacingCharacters(in: range, with: string)
             .filterIllegalCharacters(in: .decimalDigits.inverted) ?? ""
         
-        candidates = AWXCardValidator.possibleBrandTypes(forCardNumber: userInput)
-        currentBrand = AWXCardValidator.shared().brand(forCardNumber: userInput).type
-        maxLength = AWXCardValidator.shared().maxLength(forCardNumber: userInput)
+        candidates = CardValidator.possibleBrands(forCardNumber: userInput)
+        currentBrand = CardValidator.brand(forCardNumber: userInput)
+        maxLength = CardValidator.maxLength(forCardNumber: userInput)
         let attributedText = formatText(
             userInput,
             brand: currentBrand,
@@ -44,16 +44,15 @@ class CardNumberFormatter: UserInputFormatter {
     }
     
     private func formatText(_ text: String,
-                            brand: AWXBrandType,
+                            brand: CardBrand,
                             attributes: [NSAttributedString.Key: Any]) -> NSAttributedString {
         let attributedString = NSMutableAttributedString(
             string: text,
             attributes: attributes
         )
-        let cardNumberFormat = AWXCardValidator.cardNumberFormat(for: brand)
+        let cardNumberFormat = CardValidator.cardNumberFormat(for: brand)
         var index = 0
-        outerLoop: for number in cardNumberFormat {
-            let segmentLength = number.intValue
+        outerLoop: for segmentLength in cardNumberFormat {
             var segmentIndex = 0
             for _ in 0..<segmentLength {
                 guard index < text.count else { break outerLoop }

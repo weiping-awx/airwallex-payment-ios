@@ -7,12 +7,12 @@
 //
 
 import UIKit
-#if canImport(AirwallexCore)
-import AirwallexCore
+#if canImport(AirwallexPayment)
+import AirwallexPayment
 #endif
 
 protocol CardBrandViewConfiguring {
-    var cardBrands: [AWXBrandType] { get }
+    var cardBrands: [CardBrand] { get }
 }
 
 class CardBrandView: UIView, ViewConfigurable {
@@ -56,7 +56,7 @@ class CardBrandView: UIView, ViewConfigurable {
     
     func setup(_ viewModel: CardBrandViewConfiguring) {
         self.viewModel = viewModel
-        updateLogos(brands: viewModel.cardBrands.isEmpty ? [.unknown] : viewModel.cardBrands)
+        updateLogos(brands: viewModel.cardBrands.isEmpty ? [.unknown("")] : viewModel.cardBrands)
     }
     
     private var timer: Timer?
@@ -71,7 +71,7 @@ class CardBrandView: UIView, ViewConfigurable {
         invalidateTimer()
     }
     
-    func updateLogos(brands: [AWXBrandType]) {
+    func updateLogos(brands: [CardBrand]) {
         for (index, imageView) in logoStack.arrangedSubviews.enumerated() {
             guard let imageView = imageView as? UIImageView  else {
                 imageView.isHidden = true

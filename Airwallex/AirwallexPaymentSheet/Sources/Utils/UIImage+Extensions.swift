@@ -7,14 +7,14 @@
 //
 
 import UIKit
-#if canImport(AirwallexCore)
-import AirwallexCore
+#if canImport(AirwallexPayment)
+import AirwallexPayment
 #endif
 
 extension UIImage {
     
-    static func image(for brand: AWXBrandType) -> UIImage? {
-        var imageName: String?
+    static func image(for brand: CardBrand) -> UIImage? {
+        let imageName: String
         switch brand {
         case .visa:
             imageName = "visa"
@@ -32,10 +32,9 @@ extension UIImage {
             imageName = "discover"
         case .maestro:
             imageName = "maestro"
-        default:
+        case .unknown:
             imageName = "unknown_card"
         }
-        guard let imageName else { return nil }
         return UIImage(named: imageName, in: .paymentSheet, compatibleWith: nil)
     }
     

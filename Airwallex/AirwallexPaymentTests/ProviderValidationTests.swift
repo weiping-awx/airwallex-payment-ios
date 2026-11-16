@@ -31,7 +31,7 @@ class ProviderValidationTests: XCTestCase {
         mockMethodType = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
-            cardSchemes: AWXCardBrand.allAvailable.map(\.rawValue),
+            cardSchemes: CardBrand.allAvailable,
             resources: .init()
         )
         
@@ -133,7 +133,7 @@ class ProviderValidationTests: XCTestCase {
             }
         }
 
-        mockMethodType = mockMethodType.with(cardSchemes: ["unknown"])
+        mockMethodType = mockMethodType.with(cardSchemes: [CardBrand(rawValue: "unknown")])
         XCTAssertThrowsError(try CardProvider.validateMethodTypeAndSession(paymentMethodType: mockMethodType, session: mockSession)) { error in
             guard case CardProvider.ValidationError.invalidCardSchemes(_) = error else {
                 XCTFail("Expected CardProvider.ValidationError.invalidCardSchemes, but got \(error)")
@@ -142,7 +142,7 @@ class ProviderValidationTests: XCTestCase {
         }
 
         let checkoutMethod = mockMethodType.with(name: PaymentMethodKeys.card, cardSchemes: [])
-        let checkoutWithNetworks = makeCheckoutSession(networks: ["visa"])
+        let checkoutWithNetworks = makeCheckoutSession(networks: [.visa])
         XCTAssertNoThrow(
             try CardProvider.validateMethodTypeAndSession(paymentMethodType: checkoutMethod, session: checkoutWithNetworks)
         )
@@ -157,7 +157,7 @@ class ProviderValidationTests: XCTestCase {
             }
         }
 
-        let checkoutWithUnknownName = makeCheckoutSession(networks: ["unknown"])
+        let checkoutWithUnknownName = makeCheckoutSession(networks: [CardBrand(rawValue: "unknown")])
         XCTAssertThrowsError(
             try CardProvider.validateMethodTypeAndSession(paymentMethodType: checkoutMethod, session: checkoutWithUnknownName)
         ) { error in
@@ -168,7 +168,7 @@ class ProviderValidationTests: XCTestCase {
         }
     }
 
-    private func makeCheckoutSession(networks: [String]?) -> Session {
+    private func makeCheckoutSession(networks: [CardBrand]?) -> Session {
         let session = Session(checkoutToken: "checkout-token")
         session.apply(
             CheckoutSessionResponse(
@@ -428,7 +428,7 @@ private extension PaymentMethodTypeConfig {
         name: String? = nil,
         displayName: String? = nil,
         transactionMode: String? = nil,
-        cardSchemes: [String]? = nil
+        cardSchemes: [CardBrand]? = nil
     ) -> PaymentMethodTypeConfig {
         PaymentMethodTypeConfig(
             name: name ?? self.name,

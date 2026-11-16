@@ -184,7 +184,7 @@ class GetPaymentMethodsViewController: UITableViewController {
         output += "- Resources-hasSchema: \(methodType.resources.hasSchema)\n"
         output += "- Has Schema: \(methodType.hasSchema)\n"
         let schemes = methodType.cardSchemes ?? []
-        let cardSchemesDescription = schemes.isEmpty ? "N/A" : schemes.joined(separator: ", ")
+        let cardSchemesDescription = schemes.isEmpty ? "N/A" : schemes.map(\.rawValue).joined(separator: ", ")
         output += "- Supported Card Schemes: \(cardSchemesDescription)\n"
         
         return output

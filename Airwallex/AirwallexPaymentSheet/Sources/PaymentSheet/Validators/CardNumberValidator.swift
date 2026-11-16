@@ -14,17 +14,17 @@ import AirwallexPayment
 
 struct CardNumberValidator: UserInputValidator {
     
-    let supportedCardSchemes: [String]
+    let supportedCardSchemes: [CardBrand]
     let language: AWXPaymentLanguage
 
-    init(supportedCardSchemes: [String],
+    init(supportedCardSchemes: [CardBrand],
          language: AWXPaymentLanguage = .english) {
         self.supportedCardSchemes = supportedCardSchemes
         self.language = language
     }
     
     func validateUserInput(_ text: String?) throws {
-        try AWXCardValidator.validate(
+        try CardValidator.validate(
             number: text,
             supportedSchemes: supportedCardSchemes,
             language: language

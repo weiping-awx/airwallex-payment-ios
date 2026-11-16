@@ -14,8 +14,8 @@ import XCTest
 
 class CardNumberValidatorTests: XCTestCase {
     
-    let visaScheme = AWXCardBrand.visa.rawValue
-    let amexScheme = AWXCardBrand.amex.rawValue
+    let visaScheme = CardBrand.visa
+    let amexScheme = CardBrand.amex
     
     func testValidCardNumber() {
         let validator = CardNumberValidator(supportedCardSchemes: [visaScheme, amexScheme])

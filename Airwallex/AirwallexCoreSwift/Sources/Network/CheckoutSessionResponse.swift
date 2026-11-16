@@ -6,9 +6,6 @@
 //
 
 import Foundation
-#if canImport(AirwallexCore)
-import AirwallexCore
-#endif
 
 /// Payload from `POST /api/v1/payer/checkout_sessions/request`.
 ///
@@ -243,13 +240,13 @@ public struct CheckoutSessionResponse: Decodable, Equatable {
         /// `FINAL_AUTH` or `PRE_AUTH`. Optional.
         public let authorizationType: String?
         /// Card networks the shopper can pay with. Optional.
-        public let supportedCardNetworks: [String]?
+        public let supportedCardNetworks: [CardBrand]?
         /// Saved-payment-method behavior. Optional.
         public let paymentMethodSave: PaymentMethodSave?
 
         public init(
             authorizationType: String? = nil,
-            supportedCardNetworks: [String]? = nil,
+            supportedCardNetworks: [CardBrand]? = nil,
             paymentMethodSave: PaymentMethodSave? = nil
         ) {
             self.authorizationType = authorizationType

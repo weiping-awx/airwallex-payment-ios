@@ -197,7 +197,7 @@ class PaymentSectionControllerProtocolTests: BasePaymentSectionControllerTests {
         let methodType = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
-            cardSchemes: AWXCardBrand.allAvailable.map(\.rawValue),
+            cardSchemes: CardBrand.allAvailable,
             resources: .init(hasSchema: false)
         )
         mockMethodProvider.methods = [methodType]

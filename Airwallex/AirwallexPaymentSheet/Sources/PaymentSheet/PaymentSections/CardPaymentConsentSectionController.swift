@@ -336,7 +336,7 @@ class CardPaymentConsentSectionController: PaymentSectionController {
     
     private func createCVCConfigurer(consent: PaymentConsent) -> InfoCollectorCellViewModel<String> {
         let validator = CardCVCValidator(
-            cardName: consent.paymentMethod?.card?.brand ?? "",
+            brand: consent.paymentMethod?.card?.resolvedBrand,
             language: language
         )
         let viewModel = InfoCollectorCellViewModel(
@@ -357,19 +357,21 @@ class CardPaymentConsentSectionController: PaymentSectionController {
         return viewModel
     }
     
+    private func image(for card: Card) -> UIImage? {
+        let brand = card.resolvedBrand
+        return UIImage.image(for: brand)
+    }
+
     private func viewModelForConsent(consentID: String) -> CardConsentCellViewModel? {
         guard let consent = consents.first(where: { $0.id == consentID }),
               let card = consent.paymentMethod?.card,
-              let brand = card.brand else {
+              card.brand != nil else {
             return nil
         }
         
-        var image: UIImage?
-        if let cardBrand = AWXCardValidator.shared().brand(forCardName: brand) {
-            image = UIImage.image(for: cardBrand.type)
-        }
-        
-        let consentTitle = "\(brand.capitalized) •••• \(card.last4 ?? "")"
+        let image = image(for: card)
+        let brandName = card.displayBrandName ?? ""
+        let consentTitle = "\(brandName) •••• \(card.last4 ?? "")"
         if selectedConsent?.id == consentID {
             return CardConsentCellViewModel(
                 image: image,

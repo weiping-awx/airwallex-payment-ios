@@ -6,79 +6,79 @@
 //  Copyright © 2025 Airwallex. All rights reserved.
 //
 
-import AirwallexCore
+@testable import AirwallexCoreSwift
 @testable import AirwallexPayment
 import UIKit
 import XCTest
 
 class AWXCardValidatorExtensionTests: XCTestCase {
     
-    let visaScheme = AWXCardBrand.visa.rawValue
-    let amexScheme = AWXCardBrand.amex.rawValue
+    let visaScheme = CardBrand.visa
+    let amexScheme = CardBrand.amex
     
     func testValidateCardNumber_withSchemes() {
         let validCardNumber = "4111111111111111" // Example of a valid Visa card number
-        XCTAssertNoThrow(try AWXCardValidator.validate(number: validCardNumber, supportedSchemes: [visaScheme]))
-        XCTAssertThrowsError(try AWXCardValidator.validate(number: validCardNumber, supportedSchemes: [amexScheme]))
+        XCTAssertNoThrow(try CardValidator.validate(number: validCardNumber, supportedSchemes: [visaScheme]))
+        XCTAssertThrowsError(try CardValidator.validate(number: validCardNumber, supportedSchemes: [amexScheme]))
     }
 
     func testValidateCardNumber_invalidLength() {
         let cardNumber = "4234567890123456"
-        XCTAssertNoThrow(try AWXCardValidator.validate(number: cardNumber, supportedSchemes: [visaScheme]))
-        XCTAssertThrowsError(try AWXCardValidator.validate(number: String(cardNumber.dropLast()), supportedSchemes: [amexScheme]))
-        XCTAssertThrowsError(try AWXCardValidator.validate(number: cardNumber + "666", supportedSchemes: [amexScheme]))
+        XCTAssertNoThrow(try CardValidator.validate(number: cardNumber, supportedSchemes: [visaScheme]))
+        XCTAssertThrowsError(try CardValidator.validate(number: String(cardNumber.dropLast()), supportedSchemes: [amexScheme]))
+        XCTAssertThrowsError(try CardValidator.validate(number: cardNumber + "666", supportedSchemes: [amexScheme]))
     }
     
     func testValidateCardNumber_illegalCharacter() {
-        XCTAssertThrowsError(try AWXCardValidator.validate(number: "411111111111111_", supportedSchemes: [visaScheme]))
-        XCTAssertThrowsError(try AWXCardValidator.validate(number: "41111111111 111 ", supportedSchemes: [visaScheme]))
+        XCTAssertThrowsError(try CardValidator.validate(number: "411111111111111_", supportedSchemes: [visaScheme]))
+        XCTAssertThrowsError(try CardValidator.validate(number: "41111111111 111 ", supportedSchemes: [visaScheme]))
     }
     
     func testValidateExpiry() {
         // Valid expiry dates
-        XCTAssertNoThrow(try AWXCardValidator.validate(expiryMonth: "12", expiryYear: "2030"))
+        XCTAssertNoThrow(try CardValidator.validate(expiryMonth: "12", expiryYear: "2030"))
         
         // Invalid expiry month
-        XCTAssertThrowsError(try AWXCardValidator.validate(expiryMonth: "13", expiryYear: "2030"))
-        XCTAssertThrowsError(try AWXCardValidator.validate(expiryMonth: "00", expiryYear: "2030"))
-        XCTAssertThrowsError(try AWXCardValidator.validate(expiryMonth: nil, expiryYear: "2030"))
+        XCTAssertThrowsError(try CardValidator.validate(expiryMonth: "13", expiryYear: "2030"))
+        XCTAssertThrowsError(try CardValidator.validate(expiryMonth: "00", expiryYear: "2030"))
+        XCTAssertThrowsError(try CardValidator.validate(expiryMonth: nil, expiryYear: "2030"))
         
         // Invalid expiry year
-        XCTAssertThrowsError(try AWXCardValidator.validate(expiryMonth: "12", expiryYear: "1999"))
-        XCTAssertThrowsError(try AWXCardValidator.validate(expiryMonth: "12", expiryYear: nil))
-        XCTAssertThrowsError(try AWXCardValidator.validate(expiryMonth: "12", expiryYear: "30")) // Two-digit year
+        XCTAssertThrowsError(try CardValidator.validate(expiryMonth: "12", expiryYear: "1999"))
+        XCTAssertThrowsError(try CardValidator.validate(expiryMonth: "12", expiryYear: nil))
+        XCTAssertThrowsError(try CardValidator.validate(expiryMonth: "12", expiryYear: "30")) // Two-digit year
         
         // Invalid combinations
-        XCTAssertThrowsError(try AWXCardValidator.validate(expiryMonth: nil, expiryYear: nil))
-        XCTAssertThrowsError(try AWXCardValidator.validate(expiryMonth: "00", expiryYear: "1999"))
+        XCTAssertThrowsError(try CardValidator.validate(expiryMonth: nil, expiryYear: nil))
+        XCTAssertThrowsError(try CardValidator.validate(expiryMonth: "00", expiryYear: "1999"))
     }
      
     func testValidateCVC() {
         // Valid CVC
-        XCTAssertNoThrow(try AWXCardValidator.validate(cvc: "123", requiredLength: 3))
-        XCTAssertNoThrow(try AWXCardValidator.validate(cvc: "1234", requiredLength: 4))
+        XCTAssertNoThrow(try CardValidator.validate(cvc: "123", requiredLength: 3))
+        XCTAssertNoThrow(try CardValidator.validate(cvc: "1234", requiredLength: 4))
         
         // Invalid CVC - wrong length
-        XCTAssertThrowsError(try AWXCardValidator.validate(cvc: "12", requiredLength: 3))
-        XCTAssertThrowsError(try AWXCardValidator.validate(cvc: "12345", requiredLength: 4))
+        XCTAssertThrowsError(try CardValidator.validate(cvc: "12", requiredLength: 3))
+        XCTAssertThrowsError(try CardValidator.validate(cvc: "12345", requiredLength: 4))
         
         // Invalid CVC - nil or empty
-        XCTAssertThrowsError(try AWXCardValidator.validate(cvc: nil, requiredLength: 3))
-        XCTAssertThrowsError(try AWXCardValidator.validate(cvc: "", requiredLength: 3))
+        XCTAssertThrowsError(try CardValidator.validate(cvc: nil, requiredLength: 3))
+        XCTAssertThrowsError(try CardValidator.validate(cvc: "", requiredLength: 3))
         
         // Invalid CVC - non-numeric characters
-        XCTAssertThrowsError(try AWXCardValidator.validate(cvc: "12a", requiredLength: 3))
-        XCTAssertThrowsError(try AWXCardValidator.validate(cvc: "1 3", requiredLength: 3))
+        XCTAssertThrowsError(try CardValidator.validate(cvc: "12a", requiredLength: 3))
+        XCTAssertThrowsError(try CardValidator.validate(cvc: "1 3", requiredLength: 3))
     }
 
     func testValidateNameOnCard() {
         // Valid name on card
-        XCTAssertNoThrow(try AWXCardValidator.validate(nameOnCard: "John Doe"))
-        XCTAssertNoThrow(try AWXCardValidator.validate(nameOnCard: "Jane"))
+        XCTAssertNoThrow(try CardValidator.validate(nameOnCard: "John Doe"))
+        XCTAssertNoThrow(try CardValidator.validate(nameOnCard: "Jane"))
 
         // Invalid name on card - nil or empty
-        XCTAssertThrowsError(try AWXCardValidator.validate(nameOnCard: nil))
-        XCTAssertThrowsError(try AWXCardValidator.validate(nameOnCard: ""))
+        XCTAssertThrowsError(try CardValidator.validate(nameOnCard: nil))
+        XCTAssertThrowsError(try CardValidator.validate(nameOnCard: ""))
     }
     
     func testValidateCard() {
@@ -90,52 +90,52 @@ class AWXCardValidatorExtensionTests: XCTestCase {
         let invalidName = Card(number: "4111111111111111", expiryMonth: "12", expiryYear: "2030", cvc: "123", name: "")
         
         // Valid card
-        XCTAssertNoThrow(try AWXCardValidator.validate(
+        XCTAssertNoThrow(try CardValidator.validate(
             card: validCard,
             nameRequired: true,
             supportedSchemes: [visaScheme])
         )
-        XCTAssertThrowsError(try AWXCardValidator.validate(
+        XCTAssertThrowsError(try CardValidator.validate(
             card: invalidSchema,
             nameRequired: true,
             supportedSchemes: [visaScheme])
         )
         
         // Invalid card number
-        XCTAssertThrowsError(try AWXCardValidator.validate(
+        XCTAssertThrowsError(try CardValidator.validate(
             card: invalidCardNumber,
             nameRequired: true,
             supportedSchemes: [visaScheme])
         )
         
         // Invalid expiry
-        XCTAssertThrowsError(try AWXCardValidator.validate(
+        XCTAssertThrowsError(try CardValidator.validate(
             card: invalidExpiry,
             nameRequired: true,
             supportedSchemes: [visaScheme])
         )
         
         // Invalid CVC
-        XCTAssertThrowsError(try AWXCardValidator.validate(
+        XCTAssertThrowsError(try CardValidator.validate(
             card: invalidCVC,
             nameRequired: true,
             supportedSchemes: [visaScheme])
         )
         
         // Invalid name on card
-        XCTAssertThrowsError(try AWXCardValidator.validate(
+        XCTAssertThrowsError(try CardValidator.validate(
             card: invalidName,
             nameRequired: true,
             supportedSchemes: [visaScheme])
         )
         
         // Valid card without name required
-        XCTAssertNoThrow(try AWXCardValidator.validate(
+        XCTAssertNoThrow(try CardValidator.validate(
             card: validCard,
             nameRequired: false,
             supportedSchemes: [visaScheme])
         )
-        XCTAssertNoThrow(try AWXCardValidator.validate(
+        XCTAssertNoThrow(try CardValidator.validate(
             card: invalidName,
             nameRequired: false,
             supportedSchemes: [visaScheme])
@@ -143,14 +143,14 @@ class AWXCardValidatorExtensionTests: XCTestCase {
     }
     
     func testPossibleBrandTypesForCardNumber() {
-        var candidates = AWXCardValidator.possibleBrandTypes(forCardNumber: "6")
+        var candidates = CardValidator.possibleBrands(forCardNumber: "6")
         XCTAssertEqual(candidates.count, 3)
-        candidates = AWXCardValidator.possibleBrandTypes(forCardNumber: "60")
+        candidates = CardValidator.possibleBrands(forCardNumber: "60")
         XCTAssertEqual(candidates.count, 2)
-        XCTAssertEqual(candidates.first, AWXBrandType.discover)
-        candidates = AWXCardValidator.possibleBrandTypes(forCardNumber: nil)
+        XCTAssertEqual(candidates.first, CardBrand.discover)
+        candidates = CardValidator.possibleBrands(forCardNumber: nil)
         XCTAssertEqual(candidates.count, 8)
-        candidates = AWXCardValidator.possibleBrandTypes(forCardNumber: "")
+        candidates = CardValidator.possibleBrands(forCardNumber: "")
         XCTAssertEqual(candidates.count, 8)
     }
     
@@ -236,23 +236,21 @@ class AWXCardValidatorExtensionTests: XCTestCase {
         
         // Test valid card numbers
         for cardNumber in validCardNumbers {
-            let brandType = AWXCardValidator.shared().brand(forCardNumber: cardNumber).type
-            if brandType != .unknown {
-                let scheme = AWXCardValidator.shared().brand(forCardNumber: cardNumber).name
-                XCTAssertNoThrow(try AWXCardValidator.validate(number: cardNumber, supportedSchemes: [scheme]),
-                                "Valid card number \(cardNumber) should pass Luhn validation")
-            }
+            let brand = CardValidator.brand(forCardNumber: cardNumber)
+            if case .unknown = brand { continue }
+            XCTAssertNoThrow(try CardValidator.validate(number: cardNumber, supportedSchemes: [brand]),
+                            "Valid card number \(cardNumber) should pass Luhn validation")
         }
         
         // Test invalid card numbers
         for cardNumber in invalidCardNumbers {
             // For this test, we need to ensure the card number is recognized as a valid brand
-            // but fails the Luhn check, so we'll use a supported scheme
-            let scheme = visaScheme
+            // but fails the Luhn check, so we'll use its detected scheme
+            let brand = CardValidator.brand(forCardNumber: cardNumber)
             
             // First ensure the card number has valid length and format for the scheme
-            if AWXCardValidator.shared().isValidCardLength(cardNumber) {
-                XCTAssertThrowsError(try AWXCardValidator.validate(number: cardNumber, supportedSchemes: [scheme]),
+            if CardValidator.isValidCardLength(cardNumber) {
+                XCTAssertThrowsError(try CardValidator.validate(number: cardNumber, supportedSchemes: [brand]),
                                     "Invalid card number \(cardNumber) should fail Luhn validation")
             }
         }

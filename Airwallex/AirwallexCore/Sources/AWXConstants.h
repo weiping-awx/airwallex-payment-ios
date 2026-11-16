@@ -11,16 +11,6 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-typedef NSString *AWXCardBrand NS_TYPED_ENUM;
-extern AWXCardBrand const AWXCardBrandVisa;
-extern AWXCardBrand const AWXCardBrandAmex;
-extern AWXCardBrand const AWXCardBrandMastercard;
-extern AWXCardBrand const AWXCardBrandDiscover;
-extern AWXCardBrand const AWXCardBrandJCB;
-extern AWXCardBrand const AWXCardBrandDinersClub;
-extern AWXCardBrand const AWXCardBrandUnionPay;
-extern AWXCardBrand const AWXCardBrandMaestro;
-
 FOUNDATION_EXPORT NSErrorDomain const AWXSDKErrorDomain;
 
 typedef NS_ENUM(NSInteger, AWXSDKErrorCode) {

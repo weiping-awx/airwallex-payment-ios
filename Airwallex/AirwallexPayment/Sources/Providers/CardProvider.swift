@@ -234,10 +234,10 @@ extension CardProvider {
         do {
             // Merchant card schemes and billing fields are enforced by the payment sheet.
             // Low-level API integration has no method type; an unsupported scheme fails on the server.
-            try AWXCardValidator.validate(
+            try CardValidator.validate(
                 card: card,
                 nameRequired: false,
-                supportedSchemes: AWXCardBrand.allAvailable.map(\.rawValue),
+                supportedSchemes: CardBrand.allAvailable,
                 language: session.resolvedPaymentLanguage
             )
         } catch {
@@ -280,18 +280,18 @@ extension CardProvider {
                 let message = String(format: localizedString, methodType.name)
                 throw ValidationError.invalidMethodType(message)
             }
-            let schemes = cardSchemeNames(for: methodType, session: session)
+            let schemes = cardSchemes(for: methodType, session: session)
             guard !schemes.isEmpty else {
                 throw ValidationError.invalidCardSchemes(
                     "No valid card schemes for payment"
                 )
             }
 
-            let allAvailable = Set(AWXCardBrand.allAvailable.map { $0.rawValue })
-            for name in schemes {
-                guard allAvailable.contains(name) else {
+            let allAvailable = Set(CardBrand.allAvailable)
+            for scheme in schemes {
+                guard allAvailable.contains(scheme) else {
                     let localizedString = "Card scheme %@ not support for payment"
-                    let message = String(format: localizedString, name)
+                    let message = String(format: localizedString, scheme.rawValue)
                     throw ValidationError.invalidCardSchemes(message)
                 }
             }
@@ -303,9 +303,9 @@ extension CardProvider {
         }
     }
 
-    private static func cardSchemeNames(for methodType: PaymentMethodTypeConfig, session: Session) -> [String] {
+    private static func cardSchemes(for methodType: PaymentMethodTypeConfig, session: Session) -> [CardBrand] {
         if session.isCheckoutSession {
-            return session.checkoutSession?.supportedCardSchemeNames ?? []
+            return session.checkoutSession?.supportedCardSchemes ?? []
         }
         return methodType.cardSchemes ?? []
     }

@@ -60,24 +60,29 @@ struct CardAndPaymentMethodTests {
         #expect(decoded.numberType == .unknown("FUTURE_TOKEN"))
     }
 
-    @Test func cardDecodesMaestroBrandCorrectionFromBin() throws {
+    @Test func cardPreservesServerBrandAndBinOnDecode() throws {
         let decoder = JSONDecoder()
         decoder.keyDecodingStrategy = .convertFromSnakeCase
 
         let maestro56 = try decoder.decode(Card.self, from: Data(#"{"brand":"mastercard","bin":"560000"}"#.utf8))
-        #expect(maestro56.brand == "maestro")
+        #expect(maestro56.brand == "mastercard")
+        #expect(maestro56.bin == "560000")
 
         let maestro67 = try decoder.decode(Card.self, from: Data(#"{"brand":"Mastercard","bin":"670000"}"#.utf8))
-        #expect(maestro67.brand == "maestro")
+        #expect(maestro67.brand == "Mastercard")
+        #expect(maestro67.bin == "670000")
 
-        let genuineMastercard = try decoder.decode(Card.self, from: Data(#"{"brand":"mastercard","bin":"510000"}"#.utf8))
-        #expect(genuineMastercard.brand == "mastercard")
+        let unionPay = try decoder.decode(Card.self, from: Data(#"{"brand":"union pay","bin":"620000"}"#.utf8))
+        #expect(unionPay.brand == "union pay")
+        #expect(unionPay.bin == "620000")
 
-        let visaWithMaestroBin = try decoder.decode(Card.self, from: Data(#"{"brand":"visa","bin":"560000"}"#.utf8))
-        #expect(visaWithMaestroBin.brand == "visa")
+        let visa = try decoder.decode(Card.self, from: Data(#"{"brand":"visa","bin":"411111"}"#.utf8))
+        #expect(visa.brand == "visa")
+        #expect(visa.bin == "411111")
 
         let mastercardWithoutBin = try decoder.decode(Card.self, from: Data(#"{"brand":"mastercard"}"#.utf8))
         #expect(mastercardWithoutBin.brand == "mastercard")
+        #expect(mastercardWithoutBin.bin == nil)
     }
 
     @Test func cardEncodesOnlyRequestFields() throws {
@@ -94,6 +99,7 @@ struct CardAndPaymentMethodTests {
             expiryYear: "2030",
             cvc: "123",
             name: "Test User",
+            bin: "424242",
             last4: "4242",
             brand: "visa",
             fingerprint: "fp_123",
@@ -108,6 +114,7 @@ struct CardAndPaymentMethodTests {
         #expect(json["name"] as? String == "Test User")
         #expect(json["cvc"] as? String == "123")
         #expect((json["billing"] as? [String: Any])?["first_name"] as? String == "Test")
+        #expect(json["bin"] == nil)
         #expect(json["last4"] == nil)
         #expect(json["brand"] == nil)
         #expect(json["fingerprint"] == nil)

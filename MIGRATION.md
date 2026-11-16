@@ -36,6 +36,11 @@ Removed: `AWXCardProvider` and `AWXApplePayProvider`. Call `PaymentContext.start
 
 `PaymentSheet.LaunchError.invalidClientSecret` is removed. The SDK sets the client secret from `Session` when the payment intent is ensured.
 
+### Card Brands & Validation
+
+- Replaced Objective-C `AWXCardBrand` and `AWXBrandType` with the open Swift `CardBrand` enum (`PaymentMethodTypeConfig.cardSchemes`, `CheckoutSessionResponse.supportedCardSchemes`, and `PaymentSheet.Configuration.supportedCardBrands`).
+- Removed Objective-C `AWXCardValidator` and `AWXBrand` from the public headers.
+
 ## Migrating from versions < 6.0.0
 
 ### Dependency optimization
