@@ -16,11 +16,7 @@ package enum SDKLogger {
     static let logDateKey = "AirwallexSDK_last_log_date"
     static let logRetention: TimeInterval = 60 * 60 * 24 * 7
 
-    /// Tests point this at a temporary directory. Production uses Documents.
-    static var logDirectoryOverride: URL?
-
-    private static let console = os.Logger(subsystem: "com.airwallex.payment.sdk", category: "general")
-    private static let fileQueue = DispatchQueue(label: "com.airwallex.payment.sdk.logger")
+    private static let shared = Instance()
 
     package static func debug(
         _ message: String? = nil,
@@ -28,7 +24,7 @@ package enum SDKLogger {
         function: String = #function,
         line: Int = #line
     ) {
-        log(.debug, message, file: file, function: function, line: line)
+        shared.debug(message, file: file, function: function, line: line)
     }
 
     package static func info(
@@ -37,7 +33,7 @@ package enum SDKLogger {
         function: String = #function,
         line: Int = #line
     ) {
-        log(.info, message, file: file, function: function, line: line)
+        shared.info(message, file: file, function: function, line: line)
     }
 
     package static func error(
@@ -46,7 +42,7 @@ package enum SDKLogger {
         function: String = #function,
         line: Int = #line
     ) {
-        log(.error, message, file: file, function: function, line: line)
+        shared.error(message, file: file, function: function, line: line)
     }
 
     static func shouldReplaceLogFile(fileExists: Bool, lastLogDate: TimeInterval, now: Date) -> Bool {
@@ -54,83 +50,133 @@ package enum SDKLogger {
         return now.timeIntervalSince1970 - lastLogDate >= logRetention
     }
 
-    private static func log(
-        _ level: Level,
-        _ message: String?,
-        file: String,
-        function: String,
-        line: Int
-    ) {
-        guard PaymentContext.isAnalyticsEnabled else { return }
-        let text = formattedMessage(message, file: file, function: function, line: line)
-        writeToConsole(level, text)
-        guard PaymentContext.isLocalLogFileEnabled else { return }
-        fileQueue.sync {
-            writeToFile(text)
-        }
-    }
-
-    private static func formattedMessage(
-        _ message: String?,
-        file: String,
-        function: String,
-        line: Int
-    ) -> String {
-        let location = "\(URL(fileURLWithPath: file).lastPathComponent):\(line) \(function)"
-        if let message, !message.isEmpty {
-            return "Airwallex -> \(location)\n\(message)"
-        } else {
-            return "Airwallex -> \(location) called"
-        }
-    }
-
-    private static func writeToConsole(_ level: Level, _ text: String) {
-        switch level {
-        case .debug:
-            console.debug("\(text, privacy: .auto)")
-        case .info:
-            console.info("\(text, privacy: .auto)")
-        case .error:
-            console.error("\(text, privacy: .auto)")
-        }
-    }
-
-    private static func logFileURL() -> URL? {
-        let directory = logDirectoryOverride
-            ?? FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first
-        return directory?.appendingPathComponent("AirwallexSDK.log")
-    }
-
-    private static func writeToFile(_ text: String) {
-        guard let fileURL = logFileURL() else { return }
-        do {
-            try FileManager.default.createDirectory(
-                at: fileURL.deletingLastPathComponent(),
-                withIntermediateDirectories: true
-            )
-            let now = Date()
-            let exists = FileManager.default.fileExists(atPath: fileURL.path)
-            let lastLogDate = UserDefaults.standard.double(forKey: logDateKey)
-            let entry = Data((text + "\n").utf8)
-            if shouldReplaceLogFile(fileExists: exists, lastLogDate: lastLogDate, now: now) {
-                if exists {
-                    try FileManager.default.removeItem(at: fileURL)
-                }
-                try entry.write(to: fileURL)
-                UserDefaults.standard.set(now.timeIntervalSince1970, forKey: logDateKey)
-            } else {
-                let handle = try FileHandle(forWritingTo: fileURL)
-                defer { try? handle.close() }
-                try handle.seekToEnd()
-                try handle.write(contentsOf: entry)
-            }
-        } catch {
-        }
-    }
-
     private enum Level {
         case debug
         case info
         case error
+    }
+
+    struct Instance {
+        private static let console = os.Logger(subsystem: "com.airwallex.payment.sdk", category: "general")
+
+        let directoryProvider: () -> URL?
+        let userDefaults: UserDefaults
+        let isAnalyticsEnabled: () -> Bool
+        let isLocalLogFileEnabled: () -> Bool
+        private let fileQueue = DispatchQueue(label: "com.airwallex.payment.sdk.logger")
+
+        init(
+            directoryProvider: @escaping () -> URL? = {
+                FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first
+            },
+            userDefaults: UserDefaults = .standard,
+            isAnalyticsEnabled: @escaping () -> Bool = { PaymentContext.isAnalyticsEnabled },
+            isLocalLogFileEnabled: @escaping () -> Bool = { PaymentContext.isLocalLogFileEnabled }
+        ) {
+            self.directoryProvider = directoryProvider
+            self.userDefaults = userDefaults
+            self.isAnalyticsEnabled = isAnalyticsEnabled
+            self.isLocalLogFileEnabled = isLocalLogFileEnabled
+        }
+
+        func debug(
+            _ message: String? = nil,
+            file: String = #file,
+            function: String = #function,
+            line: Int = #line
+        ) {
+            log(.debug, message, file: file, function: function, line: line)
+        }
+
+        func info(
+            _ message: String? = nil,
+            file: String = #file,
+            function: String = #function,
+            line: Int = #line
+        ) {
+            log(.info, message, file: file, function: function, line: line)
+        }
+
+        func error(
+            _ message: String? = nil,
+            file: String = #file,
+            function: String = #function,
+            line: Int = #line
+        ) {
+            log(.error, message, file: file, function: function, line: line)
+        }
+
+        private func log(
+            _ level: Level,
+            _ message: String?,
+            file: String,
+            function: String,
+            line: Int
+        ) {
+            guard isAnalyticsEnabled() else { return }
+            let text = formattedMessage(message, file: file, function: function, line: line)
+            writeToConsole(level, text)
+            guard isLocalLogFileEnabled() else { return }
+            fileQueue.sync {
+                guard isAnalyticsEnabled(), isLocalLogFileEnabled() else { return }
+                writeToFile(text)
+            }
+        }
+
+        private func formattedMessage(
+            _ message: String?,
+            file: String,
+            function: String,
+            line: Int
+        ) -> String {
+            let location = "\(URL(fileURLWithPath: file).lastPathComponent):\(line) \(function)"
+            if let message, !message.isEmpty {
+                return "Airwallex -> \(location)\n\(message)"
+            } else {
+                return "Airwallex -> \(location) called"
+            }
+        }
+
+        private func writeToConsole(_ level: Level, _ text: String) {
+            switch level {
+            case .debug:
+                Self.console.debug("\(text, privacy: .auto)")
+            case .info:
+                Self.console.info("\(text, privacy: .auto)")
+            case .error:
+                Self.console.error("\(text, privacy: .auto)")
+            }
+        }
+
+        private func logFileURL() -> URL? {
+            directoryProvider()?.appendingPathComponent("AirwallexSDK.log")
+        }
+
+        private func writeToFile(_ text: String) {
+            guard let fileURL = logFileURL() else { return }
+            do {
+                try FileManager.default.createDirectory(
+                    at: fileURL.deletingLastPathComponent(),
+                    withIntermediateDirectories: true
+                )
+                let now = Date()
+                let exists = FileManager.default.fileExists(atPath: fileURL.path)
+                let lastLogDate = userDefaults.double(forKey: SDKLogger.logDateKey)
+                let entry = Data((text + "\n").utf8)
+                if SDKLogger.shouldReplaceLogFile(fileExists: exists, lastLogDate: lastLogDate, now: now) {
+                    if exists {
+                        try FileManager.default.removeItem(at: fileURL)
+                    }
+                    try entry.write(to: fileURL)
+                    userDefaults.set(now.timeIntervalSince1970, forKey: SDKLogger.logDateKey)
+                } else {
+                    let handle = try FileHandle(forWritingTo: fileURL)
+                    defer { try? handle.close() }
+                    try handle.seekToEnd()
+                    try handle.write(contentsOf: entry)
+                }
+            } catch {
+            }
+        }
     }
 }
