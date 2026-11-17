@@ -433,8 +433,6 @@
 				085BD3E823CC64B6002E8F27 /* Frameworks */,
 				085BD3E923CC64B6002E8F27 /* Resources */,
 				E8A1B2C3D4E5F6A7B8C9D0E1 /* Run SwiftLint */,
-				C52EE7B32865394100F966DD /* Run clang-format */,
-				D867D79C2CFF027A0023C7A7 /* Generate SPM public headers */,
 				D866FA6D2DA7BAA20062BC5A /* Embed Frameworks */,
 				D062F25C7773C7FA8DC5AB60 /* [CP] Embed Pods Frameworks */,
 				99FABC6B0AD46FEDAB0677DC /* [CP] Copy Pods Resources */,
@@ -572,33 +570,18 @@
 			inputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Examples/Pods-Examples-resources-${CONFIGURATION}-input-files.xcfilelist",
 			);
+			inputPaths = (
+			);
 			name = "[CP] Copy Pods Resources";
 			outputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Examples/Pods-Examples-resources-${CONFIGURATION}-output-files.xcfilelist",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Examples/Pods-Examples-resources.sh\"\n";
-			showEnvVarsInLog = 0;
-		};
-		C52EE7B32865394100F966DD /* Run clang-format */ = {
-			isa = PBXShellScriptBuildPhase;
-			alwaysOutOfDate = 1;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-			);
-			inputPaths = (
-			);
-			name = "Run clang-format";
-			outputFileListPaths = (
 			);
 			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "if [ -n \"$CI\" ]; then\n    echo \"Skip - clang-format for CI.\"\n    exit 0\nfi\n\nif test -d \"/opt/homebrew/bin/\"; then\n  PATH=\"/opt/homebrew/bin/:${PATH}\"\nfi\n\nexport PATH\n\nif which clang-format >/dev/null; then\n  find \"${PROJECT_DIR}/../Airwallex\" -type f -name \"*.[mh]\" | xargs clang-format -i -style=file\n  find \"${PROJECT_DIR}/../Examples\" -type f -name \"*.[mh]\" | xargs clang-format -i -style=file\nelse\n  echo \"warning: clang-format not found. Install using Homebrew to automatically format Objective-C code.\"\nfi\n";
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Examples/Pods-Examples-resources.sh\"\n";
+			showEnvVarsInLog = 0;
 		};
 		D062F25C7773C7FA8DC5AB60 /* [CP] Embed Pods Frameworks */ = {
 			isa = PBXShellScriptBuildPhase;
@@ -608,34 +591,18 @@
 			inputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Examples/Pods-Examples-frameworks-${CONFIGURATION}-input-files.xcfilelist",
 			);
+			inputPaths = (
+			);
 			name = "[CP] Embed Pods Frameworks";
 			outputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Examples/Pods-Examples-frameworks-${CONFIGURATION}-output-files.xcfilelist",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Examples/Pods-Examples-frameworks.sh\"\n";
-			showEnvVarsInLog = 0;
-		};
-		D867D79C2CFF027A0023C7A7 /* Generate SPM public headers */ = {
-			isa = PBXShellScriptBuildPhase;
-			alwaysOutOfDate = 1;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-				"",
-			);
-			inputPaths = (
-			);
-			name = "Generate SPM public headers";
-			outputFileListPaths = (
 			);
 			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "# Type a script or drag a script file from your workspace to insert its path.\n${PROJECT_DIR}/../scripts/generate_spm_public_headers.sh\n";
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Examples/Pods-Examples-frameworks.sh\"\n";
+			showEnvVarsInLog = 0;
 		};
 		E8A1B2C3D4E5F6A7B8C9D0E1 /* Run SwiftLint */ = {
 			isa = PBXShellScriptBuildPhase;

@@ -6,10 +6,7 @@
 //  Copyright © 2026 Airwallex. All rights reserved.
 //
 
-import AirwallexCore
-#if canImport(AirwallexCoreSwift)
-@testable import AirwallexCoreSwift
-#endif
+@testable import AirwallexCore
 @testable import AirwallexPayment
 import XCTest
 

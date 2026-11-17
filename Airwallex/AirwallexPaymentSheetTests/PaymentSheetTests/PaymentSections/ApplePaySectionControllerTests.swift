@@ -7,7 +7,6 @@
 //
 
 import AirwallexCore
-import AirwallexCoreSwift
 @testable import AirwallexPaymentSheet
 import PassKit
 import UIKit

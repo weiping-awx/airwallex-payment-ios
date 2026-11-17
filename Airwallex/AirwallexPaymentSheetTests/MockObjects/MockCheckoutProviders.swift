@@ -6,9 +6,6 @@
 //
 
 import AirwallexCore
-#if canImport(AirwallexCoreSwift)
-import AirwallexCoreSwift
-#endif
 @testable import AirwallexPayment
 
 /// Records checkout calls made through `PaymentContext.confirm*` by standing in as every provider.

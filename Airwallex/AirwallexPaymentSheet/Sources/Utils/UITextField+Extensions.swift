@@ -9,8 +9,8 @@
 import Combine
 import UIKit
 
-#if canImport(AirwallexCoreSwift)
-import AirwallexCoreSwift
+#if canImport(AirwallexCore)
+import AirwallexCore
 #endif
 
 extension UITextField {

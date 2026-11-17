@@ -7,7 +7,6 @@
 //
 
 import AirwallexCore
-import AirwallexCoreSwift
 @testable import AirwallexWeChatPay
 import WechatOpenSDKDynamic
 import XCTest

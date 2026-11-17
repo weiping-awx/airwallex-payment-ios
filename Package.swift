@@ -48,8 +48,7 @@ let package = Package(
             dependencies: [
                 .target(name: "AirwallexPaymentSheet")
             ],
-            path: "Airwallex/Airwallex",
-            exclude: ["Airwallex.h"]
+            path: "Airwallex/Airwallex"
         ),
         .target(
             name: "AirwallexPaymentSheet",
@@ -63,43 +62,34 @@ let package = Package(
         .target(
             name: "AirwallexPayment",
             dependencies: [
-                .target(name: "AirwallexCore"),
-                .target(name: "AirwallexCoreSwift")
+                .target(name: "AirwallexCore")
             ],
             path: "Airwallex/AirwallexPayment",
             sources: [ "Sources" ],
             resources: [ .process("Resources")]
         ),
         .target(
-            name: "AirwallexCoreSwift",
+            name: "AirwallexCore",
             dependencies: [
-                .target(name: "AirwallexCore"),
                 .target(name: "AirwallexRisk"),
                 .target(name: "AirTracker")
             ],
-            path: "Airwallex/AirwallexCoreSwift",
-            sources: [ "Sources" ]
-        ),
-        .target(
-            name: "AirwallexCore",
-            dependencies: [ "AirwallexRisk", "AirTracker" ],
             path: "Airwallex/AirwallexCore",
-            exclude: [ "Sources/Empty.swift" ],
             sources: [ "Sources" ],
-            resources: [ .process("Resources")],
-            publicHeadersPath: "include"
+            resources: [ .process("Resources")]
         ),
         .target(
             name: "AirwallexWeChatPay",
             dependencies: [
-                .target(name: "AirwallexCoreSwift"),
+                .target(name: "AirwallexCore"),
                 .target(name: "WechatOpenSDKDynamic")
             ],
             path: "Airwallex/AirwallexWeChatPay"
         ),
         .testTarget(
             name: "AirwallexCoreTests",
-            dependencies: [ "AirwallexCore" ]
+            dependencies: [ "AirwallexCore" ],
+            path: "Airwallex/AirwallexCoreTests"
         ),
     ]
 )

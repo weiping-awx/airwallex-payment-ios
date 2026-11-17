@@ -9,9 +9,6 @@
 #if canImport(AirwallexCore)
 import AirwallexCore
 #endif
-#if canImport(AirwallexCoreSwift)
-import AirwallexCoreSwift
-#endif
 import UIKit
 
 package enum ActionProviderFactory {

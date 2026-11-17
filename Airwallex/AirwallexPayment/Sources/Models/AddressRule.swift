@@ -6,8 +6,8 @@
 //
 
 import Foundation
-#if canImport(AirwallexCoreSwift)
-import AirwallexCoreSwift
+#if canImport(AirwallexCore)
+import AirwallexCore
 #endif
 
 package struct AddressRule: Decodable {

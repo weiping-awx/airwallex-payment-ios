@@ -5,8 +5,8 @@
 //  Copyright © 2026 Airwallex. All rights reserved.
 //
 
-#if canImport(AirwallexCoreSwift)
-import AirwallexCoreSwift
+#if canImport(AirwallexCore)
+import AirwallexCore
 #endif
 import Foundation
 import PassKit

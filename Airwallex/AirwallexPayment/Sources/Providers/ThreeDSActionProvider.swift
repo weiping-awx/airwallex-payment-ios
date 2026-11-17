@@ -9,9 +9,6 @@
 #if canImport(AirwallexCore)
 import AirwallexCore
 #endif
-#if canImport(AirwallexCoreSwift)
-import AirwallexCoreSwift
-#endif
 import UIKit
 
 /// Handles the card 3DS next-action flow: presents the hosted proxy page, reads the

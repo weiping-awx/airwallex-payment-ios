@@ -44,7 +44,7 @@ Key disabled rules: `force_cast`, `force_try`, `xctfail_message` (common in test
 Airwallex (umbrella)
     └── AirwallexPaymentSheet (UI components)
             └── AirwallexPayment (payment logic, providers)
-                    └── AirwallexCore (networking, models, Obj-C APIs)
+                    └── AirwallexCore (networking, models, core types)
 
 AirwallexWeChatPay (standalone, depends on AirwallexCore)
 ```
@@ -52,8 +52,8 @@ AirwallexWeChatPay (standalone, depends on AirwallexCore)
 ### Key Components
 
 **AirwallexCore** (`Airwallex/AirwallexCore/Sources/`)
-- Objective-C public APIs (`AWX*` prefixed classes)
-- Network layer, models, card/ApplePay handling
+- Core Swift APIs (`Session`, `PaymentContext`, `SDKTypes`)
+- Network layer, models, card validation, analytics/risk integration
 - Binary frameworks: `AirwallexRisk.xcframework`, `AirTracker.xcframework`
 
 **AirwallexPayment** (`Airwallex/AirwallexPayment/Sources/`)

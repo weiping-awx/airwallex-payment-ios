@@ -1,7 +1,4 @@
 import AirwallexCore
-#if canImport(AirwallexCoreSwift)
-import AirwallexCoreSwift
-#endif
 @testable import AirwallexPayment
 import Foundation
 import PassKit

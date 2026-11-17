@@ -5,11 +5,11 @@
 //  Copyright © 2026 Airwallex. All rights reserved.
 //
 
-import AirwallexCore
-@testable import AirwallexCoreSwift
+@testable import AirwallexCore
 @testable import AirwallexPayment
 @testable import AirwallexPaymentSheet
 import Combine
+import Foundation
 import Testing
 
 @MainActor

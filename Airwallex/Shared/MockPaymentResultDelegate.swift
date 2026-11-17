@@ -7,9 +7,6 @@
 //
 
 import AirwallexCore
-#if canImport(AirwallexCoreSwift)
-import AirwallexCoreSwift
-#endif
 #if canImport(AirwallexPayment)
 import AirwallexPayment
 #endif
@@ -77,7 +74,7 @@ class MockPaymentResultDelegate: UIViewController {
     }
 }
 
-#if canImport(AirwallexCoreSwift)
+#if canImport(AirwallexCore)
 extension PaymentResult {
     var isSuccess: Bool {
         if case .success = self { return true }

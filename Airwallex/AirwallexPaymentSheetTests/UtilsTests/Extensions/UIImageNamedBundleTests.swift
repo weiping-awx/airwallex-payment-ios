@@ -5,7 +5,7 @@
 //  Copyright © 2026 Airwallex. All rights reserved.
 //
 
-@testable import AirwallexCoreSwift
+@testable import AirwallexPayment
 @testable import AirwallexPaymentSheet
 import Testing
 import UIKit

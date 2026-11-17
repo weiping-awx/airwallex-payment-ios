@@ -7,10 +7,7 @@
 //
 
 #if canImport(AirwallexCore)
-import AirwallexCore
-#endif
-#if canImport(AirwallexCoreSwift)
-@_exported import AirwallexCoreSwift
+@_exported import AirwallexCore
 #endif
 
 protocol PaymentProvider: AnyObject {

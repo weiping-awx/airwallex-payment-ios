@@ -14,8 +14,7 @@ Pod::Spec.new do |s|
   s.pod_target_xcconfig     = { 'SWIFT_PACKAGE_NAME' => 'Airwallex' }
   
   s.subspec 'AirwallexPaymentSheet' do |plugin|
-    plugin.source_files = 'Airwallex/AirwallexPaymentSheet/Sources/**/*.{swift,h,m}'
-    plugin.public_header_files = 'Airwallex/AirwallexPaymentSheet/Sources/*.h'
+    plugin.source_files = 'Airwallex/AirwallexPaymentSheet/Sources/**/*.swift'
     plugin.resource_bundle = {
         'AirwallexPaymentSheet' => 'Airwallex/AirwallexPaymentSheet/Resources/**/*'
     }
@@ -23,26 +22,15 @@ Pod::Spec.new do |s|
   end
 
   s.subspec 'AirwallexPayment' do |plugin|
-    plugin.source_files = 'Airwallex/AirwallexPayment/Sources/**/*.{swift,h,m}'
-    plugin.public_header_files = 'Airwallex/AirwallexPayment/Sources/*.h'
+    plugin.source_files = 'Airwallex/AirwallexPayment/Sources/**/*.swift'
     plugin.resource_bundle = {
         'AirwallexPayment' => 'Airwallex/AirwallexPayment/Resources/**/*'
     }
     plugin.dependency 'Airwallex/AirwallexCore'
-    plugin.dependency 'Airwallex/AirwallexCoreSwift'
-  end
-
-  s.subspec 'AirwallexCoreSwift' do |plugin|
-    plugin.source_files = 'Airwallex/AirwallexCoreSwift/Sources/**/*.swift'
-    plugin.dependency 'Airwallex/AirwallexCore'
   end
   
   s.subspec 'AirwallexCore' do |plugin|
-    plugin.source_files = [ 'Airwallex/Airwallex/Airwallex.h', 'Airwallex/AirwallexCore/Sources/**/*.{swift,h,m}']
-    plugin.public_header_files = [
-      'Airwallex/Airwallex/Airwallex.h',
-      'Airwallex/AirwallexCore/Sources/*.h'
-    ]
+    plugin.source_files = 'Airwallex/AirwallexCore/Sources/**/*.swift'
     plugin.resource_bundle = {
         'AirwallexCore' => 'Airwallex/AirwallexCore/Resources/**/*'
     }
@@ -50,7 +38,7 @@ Pod::Spec.new do |s|
   end
   
   s.subspec 'AirwallexWeChatPay' do |plugin|
-    plugin.dependency 'Airwallex/AirwallexCoreSwift'
+    plugin.dependency 'Airwallex/AirwallexCore'
     plugin.source_files = 'Airwallex/AirwallexWeChatPay/**/*.swift'
     plugin.vendored_frameworks = 'Frameworks/WechatOpenSDKDynamic.xcframework'
   end

@@ -37,7 +37,30 @@ package extension Session {
 
     /// Formatted session amount with currency code (e.g. for CVC total label).
     var totalAmountText: String {
-        NSDecimalNumber(decimal: amount).string(withCurrencyCode: currency)
+        amount.formattedCurrency(code: currency)
+    }
+}
+
+package extension Decimal {
+    /// Formats the decimal as a currency string using the first locale matching `code` (falling back to `en_US`).
+    func formattedCurrency(code: String) -> String {
+        let formatter = NumberFormatter()
+        formatter.locale = Locale.locale(forCurrencyCode: code)
+        formatter.numberStyle = .currency
+        formatter.usesGroupingSeparator = true
+        return formatter.string(from: self as NSDecimalNumber) ?? "\(self)"
+    }
+}
+
+private extension Locale {
+    static func locale(forCurrencyCode currencyCode: String) -> Locale {
+        for identifier in Locale.availableIdentifiers {
+            let locale = Locale(identifier: identifier)
+            if (locale as NSLocale).currencyCode == currencyCode {
+                return locale
+            }
+        }
+        return Locale(identifier: "en_US")
     }
 }
 

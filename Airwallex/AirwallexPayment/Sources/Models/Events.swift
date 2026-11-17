@@ -11,9 +11,6 @@ import Foundation
 #if canImport(AirwallexCore)
 import AirwallexCore
 #endif
-#if canImport(AirwallexCoreSwift)
-import AirwallexCoreSwift
-#endif
 
 package enum AnalyticEvent {
     

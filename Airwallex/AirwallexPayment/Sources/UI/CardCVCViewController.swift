@@ -8,9 +8,6 @@
 #if canImport(AirwallexCore)
 import AirwallexCore
 #endif
-#if canImport(AirwallexCoreSwift)
-import AirwallexCoreSwift
-#endif
 import UIKit
 
 /// Collects CVC/CVV for API-integration consent payments.

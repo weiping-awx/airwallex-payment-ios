@@ -6,8 +6,7 @@
 //  Copyright © 2025 Airwallex. All rights reserved.
 //
 
-import AirwallexCore
-@testable import AirwallexCoreSwift
+@testable import AirwallexCore
 @testable import AirwallexPayment
 import PassKit
 import UIKit
@@ -286,6 +285,16 @@ class AWXSessionExtensionTests: XCTestCase {
     func testMakePaymentRequestOrErrorMissingOptions() {
         let session = Session(paymentIntent: mockPaymentIntent, countryCode: "AU")
         XCTAssertThrowsError(try session.makePaymentRequestOrError())
+    }
+
+    func testTotalAmountText() {
+        mockPaymentIntent = mockPaymentIntent.with(amount: Decimal(string: "1234.56")!, currency: "USD")
+        let session = Session(paymentIntent: mockPaymentIntent, countryCode: "US")
+        XCTAssertTrue(session.totalAmountText.contains("1,234.56"), "Got: \(session.totalAmountText)")
+
+        // Unknown currency falls back to en_US formatting
+        let fallbackFormatted = Decimal(string: "99.5")!.formattedCurrency(code: "ZZZ")
+        XCTAssertEqual(fallbackFormatted, "$99.50")
     }
 }
 

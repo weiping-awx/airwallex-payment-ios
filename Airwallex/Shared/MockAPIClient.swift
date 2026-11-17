@@ -6,8 +6,7 @@
 //  Copyright © 2026 Airwallex. All rights reserved.
 //
 
-import AirwallexCore
-@testable import AirwallexCoreSwift
+@testable import AirwallexCore
 import Foundation
 
 final class MockRequestHandler<Request, Response> {
