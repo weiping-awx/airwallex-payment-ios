@@ -46,7 +46,7 @@ class SinglePaymentMethodProvider: PaymentMethodProvider {
     private var methodTypeDetails: GetPaymentMethodSchemaResponse?
     private var task: Task<GetPaymentMethodSchemaResponse, Error>?
     
-    func getPaymentMethodTypes() async throws {
+    func getPaymentMethodTypes() async throws(AirwallexError) {
         let method: PaymentMethodTypeConfig
         switch name {
         case PaymentMethodKeys.applePay:
@@ -68,7 +68,10 @@ class SinglePaymentMethodProvider: PaymentMethodProvider {
         default:
             let response = try await getPaymentMethodTypeDetails(name: name)
             guard response.hasSchema else {
-                throw "Invalid payment method".asError()
+                throw AirwallexError(
+                    code: .invalidPaymentMethod,
+                    message: "Invalid payment method"
+                )
             }
             methodTypeDetails = response
             method = PaymentMethodTypeConfig(
@@ -83,27 +86,31 @@ class SinglePaymentMethodProvider: PaymentMethodProvider {
         updatePublisher.send(.listUpdated)
     }
     
-    func getPaymentMethodTypeDetails(name: String) async throws -> GetPaymentMethodSchemaResponse {
+    func getPaymentMethodTypeDetails(name: String) async throws(AirwallexError) -> GetPaymentMethodSchemaResponse {
         if let methodTypeDetails, name == self.name {
             return methodTypeDetails
         }
-        guard let task, !task.isCancelled else {
-            let request = GetPaymentMethodSchemaRequest(
-                name: name,
-                transactionMode: session.transactionMode,
-                lang: language.rawValue
-            )
-            let task = Task {
-                try await context.ensurePaymentIntent()
-                return try await apiClient.getPaymentMethodSchema(request)
+        do {
+            guard let task, !task.isCancelled else {
+                let request = GetPaymentMethodSchemaRequest(
+                    name: name,
+                    transactionMode: session.transactionMode,
+                    lang: language.rawValue
+                )
+                let task = Task {
+                    try await context.ensurePaymentIntent()
+                    return try await apiClient.getPaymentMethodSchema(request)
+                }
+                self.task = task
+                let response = try await task.value
+                self.task = nil
+                return response
             }
-            self.task = task
-            let response = try await task.value
-            self.task = nil
-            return response
+            return try await task.value
+        } catch {
+            throw AirwallexError(wrapping: error)
         }
-        return try await task.value
     }
     
-    func disable(consent: PaymentConsent) async throws {}
+    func disable(consent: PaymentConsent) async throws(AirwallexError) {}
 }

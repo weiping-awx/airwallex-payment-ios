@@ -8,11 +8,12 @@
 
 import Foundation
 #if canImport(AirwallexPayment)
+import AirwallexCore
 import AirwallexPayment
 #endif
 
 struct PrefixPhoneNumberValidator: UserInputValidator {
-    
+
     let prefix: String?
     let language: AWXPaymentLanguage
 
@@ -20,15 +21,21 @@ struct PrefixPhoneNumberValidator: UserInputValidator {
         self.prefix = prefix
         self.language = language
     }
-    
-    func validateUserInput(_ text: String?) throws {
+
+    func validateUserInput(_ text: String?) throws(AirwallexError) {
         guard let text, text.isValidE164PhoneNumber else {
-            throw NSLocalizedString("Invalid phone number", bundle: .paymentSheet.language(language), comment: "user input validation").asError()
+            throw AirwallexError(
+                code: .invalidUserInput,
+                message: NSLocalizedString("Invalid phone number", bundle: .paymentSheet.language(language), comment: "user input validation")
+            )
         }
-        
+
         if let prefix, text.hasPrefix(prefix) == true {
             guard text.count > prefix.count else {
-                throw NSLocalizedString("Invalid phone number", bundle: .paymentSheet.language(language), comment: "user input validation").asError()
+                throw AirwallexError(
+                    code: .invalidUserInput,
+                    message: NSLocalizedString("Invalid phone number", bundle: .paymentSheet.language(language), comment: "user input validation")
+                )
             }
         }
     }

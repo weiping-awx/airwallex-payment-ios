@@ -161,7 +161,7 @@ private extension PaymentContext {
             try await ensureCheckoutSession()
             return nil
         } catch {
-            return .failure(AirwallexError(wrapping: error))
+            return .failure(error)
         }
     }
 

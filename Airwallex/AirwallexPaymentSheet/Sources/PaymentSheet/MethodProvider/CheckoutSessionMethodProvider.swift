@@ -47,13 +47,9 @@ final class CheckoutSessionMethodProvider: PaymentMethodProvider {
         self.hidePaymentConsents = hidePaymentConsents
     }
 
-    func getPaymentMethodTypes() async throws {
+    func getPaymentMethodTypes() async throws(AirwallexError) {
         let checkoutResponse = try await context.ensureCheckoutSession()
-        do {
-            try session.validate()
-        } catch {
-            throw PaymentSheet.LaunchError.invalidSession(underlyingError: error)
-        }
+        try session.validate()
         onCheckoutLoaded?(checkoutResponse)
         methods = filterMethods(checkoutResponse.availablePaymentMethods ?? [])
         if hidePaymentConsents || !methods.contains(where: { $0.name.lowercased() == PaymentMethodKeys.card }) {
@@ -73,11 +69,14 @@ final class CheckoutSessionMethodProvider: PaymentMethodProvider {
         }
         updatePublisher.send(.listUpdated)
         guard !methods.isEmpty else {
-            throw ErrorMessage(rawValue: "No payment methods available for this transaction.")
+            throw AirwallexError(
+                code: .noPaymentMethodsAvailable,
+                message: "No payment methods available for this transaction."
+            )
         }
     }
 
-    func getPaymentMethodTypeDetails(name: String) async throws -> GetPaymentMethodSchemaResponse {
+    func getPaymentMethodTypeDetails(name: String) async throws(AirwallexError) -> GetPaymentMethodSchemaResponse {
         let request = GetPaymentMethodSchemaRequest(
             name: name,
             transactionMode: session.transactionMode,
@@ -86,7 +85,7 @@ final class CheckoutSessionMethodProvider: PaymentMethodProvider {
         return try await apiClient.getPaymentMethodSchema(request)
     }
 
-    func disable(consent: PaymentConsent) async throws {
+    func disable(consent: PaymentConsent) async throws(AirwallexError) {
         let request = DisablePaymentConsentRequest(id: consent.id)
         try await apiClient.disablePaymentConsent(request)
         let result = removeConsent(consentId: consent.id)

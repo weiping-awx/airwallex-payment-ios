@@ -92,7 +92,6 @@
 		D86583E230A714190028F4DC /* ThreeDSActionProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = D86583D930A714190028F4DC /* ThreeDSActionProvider.swift */; };
 		D86584EA30A717B00028F4DC /* ActionProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = D86584E430A717B00028F4DC /* ActionProvider.swift */; };
 		D86584EB30A717B00028F4DC /* AnalyticsLogger.swift in Sources */ = {isa = PBXBuildFile; fileRef = D86584E530A717B00028F4DC /* AnalyticsLogger.swift */; };
-		D86584EC30A717B00028F4DC /* ErrorMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = D86584E630A717B00028F4DC /* ErrorMessage.swift */; };
 		D86584ED30A717B00028F4DC /* RiskLogger.swift in Sources */ = {isa = PBXBuildFile; fileRef = D86584E730A717B00028F4DC /* RiskLogger.swift */; };
 		D86584EE30A717B00028F4DC /* SDKLogger.swift in Sources */ = {isa = PBXBuildFile; fileRef = D86584E830A717B00028F4DC /* SDKLogger.swift */; };
 		D87DC6C02F304E0C007CE434 /* PaymentReminderCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = D87DC6BF2F304E0C007CE434 /* PaymentReminderCell.swift */; };
@@ -379,7 +378,6 @@
 		D86583D930A714190028F4DC /* ThreeDSActionProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThreeDSActionProvider.swift; sourceTree = "<group>"; };
 		D86584E430A717B00028F4DC /* ActionProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActionProvider.swift; sourceTree = "<group>"; };
 		D86584E530A717B00028F4DC /* AnalyticsLogger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalyticsLogger.swift; sourceTree = "<group>"; };
-		D86584E630A717B00028F4DC /* ErrorMessage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ErrorMessage.swift; sourceTree = "<group>"; };
 		D86584E730A717B00028F4DC /* RiskLogger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RiskLogger.swift; sourceTree = "<group>"; };
 		D86584E830A717B00028F4DC /* SDKLogger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SDKLogger.swift; sourceTree = "<group>"; };
 		D87DC6BF2F304E0C007CE434 /* PaymentReminderCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaymentReminderCell.swift; sourceTree = "<group>"; };
@@ -863,7 +861,6 @@
 				D86584E430A717B00028F4DC /* ActionProvider.swift */,
 				D86584E530A717B00028F4DC /* AnalyticsLogger.swift */,
 				A1CVL0200000000000000001 /* CardValidator.swift */,
-				D86584E630A717B00028F4DC /* ErrorMessage.swift */,
 				D86584E730A717B00028F4DC /* RiskLogger.swift */,
 				D86584E830A717B00028F4DC /* SDKLogger.swift */,
 			);
@@ -1513,7 +1510,6 @@
 				D8CCEC0A30A6C02400C1A9C7 /* PaymentMethodSchema.swift in Sources */,
 				D86584EA30A717B00028F4DC /* ActionProvider.swift in Sources */,
 				D86584EB30A717B00028F4DC /* AnalyticsLogger.swift in Sources */,
-				D86584EC30A717B00028F4DC /* ErrorMessage.swift in Sources */,
 				D86584ED30A717B00028F4DC /* RiskLogger.swift in Sources */,
 				D86584EE30A717B00028F4DC /* SDKLogger.swift in Sources */,
 				A1CVL0100000000000000001 /* CardValidator.swift in Sources */,

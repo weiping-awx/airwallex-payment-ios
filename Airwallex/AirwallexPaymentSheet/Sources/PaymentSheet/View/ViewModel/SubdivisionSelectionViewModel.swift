@@ -66,10 +66,13 @@ class SubdivisionSelectionViewModel: InfoCollectorTextFieldViewModel, OptionSele
             language: language,
             reconfigureHandler: reconfigureHandler
         )
-        inputValidator = BlockValidator { [weak self] _ in
+        inputValidator = BlockValidator { [weak self] _ throws(AirwallexError) in
             guard let self else { return }
             guard self.selection != nil else {
-                throw NSLocalizedString("Invalid state", bundle: .paymentSheet.language(language), comment: "subdivision selection view error hint").asError()
+                throw AirwallexError(
+                    code: .invalidUserInput,
+                    message: NSLocalizedString("Invalid state", bundle: .paymentSheet.language(language), comment: "subdivision selection view error hint")
+                )
             }
         }
     }

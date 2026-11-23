@@ -12,7 +12,7 @@ import AirwallexPayment
 #endif
 
 protocol UserInputValidator {
-    func validateUserInput(_ text: String?) throws
+    func validateUserInput(_ text: String?) throws(AirwallexError)
 }
 
 protocol UserInputFormatter {
@@ -245,7 +245,7 @@ extension InfoCollectorTextFieldViewModel {
         )
     }
     
-    func validate() throws {
+    func validate() throws(AirwallexError) {
         try inputValidator.validateUserInput(attributedText?.string ?? text)
     }
     

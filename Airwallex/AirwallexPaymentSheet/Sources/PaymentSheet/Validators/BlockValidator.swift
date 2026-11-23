@@ -7,12 +7,15 @@
 //
 
 import Foundation
+#if canImport(AirwallexPayment)
+import AirwallexCore
+#endif
 
 struct BlockValidator: UserInputValidator {
-    
-    let block: (String?) throws -> Void
-    
-    func validateUserInput(_ text: String?) throws {
+
+    let block: (String?) throws(AirwallexError) -> Void
+
+    func validateUserInput(_ text: String?) throws(AirwallexError) {
         try block(text)
     }
 }

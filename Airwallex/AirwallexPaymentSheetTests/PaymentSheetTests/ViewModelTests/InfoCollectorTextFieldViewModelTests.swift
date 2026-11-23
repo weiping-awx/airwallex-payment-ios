@@ -84,8 +84,8 @@ class InfoCollectorTextFieldViewModelTests: XCTestCase {
         // setup
         let errorMessage = "error"
         let viewModel = InfoCollectorTextFieldViewModel(
-            customInputValidator: BlockValidator { _ in
-                throw errorMessage.asError()
+            customInputValidator: BlockValidator { _ throws(AirwallexError) in
+                throw AirwallexError(code: .invalidUserInput, message: errorMessage)
             },
             reconfigureHandler: mockReconfigureHandler
         )

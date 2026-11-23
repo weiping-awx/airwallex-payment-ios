@@ -273,37 +273,6 @@ public extension Session {
         }
     }
 
-    enum ValidationError: LocalizedError, CustomNSError {
-        case invalidPaymentIntent(String)
-        case invalidCheckoutSession(String)
-        case invalidCustomerId(String)
-        case invalidData(String)
-        case invalidAmount(String)
-
-        public static var errorDomain: String {
-            AWXSDKErrorDomain
-        }
-
-        public var errorUserInfo: [String: Any] {
-            [NSLocalizedDescriptionKey: errorDescription]
-        }
-
-        var errorDescription: String {
-            switch self {
-            case .invalidPaymentIntent(let message):
-                return message
-            case .invalidCheckoutSession(let message):
-                return message
-            case .invalidCustomerId(let message):
-                return message
-            case .invalidData(let message):
-                return message
-            case .invalidAmount(let message):
-                return message
-            }
-        }
-    }
-
     /// A session created with a non-empty checkout token.
     var isCheckoutSession: Bool {
         guard let checkoutToken else { return false }

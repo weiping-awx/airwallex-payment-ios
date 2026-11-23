@@ -233,11 +233,9 @@ final class PaymentElementTests: XCTestCase {
 
         let context = PaymentContext(session: session, hostViewController: nil)
         XCTAssertThrowsError(try PaymentSheet.makeMethodProvider(context: context, configuration: configuration)) { error in
-            guard case PaymentSheet.LaunchError.invalidCardBrand(let message) = error else {
-                XCTFail("Expected invalidCardBrand error")
-                return
-            }
-            XCTAssertEqual(message, "supportedBrands should not be empty for card payment")
+            let awxError = error as? AirwallexError
+            XCTAssertEqual(awxError?.code, .invalidConfiguration)
+            XCTAssertEqual(awxError?.message, "supportedBrands should not be empty for card payment")
         }
     }
 
@@ -249,11 +247,9 @@ final class PaymentElementTests: XCTestCase {
 
         let context = PaymentContext(session: session, hostViewController: nil)
         XCTAssertThrowsError(try PaymentSheet.makeMethodProvider(context: context, configuration: configuration)) { error in
-            guard case PaymentSheet.LaunchError.invalidCardBrand(let message) = error else {
-                XCTFail("Expected invalidCardBrand error")
-                return
-            }
-            XCTAssertEqual(message, "make sure you only include card brands defined in CardBrand")
+            let awxError = error as? AirwallexError
+            XCTAssertEqual(awxError?.code, .invalidConfiguration)
+            XCTAssertEqual(awxError?.message, "make sure you only include card brands defined in CardBrand")
         }
     }
 
@@ -1364,7 +1360,7 @@ final class PaymentElementTests: XCTestCase {
             delegate: mockViewController
         )
 
-        let testError = AirwallexError(code: .networkError, message: "Test error")
+        let testError = AirwallexError(code: .networkError, message: "API failed")
         element.paymentUIContext.onPaymentResult?("card", .failure(testError))
 
         XCTAssertTrue(mockViewController.result?.isFailure == true)

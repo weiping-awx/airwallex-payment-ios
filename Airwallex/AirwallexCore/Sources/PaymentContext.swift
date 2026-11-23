@@ -28,7 +28,7 @@ public final class PaymentContext {
     /// Stores the process-wide environment.
     ///
     /// Calling this again before any `PaymentContext` is created replaces `mode` and `baseURL`.
-    /// Calling it after `initializeIfNeeded()` has run throws `AirwallexError` with code `.alreadyInitialized`.
+    /// Calling it after `initializeIfNeeded()` has run throws `AirwallexError` with `.alreadyInitialized`.
     public static func configure(
         mode: SDKMode,
         baseURL: URL? = nil,
@@ -151,9 +151,9 @@ public final class PaymentContext {
             intent = try await provider.createPaymentIntent()
         } catch {
             throw AirwallexError(
-                wrapping: error,
-                defaultCode: .intentCreationFailed,
-                additionalInfo: [.request: "ensure_intent"]
+                code: .intentCreationFailed,
+                message: error.localizedDescription,
+                underlyingError: error
             )
         }
 
@@ -176,9 +176,12 @@ public final class PaymentContext {
     /// Throws when the session has no checkout token. An already loaded checkout session returns the stored response.
     /// A failed request leaves `checkoutSession` nil so the next call can retry.
     @discardableResult
-    package func ensureCheckoutSession() async throws -> CheckoutSessionResponse {
+    package func ensureCheckoutSession() async throws(AirwallexError) -> CheckoutSessionResponse {
         guard session.isCheckoutSession else {
-            throw Session.ValidationError.invalidCheckoutSession("Checkout token required")
+            throw AirwallexError(
+                code: .invalidCheckoutSession,
+                message: "Checkout token required"
+            )
         }
         if let checkoutSession = session.checkoutSession {
             return checkoutSession

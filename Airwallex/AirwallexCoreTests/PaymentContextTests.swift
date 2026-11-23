@@ -191,11 +191,11 @@ struct PaymentContextTests {
         mock.checkoutSessionRequest.handler = { _ in response }
         let session = Session(checkoutToken: "checkout-token")
         let context = PaymentContext(session: session, apiClient: mock)
-        let error = await #expect(throws: Session.ValidationError.self) {
+        let error = await #expect(throws: AirwallexError.self) {
             try await context.ensureCheckoutSession()
         }
-        guard case .invalidCheckoutSession(let message) = error else { return }
-        #expect(message == "Checkout type BILLING and mode SUBSCRIPTION is not currently supported by this SDK")
+        #expect(error?.code == .invalidCheckoutSession)
+        #expect(error?.message == "Checkout type BILLING and mode SUBSCRIPTION is not currently supported by this SDK")
         #expect(session.checkoutSession == nil)
     }
 
@@ -230,11 +230,11 @@ struct PaymentContextTests {
         let intent = PaymentIntent(id: "int_test", status: .requiresPaymentMethod, clientSecret: "secret")
         let session = Session(paymentIntent: intent, countryCode: "AU")
         let context = PaymentContext(session: session, apiClient: mock)
-        let error = await #expect(throws: Session.ValidationError.self) {
+        let error = await #expect(throws: AirwallexError.self) {
             try await context.ensureCheckoutSession()
         }
-        guard case .invalidCheckoutSession(let message) = error else { return }
-        #expect(message == "Checkout token required")
+        #expect(error?.code == .invalidCheckoutSession)
+        #expect(error?.message == "Checkout token required")
         #expect(mock.checkoutSessionRequest.requests.isEmpty)
         #expect(session.checkoutSession == nil)
     }

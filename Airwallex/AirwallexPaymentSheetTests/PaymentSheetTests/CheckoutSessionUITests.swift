@@ -19,10 +19,11 @@ struct CheckoutSessionUITests {
 
     @Test func intentInitializerRejectsCheckoutSession() {
         let context = makeContext(response: makeResponse())
-        let error = #expect(throws: PaymentSheet.LaunchError.self) {
+        let error = #expect(throws: AirwallexError.self) {
             try PaymentSheet(context: context, configuration: PaymentSheet.Configuration()) { _, _ in }
         }
-        #expect(checkoutMessage(error) == "Checkout session must use the checkout initializer")
+        #expect(error?.code == .invalidCheckoutSession)
+        #expect(error?.message == "Checkout session must use the checkout initializer")
     }
 
     @Test func checkoutInitializerRejectsIntentSession() {
@@ -35,10 +36,11 @@ struct CheckoutSessionUITests {
         )
         let session = Session(paymentIntent: intent, countryCode: "AU")
         let context = PaymentContext(session: session, hostViewController: host, apiClient: nil)
-        let error = #expect(throws: PaymentSheet.LaunchError.self) {
+        let error = #expect(throws: AirwallexError.self) {
             try PaymentSheet(checkoutContext: context) { _, _ in }
         }
-        #expect(checkoutMessage(error) == "Checkout token required")
+        #expect(error?.code == .invalidCheckoutSession)
+        #expect(error?.message == "Checkout token required")
     }
 
     @Test func checkoutInitializerAcceptsUnloadedSession() throws {
@@ -181,10 +183,11 @@ struct CheckoutSessionUITests {
 
     @Test func intentElementRejectsCheckoutSession() async {
         let context = makeContext(response: makeResponse())
-        let error = await #expect(throws: PaymentSheet.LaunchError.self) {
+        let error = await #expect(throws: AirwallexError.self) {
             try await PaymentElement(context: context, delegate: host)
         }
-        #expect(checkoutMessage(error) == "Checkout session must use the checkout initializer")
+        #expect(error?.code == .invalidCheckoutSession)
+        #expect(error?.message == "Checkout session must use the checkout initializer")
     }
 
     @Test func checkoutElementRejectsIntentSession() async {
@@ -197,10 +200,11 @@ struct CheckoutSessionUITests {
         )
         let session = Session(paymentIntent: intent, countryCode: "AU")
         let context = PaymentContext(session: session, hostViewController: host, apiClient: nil)
-        let error = await #expect(throws: PaymentSheet.LaunchError.self) {
+        let error = await #expect(throws: AirwallexError.self) {
             try await PaymentElement(checkoutContext: context, delegate: host)
         }
-        #expect(checkoutMessage(error) == "Checkout token required")
+        #expect(error?.code == .invalidCheckoutSession)
+        #expect(error?.message == "Checkout token required")
     }
 
     @Test func checkoutElementFailsWhenMethodsAreNotConverted() async {
@@ -214,11 +218,11 @@ struct CheckoutSessionUITests {
                 )
             ]
         ))
-        let error = await #expect(throws: PaymentSheet.LaunchError.self) {
+        let error = await #expect(throws: AirwallexError.self) {
             try await PaymentElement(checkoutContext: context, delegate: host)
         }
-        guard let error, case .invalidSession(let underlying) = error else { return }
-        #expect(underlying.localizedDescription == "No payment methods available for this transaction.")
+        #expect(error?.code == .noPaymentMethodsAvailable)
+        #expect(error?.localizedDescription == "No payment methods available for this transaction.")
     }
 
     private func loadSheet(
@@ -234,7 +238,7 @@ struct CheckoutSessionUITests {
         sheet.installCheckoutLoadHandler(on: provider)
         do {
             try await provider.getPaymentMethodTypes()
-        } catch let error as ErrorMessage {
+        } catch let error as AirwallexError where error.code == .noPaymentMethodsAvailable {
             #expect(error.localizedDescription == "No payment methods available for this transaction.")
         }
         return sheet
@@ -276,14 +280,5 @@ struct CheckoutSessionUITests {
             uiOptions: uiOptions,
             availablePaymentMethods: methods
         )
-    }
-
-    private func checkoutMessage(_ error: PaymentSheet.LaunchError?) -> String? {
-        guard let error, case .invalidSession(let underlying) = error,
-              let validation = underlying as? Session.ValidationError,
-              case .invalidCheckoutSession(let message) = validation else {
-            return nil
-        }
-        return message
     }
 }

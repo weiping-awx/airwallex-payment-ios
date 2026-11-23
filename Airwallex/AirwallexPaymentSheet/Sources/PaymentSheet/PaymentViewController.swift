@@ -161,14 +161,14 @@ class PaymentViewController: UIViewController {
     @objc private func getMethodList(_ sender: UIRefreshControl? = nil) {
         Task {
             startLoading()
-            do {
+            do throws(AirwallexError) {
                 try await methodProvider.getPaymentMethodTypes()
                 stopLoading()
                 if let sender {
                     sender.endRefreshing()
                 }
             } catch {
-                SDKLogger.error("failed to get payment method list: \(error)")
+                AnalyticsLogger.log(error: error)
                 showAlert(
                     message: error.localizedDescription,
                     language: paymentUIContext.language
@@ -178,7 +178,7 @@ class PaymentViewController: UIViewController {
                     }
                     Task {
                         await self.paymentUIContext.completePaymentSession()
-                        self.onPaymentResult(nil, .failure(AirwallexError(wrapping: error)))
+                        self.onPaymentResult(nil, .failure(error))
                     }
                 }
             }

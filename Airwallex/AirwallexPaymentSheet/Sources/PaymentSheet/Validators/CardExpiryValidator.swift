@@ -19,13 +19,19 @@ struct CardExpiryValidator: UserInputValidator {
         self.language = language
     }
 
-    func validateUserInput(_ text: String?) throws {
+    func validateUserInput(_ text: String?) throws(AirwallexError) {
         guard let text, !text.isEmpty else {
-            throw NSLocalizedString("Expiry date is required", bundle: .paymentSheet.language(language), comment: "user input validation").asError()
+            throw AirwallexError(
+                code: .invalidCard,
+                message: NSLocalizedString("Expiry date is required", bundle: .paymentSheet.language(language), comment: "user input validation")
+            )
         }
         let components = text.components(separatedBy: "/")
         guard text.count == 5, components.count == 2 else {
-            throw NSLocalizedString("Card’s expiration date is invalid", bundle: .paymentSheet.language(language), comment: "user input validation").asError()
+            throw AirwallexError(
+                code: .invalidCard,
+                message: NSLocalizedString("Card’s expiration date is invalid", bundle: .paymentSheet.language(language), comment: "user input validation")
+            )
         }
         let expiryYear = "20\(components.last?.suffix(2) ?? "00")"
         try CardValidator.validate(

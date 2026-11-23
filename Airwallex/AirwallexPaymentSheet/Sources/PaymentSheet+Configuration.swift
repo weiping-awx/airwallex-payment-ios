@@ -36,45 +36,6 @@ extension PaymentSheet {
         }
     }
 
-    public enum LaunchError: ErrorLoggable {
-        case invalidCardBrand(String)
-        case invalidViewHierarchy(String)
-        case invalidMethodFilter(String)
-        case invalidSession(underlyingError: Error)
-        case alreadyPresented
-
-        public static var errorDomain: String {
-            AWXSDKErrorDomain
-        }
-
-        public var errorUserInfo: [String: Any] {
-            [NSLocalizedDescriptionKey: errorDescription]
-        }
-
-        var errorDescription: String {
-            switch self {
-            case .invalidCardBrand(let message):
-                return "Invalid card brand: \(message)"
-            case .invalidViewHierarchy(let message):
-                return "Invalid view hierarchy: \(message)"
-            case .invalidMethodFilter(let message):
-                return "Invalid method filter: \(message)"
-            case .invalidSession(underlyingError: let error):
-                return "Invalid session: \(error.localizedDescription)"
-            case .alreadyPresented:
-                return "PaymentSheet has already been presented."
-            }
-        }
-
-        public var eventName: String {
-            "ui_launch_error"
-        }
-
-        public var eventType: String? {
-            "payment_validation_failure"
-        }
-    }
-
     /// The type of payment flow to display.
     public enum ElementType {
         /// Display all available payment methods (default).

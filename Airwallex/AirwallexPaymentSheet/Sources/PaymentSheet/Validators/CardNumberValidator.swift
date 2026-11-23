@@ -23,7 +23,7 @@ struct CardNumberValidator: UserInputValidator {
         self.language = language
     }
     
-    func validateUserInput(_ text: String?) throws {
+    func validateUserInput(_ text: String?) throws(AirwallexError) {
         try CardValidator.validate(
             number: text,
             supportedSchemes: supportedCardSchemes,

@@ -77,32 +77,20 @@ extension SchemaField {
     static func phonePrefix(countryCode: String?, currencyCode: String?) -> String? {
         var prefix: String?
         
-        if let countryCode {
-            do {
-                guard let url = Bundle.paymentSheet.url(forResource: "CountryCodes", withExtension: "json") else {
-                    throw ErrorMessage(rawValue: "no data for country code")
-                }
-                let data = try Data(contentsOf: url)
-                let dict = try JSONDecoder().decode([String: String].self, from: data)
-                prefix = dict[countryCode]
-            } catch {
-                // continue to check currency code
-            }
+        if let countryCode,
+           let url = Bundle.paymentSheet.url(forResource: "CountryCodes", withExtension: "json"),
+           let data = try? Data(contentsOf: url),
+           let dict = try? JSONDecoder().decode([String: String].self, from: data) {
+            prefix = dict[countryCode]
         }
-        
+
         if let prefix { return prefix }
-        
-        if let currencyCode {
-            do {
-                guard let url = Bundle.paymentSheet.url(forResource: "CurrencyCodes", withExtension: "json") else {
-                    throw ErrorMessage(rawValue: "no data for currency code")
-                }
-                let data = try Data(contentsOf: url)
-                let dict = try JSONDecoder().decode([String: String].self, from: data)
-                prefix = dict[currencyCode]
-            } catch {
-                // prefix not found
-            }
+
+        if let currencyCode,
+           let url = Bundle.paymentSheet.url(forResource: "CurrencyCodes", withExtension: "json"),
+           let data = try? Data(contentsOf: url),
+           let dict = try? JSONDecoder().decode([String: String].self, from: data) {
+            prefix = dict[currencyCode]
         }
         return prefix
     }

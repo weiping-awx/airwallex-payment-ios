@@ -103,12 +103,9 @@ class SchemaFieldValidatorTests: XCTestCase {
         
         // Test with invalid input (contains numbers)
         XCTAssertThrowsError(try validator.validateUserInput("Invalid123")) { error in
-            // Verify error message
-            if let errorMessage = error as? ErrorMessage {
-                XCTAssertEqual(errorMessage.rawValue, "Invalid letters only")
-            } else {
-                XCTFail("Expected ErrorMessage type")
-            }
+            let awxError = error as? AirwallexError
+            XCTAssertEqual(awxError?.code, .invalidUserInput)
+            XCTAssertEqual(awxError?.message, "Invalid letters only")
         }
         
         // Test with invalid input (contains special characters)
@@ -203,11 +200,9 @@ class SchemaFieldValidatorTests: XCTestCase {
         
         // Test error message includes field display name
         XCTAssertThrowsError(try validator.validateUserInput("123")) { error in
-            if let errorMessage = error as? ErrorMessage {
-                XCTAssertEqual(errorMessage.rawValue, "Invalid custom field")
-            } else {
-                XCTFail("Expected ErrorMessage type")
-            }
+            let awxError = error as? AirwallexError
+            XCTAssertEqual(awxError?.code, .invalidUserInput)
+            XCTAssertEqual(awxError?.message, "Invalid custom field")
         }
     }
     
@@ -226,11 +221,9 @@ class SchemaFieldValidatorTests: XCTestCase {
         
         // Test error message uses default "input" text
         XCTAssertThrowsError(try validator.validateUserInput("123")) { error in
-            if let errorMessage = error as? ErrorMessage {
-                XCTAssertEqual(errorMessage.rawValue, "Invalid user input")
-            } else {
-                XCTFail("Expected ErrorMessage type")
-            }
+            let awxError = error as? AirwallexError
+            XCTAssertEqual(awxError?.code, .invalidUserInput)
+            XCTAssertEqual(awxError?.message, "Invalid user input")
         }
     }
     

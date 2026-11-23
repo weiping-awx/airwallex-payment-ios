@@ -117,7 +117,7 @@ extension CardInfoCollectorCellViewModel {
 }
 
 extension CardInfoCollectorCellViewModel: ViewModelValidatable {
-    func validate() throws {
+    func validate() throws(AirwallexError) {
         for configurer in [cardNumberConfigurer, expireDataConfigurer, cvcConfigurer] {
             try configurer?.validate()
         }

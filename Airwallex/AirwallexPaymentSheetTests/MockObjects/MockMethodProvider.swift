@@ -13,7 +13,7 @@ import Combine
 import Foundation
 
 class MockMethodProvider: PaymentMethodProvider {
-    func disable(consent: PaymentConsent) async throws {
+    func disable(consent: PaymentConsent) async throws(AirwallexError) {
         consents.removeAll(where: { $0.id == consent.id })
     }
 
@@ -63,16 +63,16 @@ class MockMethodProvider: PaymentMethodProvider {
 
     var mockSchemaDetails: GetPaymentMethodSchemaResponse?
     
-    var getPaymentMethodTypesError: Error?
+    var getPaymentMethodTypesError: AirwallexError?
 
-    func getPaymentMethodTypes() async throws {
+    func getPaymentMethodTypes() async throws(AirwallexError) {
         if let error = getPaymentMethodTypesError {
             throw error
         }
         // Mock implementation - methods are already set via init
     }
     
-    func getPaymentMethodTypeDetails(name: String) async throws -> GetPaymentMethodSchemaResponse {
+    func getPaymentMethodTypeDetails(name: String) async throws(AirwallexError) -> GetPaymentMethodSchemaResponse {
         if let mockSchemaDetails {
             return mockSchemaDetails
         }

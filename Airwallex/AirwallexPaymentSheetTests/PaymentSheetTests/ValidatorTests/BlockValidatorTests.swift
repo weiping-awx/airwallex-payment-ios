@@ -6,18 +6,19 @@
 //  Copyright © 2025 Airwallex. All rights reserved.
 //
 
-import XCTest
+import AirwallexCore
 @testable import AirwallexPayment
 @testable import AirwallexPaymentSheet
+import XCTest
 
 class BlockValidatorTests: XCTestCase {
-    
+
     var validator: BlockValidator!
     override func setUp() {
         super.setUp()
-        validator = BlockValidator { input in
+        validator = BlockValidator { input throws(AirwallexError) in
             guard let input = input, !input.isEmpty else {
-                throw NSError(domain: "TestError", code: 1, userInfo: nil)
+                throw AirwallexError(code: .invalidUserInput, message: "Input required")
             }
         }
     }
@@ -25,18 +26,16 @@ class BlockValidatorTests: XCTestCase {
     func testValidateUserInput_withValidInput_shouldNotThrowError() {
         XCTAssertNoThrow(try validator.validateUserInput("Valid Input"))
     }
-    
+
     func testValidateUserInput_withNilInput_shouldThrowError() {
         XCTAssertThrowsError(try validator.validateUserInput(nil)) { error in
-            XCTAssertEqual((error as NSError).domain, "TestError")
-            XCTAssertEqual((error as NSError).code, 1)
+            XCTAssertEqual((error as? AirwallexError)?.code, .invalidUserInput)
         }
     }
-    
+
     func testValidateUserInput_withEmptyInput_shouldThrowError() {
         XCTAssertThrowsError(try validator.validateUserInput("")) { error in
-            XCTAssertEqual((error as NSError).domain, "TestError")
-            XCTAssertEqual((error as NSError).code, 1)
+            XCTAssertEqual((error as? AirwallexError)?.code, .invalidUserInput)
         }
     }
 }

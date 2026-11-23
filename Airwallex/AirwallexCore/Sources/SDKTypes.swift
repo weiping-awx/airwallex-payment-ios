@@ -12,15 +12,6 @@ public enum SDKVersion {
     public static let current = "6.7.0"
 }
 
-/// Error domain for errors produced by the Airwallex SDK.
-public let AWXSDKErrorDomain = "com.airwallex.error"
-
-/// Error codes paired with `AWXSDKErrorDomain`.
-public enum AWXSDKErrorCode: Int, Sendable {
-    case internalError = -1
-    case userCancelled = 3072 // NSUserCancelledError
-}
-
 /// Terminal result of a payment.
 public enum PaymentResult: Sendable {
     case success(consentId: String?)

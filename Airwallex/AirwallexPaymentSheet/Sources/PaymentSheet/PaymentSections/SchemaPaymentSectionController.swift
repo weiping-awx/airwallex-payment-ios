@@ -165,7 +165,7 @@ class SchemaPaymentSectionController: NSObject, PaymentSectionController {
             return
         }
         task = Task {
-            do {
+            do throws(AirwallexError) {
                 // block user from checkout when paymentmethod type is loading
                 context.startLoading(for: section)
                 defer {
@@ -176,7 +176,10 @@ class SchemaPaymentSectionController: NSObject, PaymentSectionController {
                 //  check schema
                 let schema = response.fieldSchemas.first { $0.transactionMode == session.transactionMode }
                 guard let schema, !schema.fields.isEmpty else {
-                    throw NSLocalizedString("Invalid schema", bundle: .paymentSheet.language(language), comment: "schema section - invalid schema data").asError()
+                    throw AirwallexError(
+                        code: .invalidPaymentMethod,
+                        message: NSLocalizedString("Invalid schema", bundle: .paymentSheet.language(language), comment: "schema section - invalid schema data")
+                    )
                 }
                 self.schema = schema
                 
@@ -280,6 +283,7 @@ class SchemaPaymentSectionController: NSObject, PaymentSectionController {
                 schema = nil
                 bankList = nil
                 task = nil
+                AnalyticsLogger.log(error: error)
                 UIViewController.topMost?.showAlert(
                     message: error.localizedDescription,
                     language: language
@@ -290,7 +294,7 @@ class SchemaPaymentSectionController: NSObject, PaymentSectionController {
     }
     
     func sectionWillDisplay() {
-        AnalyticsLogger.log(paymentMethodView: name)
+        AnalyticsLogger.log(paymentMethodView: AnalyticEvent.PaymentMethodView(rawValue: name))
         // check schema data before displaying to user
         updateItemsIfNecessary()
     }

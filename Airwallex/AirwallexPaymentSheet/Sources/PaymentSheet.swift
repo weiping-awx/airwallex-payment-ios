@@ -40,13 +40,14 @@ public final class PaymentSheet {
         context: PaymentContext,
         configuration: Configuration = Configuration(),
         onPaymentResult: @escaping PaymentResultHandler
-    ) throws {
+    ) throws(AirwallexError) {
         guard !context.session.isCheckoutSession else {
-            throw LaunchError.invalidSession(
-                underlyingError: Session.ValidationError.invalidCheckoutSession(
-                    "Checkout session must use the checkout initializer"
-                )
+            let error = AirwallexError(
+                code: .invalidCheckoutSession,
+                message: "Checkout session must use the checkout initializer"
             )
+            Self.logLaunchFailure(error)
+            throw error
         }
         self.init(
             paymentContext: context,
@@ -64,11 +65,14 @@ public final class PaymentSheet {
         checkoutContext: PaymentContext,
         configuration: CheckoutConfiguration = CheckoutConfiguration(),
         onPaymentResult: @escaping PaymentResultHandler
-    ) throws {
+    ) throws(AirwallexError) {
         guard checkoutContext.session.isCheckoutSession else {
-            throw LaunchError.invalidSession(
-                underlyingError: Session.ValidationError.invalidCheckoutSession("Checkout token required")
+            let error = AirwallexError(
+                code: .invalidCheckoutSession,
+                message: "Checkout token required"
             )
+            Self.logLaunchFailure(error)
+            throw error
         }
         self.init(
             paymentContext: checkoutContext,
@@ -92,22 +96,28 @@ public final class PaymentSheet {
 
     /// Launches the payment sheet from `context.hostViewController`, which falls back to the top-most view controller.
     ///
-    /// A problem that prevents the sheet from appearing throws `LaunchError` and does not call
+    /// A problem that prevents the sheet from appearing throws `AirwallexError` and does not call
     /// the payment result handler. A second call, while this sheet is on screen, throws
-    /// `LaunchError.alreadyPresented` and leaves the visible sheet alone.
-    public func launch(style: LaunchStyle = .present) throws {
-        do {
+    /// `AirwallexError` with `.alreadyPresented` and leaves the visible sheet alone.
+    public func launch(style: LaunchStyle = .present) throws(AirwallexError) {
+        do throws(AirwallexError) {
             if isPresented {
-                throw LaunchError.alreadyPresented
+                throw AirwallexError(
+                    code: .alreadyPresented,
+                    message: "PaymentSheet has already been presented."
+                )
             }
             guard let host = context.hostViewController else {
-                throw LaunchError.invalidViewHierarchy("no view controller is available to launch the payment sheet")
+                throw AirwallexError(
+                    code: .invalidViewHierarchy,
+                    message: "no view controller is available to launch the payment sheet"
+                )
             }
             Palette.tintColor = configuration.appearance.tintColor
             let elementType = configuration.resolvedElementType
             try Self.validateElementConfiguration(configuration, elementType: elementType)
             if checkoutConfiguration == nil {
-                try Self.validateSession(context.session)
+                try context.session.validate()
             }
             let merchantHandler = onPaymentResult
             let context = context
@@ -134,13 +144,9 @@ public final class PaymentSheet {
             logLaunchAnalytics(session: context.session, elementType: elementType)
             context.paymentUIViewController = paymentVC
             isPresented = true
-        } catch let error as LaunchError {
+        } catch {
             Self.logLaunchFailure(error)
             throw error
-        } catch {
-            let launchError = LaunchError.invalidSession(underlyingError: error)
-            Self.logLaunchFailure(launchError)
-            throw launchError
         }
     }
 }
@@ -159,10 +165,12 @@ extension PaymentSheet {
         }
     }
 
-    static func makeMethodProvider(context: PaymentContext,
-                                   configuration: Configuration,
-                                   elementType: ElementType? = nil,
-                                   isApplePayShownAsPrimaryButton: Bool = true) throws -> PaymentMethodProvider {
+    static func makeMethodProvider(
+        context: PaymentContext,
+        configuration: Configuration,
+        elementType: ElementType? = nil,
+        isApplePayShownAsPrimaryButton: Bool = true
+    ) throws(AirwallexError) -> PaymentMethodProvider {
         if context.session.isCheckoutSession {
             return CheckoutSessionMethodProvider(
                 context: context,
@@ -196,7 +204,10 @@ extension PaymentSheet {
         }
     }
 
-    static func validateElementConfiguration(_ configuration: Configuration, elementType: ElementType) throws {
+    static func validateElementConfiguration(
+        _ configuration: Configuration,
+        elementType: ElementType
+    ) throws(AirwallexError) {
         switch elementType {
         case .paymentSheet:
             break
@@ -210,38 +221,40 @@ extension PaymentSheet {
         }
     }
 
-    static func validateCardBrands(_ brands: [CardBrand]) throws {
+    static func validateCardBrands(_ brands: [CardBrand]) throws(AirwallexError) {
         guard !brands.isEmpty else {
-            throw LaunchError.invalidCardBrand("supportedBrands should not be empty for card payment")
+            throw AirwallexError(
+                code: .invalidConfiguration,
+                message: "supportedBrands should not be empty for card payment"
+            )
         }
         guard Set(brands).isSubset(of: CardBrand.allAvailable) else {
-            throw LaunchError.invalidCardBrand("make sure you only include card brands defined in CardBrand")
+            throw AirwallexError(
+                code: .invalidConfiguration,
+                message: "make sure you only include card brands defined in CardBrand"
+            )
         }
     }
 
-    static func validateSession(_ session: Session) throws {
-        do {
-            try session.validate()
-        } catch {
-            throw LaunchError.invalidSession(underlyingError: error)
-        }
-    }
-
-    static func logLaunchFailure(_ error: LaunchError) {
-        SDKLogger.error("\(error)")
+    static func logLaunchFailure(_ error: AirwallexError) {
         AnalyticsLogger.log(error: error)
     }
 }
 
 private extension PaymentSheet {
-    func presentPaymentUI(_ paymentVC: PaymentViewController,
-                          from hostingVC: UIViewController,
-                          style: LaunchStyle) throws {
+    func presentPaymentUI(
+        _ paymentVC: PaymentViewController,
+        from hostingVC: UIViewController,
+        style: LaunchStyle
+    ) throws(AirwallexError) {
         let paymentUIContext = paymentVC.paymentUIContext
         switch style {
         case .push:
             guard let nav = hostingVC.navigationController else {
-                throw LaunchError.invalidViewHierarchy("hosting view controller is not embeded in navigation controller")
+                throw AirwallexError(
+                    code: .invalidViewHierarchy,
+                    message: "hosting view controller is not embeded in navigation controller"
+                )
             }
             paymentUIContext.dismissAction = { [weak paymentVC, weak nav] completion in
                 guard let paymentVC, let nav else {

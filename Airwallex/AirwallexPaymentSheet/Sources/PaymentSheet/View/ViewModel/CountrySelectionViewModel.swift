@@ -55,10 +55,13 @@ class CountrySelectionViewModel: InfoCollectorTextFieldViewModel, OptionSelectio
             language: language,
             reconfigureHandler: reconfigureHandler
         )
-        inputValidator = BlockValidator { [weak self] _ in
+        inputValidator = BlockValidator { [weak self] _ throws(AirwallexError) in
             guard let self else { return }
             guard self.country != nil else {
-                throw NSLocalizedString("Please enter your country", bundle: .paymentSheet.language(language), comment: "country selection view error hint").asError()
+                throw AirwallexError(
+                    code: .invalidUserInput,
+                    message: NSLocalizedString("Please enter your country", bundle: .paymentSheet.language(language), comment: "country selection view error hint")
+                )
             }
         }
     }

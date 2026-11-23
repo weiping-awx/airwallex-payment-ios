@@ -30,11 +30,12 @@ extension CheckoutSessionResponse {
     }
 
     /// Accepts `type` `PAYMENT` with `mode` `PAYMENT` or `SETUP`.
-    package func validateSupportedCheckout() throws {
+    package func validateSupportedCheckout() throws(AirwallexError) {
         let supported = type == .payment && (mode == .payment || mode == .setup)
         guard supported else {
-            throw Session.ValidationError.invalidCheckoutSession(
-                "Checkout type \(type.rawValue) and mode \(mode.rawValue) is not currently supported by this SDK"
+            throw AirwallexError(
+                code: .invalidCheckoutSession,
+                message: "Checkout type \(type.rawValue) and mode \(mode.rawValue) is not currently supported by this SDK"
             )
         }
     }

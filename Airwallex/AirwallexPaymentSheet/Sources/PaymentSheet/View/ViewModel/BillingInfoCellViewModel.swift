@@ -284,7 +284,7 @@ class BillingInfoCellViewModel: CellViewModelIdentifiable {
 }
 
 extension BillingInfoCellViewModel: ViewModelValidatable {
-    func validate() throws {
+    func validate() throws(AirwallexError) {
         for configurer in activeConfigurers {
             try configurer.validate()
         }

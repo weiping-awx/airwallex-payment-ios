@@ -114,12 +114,13 @@ struct AnalyticsLoggerTests {
         )
     }
 
-    @Test func logAirwallexError() {
+    @Test func logError() {
         let error = AirwallexError(code: .invalidCard, message: "something")
         AnalyticsLogger.log(
             error: error,
             extraInfo: [.paymentMethod: PaymentMethodKeys.card]
         )
+
         #expect(tracker.errorEvents[0].name == "invalid_card")
         expectInfo(
             tracker.errorEvents[0].info,
@@ -129,83 +130,18 @@ struct AnalyticsLoggerTests {
             ]
         )
 
-        let errorWithAPIDetails = AirwallexError(
-            code: .apiError,
-            message: "abc",
-            apiDetails: AirwallexError.APIDetails(
-                requestName: "confirm_payment",
-                statusCode: 400,
-                code: "invalid_key",
-                message: "abc",
-                requestId: "123456",
-                traceId: "trace_789",
-                url: URL(string: "http://airwallex.com")
+        AnalyticsLogger.log(
+            error: AirwallexError(
+                code: .invalidPaymentMethod,
+                message: "bad bank",
+                additionalInfo: [.bankName: "ABC"]
             )
         )
-        AnalyticsLogger.log(error: errorWithAPIDetails)
-        #expect(tracker.errorEvents[1].name == "confirm_payment")
+        #expect(tracker.errorEvents[1].name == "invalid_payment_method")
         expectInfo(
             tracker.errorEvents[1].info,
             equals: [
-                "message": "abc",
-                "code": "invalid_key",
-                "eventType": "pa_api_request",
-                "url": "http://airwallex.com",
-                "requestId": "123456",
-                "traceId": "trace_789"
-            ]
-        )
-    }
-
-    @Test func logError() {
-        logger.logError(withName: "apple_pay", additionalInfo: ["message": "something"])
-        #expect(tracker.errorEvents[0].name == "apple_pay")
-        expectInfo(tracker.errorEvents[0].info, equals: ["message": "something"])
-
-        let error = NSError(
-            domain: "test",
-            code: 42,
-            userInfo: [NSLocalizedDescriptionKey: "boom"]
-        )
-        logger.logError(error, withEventName: "payment_error")
-        #expect(tracker.errorEvents[1].name == "payment_error")
-        expectInfo(
-            tracker.errorEvents[1].info,
-            equals: ["code": "42", "message": "boom"]
-        )
-    }
-
-    @Test func logErrorLoggableAndErrorName() {
-        enum MockError: ErrorLoggable {
-            case mock
-
-            var eventName: String { "mock_error_name" }
-            var eventType: String? { "mock_error_type" }
-            var errorDescription: String? { "mock_error_description" }
-        }
-        AnalyticsLogger.log(error: MockError.mock, extraInfo: [.value: "mock_value"])
-        #expect(tracker.errorEvents[0].name == "mock_error_name")
-        expectInfo(
-            tracker.errorEvents[0].info,
-            equals: [
-                "message": "mock_error_description",
-                "eventType": "mock_error_type",
-                "value": "mock_value"
-            ]
-        )
-
-        AnalyticsLogger.log(
-            errorName: "custom_error",
-            errorType: "validation",
-            errorMessage: "invalid",
-            extraInfo: [.bankName: "ABC"]
-        )
-        #expect(tracker.errorEvents[1].name == "custom_error")
-        expectInfo(
-            tracker.errorEvents[1].info,
-            equals: [
-                "eventType": "validation",
-                "message": "invalid",
+                "message": "bad bank",
                 "bankName": "ABC"
             ]
         )
@@ -352,14 +288,14 @@ struct AnalyticsLoggerTests {
 
     @Test func logErrorWithBoundSession() {
         logger.bindSessionFields([.paymentIntentId: "intent_789", .transactionMode: "recurring"])
-        let error = NSError(domain: "test", code: 1, userInfo: [NSLocalizedDescriptionKey: "Test error"])
-        logger.logError(error, withEventName: "test_error")
+        let error = AirwallexError(code: .invalidCard, message: "Test error")
+        AnalyticsLogger.log(error: error)
 
         let info = tracker.errorEvents[0].info
-        #expect(tracker.errorEvents[0].name == "test_error")
+        #expect(tracker.errorEvents[0].name == "invalid_card")
         #expect(info["paymentIntentId"] as? String == "intent_789")
         #expect(info["transactionMode"] as? String == "recurring")
-        #expect(info["code"] as? String == "1")
+        #expect(info["code"] == nil)
         #expect(info["message"] as? String == "Test error")
     }
 

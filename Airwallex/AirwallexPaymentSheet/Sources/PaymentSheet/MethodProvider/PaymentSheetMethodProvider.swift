@@ -46,7 +46,7 @@ final class PaymentSheetMethodProvider: PaymentMethodProvider {
         self.hidePaymentConsents = hidePaymentConsents
     }
     
-    func getPaymentMethodTypes() async throws {
+    func getPaymentMethodTypes() async throws(AirwallexError) {
         let methodsResult = try await getAllMethodTypes()
         methods = filterMethods(methodsResult)
         
@@ -71,11 +71,14 @@ final class PaymentSheetMethodProvider: PaymentMethodProvider {
         }
         updatePublisher.send(.listUpdated)
         guard !self.methods.isEmpty else {
-            throw ErrorMessage(rawValue: "No payment methods available for this transaction.")
+            throw AirwallexError(
+                code: .noPaymentMethodsAvailable,
+                message: "No payment methods available for this transaction."
+            )
         }
     }
     
-    func getPaymentMethodTypeDetails(name: String) async throws -> GetPaymentMethodSchemaResponse {
+    func getPaymentMethodTypeDetails(name: String) async throws(AirwallexError) -> GetPaymentMethodSchemaResponse {
         let request = GetPaymentMethodSchemaRequest(
             name: name,
             transactionMode: session.transactionMode,
@@ -84,7 +87,7 @@ final class PaymentSheetMethodProvider: PaymentMethodProvider {
         return try await apiClient.getPaymentMethodSchema(request)
     }
     
-    func disable(consent: PaymentConsent) async throws {
+    func disable(consent: PaymentConsent) async throws(AirwallexError) {
         let request = DisablePaymentConsentRequest(id: consent.id)
         try await apiClient.disablePaymentConsent(request)
         let result = removeConsent(consentId: consent.id)
@@ -94,7 +97,7 @@ final class PaymentSheetMethodProvider: PaymentMethodProvider {
 
 private extension PaymentSheetMethodProvider {
     
-    func getAllMethodTypes() async throws -> [PaymentMethodTypeConfig] {
+    func getAllMethodTypes() async throws(AirwallexError) -> [PaymentMethodTypeConfig] {
         try await context.ensurePaymentIntent()
         let request = GetPaymentMethodTypesRequest()
         request.transactionCurrency = session.currency
@@ -107,7 +110,7 @@ private extension PaymentSheetMethodProvider {
         return response.items
     }
     
-    func getAllConsents() async throws -> [PaymentConsent] {
+    func getAllConsents() async throws(AirwallexError) -> [PaymentConsent] {
         guard let customerId = session.customerId,
               !customerId.isEmpty,
               !hidePaymentConsents else {

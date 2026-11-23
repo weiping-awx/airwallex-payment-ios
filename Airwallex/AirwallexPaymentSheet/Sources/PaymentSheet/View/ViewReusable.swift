@@ -6,6 +6,9 @@
 //  Copyright © 2024 Airwallex. All rights reserved.
 //
 
+#if canImport(AirwallexPayment)
+import AirwallexCore
+#endif
 import UIKit
 
 protocol ViewReusable: UIView {
@@ -32,7 +35,7 @@ extension ViewConfigurable {
 }
 
 protocol ViewModelValidatable {
-    func validate() throws
+    func validate() throws(AirwallexError)
 }
 
 protocol CellViewModelIdentifiable {

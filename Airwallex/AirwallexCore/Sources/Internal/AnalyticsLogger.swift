@@ -86,15 +86,6 @@ package protocol AnalyticsTracking: AnyObject {
     func error(eventName: String, extraInfo: [String: Any])
 }
 
-public protocol ErrorLoggable: LocalizedError, CustomNSError {
-    var eventName: String { get }
-    var eventType: String? { get }
-}
-
-extension ErrorLoggable {
-    var eventType: String? { return nil }
-}
-
 extension Tracker: AnalyticsTracking {}
 
 package final class AnalyticsLogger {
@@ -180,13 +171,6 @@ package final class AnalyticsLogger {
     }
 
     package static func log(
-        paymentMethodView name: String,
-        extraInfo: [AnalyticEvent.Fields: Any]? = nil
-    ) {
-        log(paymentMethodView: AnalyticEvent.PaymentMethodView(rawValue: name), extraInfo: extraInfo)
-    }
-
-    package static func log(
         paymentMethodView name: AnalyticEvent.PaymentMethodView,
         extraInfo: [AnalyticEvent.Fields: Any]? = nil
     ) {
@@ -224,63 +208,6 @@ package final class AnalyticsLogger {
         let eventName = error.apiDetails.flatMap { $0.requestName.isEmpty ? nil : $0.requestName } ?? error.code.rawValue
         let payload = shared.payload(extraInfo: info, eventType: resolvedEventType)
         shared.record(eventName: eventName, extraInfo: payload, isError: true)
-    }
-
-    package static func log(
-        error: ErrorLoggable,
-        extraInfo: [AnalyticEvent.Fields: Any]? = nil
-    ) {
-        var info: [AnalyticEvent.Fields: Any] = [.message: error.localizedDescription]
-        if let eventType = error.eventType {
-            info[.eventType] = eventType
-        }
-        if let extraInfo {
-            for (key, value) in extraInfo {
-                info[key] = value
-            }
-        }
-        let payload = shared.payload(extraInfo: info, eventType: nil)
-        shared.record(eventName: error.eventName, extraInfo: payload, isError: true)
-    }
-
-    package static func log(
-        errorName: String,
-        errorType: String? = nil,
-        errorMessage: String? = nil,
-        extraInfo: [AnalyticEvent.Fields: Any]? = nil
-    ) {
-        var info: [AnalyticEvent.Fields: Any] = [:]
-        if let errorType {
-            info[.eventType] = errorType
-        }
-        if let errorMessage {
-            info[.message] = errorMessage
-        }
-        if let extraInfo {
-            for (key, value) in extraInfo {
-                info[key] = value
-            }
-        }
-        let payload = shared.payload(extraInfo: info, eventType: nil)
-        shared.record(eventName: errorName, extraInfo: payload, isError: true)
-    }
-
-    package func logError(withName eventName: String, additionalInfo: [String: Any]) {
-        var extraInfo = sessionPayload()
-        for (key, value) in additionalInfo {
-            extraInfo[key] = value
-        }
-        record(eventName: eventName, extraInfo: extraInfo, isError: true)
-    }
-
-    package func logError(_ error: Error, withEventName eventName: String) {
-        let nsError = error as NSError
-        var extraInfo = sessionPayload()
-        extraInfo["code"] = String(nsError.code)
-        if !nsError.localizedDescription.isEmpty {
-            extraInfo["message"] = nsError.localizedDescription
-        }
-        logError(withName: eventName, additionalInfo: extraInfo)
     }
 
     // MARK: - Internal Helpers

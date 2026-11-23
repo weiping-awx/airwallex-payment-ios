@@ -17,19 +17,19 @@ import UIKit
 struct PaymentSheetTests {
     @Test func launchPaymentViewHierarchyAssertion() throws {
         let fixture = makeFixture()
-        let error = #expect(throws: PaymentSheet.LaunchError.self) {
+        let error = #expect(throws: AirwallexError.self) {
             try present(session: fixture.session, host: fixture.host, configuration: configuration(), style: .push)
         }
-        #expect(isInvalidViewHierarchy(error))
+        #expect(error?.code == .invalidViewHierarchy)
     }
 
     @Test func launchPaymentPaymentIntentAssertionOneOffSession() throws {
         let fixture = makeFixture()
         fixture.session.paymentIntent = fixture.intent.with(id: "")
-        let error = #expect(throws: PaymentSheet.LaunchError.self) {
+        let error = #expect(throws: AirwallexError.self) {
             try present(session: fixture.session, host: fixture.host, configuration: configuration(), style: .push)
         }
-        #expect(isAirwallexError(error, code: .invalidPaymentIntent))
+        #expect(error?.code == .invalidPaymentIntent)
     }
 
     @Test func launchPaymentPaymentIntentAssertionRecurringWithIntentSession() throws {
@@ -40,10 +40,10 @@ struct PaymentSheetTests {
             countryCode: "AU",
             paymentConsentOptions: PaymentConsentOptions(nextTriggeredBy: .customer)
         )
-        let error = #expect(throws: PaymentSheet.LaunchError.self) {
+        let error = #expect(throws: AirwallexError.self) {
             try present(session: session, host: fixture.host, configuration: configuration(), style: .push)
         }
-        #expect(isAirwallexError(error, code: .invalidSession))
+        #expect(error?.code == .invalidSession)
     }
 
     @Test func launchPaymentCustomerIdAssertionRecurringSession() throws {
@@ -54,10 +54,10 @@ struct PaymentSheetTests {
             countryCode: "AU",
             paymentConsentOptions: PaymentConsentOptions(nextTriggeredBy: .customer)
         )
-        let error = #expect(throws: PaymentSheet.LaunchError.self) {
+        let error = #expect(throws: AirwallexError.self) {
             try present(session: session, host: fixture.host, configuration: configuration(), style: .push)
         }
-        #expect(isAirwallexError(error, code: .invalidCustomerId))
+        #expect(error?.code == .invalidCustomerId)
     }
 
     @Test func launchPaymentCustomerIdAssertionRecurringWithIntentSession() throws {
@@ -68,15 +68,15 @@ struct PaymentSheetTests {
             countryCode: "AU",
             paymentConsentOptions: PaymentConsentOptions(nextTriggeredBy: .customer)
         )
-        let error = #expect(throws: PaymentSheet.LaunchError.self) {
+        let error = #expect(throws: AirwallexError.self) {
             try present(session: session, host: fixture.host, configuration: configuration(), style: .push)
         }
-        #expect(isAirwallexError(error, code: .invalidCustomerId))
+        #expect(error?.code == .invalidCustomerId)
     }
 
     @Test func launchPaymentInvalidCardBrandAssertion() throws {
         let fixture = makeFixture()
-        let error = #expect(throws: PaymentSheet.LaunchError.self) {
+        let error = #expect(throws: AirwallexError.self) {
             try present(
                 session: fixture.session,
                 host: fixture.host,
@@ -84,7 +84,7 @@ struct PaymentSheetTests {
                 style: .present
             )
         }
-        #expect(isInvalidCardBrand(error))
+        #expect(error?.code == .invalidConfiguration)
     }
 
     @Test func launchPayment() throws {
@@ -114,10 +114,10 @@ struct PaymentSheetTests {
         configuration.paymentMethodName = PaymentMethodKeys.card
         configuration.supportedCardBrands = []
 
-        let error = #expect(throws: PaymentSheet.LaunchError.self) {
+        let error = #expect(throws: AirwallexError.self) {
             try present(session: fixture.session, host: fixture.host, configuration: configuration, style: .present)
         }
-        #expect(isInvalidCardBrand(error))
+        #expect(error?.code == .invalidConfiguration)
     }
 
     @Test func launchWithComponentCardInvalidBrands() throws {
@@ -127,10 +127,10 @@ struct PaymentSheetTests {
         configuration.paymentMethodName = PaymentMethodKeys.card
         configuration.supportedCardBrands = [CardBrand(rawValue: "invalid_brand")]
 
-        let error = #expect(throws: PaymentSheet.LaunchError.self) {
+        let error = #expect(throws: AirwallexError.self) {
             try present(session: fixture.session, host: fixture.host, configuration: configuration, style: .present)
         }
-        #expect(isInvalidCardBrand(error))
+        #expect(error?.code == .invalidConfiguration)
     }
 
     @Test func launchWithComponentNilNameFallsBackToPaymentSheet() throws {
@@ -143,10 +143,10 @@ struct PaymentSheetTests {
 
     @Test func launchWithPushStyleWithoutNavController() throws {
         let fixture = makeFixture()
-        let error = #expect(throws: PaymentSheet.LaunchError.self) {
+        let error = #expect(throws: AirwallexError.self) {
             try present(session: fixture.session, host: fixture.host, configuration: PaymentSheet.Configuration(), style: .push)
         }
-        #expect(isInvalidViewHierarchy(error))
+        #expect(error?.code == .invalidViewHierarchy)
     }
 
     @Test func launchWithComponentNonCardMethod() throws {
@@ -164,10 +164,10 @@ struct PaymentSheetTests {
             configuration: PaymentSheet.Configuration()
         ) { _, _ in }
         try sheet.launch(style: .present)
-        let error = #expect(throws: PaymentSheet.LaunchError.self) {
+        let error = #expect(throws: AirwallexError.self) {
             try sheet.launch(style: .present)
         }
-        #expect(isAlreadyPresented(error))
+        #expect(error?.code == .alreadyPresented)
     }
 
     @Test func configurationDefaultAppearanceHasDefaultTintColor() {
@@ -205,7 +205,7 @@ struct PaymentSheetTests {
         host: MockPaymentResultDelegate,
         configuration: PaymentSheet.Configuration,
         style: PaymentSheet.LaunchStyle
-    ) throws {
+    ) throws(AirwallexError) {
         let sheet = try PaymentSheet(
             context: PaymentContext(session: session, hostViewController: host),
             configuration: configuration
@@ -238,42 +238,5 @@ struct PaymentSheetTests {
         )
         let session = Session(paymentIntent: intent, countryCode: "AU")
         return (intent, session, MockPaymentResultDelegate())
-    }
-
-    private func isInvalidViewHierarchy(_ error: PaymentSheet.LaunchError?) -> Bool {
-        if case .invalidViewHierarchy = error { return true }
-        return false
-    }
-
-    private func isInvalidCardBrand(_ error: PaymentSheet.LaunchError?) -> Bool {
-        if case .invalidCardBrand = error { return true }
-        return false
-    }
-
-    private func isAlreadyPresented(_ error: PaymentSheet.LaunchError?) -> Bool {
-        if case .alreadyPresented = error { return true }
-        return false
-    }
-
-    private func isAirwallexError(
-        _ error: PaymentSheet.LaunchError?,
-        code: AirwallexError.Code
-    ) -> Bool {
-        guard let error, case .invalidSession(let underlying) = error,
-              let airwallexError = underlying as? AirwallexError else {
-            return false
-        }
-        return airwallexError.code == code
-    }
-
-    private func isValidation(
-        _ error: PaymentSheet.LaunchError?,
-        _ match: (Session.ValidationError) -> Bool
-    ) -> Bool {
-        guard let error, case .invalidSession(let underlying) = error,
-              let validation = underlying as? Session.ValidationError else {
-            return false
-        }
-        return match(validation)
     }
 }

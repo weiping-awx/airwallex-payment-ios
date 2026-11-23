@@ -426,10 +426,11 @@ private extension CardPaymentConsentSectionController {
             style: .destructive) { [self] _ in
                 Task {
                     context.startLoading(for: section)
-                    do {
+                    do throws(AirwallexError) {
                         try await methodProvider.disable(consent: consent)
                         SDKLogger.info("remove consent successfully. ID: \(consent.id)")
                     } catch {
+                        AnalyticsLogger.log(error: error)
                         UIViewController.topMost?.showAlert(
                             message: error.localizedDescription,
                             language: language
@@ -449,13 +450,19 @@ private extension CardPaymentConsentSectionController {
     }
     
     func showAlertForDeleteMITConsent(_ consent: PaymentConsent) {
-        do {
+        do throws(AirwallexError) {
             guard let token = session.clientSecret else {
-                throw "clientSecret not found".asError()
+                throw AirwallexError(
+                    code: .invalidPaymentIntent,
+                    message: "clientSecret not found"
+                )
             }
             let payload = try token.payloadOfJWT()
             guard let merchantName = payload["business_name"] as? String else {
-                throw "business name not found in token \(token)".asError()
+                throw AirwallexError(
+                    code: .decodingError,
+                    message: "business name not found in client secret"
+                )
             }
             let message = String(format: NSLocalizedString("This card is used for other payments you've set up with %@. Please contact %@ to update the payment method for these payments before removing this card.", bundle: .paymentSheet.language(language), comment: "alert message for delete MIT consent"), merchantName, merchantName)
             let alert = AWXAlertController(
@@ -470,7 +477,7 @@ private extension CardPaymentConsentSectionController {
             alert.addAction(cancelAction)
             UIViewController.topMost?.present(alert, animated: true)
         } catch {
-            AnalyticsLogger.log(errorName: "JWT decoding error", errorMessage: error.localizedDescription)
+            AnalyticsLogger.log(error: error)
         }
     }
 

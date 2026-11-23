@@ -38,16 +38,16 @@ enum PaymentMethodProviderUpdateType {
     
     /// Fetches the available payment method types.
     /// - Throws: An error if the request fails.
-    func getPaymentMethodTypes() async throws
-    
+    func getPaymentMethodTypes() async throws(AirwallexError)
+
     /// Retrieves the payment method details for a payment method, typically used for LPM.
     /// - Parameter name: The name of the payment method.
     /// - Returns: A response containing the payment method details, including a list of field schemas.
-    func getPaymentMethodTypeDetails(name: String) async throws -> GetPaymentMethodSchemaResponse
-    
+    func getPaymentMethodTypeDetails(name: String) async throws(AirwallexError) -> GetPaymentMethodSchemaResponse
+
     /// Revokes a payment consent.
     /// - Parameter consent: The payment consent to be disabled.
-    func disable(consent: PaymentConsent) async throws
+    func disable(consent: PaymentConsent) async throws(AirwallexError)
 }
 
 extension PaymentMethodProvider {
@@ -77,7 +77,7 @@ extension PaymentMethodProvider {
     /// Retrieves a list of available banks for certain online banking payment methods that require bank selection.
     /// - Parameter name: The name of the payment method.
     /// - Returns: A response containing the list of available banks.
-    func getBankList(name: String) async throws -> PagedResponse<Bank> {
+    func getBankList(name: String) async throws(AirwallexError) -> PagedResponse<Bank> {
         let request = GetAvailableBanksRequest(
             paymentMethodType: name,
             isCheckoutSession: session.isCheckoutSession,

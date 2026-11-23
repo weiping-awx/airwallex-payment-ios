@@ -51,9 +51,11 @@ class BankSelectionViewModel: InfoCollectorTextFieldViewModel, OptionSelectionVi
             isRequired: true,
             reconfigureHandler: reconfigureHandler
         )
-        inputValidator = BlockValidator { [weak self] _ in
+        inputValidator = BlockValidator { [weak self] _ throws(AirwallexError) in
             guard let self else { return }
-            guard self.bank != nil else { throw self.errorMessage.asError() }
+            guard self.bank != nil else {
+                throw AirwallexError(code: .invalidUserInput, message: self.errorMessage)
+            }
         }
     }
     

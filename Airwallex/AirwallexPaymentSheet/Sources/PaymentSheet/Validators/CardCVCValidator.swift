@@ -37,7 +37,7 @@ struct CardCVCValidator: UserInputValidator, UserInputFormatter {
         self.language = language
     }
     
-    func validateUserInput(_ text: String?) throws {
+    func validateUserInput(_ text: String?) throws(AirwallexError) {
         let cvcLength = lengthGetter?() ?? fixedLength ?? CardValidator.cvcLength(for: .unknown(""))
         try CardValidator.validate(
             cvc: text,
