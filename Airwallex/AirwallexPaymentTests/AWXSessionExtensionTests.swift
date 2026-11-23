@@ -70,10 +70,7 @@ class AWXSessionExtensionTests: XCTestCase {
         )
 
         XCTAssertThrowsError(try session.validate()) { error in
-            guard case Session.ValidationError.invalidCustomerId(_) = error else {
-                XCTFail("Expected invalidCustomerId error, got: \(error.localizedDescription)")
-                return
-            }
+            XCTAssertEqual((error as? AirwallexError)?.code, .invalidCustomerId)
         }
     }
 
@@ -91,12 +88,7 @@ class AWXSessionExtensionTests: XCTestCase {
         let session = Session(checkoutToken: "checkout-token")
         session.apply(makeCheckoutResponse(currency: "AUD", ipCountryCode: "AU"))
 
-        XCTAssertThrowsError(try session.validate()) { error in
-            guard case Session.ValidationError.invalidPaymentIntent = error else {
-                XCTFail("Expected invalidPaymentIntent error, got: \(error.localizedDescription)")
-                return
-            }
-        }
+        XCTAssertNoThrow(try session.validate())
     }
 
     func testValidateCheckoutSessionWithoutToken() {
@@ -105,10 +97,7 @@ class AWXSessionExtensionTests: XCTestCase {
 
         XCTAssertFalse(session.isCheckoutSession)
         XCTAssertThrowsError(try session.validate()) { error in
-            guard case Session.ValidationError.invalidData = error else {
-                XCTFail("Expected invalidData error, got: \(error.localizedDescription)")
-                return
-            }
+            XCTAssertEqual((error as? AirwallexError)?.code, .invalidSession)
         }
     }
 
@@ -140,11 +129,9 @@ class AWXSessionExtensionTests: XCTestCase {
         )
 
         XCTAssertThrowsError(try session.validate()) { error in
-            guard case Session.ValidationError.invalidData(let message) = error else {
-                XCTFail("Expected invalidData error, got: \(error.localizedDescription)")
-                return
-            }
-            XCTAssertEqual(message, "There is a currency mismatch between the payment intent and the terms of use")
+            let awxError = error as? AirwallexError
+            XCTAssertEqual(awxError?.code, .invalidSession)
+            XCTAssertEqual(awxError?.message, "There is a currency mismatch between the payment intent and the terms of use")
         }
     }
 

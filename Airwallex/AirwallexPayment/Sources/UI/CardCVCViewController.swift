@@ -13,7 +13,7 @@ import UIKit
 /// Collects CVC/CVV for API-integration consent payments.
 final class CardCVCViewController: UIViewController {
 
-    let onComplete: (_ cvc: String, _ cancelled: Bool) -> Void
+    let onComplete: (Result<String, AirwallexError>) -> Void
 
     private let card: Card?
     private let totalAmountText: String
@@ -92,7 +92,7 @@ final class CardCVCViewController: UIViewController {
         card: Card?,
         totalAmountText: String,
         language: AWXPaymentLanguage = .english,
-        onComplete: @escaping (_ cvc: String, _ cancelled: Bool) -> Void
+        onComplete: @escaping (Result<String, AirwallexError>) -> Void
     ) {
         self.card = card
         self.totalAmountText = totalAmountText
@@ -274,17 +274,24 @@ final class CardCVCViewController: UIViewController {
     }
 
     @objc private func payPressed() {
-        close(cancelled: false)
+        close(with: .success(cvcTextField.text ?? ""))
         AnalyticsLogger.log(action: .tapPayButton)
     }
 
     @objc private func closePressed() {
-        close(cancelled: true)
+        close(
+            with: .failure(
+                AirwallexError(
+                    code: .cancelled,
+                    message: "CVC input has been cancelled by user."
+                )
+            )
+        )
     }
 
-    private func close(cancelled: Bool) {
+    private func close(with result: Result<String, AirwallexError>) {
         let completion = { [self] in
-            onComplete(cvcTextField.text ?? "", cancelled)
+            onComplete(result)
         }
         if presentingViewController != nil {
             dismiss(animated: true, completion: completion)

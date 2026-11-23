@@ -36,7 +36,13 @@ package final class WeChatPayActionProvider: NSObject, ActionProvider {
         do {
             response = try WeChatPaySDKResponse(payload: nextAction.data)
         } catch {
-            return .failure(error)
+            return .failure(
+                AirwallexError(
+                    code: .weChatPayFailed,
+                    message: error.localizedDescription,
+                    underlyingError: error
+                )
+            )
         }
         if let url = response.mockURL {
             return await mockWeChatPayment(url: url)
@@ -49,7 +55,14 @@ package final class WeChatPayActionProvider: NSObject, ActionProvider {
             try await fetchMockURL(url)
             return .success(consentId: nil)
         } catch {
-            return .failure(error)
+            return .failure(
+                AirwallexError(
+                    code: .weChatPayFailed,
+                    message: error.localizedDescription,
+                    additionalInfo: [.url: url.absoluteString],
+                    underlyingError: error
+                )
+            )
         }
     }
 
@@ -62,17 +75,12 @@ package final class WeChatPayActionProvider: NSObject, ActionProvider {
         request.nonceStr = response.nonceStr
         request.timeStamp = response.timeStamp
         request.sign = response.sign
-
         let success = await sendPayRequest(request)
         guard success else {
-            if !request.description.isEmpty {
-                AnalyticsLogger.shared.logError(withName: "wechat_redirect", additionalInfo: ["message": request.description])
-            }
             return .failure(
-                NSError(
-                    domain: AWXSDKErrorDomain,
-                    code: AWXSDKErrorCode.internalError.rawValue,
-                    userInfo: [NSLocalizedDescriptionKey: "Failed to request WeChat service."]
+                AirwallexError(
+                    code: .weChatPayFailed,
+                    message: "Failed to request WeChat service."
                 )
             )
         }

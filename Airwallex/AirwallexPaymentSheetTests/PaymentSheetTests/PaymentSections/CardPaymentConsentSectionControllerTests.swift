@@ -191,7 +191,7 @@ class CardPaymentConsentSectionControllerTests: BasePaymentSectionControllerTest
 
     func testCheckout_ValidCVC_ForwardsResultToDelegate() async {
         let mockProviders = mockSectionProvider.configureMockCheckoutProviders()
-        let error = NSError(domain: "CardPaymentConsentSectionControllerTests", code: -1, userInfo: [NSLocalizedDescriptionKey: "consent failed"])
+        let error = AirwallexError(code: .invalidConsent, message: "consent failed")
         mockProviders.consentPaymentResult = .failure(error)
         let resultDelegate = MockPaymentResultDelegate()
         mockSectionProvider.paymentUIContext.onPaymentResult = { _, result in resultDelegate.record(result) }

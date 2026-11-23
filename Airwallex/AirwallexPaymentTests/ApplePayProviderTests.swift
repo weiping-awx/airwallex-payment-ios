@@ -80,7 +80,7 @@ class ApplePayProviderTests: XCTestCase {
         let result = await provider.startPayment()
 
         XCTAssertTrue(result.isFailure)
-        XCTAssertTrue(result.error is ApplePayProvider.ValidationError)
+        XCTAssertEqual(result.error?.code, .invalidApplePayConfiguration)
     }
 
     func testStartPaymentPresentation() async throws {
@@ -101,7 +101,12 @@ class ApplePayProviderTests: XCTestCase {
         XCTAssertNotNil(mockFactory.lastRequest)
         XCTAssertEqual(mockFactory.lastController?.presentCalled, true)
         XCTAssertTrue(result.isFailure)
+        XCTAssertEqual(result.error?.code, .applePayPresentationFailed)
         XCTAssertEqual(result.error?.localizedDescription, "Failed to present Apple Pay Controller.")
+        XCTAssertNotNil(result.error?.additionalInfo[.providerId])
+        XCTAssertNotNil(result.error?.additionalInfo[.duration])
+        XCTAssertEqual(result.error?.additionalInfo[.status], "notPresented")
+        XCTAssertNotNil(result.error?.additionalInfo[.supportedNetworks])
         XCTAssertEqual(stateName(provider.paymentState), "notPresented")
     }
 

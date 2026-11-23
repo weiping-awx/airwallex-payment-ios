@@ -52,11 +52,7 @@ class PaymentContextCheckoutTests: XCTestCase {
 
     func testStartApplePayNilApplePayOptions() async {
         let result = await context.startApplePay()
-        guard case .failure(let error) = result,
-              case ApplePayProvider.ValidationError.invalidApplePayOptions = error else {
-            XCTFail("Expected ApplePayProvider.ValidationError.invalidApplePayOptions but got \(String(describing: result))")
-            return
-        }
+        XCTAssertEqual(result.error?.code, .invalidApplePayConfiguration)
     }
     
     func testStartApplePayWithInvalidMerchantID() async throws {
@@ -67,11 +63,7 @@ class PaymentContextCheckoutTests: XCTestCase {
         )
         let context = PaymentContext(session: session, hostViewController: mockPaymentResultDelegate)
         let result = await context.startApplePay()
-        guard case .failure(let error) = result,
-              case ApplePayProvider.ValidationError.invalidApplePayOptions = error else {
-            XCTFail("Expected ApplePayProvider.ValidationError.invalidApplePayOptions but got \(String(describing: result))")
-            return
-        }
+        XCTAssertEqual(result.error?.code, .invalidApplePayConfiguration)
     }
     
     func testStartApplePayWithInvalidPaymentNetwork() async throws {
@@ -84,11 +76,7 @@ class PaymentContextCheckoutTests: XCTestCase {
         )
         let context = PaymentContext(session: session, hostViewController: mockPaymentResultDelegate)
         let result = await context.startApplePay()
-        guard case .failure(let error) = result,
-              case ApplePayProvider.ValidationError.invalidApplePayOptions = error else {
-            XCTFail("Expected ApplePayProvider.ValidationError.invalidApplePayOptions but got \(String(describing: result))")
-            return
-        }
+        XCTAssertEqual(result.error?.code, .invalidApplePayConfiguration)
     }
 
     // MARK: - Tests for canHandle method

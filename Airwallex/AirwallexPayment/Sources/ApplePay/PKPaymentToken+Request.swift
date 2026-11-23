@@ -11,26 +11,40 @@ import AirwallexCore
 import Foundation
 import PassKit
 
+/// https://developer.apple.com/documentation/passkit/payment-token-format-reference
+private struct ApplePayPaymentData: Decodable {
+    struct Header: Decodable {
+        let ephemeralPublicKey: String
+        let publicKeyHash: String
+        let transactionId: String
+    }
+
+    let data: String
+    let header: Header
+    let signature: String
+    let version: String
+}
+
 extension PKPaymentToken {
     /// Apple Pay token payload sent with a confirm request.
     /// - Parameter billingPayload: Billing fields from `PKContact.payloadForRequest()`.
-    func payloadForRequest(withBilling billingPayload: [String: Any]?) throws -> [String: Any] {
-        let paymentData = Self.paymentDataForRequest(paymentData, environment: ProcessInfo.processInfo.environment)
-        let paymentJSON = try Self.paymentJSONObject(from: paymentData)
-        let header = paymentJSON["header"] as? [String: Any] ?? [:]
+    func payloadForRequest(withBilling billingPayload: [String: Any]?) throws(AirwallexError) -> [String: Any] {
+        let rawData = Self.paymentDataForRequest(paymentData, environment: ProcessInfo.processInfo.environment)
+        let tokenData = try Self.decodePaymentData(from: rawData)
 
-        var payload: [String: Any] = [:]
+        var payload: [String: Any] = [
+            "card_brand": paymentMethod.network?.rawValue.lowercased() ?? "",
+            "card_type": paymentMethod.typeNameForRequest(),
+            "data": tokenData.data,
+            "ephemeral_public_key": tokenData.header.ephemeralPublicKey,
+            "public_key_hash": tokenData.header.publicKeyHash,
+            "transaction_id": tokenData.header.transactionId,
+            "signature": tokenData.signature,
+            "version": tokenData.version
+        ]
         if let billingPayload {
             payload["billing"] = billingPayload
         }
-        payload["card_brand"] = paymentMethod.network?.rawValue.lowercased() ?? ""
-        payload["card_type"] = paymentMethod.typeNameForRequest()
-        Self.set(paymentJSON["data"], for: "data", on: &payload)
-        Self.set(header["ephemeralPublicKey"], for: "ephemeral_public_key", on: &payload)
-        Self.set(header["publicKeyHash"], for: "public_key_hash", on: &payload)
-        Self.set(header["transactionId"], for: "transaction_id", on: &payload)
-        Self.set(paymentJSON["signature"], for: "signature", on: &payload)
-        Self.set(paymentJSON["version"], for: "version", on: &payload)
         return payload
     }
 
@@ -43,26 +57,15 @@ extension PKPaymentToken {
         return paymentData
     }
 
-    private static func paymentJSONObject(from paymentData: Data) throws -> [String: Any] {
-        let jsonObject = try JSONSerialization.jsonObject(with: paymentData, options: [])
-        guard let paymentJSON = jsonObject as? [String: Any] else {
-            throw NSError(
-                domain: NSCocoaErrorDomain,
-                code: CocoaError.coderReadCorrupt.rawValue,
-                userInfo: [NSLocalizedDescriptionKey: "Apple Pay payment data is not a JSON object."]
+    private static func decodePaymentData(from paymentData: Data) throws(AirwallexError) -> ApplePayPaymentData {
+        do {
+            return try JSONDecoder().decode(ApplePayPaymentData.self, from: paymentData)
+        } catch {
+            throw AirwallexError(
+                code: .applePayTokenInvalid,
+                message: error.localizedDescription,
+                underlyingError: error
             )
         }
-        return paymentJSON
-    }
-
-    private static func set(_ value: Any?, for key: String, on payload: inout [String: Any]) {
-        guard let value else {
-            AnalyticsLogger.log(
-                errorName: "apple_pay_token",
-                errorMessage: "Missing \(key) in Apple Pay token"
-            )
-            return
-        }
-        payload[key] = value
     }
 }

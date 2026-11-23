@@ -357,7 +357,7 @@ class PaymentProviderTests: XCTestCase {
         let result = await provider.handlePaymentResponse(response, error: nil)
 
         XCTAssertTrue(result.isFailure)
-        XCTAssertEqual(result.error?.localizedDescription, "Unknown next action type.")
+        XCTAssertEqual(result.error?.localizedDescription, "Unknown next action type: not_a_real_type.")
         XCTAssertNil(result.consentId)
     }
 
@@ -372,7 +372,7 @@ class PaymentProviderTests: XCTestCase {
         let result = await provider.handlePaymentResponse(response, error: nil)
 
         XCTAssertTrue(result.isFailure)
-        XCTAssertEqual(result.error?.localizedDescription, "Unknown next action type.")
+        XCTAssertEqual(result.error?.localizedDescription, "Unknown next action type: call_sdk.")
         XCTAssertNil(result.consentId)
     }
 
@@ -392,9 +392,7 @@ class PaymentProviderTests: XCTestCase {
 
     func testHandlePaymentResponseWithErrorDoesNotStartNextAction() async throws {
         let provider = try makeProvider()
-        let error = NSError(domain: AWXSDKErrorDomain, code: -1, userInfo: [
-            NSLocalizedDescriptionKey: "network failed"
-        ])
+        let error = AirwallexError(code: .networkError, message: "network failed")
         let response = try confirmResponse([
             "status": "REQUIRES_CUSTOMER_ACTION",
             "next_action": ["type": "redirect", "url": "https://example.com"]

@@ -30,10 +30,9 @@ class MockCardProvider: CardProviderProtocol {
         if shouldSucceed {
             self.init(session: session, result: .success(consentId: nil))
         } else {
-            let error = NSError(
-                domain: "MockCardProvider",
-                code: -1,
-                userInfo: [NSLocalizedDescriptionKey: "Mock card payment failure"]
+            let error = AirwallexError(
+                code: .internalError,
+                message: "Mock card payment failure"
             )
             self.init(session: session, result: .failure(error))
         }

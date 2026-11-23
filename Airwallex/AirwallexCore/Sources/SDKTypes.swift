@@ -22,13 +22,13 @@ public enum AWXSDKErrorCode: Int, Sendable {
 }
 
 /// Terminal result of a payment.
-public enum PaymentResult {
+public enum PaymentResult: Sendable {
     case success(consentId: String?)
     case inProgress
     case cancel
-    case failure(Error)
+    case failure(AirwallexError)
 
-    public var error: Error? {
+    public var error: AirwallexError? {
         if case let .failure(error) = self {
             return error
         }

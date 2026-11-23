@@ -198,6 +198,80 @@ public final class Session {
 }
 
 public extension Session {
+    /// Validates that the session has coherent country, currency, amount, customer, and credential settings.
+    package func validate() throws(AirwallexError) {
+        guard NSLocale.isoCountryCodes.contains(countryCode) else {
+            throw AirwallexError(
+                code: .invalidSession,
+                message: "invalid country code: \(String(describing: countryCode))"
+            )
+        }
+
+        guard NSLocale.isoCurrencyCodes.contains(currency) else {
+            throw AirwallexError(
+                code: .invalidSession,
+                message: "Invalid currency code: \(String(describing: currency)), ISO 4217 currency code required"
+            )
+        }
+
+        guard paymentIntent != nil || paymentIntentProvider != nil || isCheckoutSession else {
+            throw AirwallexError(
+                code: .invalidPaymentIntent,
+                message: "Payment intent, intent provider, or checkout token should exist"
+            )
+        }
+        if let paymentIntent {
+            try validate(paymentIntent: paymentIntent)
+            if let options = paymentConsentOptions {
+                guard let customerId = customerId, !customerId.isEmpty else {
+                    throw AirwallexError(
+                        code: .invalidCustomerId,
+                        message: "Customer ID required"
+                    )
+                }
+                try options.validate()
+                if let currency = options.termsOfUse?.paymentCurrency {
+                    guard paymentIntent.currency == currency else {
+                        throw AirwallexError(
+                            code: .invalidSession,
+                            message: "There is a currency mismatch between the payment intent and the terms of use"
+                        )
+                    }
+                }
+            } else {
+                guard let amount = paymentIntent.amount, amount > 0 else {
+                    throw AirwallexError(
+                        code: .invalidAmount,
+                        message: "Amount should greater than 0 for one-off payment"
+                    )
+                }
+            }
+        }
+        if let customerId = customerId {
+            guard !customerId.isEmpty else {
+                throw AirwallexError(
+                    code: .invalidCustomerId,
+                    message: "Customer ID should never be empty string"
+                )
+            }
+        }
+    }
+
+    private func validate(paymentIntent: PaymentIntent) throws(AirwallexError) {
+        guard !paymentIntent.id.isEmpty else {
+            throw AirwallexError(
+                code: .invalidPaymentIntent,
+                message: "Intent id required"
+            )
+        }
+
+        guard let clientSecret = paymentIntent.clientSecret, !clientSecret.isEmpty else {
+            throw AirwallexError(
+                code: .invalidPaymentIntent,
+                message: "Client secret required"
+            )
+        }
+    }
 
     enum ValidationError: LocalizedError, CustomNSError {
         case invalidPaymentIntent(String)
@@ -282,6 +356,11 @@ public extension Session {
         return paymentIntent?.clientSecret
     }
 
+    /// Whether this session uses deferred payment intent creation via a `PaymentIntentProvider`.
+    var isExpressCheckout: Bool {
+        paymentIntentProvider != nil
+    }
+
     /// The transaction mode, based on the presence of recurring options.
     /// `"recurring"` for recurring payments, `"oneoff"` for one-time payments.
     var transactionMode: String {
@@ -296,9 +375,5 @@ public extension Session {
     /// Merchant trigger reason. Used for recurring payments.
     var merchantTriggerReason: MerchantTriggerReason {
         paymentConsentOptions?.merchantTriggerReason ?? .undefined
-    }
-
-    var isExpressCheckout: Bool {
-        paymentIntentProvider != nil
     }
 }

@@ -17,11 +17,15 @@ import WebKit
 final class ThreeDSViewController: UIViewController, WKNavigationDelegate, WKUIDelegate {
     let url: URL
     private let returnURLPrefix: String
-    private var webHandler: ((String?, Error?) -> Void)?
+    private var webHandler: ((Result<String, AirwallexError>) -> Void)?
     private var webView: WKWebView?
     private var didFinish = false
 
-    init(url: URL, returnURLPrefix: String, webHandler: @escaping (String?, Error?) -> Void) {
+    init(
+        url: URL,
+        returnURLPrefix: String,
+        webHandler: @escaping (Result<String, AirwallexError>) -> Void
+    ) {
         self.url = url
         self.returnURLPrefix = returnURLPrefix
         self.webHandler = webHandler
@@ -68,33 +72,37 @@ final class ThreeDSViewController: UIViewController, WKNavigationDelegate, WKUID
 
     @objc private func cancel() {
         finish(
-            returnURL: nil,
-            error: NSError(
-                domain: AWXSDKErrorDomain,
-                code: AWXSDKErrorCode.userCancelled.rawValue,
-                userInfo: [NSLocalizedDescriptionKey: "3DS has been cancelled by user."]
+            .failure(
+                AirwallexError(
+                    code: .cancelled,
+                    message: "3DS has been cancelled by user."
+                )
             )
         )
     }
 
     /// Delivers the result exactly once and dismisses the presented web view when needed.
-    private func finish(returnURL: String?, error: Error?) {
+    private func finish(_ result: Result<String, AirwallexError>) {
         guard !didFinish else { return }
         didFinish = true
         let handler = webHandler
         webHandler = nil
         guard let handler else { return }
         dismiss(animated: true) {
-            handler(returnURL, error)
+            handler(result)
         }
     }
 
-    func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+    func webView(
+        _ webView: WKWebView,
+        decidePolicyFor navigationAction: WKNavigationAction,
+        decisionHandler: @escaping (WKNavigationActionPolicy) -> Void
+    ) {
         // The effortless-3DS proxy page redirects to the merchant return URL once
         // authentication is finished. We intercept that navigation and hand the full
         // URL (with its query parameters) back to the service, which reads the result.
         if let url = navigationAction.request.url, url.absoluteString.hasPrefix(returnURLPrefix) {
-            finish(returnURL: url.absoluteString, error: nil)
+            finish(.success(url.absoluteString))
             decisionHandler(.cancel)
             return
         }
@@ -102,16 +110,30 @@ final class ThreeDSViewController: UIViewController, WKNavigationDelegate, WKUID
     }
 
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
-        AnalyticsLogger.shared.logError(error, withEventName: "webview_redirect")
         // 102 (frame load interrupted) is expected from the cancelled return-URL navigation.
         if (error as NSError).code == 102 {
             return
         }
-        finish(returnURL: nil, error: error)
+        finish(
+            .failure(
+                AirwallexError(
+                    code: .threeDSFailed,
+                    message: error.localizedDescription,
+                    underlyingError: error
+                )
+            )
+        )
     }
 
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
-        AnalyticsLogger.shared.logError(error, withEventName: "webview_redirect")
-        finish(returnURL: nil, error: error)
+        finish(
+            .failure(
+                AirwallexError(
+                    code: .threeDSFailed,
+                    message: error.localizedDescription,
+                    underlyingError: error
+                )
+            )
+        )
     }
 }

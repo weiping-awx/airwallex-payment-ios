@@ -1364,13 +1364,13 @@ final class PaymentElementTests: XCTestCase {
             delegate: mockViewController
         )
 
-        let testError = NSError(domain: "TestError", code: 100, userInfo: nil)
+        let testError = AirwallexError(code: .networkError, message: "Test error")
         element.paymentUIContext.onPaymentResult?("card", .failure(testError))
 
         XCTAssertTrue(mockViewController.result?.isFailure == true)
         XCTAssertEqual(mockViewController.paymentMethod, "card")
         XCTAssertNotNil(mockViewController.error)
-        XCTAssertEqual((mockViewController.error as? NSError)?.code, 100)
+        XCTAssertEqual((mockViewController.error as? AirwallexError)?.code, .networkError)
     }
 
     func testPaymentViewController_didCompleteWithStatus_passesNilWhenNoCurrentPaymentMethod() {

@@ -26,9 +26,11 @@ extension PaymentProvider {
     ///   - consentOptions: The associated PaymentConsent to set up along with the PaymentIntent. Optional
     /// - Returns: request object
     /// - Throws: An error if the payment intent cannot be ensured
-    @MainActor func createConfirmIntentRequest(method: PaymentMethod,
-                                               consentId: String?,
-                                               consentOptions: PaymentConsentOptions?) async throws -> ConfirmPaymentRequest {
+    @MainActor func createConfirmIntentRequest(
+        method: PaymentMethod,
+        consentId: String?,
+        consentOptions: PaymentConsentOptions?
+    ) async throws(AirwallexError) -> ConfirmPaymentRequest {
         let request = ConfirmPaymentRequest()
         if session.isCheckoutSession {
             request.customerId = session.customerId
@@ -54,7 +56,7 @@ extension PaymentProvider {
 
     /// Resolves a confirm or verify response into a terminal result, including any next action.
     @MainActor
-    func handlePaymentResponse(_ response: (any PaymentResultResponse)?, error: Error?) async -> PaymentResult {
+    func handlePaymentResponse(_ response: (any PaymentResultResponse)?, error: AirwallexError?) async -> PaymentResult {
         if let error {
             return .failure(error)
         }

@@ -12,20 +12,18 @@ import AirwallexCore
 import PassKit
 
 extension Session {
-    func makePaymentRequestOrError() throws -> PKPaymentRequest {
+    func makePaymentRequestOrError() throws(AirwallexError) -> PKPaymentRequest {
         guard let options = applePayOptions else {
-            throw NSError(
-                domain: AWXSDKErrorDomain,
-                code: -1,
-                userInfo: [NSLocalizedDescriptionKey: "Missing Apple Pay options in session."]
+            throw AirwallexError(
+                code: .invalidApplePayConfiguration,
+                message: "Missing Apple Pay options in session."
             )
         }
 
         guard !options.merchantIdentifier.isEmpty else {
-            throw NSError(
-                domain: AWXSDKErrorDomain,
-                code: -1,
-                userInfo: [NSLocalizedDescriptionKey: "Missing merchant identifier in apple pay options."]
+            throw AirwallexError(
+                code: .invalidApplePayConfiguration,
+                message: "Missing merchant identifier in apple pay options."
             )
         }
 

@@ -1,3 +1,4 @@
+import AirwallexCore
 @testable import AirwallexPayment
 import PassKit
 
@@ -23,9 +24,14 @@ class MockPaymentAuthorizationControllerFactory: PaymentAuthorizationControllerF
     var shouldCreateController = true
     var lastRequest: PKPaymentRequest?
 
-    func makeController(paymentRequest: PKPaymentRequest) -> PaymentAuthorizationControlling? {
+    func makeController(paymentRequest: PKPaymentRequest) throws(AirwallexError) -> PaymentAuthorizationControlling {
         lastRequest = paymentRequest
-        guard shouldCreateController else { return nil }
+        guard shouldCreateController else {
+            throw AirwallexError(
+                code: .applePayPresentationFailed,
+                message: "Failed to initialize Apple Pay Controller."
+            )
+        }
         let controller = MockPaymentAuthorizationController()
         controller.shouldSucceedPresentation = shouldSucceedPresentation
         lastController = controller

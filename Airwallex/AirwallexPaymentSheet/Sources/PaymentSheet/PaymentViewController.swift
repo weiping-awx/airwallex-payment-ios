@@ -178,7 +178,7 @@ class PaymentViewController: UIViewController {
                     }
                     Task {
                         await self.paymentUIContext.completePaymentSession()
-                        self.onPaymentResult(nil, .failure(error))
+                        self.onPaymentResult(nil, .failure(AirwallexError(wrapping: error)))
                     }
                 }
             }

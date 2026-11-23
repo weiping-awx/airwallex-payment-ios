@@ -80,10 +80,7 @@ class LPMProviderTests: XCTestCase {
 
     func testValidateWithMismatchedMethodName() {
         XCTAssertThrowsError(try LPMProvider.validate(name: "wechatpay", paymentMethodType: mockMethodType, session: mockSession)) { error in
-            guard case LPMProvider.ValidationError.invalidMethodType = error else {
-                XCTFail("Expected LPMProvider.ValidationError.invalidMethodType, but got \(error)")
-                return
-            }
+            XCTAssertEqual((error as? AirwallexError)?.code, .invalidPaymentMethod)
         }
     }
 
@@ -91,18 +88,12 @@ class LPMProviderTests: XCTestCase {
         mockMethodType = mockMethodType.with(name: PaymentMethodKeys.card)
         mockMethodType = mockMethodType.with(hasSchema: true)
         XCTAssertThrowsError(try LPMProvider.validate(name: PaymentMethodKeys.card, paymentMethodType: mockMethodType, session: mockSession)) { error in
-            guard case LPMProvider.ValidationError.invalidMethodType = error else {
-                XCTFail("Expected invalidMethodType, but got \(error)")
-                return
-            }
+            XCTAssertEqual((error as? AirwallexError)?.code, .invalidPaymentMethod)
         }
 
         mockMethodType = mockMethodType.with(name: PaymentMethodKeys.applePay)
         XCTAssertThrowsError(try LPMProvider.validate(name: PaymentMethodKeys.applePay, paymentMethodType: mockMethodType, session: mockSession)) { error in
-            guard case LPMProvider.ValidationError.invalidMethodType = error else {
-                XCTFail("Expected invalidMethodType, but got \(error)")
-                return
-            }
+            XCTAssertEqual((error as? AirwallexError)?.code, .invalidPaymentMethod)
         }
     }
 
@@ -110,10 +101,7 @@ class LPMProviderTests: XCTestCase {
         mockPaymentIntent = mockPaymentIntent.with(id: "")
         mockSession.paymentIntent = mockPaymentIntent
         XCTAssertThrowsError(try LPMProvider.validate(name: "paypal", paymentMethodType: mockMethodType, session: mockSession)) { error in
-            guard case LPMProvider.ValidationError.invalidSession = error else {
-                XCTFail("Expected LPMProvider.ValidationError.invalidSession, but got \(error)")
-                return
-            }
+            XCTAssertEqual((error as? AirwallexError)?.code, .invalidPaymentIntent)
         }
     }
 

@@ -305,10 +305,10 @@ class CardProviderTests: XCTestCase {
         try await MainActor.run {
             XCTAssertNotNil(mockDelegate.presentedViewControllerSpy)
             guard let cvcController = mockDelegate.presentedViewControllerSpy?.children.first as? CardCVCViewController else {
-                throw "cvc input not work as expected".asError()
+                throw AirwallexError(code: .internalError, message: "cvc input not work as expected")
             }
             mockDelegate.dismiss(animated: false)
-            cvcController.onComplete("123", false)
+            cvcController.onComplete(.success("123"))
         }
         let paymentResult = await result
         XCTAssertNil(mockDelegate.presentedViewControllerSpy)
@@ -336,10 +336,10 @@ class CardProviderTests: XCTestCase {
         try await MainActor.run {
             XCTAssertNotNil(mockDelegate.presentedViewControllerSpy)
             guard let cvcController = mockDelegate.presentedViewControllerSpy?.children.first as? CardCVCViewController else {
-                throw "cvc input not work as expected".asError()
+                throw AirwallexError(code: .internalError, message: "cvc input not work as expected")
             }
             mockDelegate.dismiss(animated: false)
-            cvcController.onComplete("123", true)
+            cvcController.onComplete(.failure(AirwallexError(code: .cancelled, message: "Cancelled")))
         }
         let paymentResult = await result
         guard case .cancel = paymentResult else {
@@ -379,10 +379,10 @@ class CardProviderTests: XCTestCase {
         try await MainActor.run {
             XCTAssertNotNil(mockDelegate.presentedViewControllerSpy)
             guard let cvcController = mockDelegate.presentedViewControllerSpy?.children.first as? CardCVCViewController else {
-                throw "cvc input not work as expected".asError()
+                throw AirwallexError(code: .internalError, message: "cvc input not work as expected")
             }
             mockDelegate.dismiss(animated: false)
-            cvcController.onComplete("123", false)
+            cvcController.onComplete(.success("123"))
         }
         let paymentResult = await result
         XCTAssertNil(mockDelegate.presentedViewControllerSpy)
@@ -418,10 +418,10 @@ class CardProviderTests: XCTestCase {
         try await MainActor.run {
             XCTAssertNotNil(mockDelegate.presentedViewControllerSpy)
             guard let cvcController = mockDelegate.presentedViewControllerSpy?.children.first as? CardCVCViewController else {
-                throw "cvc input not work as expected".asError()
+                throw AirwallexError(code: .internalError, message: "cvc input not work as expected")
             }
             mockDelegate.dismiss(animated: false)
-            cvcController.onComplete("123", true)
+            cvcController.onComplete(.failure(AirwallexError(code: .cancelled, message: "Cancelled")))
         }
         let paymentResult = await result
         guard case .cancel = paymentResult else {
@@ -474,17 +474,14 @@ class CardProviderTests: XCTestCase {
             XCTFail("Expected failure, got \(result)")
             return
         }
-        XCTAssertEqual(error.localizedDescription, "Unknown next action type.")
+        XCTAssertEqual(error.code, .unsupportedNextAction)
+        XCTAssertEqual(error.localizedDescription, "Unknown next action type: unknown_action.")
         XCTAssertNil(result.consentId)
     }
 
     func testConfirmIntentWithInvalidCardReturnsFailure() async {
         let result = await makeProvider().confirmIntentWithCard(Card(), saveCard: false)
-        guard case .failure(let error) = result,
-              case CardProvider.ValidationError.invalidCardInfo = error else {
-            XCTFail("Expected invalid card info, got \(result)")
-            return
-        }
+        XCTAssertEqual(result.error?.code, .invalidCard)
     }
 
     // MARK: - Helper Method Tests
@@ -623,7 +620,7 @@ class CardProviderTests: XCTestCase {
             XCTFail("Expected failure, got \(result)")
             return
         }
-        XCTAssertEqual(error.localizedDescription, "Unknown next action type.")
+        XCTAssertEqual(error.localizedDescription, "Unknown next action type: unknown_action.")
         XCTAssertEqual(checkoutSession.paymentIntentId, "int_checkout_3ds")
     }
 

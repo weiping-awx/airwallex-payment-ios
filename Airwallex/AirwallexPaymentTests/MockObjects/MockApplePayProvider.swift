@@ -14,14 +14,16 @@ class MockApplePayProvider: ApplePayProviderProtocol {
     var startPaymentCalled = false
     var shouldSucceed = true
     var result: PaymentResult = .failure(
-        NSError(domain: "MockApplePayProvider", code: -1, userInfo: [NSLocalizedDescriptionKey: "Mock Apple Pay failure"])
+        AirwallexError(code: .applePayPresentationFailed, message: "Mock Apple Pay failure")
     )
 
-    init(session _: Session,
-         shouldSucceed: Bool = true,
-         result: PaymentResult = .failure(
-            NSError(domain: "MockApplePayProvider", code: -1, userInfo: [NSLocalizedDescriptionKey: "Mock Apple Pay failure"])
-         )) {
+    init(
+        session _: Session,
+        shouldSucceed: Bool = true,
+        result: PaymentResult = .failure(
+            AirwallexError(code: .applePayPresentationFailed, message: "Mock Apple Pay failure")
+        )
+    ) {
         self.shouldSucceed = shouldSucceed
         self.result = result
     }

@@ -29,8 +29,10 @@ final class CardProvider: PaymentProvider {
         }
     }
 
-    func confirmIntentWithCard(_ card: Card,
-                               saveCard: Bool) async -> PaymentResult {
+    func confirmIntentWithCard(
+        _ card: Card,
+        saveCard: Bool
+    ) async -> PaymentResult {
         do {
             try CardProvider.validate(card: card, session: session)
             SDKLogger.info("Start payment confirm. Type: Card")
@@ -93,27 +95,25 @@ final class CardProvider: PaymentProvider {
                 request = try await createPaymentRequestWithExistingConsent(consentId: consent.id, cvc: cvc)
             }
             return await sendConfirm(request)
+        } catch where error.code == .cancelled {
+            return .cancel
         } catch {
-            if error is CancellationError {
-                return .cancel
-            }
             return .failure(error)
         }
     }
 
     func confirmIntentWithConsent(_ consentId: String, requiresCVC: Bool = false) async -> PaymentResult {
         do {
-            try CardProvider.validate(consentId: consentId, session: session)
+            try CardProvider.validateSubsequentPayment(consentId: consentId, session: session)
             var cvc: String?
             if requiresCVC {
                 cvc = try await collectCVC()
             }
             let request = try await createPaymentRequestWithExistingConsent(consentId: consentId, cvc: cvc)
             return await sendConfirm(request)
+        } catch where error.code == .cancelled {
+            return .cancel
         } catch {
-            if error is CancellationError {
-                return .cancel
-            }
             return .failure(error)
         }
     }
@@ -134,40 +134,37 @@ final class CardProvider: PaymentProvider {
             return .failure(error)
         }
     }
-    
+
     /// Collects CVC for a card that requires it
-    /// - Parameters:
-    ///   - card: The card to collect CVC for
-    ///   - consent: The associated payment consent
-    @MainActor private func collectCVC(for consent: PaymentConsent? = nil) async throws -> String {
+    /// - Parameter consent: The associated payment consent
+    @MainActor private func collectCVC(for consent: PaymentConsent? = nil) async throws(AirwallexError) -> String {
         guard let hostVC = context.presentingViewController else {
-            throw "Host view controller not found".asError()
+            throw AirwallexError(
+                code: .invalidViewHierarchy,
+                message: "Host view controller not found"
+            )
         }
-        
-        let cvc: String = try await withCheckedThrowingContinuation { continuation in
+
+        let result: Result<String, AirwallexError> = await withCheckedContinuation { continuation in
             let controller = CardCVCViewController(
                 card: consent?.paymentMethod?.card,
                 totalAmountText: session.totalAmountText,
                 language: session.resolvedPaymentLanguage
-            ) { cvc, cancelled in
-                if cancelled {
-                    continuation.resume(throwing: CancellationError())
-                } else {
-                    continuation.resume(returning: cvc)
-                }
+            ) { result in
+                continuation.resume(returning: result)
             }
             let nav = UINavigationController(rootViewController: controller)
             nav.isModalInPresentation = true
             hostVC.present(nav, animated: true)
         }
-        
-        return cvc
+
+        return try result.get()
     }
 }
 
 extension CardProvider {
-    
-    func createPaymentRequestWithExistingConsent(consentId: String, cvc: String?) async throws -> ConfirmPaymentRequest {
+
+    func createPaymentRequestWithExistingConsent(consentId: String, cvc: String?) async throws(AirwallexError) -> ConfirmPaymentRequest {
         let method = PaymentMethod(
             type: PaymentMethodKeys.card,
             card: cvc.map { Card(cvc: $0) }
@@ -175,7 +172,11 @@ extension CardProvider {
         return try await createConfirmIntentRequest(method: method, consentId: consentId, consentOptions: nil)
     }
 
-    func createPaymentRequestWithConsentCreation(methodId: String?, cvc: String?, consentOptions: PaymentConsentOptions) async throws -> ConfirmPaymentRequest {
+    func createPaymentRequestWithConsentCreation(
+        methodId: String?,
+        cvc: String?,
+        consentOptions: PaymentConsentOptions
+    ) async throws(AirwallexError) -> ConfirmPaymentRequest {
         let method = PaymentMethod(
             type: PaymentMethodKeys.card,
             id: methodId,
@@ -183,104 +184,76 @@ extension CardProvider {
         )
         return try await createConfirmIntentRequest(method: method, consentId: nil, consentOptions: consentOptions)
     }
-
 }
 
 // MARK: - Validation
 
 extension CardProvider {
 
-    enum ValidationError: CustomNSError, LocalizedError {
-        case invalidMethodType(String)
-        case invalidSession(underlyingError: Error)
-        case invalidCardSchemes(String)
-        case invalidCardInfo(underlyingError: Error)
-        case invalidBillingInfo(String)
-        case invalidConsent(String)
-
-        // CustomNSError - for objc
-        static var errorDomain: String {
-            AWXSDKErrorDomain
-        }
-
-        var errorUserInfo: [String: Any] {
-            [NSLocalizedDescriptionKey: errorDescription]
-        }
-
-        // LocalizedError - for error.localizedDescription
-        var errorDescription: String {
-            switch self {
-            case .invalidMethodType(let message):
-                return message
-            case .invalidSession(underlyingError: let error):
-                return error.localizedDescription
-            case .invalidCardSchemes(let message):
-                return message
-            case .invalidCardInfo(underlyingError: let error):
-                return error.localizedDescription
-            case .invalidBillingInfo(let message):
-                return message
-            case .invalidConsent(let message):
-                return message
-            }
-        }
-    }
-
-    static func validate(card: Card, session: Session) throws {
+    static func validate(card: Card, session: Session) throws(AirwallexError) {
         try validateMethodTypeAndSession(paymentMethodType: nil, session: session)
-        do {
-            // Merchant card schemes and billing fields are enforced by the payment sheet.
-            // Low-level API integration has no method type; an unsupported scheme fails on the server.
-            try CardValidator.validate(
-                card: card,
-                nameRequired: false,
-                supportedSchemes: CardBrand.allAvailable,
-                language: session.resolvedPaymentLanguage
-            )
-        } catch {
-            throw ValidationError.invalidCardInfo(underlyingError: error)
-        }
+        // Merchant card schemes and billing fields are enforced by the payment sheet.
+        // Low-level API integration has no method type; an unsupported scheme fails on the server.
+        try CardValidator.validate(
+            card: card,
+            nameRequired: false,
+            supportedSchemes: CardBrand.allAvailable,
+            language: session.resolvedPaymentLanguage
+        )
     }
 
-    static func validate(consent: PaymentConsent, session: Session) throws {
+    static func validate(consent: PaymentConsent, session: Session) throws(AirwallexError) {
         try validateMethodTypeAndSession(paymentMethodType: nil, session: session)
         guard !consent.id.isEmpty else {
-            throw ValidationError.invalidConsent(
-                "Consent ID required"
+            throw AirwallexError(
+                code: .invalidConsent,
+                message: "Consent ID required"
             )
         }
         if session.paymentConsentOptions != nil {
             guard consent.paymentMethod?.id != nil else {
-                throw ValidationError.invalidConsent("method id required for recurring transactoin with consent")
+                throw AirwallexError(
+                    code: .invalidConsent,
+                    message: "method id required for recurring transaction with consent"
+                )
             }
         }
     }
 
-    static func validate(consentId: String, session: Session) throws {
+    static func validateSubsequentPayment(consentId: String, session: Session) throws(AirwallexError) {
         try validateMethodTypeAndSession(paymentMethodType: nil, session: session)
         guard session.transactionMode == TransactionMode.oneOff else {
-            throw ValidationError.invalidSession(
-                underlyingError: "transaction mode should be one-off for consent payment with consent Id".asError()
+            throw AirwallexError(
+                code: .invalidConsent,
+                message: "transaction mode should be oneoff for subsequent payment with consent Id"
             )
         }
         guard !consentId.isEmpty else {
-            throw ValidationError.invalidConsent(
-                "Consent ID required"
+            throw AirwallexError(
+                code: .invalidConsent,
+                message: "Consent ID required"
             )
         }
     }
 
-    static func validateMethodTypeAndSession(paymentMethodType: PaymentMethodTypeConfig?, session: Session) throws {
+    static func validateMethodTypeAndSession(
+        paymentMethodType: PaymentMethodTypeConfig?,
+        session: Session
+    ) throws(AirwallexError) {
         if let methodType = paymentMethodType {
             guard methodType.name == PaymentMethodKeys.card else {
                 let localizedString = "Invalid payment method name %@ for card payment"
                 let message = String(format: localizedString, methodType.name)
-                throw ValidationError.invalidMethodType(message)
+                throw AirwallexError(
+                    code: .invalidPaymentMethod,
+                    message: message
+                )
             }
             let schemes = cardSchemes(for: methodType, session: session)
             guard !schemes.isEmpty else {
-                throw ValidationError.invalidCardSchemes(
-                    "No valid card schemes for payment"
+                throw AirwallexError(
+                    code: .invalidPaymentMethod,
+                    message: "No valid card schemes for payment"
                 )
             }
 
@@ -289,15 +262,14 @@ extension CardProvider {
                 guard allAvailable.contains(scheme) else {
                     let localizedString = "Card scheme %@ not support for payment"
                     let message = String(format: localizedString, scheme.rawValue)
-                    throw ValidationError.invalidCardSchemes(message)
+                    throw AirwallexError(
+                        code: .invalidPaymentMethod,
+                        message: message
+                    )
                 }
             }
         }
-        do {
-            try session.validate()
-        } catch {
-            throw ValidationError.invalidSession(underlyingError: error)
-        }
+        try session.validate()
     }
 
     private static func cardSchemes(for methodType: PaymentMethodTypeConfig, session: Session) -> [CardBrand] {

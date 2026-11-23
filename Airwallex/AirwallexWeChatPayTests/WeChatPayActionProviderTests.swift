@@ -62,7 +62,8 @@ class WeChatPayActionProviderTests: XCTestCase {
         )
 
         XCTAssertTrue(result.isFailure)
-        XCTAssertEqual((result.error as? URLError)?.code, .notConnectedToInternet)
+        XCTAssertEqual(result.error?.code, .weChatPayFailed)
+        XCTAssertEqual((result.error?.underlyingError as? URLError)?.code, .notConnectedToInternet)
     }
 
     func testHandleNextActionSendPayRequestInProgress() async {
@@ -91,8 +92,9 @@ class WeChatPayActionProviderTests: XCTestCase {
         let result = await provider.handleNextAction(nextAction())
 
         XCTAssertTrue(result.isFailure)
-        XCTAssertEqual((result.error as NSError?)?.domain, AWXSDKErrorDomain)
-        XCTAssertEqual((result.error as NSError?)?.localizedDescription, "Failed to request WeChat service.")
+        XCTAssertEqual(result.error?.code, .weChatPayFailed)
+        XCTAssertEqual((result.error as NSError?)?.domain, AirwallexError.errorDomain)
+        XCTAssertEqual(result.error?.localizedDescription, "Failed to request WeChat service.")
     }
 
     func testHandleNextActionInvalidPayloadFailure() async {

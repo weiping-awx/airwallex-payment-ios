@@ -26,10 +26,9 @@ class MockRedirectProvider: RedirectProviderProtocol {
         if shouldSucceed {
             self.init(session: session, result: .success(consentId: nil))
         } else {
-            let error = NSError(
-                domain: "MockRedirectProvider",
-                code: -1,
-                userInfo: [NSLocalizedDescriptionKey: "Mock redirect payment failure"]
+            let error = AirwallexError(
+                code: .redirectFailed,
+                message: "Mock redirect payment failure"
             )
             self.init(session: session, result: .failure(error))
         }

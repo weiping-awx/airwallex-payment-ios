@@ -74,29 +74,11 @@ class LPMProvider: PaymentProvider {
 }
 
 extension LPMProvider {
-    enum ValidationError: CustomNSError, LocalizedError {
-        case invalidMethodType(String)
-        case invalidSession(underlyingError: Error)
-
-        static var errorDomain: String {
-            AWXSDKErrorDomain
-        }
-
-        var errorUserInfo: [String: Any] {
-            [NSLocalizedDescriptionKey: errorDescription]
-        }
-
-        var errorDescription: String {
-            switch self {
-            case .invalidMethodType(let message):
-                return message
-            case .invalidSession(underlyingError: let error):
-                return error.localizedDescription
-            }
-        }
-    }
-
-    class func validate(name: String, paymentMethodType: PaymentMethodTypeConfig?, session: Session) throws {
+    class func validate(
+        name: String,
+        paymentMethodType: PaymentMethodTypeConfig?,
+        session: Session
+    ) throws(AirwallexError) {
         if let paymentMethodType {
             guard paymentMethodType.name == name,
                   name != PaymentMethodKeys.card,
@@ -104,14 +86,13 @@ extension LPMProvider {
                   paymentMethodType.hasSchema else {
                 let localizedString = "Invalid payment method name %@"
                 let message = String(format: localizedString, name)
-                throw ValidationError.invalidMethodType(message)
+                throw AirwallexError(
+                    code: .invalidPaymentMethod,
+                    message: message
+                )
             }
         }
-        do {
-            try session.validate()
-        } catch {
-            throw ValidationError.invalidSession(underlyingError: error)
-        }
+        try session.validate()
     }
 
     func applyingFlowMetadata(to method: PaymentMethod) -> PaymentMethod {

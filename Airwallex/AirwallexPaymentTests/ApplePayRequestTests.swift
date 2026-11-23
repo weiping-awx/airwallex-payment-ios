@@ -159,7 +159,7 @@ final class ApplePayRequestTests: XCTestCase {
         XCTAssertEqual(payloadWithBilling as NSDictionary, expectedWithBilling as NSDictionary)
     }
 
-    func testTokenPayloadOmitsMissingField() throws {
+    func testTokenPayloadThrowsWhenRequiredFieldIsMissing() throws {
         let paymentJSON: [String: Any] = [
             "header": [
                 "ephemeralPublicKey": "ephemeralPublicKey",
@@ -175,15 +175,25 @@ final class ApplePayRequestTests: XCTestCase {
             paymentMethod: StubPaymentMethod(type: .debit, network: PKPaymentNetwork(rawValue: "visa"))
         )
 
-        let payload = try token.payloadForRequest(withBilling: nil)
-
-        XCTAssertNil(payload["signature"])
-        XCTAssertEqual(payload["data"] as? String, "data")
+        XCTAssertThrowsError(try token.payloadForRequest(withBilling: nil)) { error in
+            XCTAssertEqual((error as? AirwallexError)?.code, .applePayTokenInvalid)
+            XCTAssertTrue((error as? AirwallexError)?.underlyingError is DecodingError)
+        }
     }
 
     func testTokenPayloadForRequestWithInvalidJSON() {
         let token = StubPaymentToken(paymentData: Data("invalidJSON".utf8), paymentMethod: StubPaymentMethod(type: .unknown, network: nil))
-        XCTAssertThrowsError(try token.payloadForRequest(withBilling: nil))
+        XCTAssertThrowsError(try token.payloadForRequest(withBilling: nil)) { error in
+            XCTAssertEqual((error as? AirwallexError)?.code, .applePayTokenInvalid)
+            XCTAssertTrue((error as? AirwallexError)?.underlyingError is DecodingError)
+        }
+    }
+
+    func testTokenPayloadForRequestWithNonStringFieldThrowsInvalidToken() {
+        let token = StubPaymentToken(paymentData: Data(#"{"data":123}"#.utf8), paymentMethod: StubPaymentMethod(type: .debit, network: .visa))
+        XCTAssertThrowsError(try token.payloadForRequest(withBilling: nil)) { error in
+            XCTAssertEqual((error as? AirwallexError)?.code, .applePayTokenInvalid)
+        }
     }
 
     func testUITestingMockReplacesPaymentData() {

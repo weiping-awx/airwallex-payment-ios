@@ -28,10 +28,9 @@ final class RedirectActionProvider: ActionProvider {
 
         guard let urlString = nextAction.url, let url = URL(string: urlString) else {
             return .failure(
-                NSError(
-                    domain: AWXSDKErrorDomain,
-                    code: AWXSDKErrorCode.internalError.rawValue,
-                    userInfo: [NSLocalizedDescriptionKey: "Missing redirect URL."]
+                AirwallexError(
+                    code: .redirectFailed,
+                    message: "Missing redirect URL."
                 )
             )
         }
@@ -58,13 +57,12 @@ final class RedirectActionProvider: ActionProvider {
     }
 
     func handleRedirectionFail(_ url: URL) -> PaymentResult {
-        let info: [String: Any] = [
-            NSLocalizedDescriptionKey: "Redirect to app failed.",
-            NSURLErrorKey: url.absoluteString
-        ]
-        let error = NSError(domain: AWXSDKErrorDomain, code: -1, userInfo: info)
-        SDKLogger.error("Redirect failed: \(error.localizedDescription)")
-        AnalyticsLogger.shared.logError(withName: "payment_redirect", additionalInfo: info)
-        return .failure(error)
+        .failure(
+            AirwallexError(
+                code: .redirectFailed,
+                message: "Redirect to app failed: \(url.absoluteString)",
+                additionalInfo: [.url: url.absoluteString]
+            )
+        )
     }
 }

@@ -29,7 +29,7 @@ struct PaymentSheetTests {
         let error = #expect(throws: PaymentSheet.LaunchError.self) {
             try present(session: fixture.session, host: fixture.host, configuration: configuration(), style: .push)
         }
-        #expect(isValidation(error) { if case .invalidPaymentIntent = $0 { true } else { false } })
+        #expect(isAirwallexError(error, code: .invalidPaymentIntent))
     }
 
     @Test func launchPaymentPaymentIntentAssertionRecurringWithIntentSession() throws {
@@ -43,7 +43,7 @@ struct PaymentSheetTests {
         let error = #expect(throws: PaymentSheet.LaunchError.self) {
             try present(session: session, host: fixture.host, configuration: configuration(), style: .push)
         }
-        #expect(isValidation(error) { if case .invalidData = $0 { true } else { false } })
+        #expect(isAirwallexError(error, code: .invalidSession))
     }
 
     @Test func launchPaymentCustomerIdAssertionRecurringSession() throws {
@@ -57,7 +57,7 @@ struct PaymentSheetTests {
         let error = #expect(throws: PaymentSheet.LaunchError.self) {
             try present(session: session, host: fixture.host, configuration: configuration(), style: .push)
         }
-        #expect(isValidation(error) { if case .invalidCustomerId = $0 { true } else { false } })
+        #expect(isAirwallexError(error, code: .invalidCustomerId))
     }
 
     @Test func launchPaymentCustomerIdAssertionRecurringWithIntentSession() throws {
@@ -71,7 +71,7 @@ struct PaymentSheetTests {
         let error = #expect(throws: PaymentSheet.LaunchError.self) {
             try present(session: session, host: fixture.host, configuration: configuration(), style: .push)
         }
-        #expect(isValidation(error) { if case .invalidCustomerId = $0 { true } else { false } })
+        #expect(isAirwallexError(error, code: .invalidCustomerId))
     }
 
     @Test func launchPaymentInvalidCardBrandAssertion() throws {
@@ -253,6 +253,17 @@ struct PaymentSheetTests {
     private func isAlreadyPresented(_ error: PaymentSheet.LaunchError?) -> Bool {
         if case .alreadyPresented = error { return true }
         return false
+    }
+
+    private func isAirwallexError(
+        _ error: PaymentSheet.LaunchError?,
+        code: AirwallexError.Code
+    ) -> Bool {
+        guard let error, case .invalidSession(let underlying) = error,
+              let airwallexError = underlying as? AirwallexError else {
+            return false
+        }
+        return airwallexError.code == code
     }
 
     private func isValidation(

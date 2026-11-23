@@ -12,8 +12,8 @@ import Testing
 @Suite
 struct SDKTypesTests {
     @Test func sdkErrorDomainAndCodes() {
-        #expect(AWXSDKErrorDomain == "com.airwallex.error")
-        #expect(AWXSDKErrorCode.internalError.rawValue == -1)
-        #expect(AWXSDKErrorCode.userCancelled.rawValue == NSUserCancelledError)
+        #expect(AirwallexError.errorDomain == "com.airwallex.error")
+        #expect(AirwallexError.Code.internalError.errorCode == -1)
+        #expect(AirwallexError.Code.cancelled.errorCode == NSUserCancelledError)
     }
 }

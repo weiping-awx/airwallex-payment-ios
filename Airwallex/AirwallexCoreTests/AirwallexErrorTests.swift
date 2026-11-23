@@ -111,16 +111,17 @@ struct AirwallexErrorTests {
     }
 
     @Test func typedThrowsInfersAirwallexErrorAcrossMultipleCalls() {
-        defer { PaymentContext.resetConfigurationForTesting() }
-        PaymentContext.resetConfigurationForTesting()
-        PaymentContext.initializeIfNeeded()
+        let session = Session(
+            paymentIntent: PaymentIntent(id: "", status: .requiresPaymentMethod, currency: "AUD"),
+            countryCode: "AU"
+        )
 
         do {
-            try PaymentContext.configure(mode: .preview)
-            Issue.record("Expected PaymentContext.configure to throw")
+            try session.validate()
+            Issue.record("Expected session.validate() to throw")
         } catch {
             let typedError: AirwallexError = error
-            #expect(typedError.code == .alreadyInitialized)
+            #expect(typedError.code == .invalidPaymentIntent)
         }
     }
 

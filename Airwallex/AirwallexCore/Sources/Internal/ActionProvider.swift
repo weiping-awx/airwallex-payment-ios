@@ -19,12 +19,11 @@ package protocol ActionProvider: AnyObject {
 package final class UnknownActionProvider: ActionProvider {
     package init(context _: PaymentContext) {}
 
-    package func handleNextAction(_: NextAction) async -> PaymentResult {
+    package func handleNextAction(_ nextAction: NextAction) async -> PaymentResult {
         .failure(
-            NSError(
-                domain: AWXSDKErrorDomain,
-                code: AWXSDKErrorCode.internalError.rawValue,
-                userInfo: [NSLocalizedDescriptionKey: "Unknown next action type."]
+            AirwallexError(
+                code: .unsupportedNextAction,
+                message: "Unknown next action type: \(nextAction.type)."
             )
         )
     }

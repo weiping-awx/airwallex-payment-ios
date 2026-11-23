@@ -6,6 +6,7 @@
 //  Copyright © 2025 Airwallex. All rights reserved.
 //
 
+import AirwallexCore
 @testable import AirwallexPayment
 import UIKit
 import XCTest
@@ -55,14 +56,6 @@ class StringExtensionTests: XCTestCase {
         XCTAssertEqual("  Hello World  ".trimmed, "Hello World")
     }
 
-    func testAsError() {
-        let message = "error message!"
-        let error = message.asError()
-        XCTAssertEqual(error.localizedDescription, message)
-        XCTAssertEqual(error.rawValue, message)
-        XCTAssertEqual(ErrorMessage(rawValue: message).localizedDescription, error.localizedDescription)
-    }
-    
     // MARK: - JWT Payload Tests
     
     func testPayloadOfJWTWithValidToken() throws {
@@ -81,59 +74,48 @@ class StringExtensionTests: XCTestCase {
     func testPayloadOfJWTWithInvalidFormat() {
         // Test JWT without enough components (missing payload and signature)
         let invalidJWT = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9"
-        
+
         XCTAssertThrowsError(try invalidJWT.payloadOfJWT()) { error in
-            guard let jwtError = error as? String.JWTError else {
-                XCTFail("Expected String.JWTError but got \(error)")
-                return
-            }
-            XCTAssertEqual(jwtError, .invalidFormat)
-            XCTAssertNotNil(jwtError.errorDescription)
+            let awxError = error as? AirwallexError
+            XCTAssertEqual(awxError?.code, .decodingError)
+            XCTAssertEqual(awxError?.message, "The JWT is not in a valid format.")
         }
     }
-    
+
     func testPayloadOfJWTWithInvalidBase64() {
         // Test JWT with invalid base64 in payload
         // Valid header, invalid base64 for payload, and any signature
         let invalidBase64JWT = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.!!!invalid_base64!!!.signature"
-        
+
         XCTAssertThrowsError(try invalidBase64JWT.payloadOfJWT()) { error in
-            guard let jwtError = error as? String.JWTError else {
-                XCTFail("Expected String.JWTError but got \(error)")
-                return
-            }
-            XCTAssertEqual(jwtError, .invalidBase64)
-            XCTAssertNotNil(jwtError.errorDescription)
+            let awxError = error as? AirwallexError
+            XCTAssertEqual(awxError?.code, .decodingError)
+            XCTAssertEqual(awxError?.message, "The JWT contains invalid base64.")
         }
     }
-    
+
     func testPayloadOfJWTWithInvalidJSON() {
         // Test JWT with valid base64 but invalid JSON in payload
         // The payload encodes the string "not_json" which isn't valid JSON
         let invalidJSONJWT = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.bm90X2pzb24=.signature"
-        
+
         XCTAssertThrowsError(try invalidJSONJWT.payloadOfJWT()) { error in
-            guard let jwtError = error as? String.JWTError else {
-                XCTFail("Expected String.JWTError but got \(error)")
-                return
-            }
-            XCTAssertEqual(jwtError, .invalidJSON)
-            XCTAssertNotNil(jwtError.errorDescription)
+            let awxError = error as? AirwallexError
+            XCTAssertEqual(awxError?.code, .decodingError)
+            XCTAssertEqual(awxError?.message, "The JWT payload contains invalid JSON.")
+            XCTAssertNotNil(awxError?.underlyingError)
         }
     }
-    
+
     func testPayloadOfJWTWithNonDictionaryJSON() {
         // Test JWT with valid base64 but JSON that's an array, not a dictionary
         // The payload encodes the array [1,2,3] which isn't a dictionary
         let arrayJSONJWT = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.WzEsMiwzXQ==.signature"
-        
+
         XCTAssertThrowsError(try arrayJSONJWT.payloadOfJWT()) { error in
-            guard let jwtError = error as? String.JWTError else {
-                XCTFail("Expected String.JWTError but got \(error)")
-                return
-            }
-            XCTAssertEqual(jwtError, .invalidJSON)
-            XCTAssertNotNil(jwtError.errorDescription)
+            let awxError = error as? AirwallexError
+            XCTAssertEqual(awxError?.code, .decodingError)
+            XCTAssertEqual(awxError?.message, "The JWT payload contains invalid JSON.")
         }
     }
     

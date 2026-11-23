@@ -9,6 +9,7 @@
 import AirwallexCore
 @testable import AirwallexPayment
 import UIKit
+import WebKit
 import XCTest
 
 @MainActor
@@ -81,7 +82,7 @@ class ThreeDSActionProviderTests: XCTestCase {
         let result = await provider.handleNextAction(nextAction)
 
         XCTAssertTrue(result.isFailure)
-        XCTAssertEqual((result.error as NSError?)?.domain, AWXSDKErrorDomain)
+        XCTAssertEqual((result.error as NSError?)?.domain, AirwallexError.errorDomain)
         XCTAssertEqual((result.error as NSError?)?.localizedDescription, "Missing 3DS redirect URL.")
     }
 
@@ -94,42 +95,67 @@ class ThreeDSActionProviderTests: XCTestCase {
         XCTAssertTrue(resolved is ThreeDSActionProvider)
     }
 
-    // MARK: - handleReturnURL
+    // MARK: - handleNextAction & handleReturnURL
 
-    func testHandleReturnURL_withCancelError_completesWithCancel() async {
-        let cancelError = NSError(
-            domain: AWXSDKErrorDomain,
-            code: AWXSDKErrorCode.userCancelled.rawValue,
-            userInfo: [NSLocalizedDescriptionKey: "3DS has been cancelled by user."]
+    func testHandleNextAction_whenWebViewCancelled_completesWithCancel() async throws {
+        let nextAction = NextAction(
+            type: "redirect_iframe",
+            url: "https://pci-api.airwallex.com/api/v1/pa/gateway/nl/domain_secure/redirect/start?key=abc",
+            method: "GET"
         )
 
-        let result = await provider.handleReturnURL(nil, error: cancelError)
+        let task = Task {
+            await provider.handleNextAction(nextAction)
+        }
+        await Task.yield()
+        await Task.yield()
 
+        let nav = try XCTUnwrap(host.presentedViewControllerSpy as? UINavigationController)
+        let webVC = try XCTUnwrap(nav.viewControllers.first as? ThreeDSViewController)
+        _ = webVC.view
+        let closeItem = try XCTUnwrap(webVC.navigationItem.leftBarButtonItem)
+        _ = closeItem.target?.perform(closeItem.action)
+
+        let result = await task.value
         XCTAssertTrue(result.isCancel)
         XCTAssertNil(result.error)
     }
 
-    func testHandleReturnURL_withOtherError_completesWithFailure() async {
-        let otherError = NSError(
-            domain: AWXSDKErrorDomain,
-            code: -1,
-            userInfo: [NSLocalizedDescriptionKey: "Unknown issue."]
+    func testHandleNextAction_whenWebViewNavigationFails_completesWithFailure() async throws {
+        let nextAction = NextAction(
+            type: "redirect_iframe",
+            url: "https://pci-api.airwallex.com/api/v1/pa/gateway/nl/domain_secure/redirect/start?key=abc",
+            method: "GET"
         )
 
-        let result = await provider.handleReturnURL(nil, error: otherError)
+        let task = Task {
+            await provider.handleNextAction(nextAction)
+        }
+        await Task.yield()
+        await Task.yield()
 
+        let nav = try XCTUnwrap(host.presentedViewControllerSpy as? UINavigationController)
+        let webVC = try XCTUnwrap(nav.viewControllers.first as? ThreeDSViewController)
+        _ = webVC.view
+        webVC.webView(
+            WKWebView(),
+            didFail: nil,
+            withError: NSError(domain: NSURLErrorDomain, code: NSURLErrorTimedOut, userInfo: [NSLocalizedDescriptionKey: "Unknown issue."])
+        )
+
+        let result = await task.value
         XCTAssertTrue(result.isFailure)
-        XCTAssertEqual((result.error as NSError?)?.localizedDescription, "Unknown issue.")
+        XCTAssertEqual(result.error?.code, .threeDSFailed)
+        XCTAssertEqual(result.error?.localizedDescription, "Unknown issue.")
     }
 
     func testHandleReturnURL_withErrorCodeInQuery_completesWithFailure() async {
         let result = await provider.handleReturnURL(
-            "https://www.airwallex.com/?error_code=three_ds_failed&error_message=Authentication%20failed",
-            error: nil
+            "https://www.airwallex.com/?error_code=three_ds_failed&error_message=Authentication%20failed"
         )
 
         XCTAssertTrue(result.isFailure)
-        XCTAssertEqual((result.error as NSError?)?.localizedDescription, "Authentication failed")
+        XCTAssertEqual(result.error?.localizedDescription, "Authentication failed")
     }
 
     func testHandleReturnURL_withSuccessURL_oneOffRetrievesConsent() async {
@@ -139,7 +165,7 @@ class ThreeDSActionProviderTests: XCTestCase {
             return .success(consentId: "cst_oneoff")
         }
 
-        let result = await provider.handleReturnURL("https://www.airwallex.com/?payment_intent_id=int_123", error: nil)
+        let result = await provider.handleReturnURL("https://www.airwallex.com/?payment_intent_id=int_123")
 
         XCTAssertEqual(retrieveIntentCount, 1)
         XCTAssertTrue(result.isSuccess)
@@ -176,7 +202,7 @@ class ThreeDSActionProviderTests: XCTestCase {
             )
         )
 
-        let result = await provider.handleReturnURL("https://www.airwallex.com/?payment_intent_id=int_checkout", error: nil)
+        let result = await provider.handleReturnURL("https://www.airwallex.com/?payment_intent_id=int_checkout")
 
         XCTAssertEqual(apiClient.checkoutSessionRetrieve.requests.count, 1)
         XCTAssertTrue(apiClient.retrievePaymentIntent.requests.isEmpty)
@@ -202,7 +228,7 @@ class ThreeDSActionProviderTests: XCTestCase {
             )
         )
 
-        let result = await provider.handleReturnURL("https://www.airwallex.com/?payment_intent_id=int_123", error: nil)
+        let result = await provider.handleReturnURL("https://www.airwallex.com/?payment_intent_id=int_123")
 
         XCTAssertEqual(apiClient.retrievePaymentIntent.requests.count, 1)
         XCTAssertTrue(apiClient.checkoutSessionRetrieve.requests.isEmpty)
@@ -223,7 +249,7 @@ class ThreeDSActionProviderTests: XCTestCase {
             )
         )
 
-        let result = await provider.handleReturnURL("https://www.airwallex.com/?payment_intent_id=int_123", error: nil)
+        let result = await provider.handleReturnURL("https://www.airwallex.com/?payment_intent_id=int_123")
 
         XCTAssertTrue(result.isSuccess)
         XCTAssertNil(result.consentId)
@@ -242,7 +268,7 @@ class ThreeDSActionProviderTests: XCTestCase {
             return .success(consentId: "cst_123")
         }
 
-        let result = await provider.handleReturnURL("https://www.airwallex.com/?payment_intent_id=int_123", error: nil)
+        let result = await provider.handleReturnURL("https://www.airwallex.com/?payment_intent_id=int_123")
 
         XCTAssertEqual(retrieveIntentCount, 1)
         XCTAssertTrue(result.isSuccess)

@@ -92,8 +92,9 @@ class RedirectActionProviderTests: XCTestCase {
         let result = await provider.handleNextAction(nextAction)
 
         XCTAssertTrue(result.isFailure)
-        XCTAssertEqual((result.error as NSError?)?.localizedDescription, "Redirect to app failed.")
-        XCTAssertEqual((result.error as NSError?)?.userInfo[NSURLErrorKey] as? String, "http://example.com")
+        XCTAssertEqual(result.error?.code, .redirectFailed)
+        XCTAssertEqual(result.error?.message, "Redirect to app failed: http://example.com")
+        XCTAssertEqual(result.error?.additionalInfo[.url], "http://example.com")
     }
 
     func testHandleFailsWhenPrimaryOpenFailsWithoutFallback() async {
@@ -103,7 +104,9 @@ class RedirectActionProviderTests: XCTestCase {
         let result = await provider.handleNextAction(nextAction)
 
         XCTAssertTrue(result.isFailure)
-        XCTAssertEqual((result.error as NSError?)?.userInfo[NSURLErrorKey] as? String, "http://abc.net")
+        XCTAssertEqual(result.error?.code, .redirectFailed)
+        XCTAssertEqual(result.error?.message, "Redirect to app failed: http://abc.net")
+        XCTAssertEqual(result.error?.additionalInfo[.url], "http://abc.net")
     }
 }
 

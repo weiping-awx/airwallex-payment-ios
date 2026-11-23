@@ -23,51 +23,43 @@ final class ThreeDSActionProvider: ActionProvider {
     }
 
     func handleNextAction(_ nextAction: NextAction) async -> PaymentResult {
-        guard let urlString = nextAction.url, !urlString.isEmpty, let url = URL(string: urlString)?.appendingThemeColorQuery() else {
-            return .failure(
-                NSError(
-                    domain: AWXSDKErrorDomain,
-                    code: AWXSDKErrorCode.internalError.rawValue,
-                    userInfo: [NSLocalizedDescriptionKey: "Missing 3DS redirect URL."]
+        do throws(AirwallexError) {
+            guard let urlString = nextAction.url, !urlString.isEmpty, let url = URL(string: urlString)?.appendingThemeColorQuery() else {
+                throw AirwallexError(
+                    code: .threeDSFailed,
+                    message: "Missing 3DS redirect URL."
                 )
-            )
+            }
+            let returnURL = try await present3DSFlow(url: url)
+            return await handleReturnURL(returnURL)
+        } catch where error.code == .cancelled {
+            return .cancel
+        } catch {
+            return .failure(error)
         }
-        let (returnURL, error) = await present3DSFlow(url: url)
-        return await handleReturnURL(returnURL, error: error)
     }
 
-    func present3DSFlow(url: URL) async -> (String?, Error?) {
+    func present3DSFlow(url: URL) async throws(AirwallexError) -> String {
         guard let host = context.presentingViewController else {
-            return (
-                nil,
-                NSError(
-                    domain: AWXSDKErrorDomain,
-                    code: AWXSDKErrorCode.internalError.rawValue,
-                    userInfo: [NSLocalizedDescriptionKey: "Missing host view controller."]
-                )
+            throw AirwallexError(
+                code: .invalidViewHierarchy,
+                message: "Missing host view controller."
             )
         }
-        return await withCheckedContinuation { continuation in
-            let webViewController = ThreeDSViewController(url: url, returnURLPrefix: URLStrings.threeDSReturnURL) { returnURL, error in
-                continuation.resume(returning: (returnURL, error))
+        let result: Result<String, AirwallexError> = await withCheckedContinuation { continuation in
+            let webViewController = ThreeDSViewController(url: url, returnURLPrefix: URLStrings.threeDSReturnURL) { result in
+                continuation.resume(returning: result)
             }
             host.present(UINavigationController(rootViewController: webViewController), animated: true)
         }
+        return try result.get()
     }
 
     /// Handles the return URL the hosted 3DS page redirects to once authentication finishes.
-    func handleReturnURL(_ returnURL: String?, error: Error?) async -> PaymentResult {
-        if let error {
-            let nsError = error as NSError
-            if nsError.domain == AWXSDKErrorDomain, nsError.code == AWXSDKErrorCode.userCancelled.rawValue {
-                return .cancel
-            }
-            return .failure(error)
-        }
-
+    func handleReturnURL(_ returnURL: String) async -> PaymentResult {
         // The proxy page appends an error_code / error_message (or error / message) to the
         // return URL when authentication or authorization fails; otherwise it is a success.
-        let components = URLComponents(string: returnURL ?? "")
+        let components = URLComponents(string: returnURL)
         var errorCode: String?
         var errorMessage: String?
         for item in components?.queryItems ?? [] {
@@ -84,10 +76,9 @@ final class ThreeDSActionProvider: ActionProvider {
         if let errorCode, !errorCode.isEmpty {
             let message = (errorMessage?.isEmpty == false) ? errorMessage! : errorCode
             return .failure(
-                NSError(
-                    domain: AWXSDKErrorDomain,
-                    code: AWXSDKErrorCode.internalError.rawValue,
-                    userInfo: [NSLocalizedDescriptionKey: message]
+                AirwallexError(
+                    code: .threeDSFailed,
+                    message: message
                 )
             )
         }
