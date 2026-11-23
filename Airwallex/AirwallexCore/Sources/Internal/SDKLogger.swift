@@ -61,10 +61,12 @@ package enum SDKLogger {
 
     struct Instance {
         private static let console = os.Logger(subsystem: "com.airwallex.payment.sdk", category: "general")
+        private static let timestampFormat = "yyyy-MM-dd HH:mm:ss.SSSZ"
 
         let directoryProvider: () -> URL?
         let userDefaults: UserDefaults
         let isLocalLogFileEnabled: () -> Bool
+        private let dateFormatter: DateFormatter
         private let fileQueue = DispatchQueue(label: "com.airwallex.payment.sdk.logger")
 
         init(
@@ -77,6 +79,10 @@ package enum SDKLogger {
             self.directoryProvider = directoryProvider
             self.userDefaults = userDefaults
             self.isLocalLogFileEnabled = isLocalLogFileEnabled
+            let formatter = DateFormatter()
+            formatter.locale = Locale(identifier: "en_US_POSIX")
+            formatter.dateFormat = Self.timestampFormat
+            self.dateFormatter = formatter
         }
 
         func debug(
@@ -165,7 +171,8 @@ package enum SDKLogger {
                 let now = Date()
                 let exists = FileManager.default.fileExists(atPath: fileURL.path)
                 let lastLogDate = userDefaults.double(forKey: SDKLogger.logDateKey)
-                let entry = Data((text + "\n").utf8)
+                let timestamp = dateFormatter.string(from: now)
+                let entry = Data("[\(timestamp)] \(text)\n".utf8)
                 if SDKLogger.shouldReplaceLogFile(fileExists: exists, lastLogDate: lastLogDate, now: now) {
                     if exists {
                         try FileManager.default.removeItem(at: fileURL)

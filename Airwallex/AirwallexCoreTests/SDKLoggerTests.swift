@@ -156,6 +156,21 @@ struct SDKLoggerTests {
         #expect(contents.contains("custom_sdk"))
     }
 
+    @Test func prefixesFileLogEntriesWithFormattedTimestamp() throws {
+        defer { cleanup() }
+        state.isLocalLogFileEnabled = true
+
+        logger.info("timed message")
+        logger.debug()
+
+        let contents = try String(contentsOf: logFile(), encoding: .utf8)
+        let pattern = #"\[\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{3}[+-]\d{4}\] Airwallex -> "#
+        let regex = try NSRegularExpression(pattern: pattern)
+        let matches = regex.matches(in: contents, range: NSRange(contents.startIndex..., in: contents))
+        #expect(matches.count == 2)
+        #expect(matches.first?.range.location == 0)
+    }
+
     private func logFile() -> URL {
         directory.appendingPathComponent("AirwallexSDK.log")
     }
