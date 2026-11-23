@@ -138,22 +138,46 @@ struct SDKLoggerTests {
         #expect(!FileManager.default.fileExists(atPath: logFile().path))
     }
 
-    @Test func logsAirwallexErrorWithCallSiteAndDetails() throws {
+    @Test func logsAirwallexErrorWithAllowlistedFieldsOnly() throws {
         defer { cleanup() }
         state.isLocalLogFileEnabled = true
+        let underlying = NSError(
+            domain: "MerchantDomain",
+            code: 42,
+            userInfo: [NSLocalizedDescriptionKey: "sensitive_underlying_detail"]
+        )
         let creationLine = #line + 1
         let error = AirwallexError(
-            code: .unsupportedNextAction,
-            message: "Unknown next action type.",
-            additionalInfo: [.subtype: "custom_sdk"]
+            code: .apiError,
+            message: "Request failed.",
+            apiDetails: AirwallexError.APIDetails(
+                requestName: "confirm_payment",
+                statusCode: 400,
+                code: "invalid_argument",
+                message: "sensitive_api_message",
+                requestId: "req_123",
+                traceId: "trace_456",
+                url: URL(string: "https://api.airwallex.com/pa?token=secret")
+            ),
+            additionalInfo: [.subtype: "custom_sdk"],
+            underlyingError: underlying
         )
 
         logger.error(error)
 
         let contents = try String(contentsOf: logFile(), encoding: .utf8)
         #expect(contents.contains("SDKLoggerTests.swift:\(creationLine)"))
-        #expect(contents.contains("unsupported_next_action"))
-        #expect(contents.contains("custom_sdk"))
+        #expect(contents.contains("code=api_error"))
+        #expect(contents.contains("message=Request failed."))
+        #expect(contents.contains("request=confirm_payment"))
+        #expect(contents.contains("status=400"))
+        #expect(contents.contains("apiCode=invalid_argument"))
+        #expect(contents.contains("requestId=req_123"))
+        #expect(contents.contains("traceId=trace_456"))
+        #expect(contents.contains("subtype=custom_sdk"))
+        #expect(!contents.contains("sensitive_api_message"))
+        #expect(!contents.contains("sensitive_underlying_detail"))
+        #expect(!contents.contains("token=secret"))
     }
 
     @Test func prefixesFileLogEntriesWithFormattedTimestamp() throws {

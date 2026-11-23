@@ -113,7 +113,26 @@ package enum SDKLogger {
         }
 
         func error(_ error: AirwallexError) {
-            log(.error, "\(error)", file: error.file, function: error.function, line: error.line)
+            var parts = ["code=\(error.code.rawValue), message=\(error.message)"]
+            if let apiDetails = error.apiDetails {
+                if !apiDetails.requestName.isEmpty {
+                    parts.append("request=\(apiDetails.requestName)")
+                }
+                parts.append("status=\(apiDetails.statusCode)")
+                if let apiCode = apiDetails.code, !apiCode.isEmpty {
+                    parts.append("apiCode=\(apiCode)")
+                }
+                if let requestId = apiDetails.requestId, !requestId.isEmpty {
+                    parts.append("requestId=\(requestId)")
+                }
+                if let traceId = apiDetails.traceId, !traceId.isEmpty {
+                    parts.append("traceId=\(traceId)")
+                }
+            }
+            for (key, value) in error.additionalInfo.sorted(by: { $0.key.rawValue < $1.key.rawValue }) where !value.isEmpty {
+                parts.append("\(key.rawValue)=\(value)")
+            }
+            log(.error, parts.joined(separator: ", "), file: error.file, function: error.function, line: error.line)
         }
 
         private func log(
