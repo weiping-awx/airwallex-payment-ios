@@ -37,30 +37,43 @@ package extension Session {
 
     /// Formatted session amount with currency code (e.g. for CVC total label).
     var totalAmountText: String {
-        amount.formattedCurrency(code: currency)
+        amount.formattedCurrency(
+            code: currency,
+            language: resolvedPaymentLanguage,
+            countryCode: countryCode
+        )
     }
 }
 
 package extension Decimal {
-    /// Formats the decimal as a currency string using the first locale matching `code` (falling back to `en_US`).
-    func formattedCurrency(code: String) -> String {
+    /// Formats the decimal as a currency string using `language` and optional `countryCode` for locale formatting
+    /// and `code` for the currency.
+    func formattedCurrency(
+        code: String,
+        language: AWXPaymentLanguage = .english,
+        countryCode: String? = nil
+    ) -> String {
         let formatter = NumberFormatter()
-        formatter.locale = Locale.locale(forCurrencyCode: code)
         formatter.numberStyle = .currency
+        formatter.locale = Locale.locale(language: language, countryCode: countryCode)
+        formatter.currencyCode = code
         formatter.usesGroupingSeparator = true
         return formatter.string(from: self as NSDecimalNumber) ?? "\(self)"
     }
 }
 
 private extension Locale {
-    static func locale(forCurrencyCode currencyCode: String) -> Locale {
-        for identifier in Locale.availableIdentifiers {
-            let locale = Locale(identifier: identifier)
-            if (locale as NSLocale).currencyCode == currencyCode {
-                return locale
-            }
+    static func locale(language: AWXPaymentLanguage, countryCode: String?) -> Locale {
+        let base = language.rawValue
+        guard let countryCode, !countryCode.isEmpty else {
+            return Locale(identifier: base)
         }
-        return Locale(identifier: "en_US")
+        // Avoid appending a second region to identifiers that already carry one (e.g., "pt-BR", "pt-PT").
+        let parts = base.split(separator: "-")
+        if parts.count == 2, parts[1].count == 2 {
+            return Locale(identifier: "\(parts[0])_\(countryCode)")
+        }
+        return Locale(identifier: "\(base)_\(countryCode)")
     }
 }
 

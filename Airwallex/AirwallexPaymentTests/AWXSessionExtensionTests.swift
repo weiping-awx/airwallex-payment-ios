@@ -289,12 +289,35 @@ class AWXSessionExtensionTests: XCTestCase {
 
     func testTotalAmountText() {
         mockPaymentIntent = mockPaymentIntent.with(amount: Decimal(string: "1234.56")!, currency: "USD")
-        let session = Session(paymentIntent: mockPaymentIntent, countryCode: "US")
-        XCTAssertTrue(session.totalAmountText.contains("1,234.56"), "Got: \(session.totalAmountText)")
+        let usSession = Session(paymentIntent: mockPaymentIntent, countryCode: "US", lang: "en")
+        XCTAssertEqual(usSession.totalAmountText, "$1,234.56")
 
-        // Unknown currency falls back to en_US formatting
-        let fallbackFormatted = Decimal(string: "99.5")!.formattedCurrency(code: "ZZZ")
-        XCTAssertEqual(fallbackFormatted, "$99.50")
+        let auSession = Session(
+            paymentIntent: mockPaymentIntent.with(amount: Decimal(string: "1234.56")!, currency: "AUD"),
+            countryCode: "AU",
+            lang: "en"
+        )
+        XCTAssertEqual(auSession.totalAmountText, "$1,234.56")
+
+        let germanSession = Session(
+            paymentIntent: mockPaymentIntent.with(amount: Decimal(string: "1234.56")!, currency: "EUR"),
+            countryCode: "DE",
+            lang: "de"
+        )
+        XCTAssertTrue(germanSession.totalAmountText.contains("1.234,56"), "Got: \(germanSession.totalAmountText)")
+        XCTAssertTrue(germanSession.totalAmountText.contains("€"), "Got: \(germanSession.totalAmountText)")
+
+        let brSession = Session(
+            paymentIntent: mockPaymentIntent.with(amount: Decimal(string: "1234.56")!, currency: "BRL"),
+            countryCode: "BR",
+            lang: "pt-BR"
+        )
+        XCTAssertTrue(brSession.totalAmountText.contains("1.234,56"), "Got: \(brSession.totalAmountText)")
+
+        // Unknown currency code preserves code and language formatting
+        let unknownFormatted = Decimal(string: "99.5")!.formattedCurrency(code: "ZZZ", language: .english)
+        XCTAssertTrue(unknownFormatted.contains("ZZZ"), "Got: \(unknownFormatted)")
+        XCTAssertTrue(unknownFormatted.contains("99.50"), "Got: \(unknownFormatted)")
     }
 }
 
