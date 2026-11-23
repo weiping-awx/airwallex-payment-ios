@@ -70,9 +70,14 @@ public class APIRequest {
 }
 
 extension APIRequest {
-    package func queryItems() throws -> [URLQueryItem]? {
+    package func queryItems() throws(AirwallexError) -> [URLQueryItem]? {
         guard let data = try encodedData() else { return nil }
-        let object = try JSONSerialization.jsonObject(with: data)
+        let object: Any
+        do {
+            object = try JSONSerialization.jsonObject(with: data)
+        } catch {
+            throw encodingError("Failed to parse encoded query payload.", underlyingError: error)
+        }
         guard let dictionary = object as? [String: Any] else {
             throw encodingError("Request query payload must be a JSON object.")
         }
@@ -86,20 +91,18 @@ extension APIRequest {
         return items
     }
 
-    package func encodedData() throws -> Data? {
+    package func encodedData() throws(AirwallexError) -> Data? {
         guard let payload else { return nil }
         let encoder = JSONEncoder()
         encoder.keyEncodingStrategy = keyEncodingStrategy
         do {
             return try encoder.encode(payload)
         } catch {
-            AnalyticsLogger.shared.logError(error, withEventName: "encoding_failed")
-            SDKLogger.error(error.localizedDescription)
-            throw error
+            throw encodingError(error.localizedDescription, underlyingError: error)
         }
     }
 
-    private func queryItemValue(_ value: Any) throws -> String {
+    private func queryItemValue(_ value: Any) throws(AirwallexError) -> String {
         if let string = value as? String {
             return string
         }
@@ -112,11 +115,21 @@ extension APIRequest {
         throw encodingError("Request query payload must contain only strings, numbers, and booleans.")
     }
 
-    private func encodingError(_ message: String) -> NSError {
-        NSError(
-            domain: AWXSDKErrorDomain,
-            code: AWXSDKErrorCode.internalError.rawValue,
-            userInfo: [NSLocalizedDescriptionKey: message]
+    private func encodingError(
+        _ message: String,
+        underlyingError: (any Error)? = nil,
+        file: String = #fileID,
+        function: String = #function,
+        line: Int = #line
+    ) -> AirwallexError {
+        AirwallexError(
+            code: .encodingError,
+            message: message,
+            additionalInfo: [.request: eventName],
+            underlyingError: underlyingError,
+            file: file,
+            function: function,
+            line: line
         )
     }
 }

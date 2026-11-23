@@ -48,17 +48,17 @@ package enum APIBaseURL: Sendable {
 
 /// Payment API used by `PaymentContext`. Each method sends one `APIRequest` type.
 public protocol APIClientProtocol: AnyObject {
-    func confirmPaymentIntent(_ request: ConfirmPaymentRequest) async throws -> PaymentIntent
-    func confirmCheckoutSession(_ request: ConfirmPaymentRequest) async throws -> ConfirmCheckoutResponse
-    func retrievePaymentIntent(_ request: RetrievePaymentIntentRequest) async throws -> PaymentIntent
-    func getPaymentMethodTypes(_ request: GetPaymentMethodTypesRequest) async throws -> PagedResponse<PaymentMethodTypeConfig>
-    func getPaymentMethodSchema(_ request: GetPaymentMethodSchemaRequest) async throws -> GetPaymentMethodSchemaResponse
-    func getPaymentConsents(_ request: GetPaymentConsentsRequest) async throws -> PagedResponse<PaymentConsent>
+    func confirmPaymentIntent(_ request: ConfirmPaymentRequest) async throws(AirwallexError) -> PaymentIntent
+    func confirmCheckoutSession(_ request: ConfirmPaymentRequest) async throws(AirwallexError) -> ConfirmCheckoutResponse
+    func retrievePaymentIntent(_ request: RetrievePaymentIntentRequest) async throws(AirwallexError) -> PaymentIntent
+    func getPaymentMethodTypes(_ request: GetPaymentMethodTypesRequest) async throws(AirwallexError) -> PagedResponse<PaymentMethodTypeConfig>
+    func getPaymentMethodSchema(_ request: GetPaymentMethodSchemaRequest) async throws(AirwallexError) -> GetPaymentMethodSchemaResponse
+    func getPaymentConsents(_ request: GetPaymentConsentsRequest) async throws(AirwallexError) -> PagedResponse<PaymentConsent>
     @discardableResult
-    func disablePaymentConsent(_ request: DisablePaymentConsentRequest) async throws -> PaymentConsent
-    func getAvailableBanks(_ request: GetAvailableBanksRequest) async throws -> PagedResponse<Bank>
-    func requestCheckoutSession() async throws -> CheckoutSessionResponse
-    func retrieveCheckoutSession() async throws -> CheckoutSessionResponse
+    func disablePaymentConsent(_ request: DisablePaymentConsentRequest) async throws(AirwallexError) -> PaymentConsent
+    func getAvailableBanks(_ request: GetAvailableBanksRequest) async throws(AirwallexError) -> PagedResponse<Bank>
+    func requestCheckoutSession() async throws(AirwallexError) -> CheckoutSessionResponse
+    func retrieveCheckoutSession() async throws(AirwallexError) -> CheckoutSessionResponse
 }
 
 /// Sends `APIRequest` values. `PaymentContext` creates this for a session.
@@ -66,39 +66,45 @@ package final class APIClient {
     private let baseURL: URL
     private let checkoutBaseURL: URL
     private let credentialProvider: (APICredential) -> String?
-    private let onAPIError: ((APIRequest, APIErrorResponse, HTTPURLResponse?, Error?) -> Void)?
     private let urlSession: URLSession
 
     /// Creates a client that sends payment requests to `baseURL` and checkout payer requests to `checkoutBaseURL`.
-    /// `credential` is read at send time. `onAPIError` is called when the body parses as `APIErrorResponse`.
+    /// `credential` is read at send time.
     package init(
         baseURL: URL,
         checkoutBaseURL: URL,
         credential: @escaping (APICredential) -> String?,
-        onAPIError: ((APIRequest, APIErrorResponse, HTTPURLResponse?, Error?) -> Void)? = nil,
         urlSessionConfiguration: URLSessionConfiguration = .default
     ) {
         self.baseURL = baseURL
         self.checkoutBaseURL = checkoutBaseURL
         self.credentialProvider = credential
-        self.onAPIError = onAPIError
         self.urlSession = URLSession(configuration: urlSessionConfiguration)
         SDKLogger.info("Current connected domain:\(baseURL) checkout:\(checkoutBaseURL)")
     }
 
     /// Sends `request` and decodes a success body with `JSONDecoder`.
-    func send<Response: Decodable>(_ request: APIRequest) async throws -> Response {
+    func send<Response: Decodable>(_ request: APIRequest) async throws(AirwallexError) -> Response {
         let data = try await load(request)
         let decoder = JSONDecoder()
         decoder.keyDecodingStrategy = request.keyDecodingStrategy
-        return try decoder.decode(Response.self, from: data)
+        do {
+            return try decoder.decode(Response.self, from: data)
+        } catch {
+            throw AirwallexError(
+                code: .decodingError,
+                message: error.localizedDescription,
+                additionalInfo: [.request: request.eventName],
+                underlyingError: error
+            )
+        }
     }
 
     private func secret(for credential: APICredential) -> String? {
         credentialProvider(credential)
     }
 
-    func makeURLRequest(for request: APIRequest) throws -> URLRequest {
+    func makeURLRequest(for request: APIRequest) throws(AirwallexError) -> URLRequest {
         let url = try makeURL(for: request)
         SDKLogger.info("URL request: \(url.absoluteString)   Class:\(type(of: request))")
         var urlRequest = URLRequest(url: url)
@@ -126,10 +132,10 @@ package final class APIClient {
         return urlRequest
     }
 
-    private func makeURL(for request: APIRequest) throws -> URL {
+    private func makeURL(for request: APIRequest) throws(AirwallexError) -> URL {
         let root = request.baseURL == .checkout ? checkoutBaseURL : baseURL
         guard let url = URL(string: request.path, relativeTo: root)?.absoluteURL else {
-            throw requestError("Invalid request URL.")
+            throw invalidURLError(for: request)
         }
         guard request.method == .get,
               let items = try request.queryItems(),
@@ -139,74 +145,105 @@ package final class APIClient {
         }
         components.queryItems = items
         guard let queryURL = components.url else {
-            throw requestError("Invalid request URL.")
+            throw invalidURLError(for: request)
         }
         return queryURL
     }
 
-    private func requestError(_ message: String) -> NSError {
-        NSError(
-            domain: AWXSDKErrorDomain,
-            code: AWXSDKErrorCode.internalError.rawValue,
-            userInfo: [NSLocalizedDescriptionKey: message]
+    private func invalidURLError(
+        for request: APIRequest,
+        file: String = #fileID,
+        function: String = #function,
+        line: Int = #line
+    ) -> AirwallexError {
+        AirwallexError(
+            code: .encodingError,
+            message: "Invalid request URL.",
+            additionalInfo: [.request: request.eventName],
+            file: file,
+            function: function,
+            line: line
         )
     }
 
-    private func load(_ request: APIRequest) async throws -> Data {
+    private func load(_ request: APIRequest) async throws(AirwallexError) -> Data {
         let urlRequest = try makeURLRequest(for: request)
-        let (data, response) = try await urlSession.data(for: urlRequest)
+        let data: Data
+        let response: URLResponse
+        do {
+            (data, response) = try await urlSession.data(for: urlRequest)
+        } catch {
+            throw AirwallexError(
+                code: .networkError,
+                message: error.localizedDescription,
+                additionalInfo: [.request: request.eventName],
+                underlyingError: error
+            )
+        }
         let httpResponse = response as? HTTPURLResponse
         let statusCode = httpResponse?.statusCode ?? -1
         if (200..<300).contains(statusCode) {
             return data
         }
-        if let errorResponse = try? JSONDecoder().decode(APIErrorResponse.self, from: data) {
-            onAPIError?(request, errorResponse, httpResponse, nil)
-            throw errorResponse.error
-        }
-        throw requestError("Couldn't parse response.")
+        let errorResponse = (try? JSONDecoder().decode(APIErrorResponse.self, from: data)) ?? APIErrorResponse()
+        let apiCode = errorResponse.code.flatMap { $0.isEmpty ? nil : $0 }
+        let apiMessage = errorResponse.message.flatMap { $0.isEmpty ? nil : $0 }
+        let message = apiMessage ?? apiCode ?? "Request failed with HTTP status \(statusCode)."
+        throw AirwallexError(
+            code: .apiError,
+            message: message,
+            apiDetails: AirwallexError.APIDetails(
+                requestName: request.eventName,
+                statusCode: statusCode,
+                code: apiCode,
+                message: apiMessage,
+                requestId: (request as? any IdentifiableRequest)?.requestId,
+                traceId: httpResponse?.value(forHTTPHeaderField: "x-b3-traceid"),
+                url: httpResponse?.url
+            )
+        )
     }
 }
 
 extension APIClient: APIClientProtocol {
-    public func confirmPaymentIntent(_ request: ConfirmPaymentRequest) async throws -> PaymentIntent {
+    public func confirmPaymentIntent(_ request: ConfirmPaymentRequest) async throws(AirwallexError) -> PaymentIntent {
         try await send(request)
     }
 
-    public func confirmCheckoutSession(_ request: ConfirmPaymentRequest) async throws -> ConfirmCheckoutResponse {
+    public func confirmCheckoutSession(_ request: ConfirmPaymentRequest) async throws(AirwallexError) -> ConfirmCheckoutResponse {
         try await send(request)
     }
 
-    public func retrievePaymentIntent(_ request: RetrievePaymentIntentRequest) async throws -> PaymentIntent {
+    public func retrievePaymentIntent(_ request: RetrievePaymentIntentRequest) async throws(AirwallexError) -> PaymentIntent {
         try await send(request)
     }
 
-    public func getPaymentMethodTypes(_ request: GetPaymentMethodTypesRequest) async throws -> PagedResponse<PaymentMethodTypeConfig> {
+    public func getPaymentMethodTypes(_ request: GetPaymentMethodTypesRequest) async throws(AirwallexError) -> PagedResponse<PaymentMethodTypeConfig> {
         try await send(request)
     }
 
-    public func getPaymentMethodSchema(_ request: GetPaymentMethodSchemaRequest) async throws -> GetPaymentMethodSchemaResponse {
+    public func getPaymentMethodSchema(_ request: GetPaymentMethodSchemaRequest) async throws(AirwallexError) -> GetPaymentMethodSchemaResponse {
         try await send(request)
     }
 
-    public func getPaymentConsents(_ request: GetPaymentConsentsRequest) async throws -> PagedResponse<PaymentConsent> {
+    public func getPaymentConsents(_ request: GetPaymentConsentsRequest) async throws(AirwallexError) -> PagedResponse<PaymentConsent> {
         try await send(request)
     }
 
     @discardableResult
-    public func disablePaymentConsent(_ request: DisablePaymentConsentRequest) async throws -> PaymentConsent {
+    public func disablePaymentConsent(_ request: DisablePaymentConsentRequest) async throws(AirwallexError) -> PaymentConsent {
         try await send(request)
     }
 
-    public func getAvailableBanks(_ request: GetAvailableBanksRequest) async throws -> PagedResponse<Bank> {
+    public func getAvailableBanks(_ request: GetAvailableBanksRequest) async throws(AirwallexError) -> PagedResponse<Bank> {
         try await send(request)
     }
 
-    public func requestCheckoutSession() async throws -> CheckoutSessionResponse {
+    public func requestCheckoutSession() async throws(AirwallexError) -> CheckoutSessionResponse {
         try await send(RequestCheckoutSessionRequest())
     }
 
-    public func retrieveCheckoutSession() async throws -> CheckoutSessionResponse {
+    public func retrieveCheckoutSession() async throws(AirwallexError) -> CheckoutSessionResponse {
         try await send(RetrieveCheckoutSessionRequest())
     }
 }

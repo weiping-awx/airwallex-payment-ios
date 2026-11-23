@@ -113,8 +113,7 @@ public final class PaymentContext {
                 case .checkoutToken:
                     return session.checkoutToken
                 }
-            },
-            onAPIError: Self.logAPIError
+            }
         )
     }
 
@@ -196,23 +195,6 @@ public final class PaymentContext {
             return override.appendingPathComponent("")
         }
         return defaultURL
-    }
-
-    private static func logAPIError(
-        request: APIRequest,
-        errorResponse: APIErrorResponse,
-        response: HTTPURLResponse?,
-        networkError: Error?
-    ) {
-        AnalyticsLogger.shared.logRequestFailure(
-            name: request.eventName,
-            failure: HTTPErrorLog(
-                requestID: (request as? any IdentifiableRequest)?.requestId,
-                response: response,
-                errorResponse: errorResponse,
-                networkError: networkError
-            )
-        )
     }
 }
 

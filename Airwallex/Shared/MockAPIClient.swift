@@ -17,18 +17,27 @@ final class MockRequestHandler<Request, Response> {
         handler = { _ in throw MockAPIClient.unexpectedRequest(name) }
     }
 
-    func call(_ request: Request) async throws -> Response {
+    func call(_ request: Request) async throws(AirwallexError) -> Response {
         requests.append(request)
-        return try await handler(request)
+        do {
+            return try await handler(request)
+        } catch let error as AirwallexError {
+            throw error
+        } catch {
+            throw AirwallexError(
+                code: .networkError,
+                message: error.localizedDescription,
+                underlyingError: error
+            )
+        }
     }
 }
 
 package final class MockAPIClient: APIClientProtocol {
-    package static func unexpectedRequest(_ name: String) -> NSError {
-        NSError(
-            domain: AWXSDKErrorDomain,
-            code: -1,
-            userInfo: [NSLocalizedDescriptionKey: "Unexpected \(name) request."]
+    package static func unexpectedRequest(_ name: String) -> AirwallexError {
+        AirwallexError(
+            code: .internalError,
+            message: "Unexpected \(name) request."
         )
     }
 
@@ -43,44 +52,44 @@ package final class MockAPIClient: APIClientProtocol {
     let checkoutSessionRetrieve = MockRequestHandler<String, CheckoutSessionResponse>(name: "retrieveCheckoutSession")
     let confirmCheckoutSession = MockRequestHandler<ConfirmPaymentRequest, ConfirmCheckoutResponse>(name: "confirmCheckoutSession")
 
-    public func confirmPaymentIntent(_ request: ConfirmPaymentRequest) async throws -> PaymentIntent {
+    public func confirmPaymentIntent(_ request: ConfirmPaymentRequest) async throws(AirwallexError) -> PaymentIntent {
         try await confirmPaymentIntent.call(request)
     }
 
-    public func retrievePaymentIntent(_ request: RetrievePaymentIntentRequest) async throws -> PaymentIntent {
+    public func retrievePaymentIntent(_ request: RetrievePaymentIntentRequest) async throws(AirwallexError) -> PaymentIntent {
         try await retrievePaymentIntent.call(request)
     }
 
-    public func getPaymentMethodTypes(_ request: GetPaymentMethodTypesRequest) async throws -> PagedResponse<PaymentMethodTypeConfig> {
+    public func getPaymentMethodTypes(_ request: GetPaymentMethodTypesRequest) async throws(AirwallexError) -> PagedResponse<PaymentMethodTypeConfig> {
         try await getPaymentMethodTypes.call(request)
     }
 
-    public func getPaymentMethodSchema(_ request: GetPaymentMethodSchemaRequest) async throws -> GetPaymentMethodSchemaResponse {
+    public func getPaymentMethodSchema(_ request: GetPaymentMethodSchemaRequest) async throws(AirwallexError) -> GetPaymentMethodSchemaResponse {
         try await getPaymentMethodSchema.call(request)
     }
 
-    public func getPaymentConsents(_ request: GetPaymentConsentsRequest) async throws -> PagedResponse<PaymentConsent> {
+    public func getPaymentConsents(_ request: GetPaymentConsentsRequest) async throws(AirwallexError) -> PagedResponse<PaymentConsent> {
         try await getPaymentConsents.call(request)
     }
 
     @discardableResult
-    public func disablePaymentConsent(_ request: DisablePaymentConsentRequest) async throws -> PaymentConsent {
+    public func disablePaymentConsent(_ request: DisablePaymentConsentRequest) async throws(AirwallexError) -> PaymentConsent {
         try await disablePaymentConsent.call(request)
     }
 
-    public func getAvailableBanks(_ request: GetAvailableBanksRequest) async throws -> PagedResponse<Bank> {
+    public func getAvailableBanks(_ request: GetAvailableBanksRequest) async throws(AirwallexError) -> PagedResponse<Bank> {
         try await getAvailableBanks.call(request)
     }
 
-    public func requestCheckoutSession() async throws -> CheckoutSessionResponse {
+    public func requestCheckoutSession() async throws(AirwallexError) -> CheckoutSessionResponse {
         try await checkoutSessionRequest.call("")
     }
 
-    public func retrieveCheckoutSession() async throws -> CheckoutSessionResponse {
+    public func retrieveCheckoutSession() async throws(AirwallexError) -> CheckoutSessionResponse {
         try await checkoutSessionRetrieve.call("")
     }
 
-    public func confirmCheckoutSession(_ request: ConfirmPaymentRequest) async throws -> ConfirmCheckoutResponse {
+    public func confirmCheckoutSession(_ request: ConfirmPaymentRequest) async throws(AirwallexError) -> ConfirmCheckoutResponse {
         try await confirmCheckoutSession.call(request)
     }
 }

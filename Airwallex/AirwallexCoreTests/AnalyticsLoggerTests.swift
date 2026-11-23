@@ -211,22 +211,21 @@ struct AnalyticsLoggerTests {
         )
     }
 
-    @Test func logRequestFailure() {
-        let responseWithTrace = HTTPURLResponse(
-            url: URL(string: "http://airwallex.com")!,
-            statusCode: 400,
-            httpVersion: nil,
-            headerFields: ["X-B3-TraceId": "trace_789"]
-        )
-        logger.logRequestFailure(
-            name: "confirm_payment",
-            failure: HTTPErrorLog(
-                requestID: "123456",
-                response: responseWithTrace,
-                errorResponse: APIErrorResponse(message: "abc", code: "invalid_key"),
-                networkError: nil
+    @Test func logErrorWithAPIDetails() {
+        let errorWithTrace = AirwallexError(
+            code: .apiError,
+            message: "abc",
+            apiDetails: AirwallexError.APIDetails(
+                requestName: "confirm_payment",
+                statusCode: 400,
+                code: "invalid_key",
+                message: "abc",
+                requestId: "123456",
+                traceId: "trace_789",
+                url: URL(string: "http://airwallex.com")
             )
         )
+        AnalyticsLogger.log(error: errorWithTrace)
         #expect(tracker.errorEvents[0].name == "confirm_payment")
         expectInfo(
             tracker.errorEvents[0].info,
@@ -235,38 +234,51 @@ struct AnalyticsLoggerTests {
                 "code": "invalid_key",
                 "eventType": "pa_api_request",
                 "url": "http://airwallex.com",
-                "request_id": "123456",
-                "trace_id": "trace_789"
+                "requestId": "123456",
+                "traceId": "trace_789"
             ]
         )
 
-        let networkError = NSError(
-            domain: NSURLErrorDomain,
-            code: NSURLErrorTimedOut,
-            userInfo: [NSLocalizedDescriptionKey: "timed out"]
-        )
-        let responseWithoutTrace = HTTPURLResponse(
-            url: URL(string: "http://airwallex.com")!,
-            statusCode: 500,
-            httpVersion: nil,
-            headerFields: nil
-        )
-        logger.logRequestFailure(
-            name: "confirm_payment",
-            failure: HTTPErrorLog(
-                requestID: nil,
-                response: responseWithoutTrace,
-                errorResponse: APIErrorResponse(message: "", code: ""),
-                networkError: networkError
+        let errorFallbackStatusCode = AirwallexError(
+            code: .apiError,
+            message: "server error",
+            apiDetails: AirwallexError.APIDetails(
+                requestName: "confirm_payment",
+                statusCode: 500,
+                code: "",
+                message: nil,
+                url: URL(string: "http://airwallex.com")
             )
         )
+        AnalyticsLogger.log(error: errorFallbackStatusCode)
+        #expect(tracker.errorEvents[1].name == "confirm_payment")
         expectInfo(
             tracker.errorEvents[1].info,
             equals: [
                 "eventType": "pa_api_request",
                 "code": "500",
                 "url": "http://airwallex.com",
-                "message": "timed out"
+                "message": "server error"
+            ]
+        )
+
+        let errorFallbackEventName = AirwallexError(
+            code: .apiError,
+            message: "declined",
+            apiDetails: AirwallexError.APIDetails(requestName: "", statusCode: 402, code: "card_declined")
+        )
+        AnalyticsLogger.log(
+            error: errorFallbackEventName,
+            extraInfo: [.paymentMethod: PaymentMethodKeys.card]
+        )
+        #expect(tracker.errorEvents[2].name == "api_error")
+        expectInfo(
+            tracker.errorEvents[2].info,
+            equals: [
+                "eventType": "pa_api_request",
+                "code": "card_declined",
+                "message": "declined",
+                "paymentMethod": PaymentMethodKeys.card
             ]
         )
     }

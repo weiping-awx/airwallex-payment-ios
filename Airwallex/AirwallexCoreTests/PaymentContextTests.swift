@@ -202,15 +202,24 @@ struct PaymentContextTests {
     @Test func ensureCheckoutSessionThrowsWhenRequestFails() async {
         let mock = MockAPIClient()
         mock.checkoutSessionRequest.handler = { _ in
-            throw NSError(domain: AWXSDKErrorDomain, code: 401, userInfo: nil)
+            throw AirwallexError(
+                code: .apiError,
+                message: "Unauthorized",
+                apiDetails: .init(
+                    requestName: "request_checkout_session",
+                    statusCode: 401,
+                    code: "authentication_failed",
+                    message: "Unauthorized"
+                )
+            )
         }
         let session = Session(checkoutToken: "checkout-token")
         let context = PaymentContext(session: session, apiClient: mock)
-        let error = await #expect(throws: NSError.self) {
+        let error = await #expect(throws: AirwallexError.self) {
             try await context.ensureCheckoutSession()
         }
-        #expect(error?.domain == AWXSDKErrorDomain)
-        #expect(error?.code == 401)
+        #expect(error?.code == .apiError)
+        #expect(error?.apiDetails?.statusCode == 401)
         #expect(session.checkoutSession == nil)
     }
 
