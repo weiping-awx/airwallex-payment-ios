@@ -39,9 +39,9 @@ class NewCardPaymentSectionController: NSObject, PaymentSectionController {
         methodProvider.session
     }
     private let methodProvider: PaymentMethodProvider
-    let paymentUIContext: PaymentSheetUIContext
+    let uiContext: PaymentSheetUIContext
     private var language: AWXPaymentLanguage {
-        paymentUIContext.language
+        uiContext.language
     }
     private let switchToConsentPaymentAction: () -> Void
     private var shouldSaveCard = false
@@ -55,7 +55,7 @@ class NewCardPaymentSectionController: NSObject, PaymentSectionController {
         displayName: methodType.displayName,
         imageURL: methodType.resources.logoURL,
         isSelected: true,
-        imageLoader: paymentUIContext.imageLoader,
+        imageLoader: uiContext.imageLoader,
         cardBrands: []
     )
     
@@ -84,12 +84,12 @@ class NewCardPaymentSectionController: NSObject, PaymentSectionController {
 
     init(cardPaymentMethod: PaymentMethodTypeConfig,
          methodProvider: PaymentMethodProvider,
-         paymentUIContext: PaymentSheetUIContext,
+         uiContext: PaymentSheetUIContext,
          switchToConsentPaymentAction: @escaping () -> Void) {
         assert(cardPaymentMethod.name == PaymentMethodKeys.card, "invalid method")
         self.methodType = cardPaymentMethod
         self.methodProvider = methodProvider
-        self.paymentUIContext = paymentUIContext
+        self.uiContext = uiContext
         self.switchToConsentPaymentAction = switchToConsentPaymentAction
         self.shouldReuseShippingAddress = false
         super.init()
@@ -108,7 +108,7 @@ class NewCardPaymentSectionController: NSObject, PaymentSectionController {
     
     var items: [String] {
         var items = [String]()
-        if paymentUIContext.layout == .accordion {
+        if uiContext.layout == .accordion {
             items.append(.accordionKey)
         }
     
@@ -243,11 +243,11 @@ class NewCardPaymentSectionController: NSObject, PaymentSectionController {
         let group = NSCollectionLayoutGroup.horizontal(layoutSize: layoutSize, subitems: [item])
         let section = NSCollectionLayoutSection(group: group)
         section.interGroupSpacing = 16
-        switch paymentUIContext.layout {
+        switch uiContext.layout {
         case .tab:
-            section.contentInsets = .init(horizontal: paymentUIContext.isEmbedded ? 0 : 16)
+            section.contentInsets = .init(horizontal: uiContext.isEmbedded ? 0 : 16)
         case .accordion:
-            let sectionHorizontal: CGFloat = paymentUIContext.isEmbedded ? 24 : 40
+            let sectionHorizontal: CGFloat = uiContext.isEmbedded ? 24 : 40
             section.contentInsets = NSDirectionalEdgeInsets(top: 16, leading: sectionHorizontal, bottom: 24, trailing: sectionHorizontal)
 
             // Layout for decoration - rounded corner
@@ -258,7 +258,7 @@ class NewCardPaymentSectionController: NSObject, PaymentSectionController {
             )
             let sectionBackgroundDecoration = NSCollectionLayoutDecorationItem.background(elementKind: elementKind)
             sectionBackgroundDecoration.contentInsets = NSDirectionalEdgeInsets(
-                horizontal: paymentUIContext.isEmbedded ? 0 : 16
+                horizontal: uiContext.isEmbedded ? 0 : 16
             )
             section.decorationItems = [sectionBackgroundDecoration]
         }
@@ -310,7 +310,7 @@ private extension NewCardPaymentSectionController {
 
     func resolvedShouldSaveCard() -> Bool {
         guard session.isCheckoutSession else {
-            return canOfferCardSaving && paymentUIContext.autoSaveCardForFuturePayments
+            return canOfferCardSaving && uiContext.autoSaveCardForFuturePayments
         }
         switch checkoutPaymentMethodSaveMode {
         case .enabled:
@@ -318,7 +318,7 @@ private extension NewCardPaymentSectionController {
         case .disabled, .unknown:
             return false
         case .collectConsent:
-            return canOfferCardSaving && paymentUIContext.autoSaveCardForFuturePayments
+            return canOfferCardSaving && uiContext.autoSaveCardForFuturePayments
         }
     }
     
@@ -417,9 +417,9 @@ private extension NewCardPaymentSectionController {
                 try viewModel.validate()
             } catch {
                 let item = sectionItem(entry.itemIdentifier)
-                if paymentUIContext.isEmbedded {
+                if uiContext.isEmbedded {
                     if let view = context.cellForItem(item) {
-                        paymentUIContext.paymentElement?.notifyValidationFailed(
+                        uiContext.paymentElement?.notifyValidationFailed(
                             for: methodType.name,
                             invalidInputView: view
                         )
@@ -574,7 +574,7 @@ private extension NewCardPaymentSectionController {
             )
         }
     
-        if paymentUIContext.requiredBillingContactFields.contains(.name) {
+        if uiContext.requiredBillingContactFields.contains(.name) {
             let firstName = session.billing?.firstName ?? ""
             let lastName = session.billing?.lastName ?? ""
             let text = (firstName + " " + lastName).trimmed
@@ -595,7 +595,7 @@ private extension NewCardPaymentSectionController {
                 }
             )
         }
-        if paymentUIContext.requiredBillingContactFields.contains(.email) {
+        if uiContext.requiredBillingContactFields.contains(.email) {
             viewModelForEmail = InfoCollectorCellViewModel(
                 itemIdentifier: .billingFieldEmail,
                 textFieldType: .email,
@@ -610,7 +610,7 @@ private extension NewCardPaymentSectionController {
                 }
             )
         }
-        if paymentUIContext.requiredBillingContactFields.contains(.phone) {
+        if uiContext.requiredBillingContactFields.contains(.phone) {
             viewModelForPhoneNumber = InfoCollectorCellViewModel(
                 itemIdentifier: .billingFieldPhone,
                 textFieldType: .phoneNumber,
@@ -626,9 +626,9 @@ private extension NewCardPaymentSectionController {
             )
         }
     
-        if paymentUIContext.requiredBillingContactFields.contains(.address) {
+        if uiContext.requiredBillingContactFields.contains(.address) {
             viewModelForBillingAddress = createBillingAddressViewModel(reuseShippingAddress: shouldReuseShippingAddress)
-        } else if paymentUIContext.requiredBillingContactFields.contains(.countryCode) {
+        } else if uiContext.requiredBillingContactFields.contains(.countryCode) {
             var country: AWXCountry?
             if let countryCode = session.billing?.address?.countryCode {
                 country = AWXCountry(code: countryCode, language: language)

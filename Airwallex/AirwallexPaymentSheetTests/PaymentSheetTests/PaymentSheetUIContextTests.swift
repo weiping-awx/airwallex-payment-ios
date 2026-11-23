@@ -209,7 +209,7 @@ class PaymentSectionControllerProtocolTests: BasePaymentSectionControllerTests {
 
     func testCheckoutButtonTitle_OneOffSession_DefaultsPay() {
         // Default mock session is one-off with amount > 0 (shouldShowPayAsCta == true)
-        mockSectionProvider.paymentUIContext.requiredBillingContactFields = []
+        mockSectionProvider.uiContext.requiredBillingContactFields = []
         mockManager.performUpdates()
         mockViewController.view.layoutIfNeeded()
 
@@ -225,7 +225,7 @@ class PaymentSectionControllerProtocolTests: BasePaymentSectionControllerTests {
     func testCheckoutButtonTitle_RecurringSession_DefaultsConfirm() {
         let session = TestSessionFactory.recurringSession()
         mockMethodProvider.session = session
-        mockSectionProvider.paymentUIContext.requiredBillingContactFields = []
+        mockSectionProvider.uiContext.requiredBillingContactFields = []
         mockManager.performUpdates()
         mockViewController.view.layoutIfNeeded()
 
@@ -239,8 +239,8 @@ class PaymentSectionControllerProtocolTests: BasePaymentSectionControllerTests {
     }
 
     func testCheckoutButtonTitle_CustomTitle_OverridesDefault() {
-        mockSectionProvider.paymentUIContext.requiredBillingContactFields = []
-        mockSectionProvider.paymentUIContext.checkoutButtonConfiguration.title = "Subscribe"
+        mockSectionProvider.uiContext.requiredBillingContactFields = []
+        mockSectionProvider.uiContext.checkoutButtonConfiguration.title = "Subscribe"
         mockManager.performUpdates()
         mockViewController.view.layoutIfNeeded()
 
@@ -256,8 +256,8 @@ class PaymentSectionControllerProtocolTests: BasePaymentSectionControllerTests {
     func testCheckoutButtonTitle_CustomTitle_OverridesRecurringDefault() {
         let session = TestSessionFactory.recurringSession()
         mockMethodProvider.session = session
-        mockSectionProvider.paymentUIContext.requiredBillingContactFields = []
-        mockSectionProvider.paymentUIContext.checkoutButtonConfiguration.title = "Donate"
+        mockSectionProvider.uiContext.requiredBillingContactFields = []
+        mockSectionProvider.uiContext.checkoutButtonConfiguration.title = "Donate"
         mockManager.performUpdates()
         mockViewController.view.layoutIfNeeded()
 

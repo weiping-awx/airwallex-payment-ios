@@ -43,9 +43,9 @@ class CardPaymentConsentSectionController: PaymentSectionController {
     }
 
     let methodProvider: PaymentMethodProvider
-    let paymentUIContext: PaymentSheetUIContext
+    let uiContext: PaymentSheetUIContext
     private var language: AWXPaymentLanguage {
-        paymentUIContext.language
+        uiContext.language
     }
 
     private let addNewCardAction: () -> Void
@@ -61,7 +61,7 @@ class CardPaymentConsentSectionController: PaymentSectionController {
         displayName: methodType.displayName,
         imageURL: methodType.resources.logoURL,
         isSelected: true,
-        imageLoader: paymentUIContext.imageLoader,
+        imageLoader: uiContext.imageLoader,
         cardBrands: []
     )
     
@@ -86,11 +86,11 @@ class CardPaymentConsentSectionController: PaymentSectionController {
 
     init(methodType: PaymentMethodTypeConfig,
          methodProvider: PaymentMethodProvider,
-         paymentUIContext: PaymentSheetUIContext,
+         uiContext: PaymentSheetUIContext,
          addNewCardAction: @escaping () -> Void) {
         self.methodType = methodType
         self.methodProvider = methodProvider
-        self.paymentUIContext = paymentUIContext
+        self.uiContext = uiContext
         self.addNewCardAction = addNewCardAction
         self.consents = methodProvider.consents.filter { $0.paymentMethod != nil }
         if consents.count == 1,
@@ -107,7 +107,7 @@ class CardPaymentConsentSectionController: PaymentSectionController {
     
     var items: [String] {
         var items = [String]()
-        if paymentUIContext.layout == .accordion {
+        if uiContext.layout == .accordion {
             items.append(.accordionKey)
         }
     
@@ -210,9 +210,9 @@ class CardPaymentConsentSectionController: PaymentSectionController {
             )
             let section = NSCollectionLayoutSection(group: group)
             section.interGroupSpacing = 16
-            switch paymentUIContext.layout {
+            switch uiContext.layout {
             case .accordion:
-                let sectionHorizontal: CGFloat = paymentUIContext.isEmbedded ? 24 : 40
+                let sectionHorizontal: CGFloat = uiContext.isEmbedded ? 24 : 40
                 section.contentInsets = .init(top: 16, leading: sectionHorizontal, bottom: 24, trailing: sectionHorizontal)
                 // Layout for decoration - rounded corner
                 let elementKind = AccordionSectionController.backgroundElementKind
@@ -222,11 +222,11 @@ class CardPaymentConsentSectionController: PaymentSectionController {
                 )
                 let sectionBackgroundDecoration = NSCollectionLayoutDecorationItem.background(elementKind: elementKind)
                 sectionBackgroundDecoration.contentInsets = NSDirectionalEdgeInsets(
-                    horizontal: paymentUIContext.isEmbedded ? 0 : 16
+                    horizontal: uiContext.isEmbedded ? 0 : 16
                 )
                 section.decorationItems = [sectionBackgroundDecoration]
             case .tab:
-                section.contentInsets = .init(horizontal: paymentUIContext.isEmbedded ? 0 : 16)
+                section.contentInsets = .init(horizontal: uiContext.isEmbedded ? 0 : 16)
             }
             return section
         case .consentPayment:
@@ -259,9 +259,9 @@ class CardPaymentConsentSectionController: PaymentSectionController {
             outerGroup.interItemSpacing = .fixed(24)
 
             let section = NSCollectionLayoutSection(group: outerGroup)
-            switch paymentUIContext.layout {
+            switch uiContext.layout {
             case .accordion:
-                let sectionHorizontal: CGFloat = paymentUIContext.isEmbedded ? 24 : 40
+                let sectionHorizontal: CGFloat = uiContext.isEmbedded ? 24 : 40
                 section.contentInsets = .init(top: 16, leading: sectionHorizontal, bottom: 24, trailing: sectionHorizontal)
                 // Layout for decoration - rounded corner
                 let elementKind = AccordionSectionController.backgroundElementKind
@@ -271,11 +271,11 @@ class CardPaymentConsentSectionController: PaymentSectionController {
                 )
                 let sectionBackgroundDecoration = NSCollectionLayoutDecorationItem.background(elementKind: elementKind)
                 sectionBackgroundDecoration.contentInsets = NSDirectionalEdgeInsets(
-                    horizontal: paymentUIContext.isEmbedded ? 0 : 16
+                    horizontal: uiContext.isEmbedded ? 0 : 16
                 )
                 section.decorationItems = [sectionBackgroundDecoration]
             case .tab:
-                section.contentInsets = .init(horizontal: paymentUIContext.isEmbedded ? 0 : 16)
+                section.contentInsets = .init(horizontal: uiContext.isEmbedded ? 0 : 16)
             }
             return section
         }
@@ -315,7 +315,7 @@ class CardPaymentConsentSectionController: PaymentSectionController {
         context.performUpdates(
             section,
             forceReload: true,
-            animatingDifferences: paymentUIContext.isEmbedded
+            animatingDifferences: uiContext.isEmbedded
         )
 
         RiskLogger.log(.showConsent, screen: .consent)
@@ -386,7 +386,7 @@ class CardPaymentConsentSectionController: PaymentSectionController {
                     self.context.performUpdates(
                         section,
                         forceReload: true,
-                        animatingDifferences: paymentUIContext.isEmbedded
+                        animatingDifferences: uiContext.isEmbedded
                     )
                 }
             )

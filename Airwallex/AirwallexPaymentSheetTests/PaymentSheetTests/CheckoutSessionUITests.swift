@@ -163,10 +163,10 @@ struct CheckoutSessionUITests {
             methodProvider: provider,
             configuration: sheet.configuration
         ) { _, _ in }
-        #expect(paymentVC.paymentUIContext.layout == .tab)
-        #expect(paymentVC.paymentUIContext.requiredBillingContactFields == [.name, .email])
-        #expect(paymentVC.paymentUIContext.autoSaveCardForFuturePayments == false)
-        #expect(paymentVC.paymentUIContext.applePayButtonConfiguration.showsAsPrimaryButton == true)
+        #expect(paymentVC.uiContext.layout == .tab)
+        #expect(paymentVC.uiContext.requiredBillingContactFields == [.name, .email])
+        #expect(paymentVC.uiContext.autoSaveCardForFuturePayments == false)
+        #expect(paymentVC.uiContext.applePayButtonConfiguration.showsAsPrimaryButton == true)
         #expect(Palette.tintColor == .systemGreen)
 
         Palette.tintColor = nil
@@ -175,9 +175,9 @@ struct CheckoutSessionUITests {
             configuration: checkoutConfiguration,
             delegate: host
         )
-        #expect(element.paymentUIContext.layout == .tab)
-        #expect(element.paymentUIContext.requiredBillingContactFields == [.name, .email])
-        #expect(element.paymentUIContext.autoSaveCardForFuturePayments == false)
+        #expect(element.uiContext.layout == .tab)
+        #expect(element.uiContext.requiredBillingContactFields == [.name, .email])
+        #expect(element.uiContext.autoSaveCardForFuturePayments == false)
         #expect(Palette.tintColor == .systemGreen)
     }
 

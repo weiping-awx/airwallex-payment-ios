@@ -19,7 +19,7 @@ import XCTest
 
     var methodProvider: PaymentMethodProvider
 
-    let paymentUIContext = PaymentSheetUIContext()
+    let uiContext = PaymentSheetUIContext()
 
     /// Mock providers for testing checkout flows
     var mockCheckoutProviders: MockCheckoutProviders?
@@ -41,7 +41,7 @@ import XCTest
     }
 
     /// Simulates embedded mode by creating a payment element.
-    /// This sets `paymentUIContext.isEmbedded` to `true`.
+    /// This sets `uiContext.isEmbedded` to `true`.
     func simulateEmbeddedMode(delegate: PaymentElementDelegate? = nil) {
         let mockDelegate = delegate ?? MockPaymentResultDelegate()
         let element = PaymentElement(
@@ -50,7 +50,7 @@ import XCTest
         )
         // Store strong reference to prevent deallocation (paymentElement is weak)
         embeddedElement = element
-        paymentUIContext.paymentElement = element
+        uiContext.paymentElement = element
     }
 
     // status
@@ -89,7 +89,7 @@ extension MockPaymentSectionProvider: CollectionViewSectionProvider {
                 }
             }
         case .accordion:
-            if !paymentUIContext.isEmbedded &&
+            if !uiContext.isEmbedded &&
                 methodProvider.isApplePayAvailable &&
                 methodProvider.selectedMethod?.name != PaymentMethodKeys.applePay {
                 // Add applepay for payment sheet
@@ -123,8 +123,8 @@ extension MockPaymentSectionProvider: CollectionViewSectionProvider {
     }
     
     func sectionController(for section: PaymentSectionType) -> AnySectionController<PaymentSectionType, String> {
-        // Update paymentUIContext.layout before creating section controllers
-        paymentUIContext.layout = layout
+        // Update uiContext.layout before creating section controllers
+        uiContext.layout = layout
 
         switch section {
         case .applePay:
@@ -132,20 +132,20 @@ extension MockPaymentSectionProvider: CollectionViewSectionProvider {
                 session: methodProvider.session,
                 methodType: methodProvider.applePayMethodType!,
                 methodProvider: methodProvider,
-                paymentUIContext: paymentUIContext
+                uiContext: uiContext
             )
             return controller.anySectionController()
         case .methodList:
             let controller = PaymentMethodTabSectionController(
                 methodProvider: methodProvider,
-                paymentUIContext: paymentUIContext
+                uiContext: uiContext
             )
             return controller.anySectionController()
         case .cardPaymentConsent:
             let controller = CardPaymentConsentSectionController(
                 methodType: methodProvider.method(named: PaymentMethodKeys.card)!,
                 methodProvider: methodProvider,
-                paymentUIContext: paymentUIContext,
+                uiContext: uiContext,
                 addNewCardAction: { [weak self] in
                     guard let self else { return }
                     self.preferConsentPayment = false
@@ -157,7 +157,7 @@ extension MockPaymentSectionProvider: CollectionViewSectionProvider {
             let controller = NewCardPaymentSectionController(
                 cardPaymentMethod: methodProvider.selectedMethod!,
                 methodProvider: methodProvider,
-                paymentUIContext: paymentUIContext,
+                uiContext: uiContext,
                 switchToConsentPaymentAction: { [weak self] in
                     guard let self else { return }
                     self.preferConsentPayment = true
@@ -169,14 +169,14 @@ extension MockPaymentSectionProvider: CollectionViewSectionProvider {
             let controller = SchemaPaymentSectionController(
                 methodType: methodProvider.method(named: name)!,
                 methodProvider: methodProvider,
-                paymentUIContext: paymentUIContext
+                uiContext: uiContext
             ).anySectionController()
             return controller
         case .accordion(let position):
             return AccordionSectionController(
                 position: position,
                 methodProvider: methodProvider,
-                paymentUIContext: paymentUIContext
+                uiContext: uiContext
             ).anySectionController()
         default:
             XCTFail("not expected")

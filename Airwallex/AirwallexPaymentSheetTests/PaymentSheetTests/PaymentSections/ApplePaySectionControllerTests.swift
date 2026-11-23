@@ -70,7 +70,7 @@ import XCTest
     func testAccordionLayout_Items() {
         mockSectionProvider.layout = .accordion
         mockSectionProvider.simulateEmbeddedMode()
-        mockSectionProvider.paymentUIContext.applePayButtonConfiguration.showsAsPrimaryButton = false  // Apple Pay integrated in accordion
+        mockSectionProvider.uiContext.applePayButtonConfiguration.showsAsPrimaryButton = false  // Apple Pay integrated in accordion
         mockMethodProvider.selectedMethod = mockMethodProvider.methods.first
         mockManager.performUpdates()
         mockViewController.view.layoutIfNeeded()
@@ -86,7 +86,7 @@ import XCTest
     func testAccordionLayout_Cells() {
         mockSectionProvider.layout = .accordion
         mockSectionProvider.simulateEmbeddedMode()
-        mockSectionProvider.paymentUIContext.applePayButtonConfiguration.showsAsPrimaryButton = false  // Apple Pay integrated in accordion
+        mockSectionProvider.uiContext.applePayButtonConfiguration.showsAsPrimaryButton = false  // Apple Pay integrated in accordion
         mockMethodProvider.selectedMethod = mockMethodProvider.methods.first
         mockManager.performUpdates()
         mockViewController.view.layoutIfNeeded()
@@ -160,7 +160,7 @@ import XCTest
         // Apple Pay is selected from the tab list and should show reminder + button
         mockSectionProvider.layout = .tab
         mockSectionProvider.simulateEmbeddedMode()
-        mockSectionProvider.paymentUIContext.applePayButtonConfiguration.showsAsPrimaryButton = false
+        mockSectionProvider.uiContext.applePayButtonConfiguration.showsAsPrimaryButton = false
         mockMethodProvider.selectedMethod = mockMethodProvider.methods.first
         mockManager.performUpdates()
         mockViewController.view.layoutIfNeeded()
@@ -177,7 +177,7 @@ import XCTest
     // MARK: - Custom Button Type Tests
 
     func testCustomButtonType_UsedWhenSet() {
-        mockSectionProvider.paymentUIContext.applePayButtonConfiguration.buttonType = .buy
+        mockSectionProvider.uiContext.applePayButtonConfiguration.buttonType = .buy
         mockManager.performUpdates()
         mockViewController.view.layoutIfNeeded()
 

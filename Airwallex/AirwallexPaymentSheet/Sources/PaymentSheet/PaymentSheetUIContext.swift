@@ -94,7 +94,7 @@ class PaymentSheetUIContext {
 /// Protocol for section controllers that handle payment checkout.
 @MainActor
 protocol PaymentSectionController: SectionController where SectionType == PaymentSectionType, ItemType == String {
-    var paymentUIContext: PaymentSheetUIContext { get }
+    var uiContext: PaymentSheetUIContext { get }
     var session: Session { get }
 }
 
@@ -102,16 +102,16 @@ extension PaymentSectionController {
     /// The checkout button title, using the custom title from configuration if set,
     /// or falling back to the session-based default ("Pay" or "Confirm").
     var checkoutButtonTitle: String {
-        paymentUIContext.checkoutButtonConfiguration.title
+        uiContext.checkoutButtonConfiguration.title
             ?? (session.shouldShowPayAsCta
-                ? NSLocalizedString("Pay", bundle: .paymentSheet.language(paymentUIContext.language), comment: "checkout button title for one-off payment")
-                : NSLocalizedString("Confirm", bundle: .paymentSheet.language(paymentUIContext.language), comment: "checkout button title for recurring payment"))
+                ? NSLocalizedString("Pay", bundle: .paymentSheet.language(uiContext.language), comment: "checkout button title for one-off payment")
+                : NSLocalizedString("Confirm", bundle: .paymentSheet.language(uiContext.language), comment: "checkout button title for recurring payment"))
     }
 
     func confirmPayment(method: String, _ payment: @escaping () async -> PaymentResult) {
         Task { @MainActor in
-            if paymentUIContext.isEmbedded {
-                if let element = paymentUIContext.paymentElement,
+            if uiContext.isEmbedded {
+                if let element = uiContext.paymentElement,
                    !element.notifyProcessingStateChanged(for: method, isProcessing: true) {
                     // Delegate didn't handle it, use default loading indicator
                     context.startLoading(for: section)
@@ -119,9 +119,9 @@ extension PaymentSectionController {
                 let result = await payment()
                 complete(paymentMethod: method, result: result)
             } else {
-                paymentUIContext.viewController?.startLoading()
+                uiContext.viewController?.startLoading()
                 let result = await payment()
-                paymentUIContext.viewController?.stopLoading()
+                uiContext.viewController?.stopLoading()
                 complete(paymentMethod: method, result: result)
             }
         }
@@ -129,6 +129,6 @@ extension PaymentSectionController {
 
     /// Forwards a terminal payment result to the sheet or embedded element.
     func complete(paymentMethod: String?, result: PaymentResult) {
-        paymentUIContext.onPaymentResult?(paymentMethod, result)
+        uiContext.onPaymentResult?(paymentMethod, result)
     }
 }

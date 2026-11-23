@@ -49,7 +49,7 @@ class SchemaPaymentSectionControllerTests: BasePaymentSectionControllerTests {
         mockViewController.view.layoutIfNeeded()
         guard let sectionController = getSchemaPaymentSectionController() else { return }
         XCTAssertEqual(sectionController.section, .schemaPayment("online_banking"))
-        XCTAssertEqual(sectionController.paymentUIContext.layout, .tab)
+        XCTAssertEqual(sectionController.uiContext.layout, .tab)
         try? await Task.sleep(nanoseconds: 500_000_000)
         XCTAssert(sectionController.items.contains("shopper_name"))
         XCTAssert(sectionController.items.contains("shopper_email"))
@@ -64,7 +64,7 @@ class SchemaPaymentSectionControllerTests: BasePaymentSectionControllerTests {
         mockViewController.view.layoutIfNeeded()
         guard let sectionController = getSchemaPaymentSectionController() else { return }
         XCTAssertEqual(sectionController.section, .schemaPayment("online_banking"))
-        XCTAssertEqual(sectionController.paymentUIContext.layout, .accordion)
+        XCTAssertEqual(sectionController.uiContext.layout, .accordion)
         try? await Task.sleep(nanoseconds: 100_000)
         XCTAssert(sectionController.items.contains(.accordionKey))
         mockViewController.view.layoutIfNeeded()
@@ -186,7 +186,7 @@ class SchemaPaymentSectionControllerTests: BasePaymentSectionControllerTests {
         let mockProviders = mockSectionProvider.configureMockCheckoutProviders()
         mockProviders.redirectPaymentResult = .success(consentId: "cst_sheet")
         let resultDelegate = MockPaymentResultDelegate()
-        mockSectionProvider.paymentUIContext.onPaymentResult = { _, result in resultDelegate.record(result) }
+        mockSectionProvider.uiContext.onPaymentResult = { _, result in resultDelegate.record(result) }
         mockManager.performUpdates()
         mockViewController.view.layoutIfNeeded()
 

@@ -52,7 +52,7 @@ public final class PaymentElement {
     // MARK: - Private Properties
 
     private let methodProvider: PaymentMethodProvider
-    let paymentUIContext: PaymentSheetUIContext
+    let uiContext: PaymentSheetUIContext
     private lazy var collectionViewManager: CollectionViewManager = {
         let listConfiguration = UICollectionViewCompositionalLayoutConfiguration()
         listConfiguration.interSectionSpacing = 16
@@ -151,13 +151,13 @@ public final class PaymentElement {
         configuration: PaymentSheet.Configuration = PaymentSheet.Configuration()
     ) {
         self.methodProvider = methodProvider
-        self.paymentUIContext = PaymentSheetUIContext(language: methodProvider.language)
+        self.uiContext = PaymentSheetUIContext(language: methodProvider.language)
         self.delegate = delegate
         self.configuration = configuration
 
-        self.paymentUIContext.apply(configuration)
-        self.paymentUIContext.paymentElement = self
-        self.paymentUIContext.onPaymentResult = { [weak self] paymentMethod, result in
+        self.uiContext.apply(configuration)
+        self.uiContext.paymentElement = self
+        self.uiContext.onPaymentResult = { [weak self] paymentMethod, result in
             self?.complete(paymentMethod: paymentMethod, result: result)
         }
 
@@ -211,7 +211,7 @@ extension PaymentElement: CollectionViewSectionProvider {
             // hide method tab when only apple pay or add card available
             switch methodName {
             case PaymentMethodKeys.applePay:
-                return !paymentUIContext.showsApplePayAsPrimaryButton
+                return !uiContext.showsApplePayAsPrimaryButton
             case PaymentMethodKeys.card:
                 return !methodProvider.consents.isEmpty
             default:
@@ -228,7 +228,7 @@ extension PaymentElement: CollectionViewSectionProvider {
 
     private func sectionsForTabLayout() -> [PaymentSectionType] {
         var sections = [PaymentSectionType]()
-        if paymentUIContext.showsApplePayAsPrimaryButton && methodProvider.isApplePayAvailable {
+        if uiContext.showsApplePayAsPrimaryButton && methodProvider.isApplePayAvailable {
             sections.append(.applePay)
         }
         if displayMethodTab {
@@ -237,7 +237,7 @@ extension PaymentElement: CollectionViewSectionProvider {
         }
         //  display selected payment method
         if let selectedMethodType = methodProvider.selectedMethod {
-            if selectedMethodType.name == PaymentMethodKeys.applePay && !paymentUIContext.showsApplePayAsPrimaryButton {
+            if selectedMethodType.name == PaymentMethodKeys.applePay && !uiContext.showsApplePayAsPrimaryButton {
                 // Apple Pay selected from tab list (only when not prioritized)
                 sections.append(.applePay)
             } else if selectedMethodType.name == PaymentMethodKeys.card {
@@ -257,12 +257,12 @@ extension PaymentElement: CollectionViewSectionProvider {
         var sections = [PaymentSectionType]()
 
         // When Apple Pay is prioritized, show it at top before accordion sections
-        if paymentUIContext.showsApplePayAsPrimaryButton && methodProvider.isApplePayAvailable {
+        if uiContext.showsApplePayAsPrimaryButton && methodProvider.isApplePayAvailable {
             sections.append(.applePay)
         }
 
         // Exclude Apple Pay from accordion list when prioritized
-        let excludeApplePay = paymentUIContext.showsApplePayAsPrimaryButton
+        let excludeApplePay = uiContext.showsApplePayAsPrimaryButton
         if !methodProvider.methodsForAccordionPosition(.top, excludeApplePay: excludeApplePay).isEmpty {
             sections.append(.accordion(.top))
         }
@@ -307,7 +307,7 @@ extension PaymentElement: CollectionViewSectionProvider {
         case .methodList:
             let controller = PaymentMethodTabSectionController(
                 methodProvider: methodProvider,
-                paymentUIContext: paymentUIContext
+                uiContext: uiContext
             )
             return controller.anySectionController()
         case .applePay:
@@ -315,14 +315,14 @@ extension PaymentElement: CollectionViewSectionProvider {
                 session: methodProvider.session,
                 methodType: methodProvider.applePayMethodType!,
                 methodProvider: methodProvider,
-                paymentUIContext: paymentUIContext
+                uiContext: uiContext
             )
             return controller.anySectionController()
         case .cardPaymentConsent:
             let controller = CardPaymentConsentSectionController(
                 methodType: methodProvider.method(named: PaymentMethodKeys.card)!,
                 methodProvider: methodProvider,
-                paymentUIContext: paymentUIContext,
+                uiContext: uiContext,
                 addNewCardAction: { [weak self] in
                     guard let self else { return }
                     self.preferConsentPayment = false
@@ -334,7 +334,7 @@ extension PaymentElement: CollectionViewSectionProvider {
             let controller = NewCardPaymentSectionController(
                 cardPaymentMethod: methodProvider.method(named: PaymentMethodKeys.card)!,
                 methodProvider: methodProvider,
-                paymentUIContext: paymentUIContext,
+                uiContext: uiContext,
                 switchToConsentPaymentAction: { [weak self] in
                     guard let self else { return }
                     self.preferConsentPayment = true
@@ -346,14 +346,14 @@ extension PaymentElement: CollectionViewSectionProvider {
             let controller = SchemaPaymentSectionController(
                 methodType: methodProvider.method(named: name)!,
                 methodProvider: methodProvider,
-                paymentUIContext: paymentUIContext
+                uiContext: uiContext
             )
             return controller.anySectionController()
         case .accordion(let position):
             let controller = AccordionSectionController(
                 position: position,
                 methodProvider: methodProvider,
-                paymentUIContext: paymentUIContext
+                uiContext: uiContext
             )
             return controller.anySectionController()
         default:

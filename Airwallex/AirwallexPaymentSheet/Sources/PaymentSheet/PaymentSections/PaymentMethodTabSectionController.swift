@@ -19,16 +19,16 @@ class PaymentMethodTabSectionController: SectionController {
     
     private var selectedMethod: String
     private let methodProvider: PaymentMethodProvider
-    private let paymentUIContext: PaymentSheetUIContext
+    private let uiContext: PaymentSheetUIContext
     private var methodTypes: [PaymentMethodTypeConfig]
 
     init(methodProvider: PaymentMethodProvider,
-         paymentUIContext: PaymentSheetUIContext) {
+         uiContext: PaymentSheetUIContext) {
         self.methodProvider = methodProvider
-        self.paymentUIContext = paymentUIContext
+        self.uiContext = uiContext
         self.methodTypes = Self.filteredMethods(
             from: methodProvider,
-            excludeApplePay: paymentUIContext.showsApplePayAsPrimaryButton
+            excludeApplePay: uiContext.showsApplePayAsPrimaryButton
         )
         self.selectedMethod = methodProvider.selectedMethod?.name ?? ""
     }
@@ -68,7 +68,7 @@ class PaymentMethodTabSectionController: SectionController {
             displayName: methodType.displayName,
             imageURL: methodType.resources.logoURL,
             isSelected: methodType.name == selectedMethod,
-            imageLoader: paymentUIContext.imageLoader,
+            imageLoader: uiContext.imageLoader,
             cardBrands: []
         )
         cell.setup(viewModel)
@@ -91,7 +91,7 @@ class PaymentMethodTabSectionController: SectionController {
         )
         let section = NSCollectionLayoutSection(group: group)
         section.orthogonalScrollingBehavior = .continuous
-        section.contentInsets = .init(horizontal: paymentUIContext.isEmbedded ? 0 : 16).bottom(8)
+        section.contentInsets = .init(horizontal: uiContext.isEmbedded ? 0 : 16).bottom(8)
         section.interGroupSpacing = 8
         return section
     }
@@ -119,7 +119,7 @@ class PaymentMethodTabSectionController: SectionController {
     func updateItemsIfNecessary() {
         methodTypes = Self.filteredMethods(
             from: methodProvider,
-            excludeApplePay: paymentUIContext.showsApplePayAsPrimaryButton
+            excludeApplePay: uiContext.showsApplePayAsPrimaryButton
         )
         selectedMethod = methodProvider.selectedMethod?.name ?? ""
     }

@@ -194,7 +194,7 @@ class CardPaymentConsentSectionControllerTests: BasePaymentSectionControllerTest
         let error = AirwallexError(code: .invalidConsent, message: "consent failed")
         mockProviders.consentPaymentResult = .failure(error)
         let resultDelegate = MockPaymentResultDelegate()
-        mockSectionProvider.paymentUIContext.onPaymentResult = { _, result in resultDelegate.record(result) }
+        mockSectionProvider.uiContext.onPaymentResult = { _, result in resultDelegate.record(result) }
         mockMethodProvider.consents.removeLast()
         mockManager.performUpdates()
         mockViewController.view.layoutIfNeeded()

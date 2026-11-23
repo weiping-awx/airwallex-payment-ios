@@ -188,7 +188,7 @@ class PaymentMethodTabSectionControllerTests: BasePaymentSectionControllerTests 
         )
 
         mockMethodProvider.methods.insert(applePayMethod, at: 0)
-        mockSectionProvider.paymentUIContext.applePayButtonConfiguration.showsAsPrimaryButton = true
+        mockSectionProvider.uiContext.applePayButtonConfiguration.showsAsPrimaryButton = true
 
         mockManager.performUpdates()
         mockManager.collectionView.layoutIfNeeded()
@@ -215,7 +215,7 @@ class PaymentMethodTabSectionControllerTests: BasePaymentSectionControllerTests 
 
         mockMethodProvider.methods.insert(applePayMethod, at: 0)
         mockMethodProvider.isApplePayShownAsPrimaryButton = false
-        mockSectionProvider.paymentUIContext.applePayButtonConfiguration.showsAsPrimaryButton = false
+        mockSectionProvider.uiContext.applePayButtonConfiguration.showsAsPrimaryButton = false
 
         mockManager.performUpdates()
         mockManager.collectionView.layoutIfNeeded()

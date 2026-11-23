@@ -25,7 +25,7 @@ class AccordionSectionController: SectionController {
     }
     
     private var methodProvider: PaymentMethodProvider
-    private let paymentUIContext: PaymentSheetUIContext
+    private let uiContext: PaymentSheetUIContext
     private var viewModels = [PaymentMethodCellViewModel]()
     let position: Position
     private let separatorUpdatePublisher = PassthroughSubject<Void, Never>()
@@ -33,11 +33,11 @@ class AccordionSectionController: SectionController {
 
     init(position: Position,
          methodProvider: PaymentMethodProvider,
-         paymentUIContext: PaymentSheetUIContext) {
+         uiContext: PaymentSheetUIContext) {
         self.position = position
         self.section = PaymentSectionType.accordion(position)
         self.methodProvider = methodProvider
-        self.paymentUIContext = paymentUIContext
+        self.uiContext = uiContext
         updateItemsIfNecessary()
         separatorUpdatePublisher
             .throttle(for: .milliseconds(1), scheduler: RunLoop.main, latest: true)
@@ -92,7 +92,7 @@ class AccordionSectionController: SectionController {
 
         let group = NSCollectionLayoutGroup.horizontal(layoutSize: layoutSize, subitems: [item])
         let section = NSCollectionLayoutSection(group: group)
-        let horizontalInset: CGFloat = paymentUIContext.isEmbedded ? 0 : 16
+        let horizontalInset: CGFloat = uiContext.isEmbedded ? 0 : 16
         section.contentInsets = NSDirectionalEdgeInsets(horizontal: horizontalInset)
         // Layout for decoration - rounded corner
         context.register(RoundedCornerDecorationView.self, forDecorationViewOfKind: Self.backgroundElementKind)
@@ -128,14 +128,14 @@ class AccordionSectionController: SectionController {
         
         viewModels = methodProvider.methodsForAccordionPosition(
             position,
-            excludeApplePay: paymentUIContext.showsApplePayAsPrimaryButton
+            excludeApplePay: uiContext.showsApplePayAsPrimaryButton
         ).map { methodType in
             PaymentMethodCellViewModel(
                 name: methodType.name,
                 displayName: methodType.displayName,
                 imageURL: methodType.resources.logoURL,
                 isSelected: false,
-                imageLoader: paymentUIContext.imageLoader,
+                imageLoader: uiContext.imageLoader,
                 cardBrands: (methodType.cardSchemes ?? []).includingMaestroIfNeeded
             )
         }

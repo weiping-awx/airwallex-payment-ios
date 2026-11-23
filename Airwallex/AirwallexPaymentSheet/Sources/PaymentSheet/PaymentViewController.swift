@@ -27,9 +27,9 @@ class PaymentViewController: UIViewController {
     /// The originally configured layout, before any fallback logic is applied.
     private(set) var layout: PaymentSheet.Layout
 
-    let paymentUIContext: PaymentSheetUIContext
+    let uiContext: PaymentSheetUIContext
 
-    /// The merchant result handler, stored separately because `paymentUIContext.onPaymentResult` is replaced with the sheet intercept.
+    /// The merchant result handler, stored separately because `uiContext.onPaymentResult` is replaced with the sheet intercept.
     private let onPaymentResult: PaymentSheet.PaymentResultHandler
 
     let methodProvider: PaymentMethodProvider
@@ -39,25 +39,25 @@ class PaymentViewController: UIViewController {
         configuration: PaymentSheet.Configuration,
         onPaymentResult: @escaping PaymentSheet.PaymentResultHandler
     ) {
-        let paymentUIContext = PaymentSheetUIContext(
+        let uiContext = PaymentSheetUIContext(
             language: methodProvider.language,
             onPaymentResult: onPaymentResult
         )
-        paymentUIContext.apply(configuration)
+        uiContext.apply(configuration)
         self.methodProvider = methodProvider
-        self.paymentUIContext = paymentUIContext
+        self.uiContext = uiContext
         self.onPaymentResult = onPaymentResult
-        self.layout = paymentUIContext.layout
+        self.layout = uiContext.layout
         super.init(nibName: nil, bundle: nil)
-        paymentUIContext.viewController = self
-        paymentUIContext.onPaymentResult = { [weak self] paymentMethod, result in
+        uiContext.viewController = self
+        uiContext.onPaymentResult = { [weak self] paymentMethod, result in
             self?.handleSectionResult(paymentMethod: paymentMethod, result)
         }
     }
 
     func apply(_ configuration: PaymentSheet.Configuration) {
         layout = configuration.layout
-        paymentUIContext.apply(configuration)
+        uiContext.apply(configuration)
     }
 
     required init?(coder: NSCoder) {
@@ -65,9 +65,9 @@ class PaymentViewController: UIViewController {
     }
 
     deinit {
-        Task { @MainActor [paymentUIContext, onPaymentResult] in
-            if paymentUIContext.dismissAction != nil {
-                await paymentUIContext.completePaymentSession()
+        Task { @MainActor [uiContext, onPaymentResult] in
+            if uiContext.dismissAction != nil {
+                await uiContext.completePaymentSession()
                 // this fallback logic handles user cancel payment by navigation stack interactions
                 // e.g. screen edge pan gesture
                 AnalyticsLogger.log(action: .paymentCanceled)
@@ -152,7 +152,7 @@ class PaymentViewController: UIViewController {
     
     @objc func onCloseButtonTapped() {
         Task {
-            await paymentUIContext.completePaymentSession()
+            await uiContext.completePaymentSession()
             AnalyticsLogger.log(action: .paymentCanceled)
             onPaymentResult(nil, .cancel)
         }
@@ -171,13 +171,13 @@ class PaymentViewController: UIViewController {
                 AnalyticsLogger.log(error: error)
                 showAlert(
                     message: error.localizedDescription,
-                    language: paymentUIContext.language
+                    language: uiContext.language
                 ) { _ in
                     guard self.methodProvider.methods.isEmpty else {
                         return
                     }
                     Task {
-                        await self.paymentUIContext.completePaymentSession()
+                        await self.uiContext.completePaymentSession()
                         self.onPaymentResult(nil, .failure(error))
                     }
                 }
@@ -193,7 +193,7 @@ extension PaymentViewController {
             return
         }
         Task {
-            await paymentUIContext.completePaymentSession()
+            await uiContext.completePaymentSession()
             onPaymentResult(paymentMethod, result)
         }
     }
@@ -202,7 +202,7 @@ extension PaymentViewController {
 extension PaymentViewController: CollectionViewSectionProvider {
     
     private var listTitle: String {
-        let defaultTitle = NSLocalizedString("Payment Methods", bundle: .paymentSheet.language(paymentUIContext.language), comment: "title for payment sheet")
+        let defaultTitle = NSLocalizedString("Payment Methods", bundle: .paymentSheet.language(uiContext.language), comment: "title for payment sheet")
         if methodProvider is SinglePaymentMethodProvider {
             // Single-method: use the selected method name instead of the generic list title.
             return methodProvider.selectedMethod?.displayName ?? defaultTitle
@@ -302,8 +302,8 @@ extension PaymentViewController: CollectionViewSectionProvider {
     }
     
     func sectionController(for section: PaymentSectionType) -> AnySectionController<PaymentSectionType, String> {
-        // Update paymentUIContext.layout to effective layout before creating section controllers
-        paymentUIContext.layout = useTabLayout ? .tab : .accordion
+        // Update uiContext.layout to effective layout before creating section controllers
+        uiContext.layout = useTabLayout ? .tab : .accordion
 
         switch section {
         case .listTitle:
@@ -332,20 +332,20 @@ extension PaymentViewController: CollectionViewSectionProvider {
                 session: methodProvider.session,
                 methodType: methodProvider.applePayMethodType!,
                 methodProvider: methodProvider,
-                paymentUIContext: paymentUIContext
+                uiContext: uiContext
             )
             return controller.anySectionController()
         case .methodList:
             let controller = PaymentMethodTabSectionController(
                 methodProvider: methodProvider,
-                paymentUIContext: paymentUIContext
+                uiContext: uiContext
             )
             return controller.anySectionController()
         case .cardPaymentConsent:
             let controller = CardPaymentConsentSectionController(
                 methodType: methodProvider.method(named: PaymentMethodKeys.card)!,
                 methodProvider: methodProvider,
-                paymentUIContext: paymentUIContext,
+                uiContext: uiContext,
                 addNewCardAction: { [weak self] in
                     guard let self else { return }
                     self.preferConsentPayment = false
@@ -357,7 +357,7 @@ extension PaymentViewController: CollectionViewSectionProvider {
             let controller = NewCardPaymentSectionController(
                 cardPaymentMethod: methodProvider.method(named: PaymentMethodKeys.card)!,
                 methodProvider: methodProvider,
-                paymentUIContext: paymentUIContext,
+                uiContext: uiContext,
                 switchToConsentPaymentAction: { [weak self] in
                     guard let self else { return }
                     self.preferConsentPayment = true
@@ -369,14 +369,14 @@ extension PaymentViewController: CollectionViewSectionProvider {
             let controller = SchemaPaymentSectionController(
                 methodType: methodProvider.method(named: name)!,
                 methodProvider: methodProvider,
-                paymentUIContext: paymentUIContext
+                uiContext: uiContext
             )
             return controller.anySectionController()
         case .accordion(let position):
             let controller = AccordionSectionController(
                 position: position,
                 methodProvider: methodProvider,
-                paymentUIContext: paymentUIContext
+                uiContext: uiContext
             )
             return controller.anySectionController()
         }

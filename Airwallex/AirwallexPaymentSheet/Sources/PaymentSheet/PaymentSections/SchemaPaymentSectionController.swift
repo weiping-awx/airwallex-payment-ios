@@ -26,9 +26,9 @@ class SchemaPaymentSectionController: NSObject, PaymentSectionController {
         methodProvider.session
     }
     private var methodProvider: PaymentMethodProvider
-    let paymentUIContext: PaymentSheetUIContext
+    let uiContext: PaymentSheetUIContext
     private var language: AWXPaymentLanguage {
-        paymentUIContext.language
+        uiContext.language
     }
 
     // data from method details API
@@ -44,13 +44,13 @@ class SchemaPaymentSectionController: NSObject, PaymentSectionController {
 
     init(methodType: PaymentMethodTypeConfig,
          methodProvider: PaymentMethodProvider,
-         paymentUIContext: PaymentSheetUIContext) {
+         uiContext: PaymentSheetUIContext) {
         assert(methodType.name != PaymentMethodKeys.card && methodType.name != PaymentMethodKeys.applePay && methodType.hasSchema)
         self.methodType = methodType
         self.name = methodType.name
         self.section = PaymentSectionType.schemaPayment(name)
         self.methodProvider = methodProvider
-        self.paymentUIContext = paymentUIContext
+        self.uiContext = uiContext
     }
     
     // MARK: - SectionController
@@ -62,7 +62,7 @@ class SchemaPaymentSectionController: NSObject, PaymentSectionController {
     var items: [String] {
         var items = [String]()
     
-        if paymentUIContext.layout == .accordion {
+        if uiContext.layout == .accordion {
             items.append(.accordionKey)
         }
     
@@ -89,18 +89,18 @@ class SchemaPaymentSectionController: NSObject, PaymentSectionController {
         let paymentGroup = NSCollectionLayoutGroup.horizontal(layoutSize: layoutSize, subitems: [item])
         let section = NSCollectionLayoutSection(group: paymentGroup)
         section.interGroupSpacing = 24
-        switch paymentUIContext.layout {
+        switch uiContext.layout {
         case .tab:
-            section.contentInsets = .init(horizontal: paymentUIContext.isEmbedded ? 0 : 16)
+            section.contentInsets = .init(horizontal: uiContext.isEmbedded ? 0 : 16)
         case .accordion:
-            let sectionHorizontal: CGFloat = paymentUIContext.isEmbedded ? 24 : 40
+            let sectionHorizontal: CGFloat = uiContext.isEmbedded ? 24 : 40
             section.contentInsets = .init(top: 16, leading: sectionHorizontal, bottom: 24, trailing: sectionHorizontal)
 
             // Layout for decoration - rounded corner
             context.register(RoundedCornerDecorationView.self, forDecorationViewOfKind: AccordionSectionController.backgroundElementKind)
             let sectionBackgroundDecoration = NSCollectionLayoutDecorationItem.background(elementKind: AccordionSectionController.backgroundElementKind)
             sectionBackgroundDecoration.contentInsets = NSDirectionalEdgeInsets(
-                horizontal: paymentUIContext.isEmbedded ? 0 : 16
+                horizontal: uiContext.isEmbedded ? 0 : 16
             )
             section.decorationItems = [sectionBackgroundDecoration]
         }
@@ -118,7 +118,7 @@ class SchemaPaymentSectionController: NSObject, PaymentSectionController {
                 displayName: methodType.displayName,
                 imageURL: methodType.resources.logoURL,
                 isSelected: true,
-                imageLoader: paymentUIContext.imageLoader,
+                imageLoader: uiContext.imageLoader,
                 cardBrands: []
             )
             cell.setup(viewModel)
@@ -345,9 +345,9 @@ private extension SchemaPaymentSectionController {
                 try entry.viewModel.validate()
             } catch {
                 let item = sectionItem(entry.itemIdentifier)
-                if paymentUIContext.isEmbedded {
+                if uiContext.isEmbedded {
                     if let view = context.cellForItem(item) {
-                        paymentUIContext.paymentElement?.notifyValidationFailed(
+                        uiContext.paymentElement?.notifyValidationFailed(
                             for: methodType.name,
                             invalidInputView: view
                         )
@@ -393,7 +393,7 @@ private extension SchemaPaymentSectionController {
         guard let bankList else { return }
         let controller = BankListViewController(
             banks: bankList,
-            imageLoader: paymentUIContext.imageLoader,
+            imageLoader: uiContext.imageLoader,
             language: language
         ) { [weak self] bank in
             guard let self else { return }

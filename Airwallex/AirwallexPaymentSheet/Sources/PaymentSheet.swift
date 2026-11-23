@@ -247,7 +247,7 @@ private extension PaymentSheet {
         from hostingVC: UIViewController,
         style: LaunchStyle
     ) throws(AirwallexError) {
-        let paymentUIContext = paymentVC.paymentUIContext
+        let uiContext = paymentVC.uiContext
         switch style {
         case .push:
             guard let nav = hostingVC.navigationController else {
@@ -256,7 +256,7 @@ private extension PaymentSheet {
                     message: "hosting view controller is not embeded in navigation controller"
                 )
             }
-            paymentUIContext.dismissAction = { [weak paymentVC, weak nav] completion in
+            uiContext.dismissAction = { [weak paymentVC, weak nav] completion in
                 guard let paymentVC, let nav else {
                     completion()
                     return
@@ -290,7 +290,7 @@ private extension PaymentSheet {
                 nav.navigationBar.compactScrollEdgeAppearance = appearance
                 nav.navigationBar.tintColor = UIColor.awxColor(.iconLink)
             }
-            paymentUIContext.dismissAction = { [weak nav] completion in
+            uiContext.dismissAction = { [weak nav] completion in
                 guard let nav else {
                     completion()
                     return

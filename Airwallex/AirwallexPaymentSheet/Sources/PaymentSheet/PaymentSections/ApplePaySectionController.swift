@@ -35,26 +35,26 @@ class ApplePaySectionController: PaymentSectionController {
     let session: Session
     private let methodType: PaymentMethodTypeConfig
     private let methodProvider: PaymentMethodProvider
-    let paymentUIContext: PaymentSheetUIContext
+    let uiContext: PaymentSheetUIContext
 
     init(session: Session,
          methodType: PaymentMethodTypeConfig,
          methodProvider: PaymentMethodProvider,
-         paymentUIContext: PaymentSheetUIContext) {
+         uiContext: PaymentSheetUIContext) {
         assert(methodType.name == PaymentMethodKeys.applePay)
         self.session = session
         self.methodType = methodType
         self.methodProvider = methodProvider
-        self.paymentUIContext = paymentUIContext
+        self.uiContext = uiContext
     }
 
     let section = PaymentSectionType.applePay
 
     private var layoutType: LayoutType {
-        if paymentUIContext.showsApplePayAsPrimaryButton {
+        if uiContext.showsApplePayAsPrimaryButton {
             return .prioritized
         }
-        switch paymentUIContext.layout {
+        switch uiContext.layout {
         case .tab:
             return .tab
         case .accordion:
@@ -89,20 +89,20 @@ class ApplePaySectionController: PaymentSectionController {
                 displayName: methodType.displayName,
                 imageURL: methodType.resources.logoURL,
                 isSelected: true,
-                imageLoader: paymentUIContext.imageLoader,
+                imageLoader: uiContext.imageLoader,
                 cardBrands: []
             )
             cell.setup(viewModel)
             return cell
         case .applePayReminder:
             let cell = context.dequeueReusableCell(PaymentReminderCell.self, for: sectionItem, indexPath: indexPath)
-            cell.setup(.applePay, language: paymentUIContext.language)
+            cell.setup(.applePay, language: uiContext.language)
             return cell
         case .applePayButton:
             let cell = context.dequeueReusableCell(ApplePayCell.self, for: sectionItem, indexPath: indexPath)
-            let type: PKPaymentButtonType = paymentUIContext.applePayButtonConfiguration.buttonType
+            let type: PKPaymentButtonType = uiContext.applePayButtonConfiguration.buttonType
                 ?? (session.shouldShowPayAsCta ? .plain : .subscribe)
-            let disableCardArt = paymentUIContext.applePayButtonConfiguration.disableCardArt
+            let disableCardArt = uiContext.applePayButtonConfiguration.disableCardArt
             let viewModel = ApplePayViewModel(buttonType: type, disableCardArt: disableCardArt) { [weak self] in
                 guard let self else { return }
                 checkout()
@@ -134,7 +134,7 @@ class ApplePaySectionController: PaymentSectionController {
             viewClass: PaymentMethodListSeparator.self,
             indexPath: indexPath
         )
-        view.setup(language: paymentUIContext.language)
+        view.setup(language: uiContext.language)
         return view
     }
     
@@ -163,7 +163,7 @@ class ApplePaySectionController: PaymentSectionController {
         )
         let group = NSCollectionLayoutGroup.vertical(layoutSize: groupSize, subitems: [item])
         let layoutSection = NSCollectionLayoutSection(group: group)
-        var contentInsets = NSDirectionalEdgeInsets(horizontal: paymentUIContext.isEmbedded ? 0 : 16)
+        var contentInsets = NSDirectionalEdgeInsets(horizontal: uiContext.isEmbedded ? 0 : 16)
         if methodProvider.methods.contains(where: { $0.name != PaymentMethodKeys.applePay }) {
             contentInsets.bottom = 16
             let headerSize = NSCollectionLayoutSize(
@@ -194,7 +194,7 @@ class ApplePaySectionController: PaymentSectionController {
         )
         paymentGroup.interItemSpacing = .fixed(24)
         let layoutSection = NSCollectionLayoutSection(group: paymentGroup)
-        let sectionHorizontal: CGFloat = paymentUIContext.isEmbedded ? 0 : 16
+        let sectionHorizontal: CGFloat = uiContext.isEmbedded ? 0 : 16
         layoutSection.contentInsets = .init(horizontal: sectionHorizontal)
         return layoutSection
     }
@@ -213,14 +213,14 @@ class ApplePaySectionController: PaymentSectionController {
         )
         paymentGroup.interItemSpacing = .fixed(24)
         let layoutSection = NSCollectionLayoutSection(group: paymentGroup)
-        let sectionHorizontal: CGFloat = paymentUIContext.isEmbedded ? 24 : 40
+        let sectionHorizontal: CGFloat = uiContext.isEmbedded ? 24 : 40
         layoutSection.contentInsets = .init(top: 16, leading: sectionHorizontal, bottom: 24, trailing: sectionHorizontal)
 
         // Layout for decoration - rounded corner
         context.register(RoundedCornerDecorationView.self, forDecorationViewOfKind: AccordionSectionController.backgroundElementKind)
         let sectionBackgroundDecoration = NSCollectionLayoutDecorationItem.background(elementKind: AccordionSectionController.backgroundElementKind)
         sectionBackgroundDecoration.contentInsets = NSDirectionalEdgeInsets(
-            horizontal: paymentUIContext.isEmbedded ? 0 : 16
+            horizontal: uiContext.isEmbedded ? 0 : 16
         )
         layoutSection.decorationItems = [sectionBackgroundDecoration]
         return layoutSection
