@@ -93,7 +93,7 @@ struct PaymentContextTests {
 
         let ensured = try await context.ensurePaymentIntent()
         #expect(ensured == intent)
-        logger.logAction(withName: "after_ensure")
+        AnalyticsLogger.log(action: .paymentLaunched)
         #expect(tracker.infoEvents[0].info["paymentIntentId"] == nil)
     }
 
@@ -118,12 +118,12 @@ struct PaymentContextTests {
         #expect(intent.amount == Decimal(100))
         #expect(session.paymentIntent == intent)
 
-        logger.logAction(withName: "after_create")
+        AnalyticsLogger.log(action: .paymentLaunched)
         #expect(tracker.infoEvents[0].info["paymentIntentId"] as? String == intent.id)
 
         let cached = try await context.ensurePaymentIntent()
         #expect(cached == intent)
-        logger.logAction(withName: "after_cache")
+        AnalyticsLogger.log(action: .paymentSuccess)
         #expect(tracker.infoEvents[1].info["paymentIntentId"] as? String == intent.id)
     }
 

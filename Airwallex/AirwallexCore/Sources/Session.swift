@@ -297,4 +297,8 @@ public extension Session {
     var merchantTriggerReason: MerchantTriggerReason {
         paymentConsentOptions?.merchantTriggerReason ?? .undefined
     }
+
+    var isExpressCheckout: Bool {
+        paymentIntentProvider != nil
+    }
 }

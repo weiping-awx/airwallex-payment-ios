@@ -25,7 +25,6 @@ final class LoggingTestIsolation {
 @Suite
 struct SDKLoggerTests {
     private final class State {
-        var isAnalyticsEnabled = true
         var isLocalLogFileEnabled = false
     }
 
@@ -51,24 +50,24 @@ struct SDKLoggerTests {
         self.logger = SDKLogger.Instance(
             directoryProvider: { directory },
             userDefaults: userDefaults,
-            isAnalyticsEnabled: { state.isAnalyticsEnabled },
             isLocalLogFileEnabled: { state.isLocalLogFileEnabled }
         )
     }
 
-    @Test func skipsFileWhenAnalyticsIsDisabled() throws {
-        defer { cleanup() }
-        state.isAnalyticsEnabled = false
+    @Test func writesToFileRegardlessOfAnalyticsSetting() throws {
+        let isolation = LoggingTestIsolation()
+        defer {
+            _ = isolation
+            PaymentContext.isAnalyticsEnabled = true
+            cleanup()
+        }
+        PaymentContext.isAnalyticsEnabled = false
         state.isLocalLogFileEnabled = true
-        let file = logFile()
-        try Data("existing\n".utf8).write(to: file)
 
-        logger.debug("debug")
-        logger.info("info")
-        logger.error("error")
+        logger.info("logged while analytics off")
 
-        let contents = try String(contentsOf: file, encoding: .utf8)
-        #expect(contents == "existing\n")
+        let contents = try String(contentsOf: logFile(), encoding: .utf8)
+        #expect(contents.contains("logged while analytics off"))
     }
 
     @Test func appendsInsideTheRetentionWindow() {

@@ -8,13 +8,92 @@
 import AirTracker
 import Foundation
 
+package enum AnalyticEvent {
+    package enum Fields: String {
+        case subtype
+        case paymentIntentId
+        case paymentMethod
+        case consentId
+        case supportedSchemes
+        case bankName
+        case message
+        case value
+        case eventType
+        case supportedNetworks
+        case providerId
+        case duration
+        case status
+        case expressCheckout // boolean value
+        case launchType // dropin, component, embedded_element, api
+        case layout // tab, accordion, none
+        case transactionMode // oneoff, recurring
+        case showsApplePayAsPrimaryButton // boolean value
+        case url
+        case code
+        case request
+        case requestId
+        case traceId
+    }
+
+    package enum EventType: String {
+        case pageView = "page_view"
+        case paymentMethodView = "payment_method_view"
+        case action = "action"
+        case paApiRequest = "pa_api_request"
+        case paymentFailed = "payment_failed"
+    }
+
+    package enum PageView: String {
+        case paymentMethodList = "payment_method_list"
+        case applePaySheet = "apple_pay_sheet"
+        case cvcScreen = "cvc_screen" // when cvc required for consent payment in API integration
+        case webviewRedirect = "webview_redirect"
+        case paymentRedirect = "payment_redirect"
+        case shippingAddress = "shipping_address"
+        case wechatRedirect = "wechat_redirect"
+    }
+
+    package struct PaymentMethodView: RawRepresentable {
+        package static let applePay = PaymentMethodView(rawValue: PaymentMethodKeys.applePay)
+        package static let card = PaymentMethodView(rawValue: PaymentMethodKeys.card)
+
+        public let rawValue: String
+        public init(rawValue: String) {
+            self.rawValue = rawValue
+        }
+    }
+
+    package enum Action: String {
+        case selectPayment = "select_payment"
+        case tapPayButton = "tap_pay_button"
+        case cardPaymentValidation = "card_payment_validation"
+        case toggleBillingAddress = "toggle_billing_address"
+        case saveCard = "save_card"
+        case selectBank = "select_bank"
+        case paymentLaunched = "payment_launched"
+        case paymentCanceled = "payment_canceled"
+        case paymentSuccess = "payment_success"
+        case paymentFailed = "payment_failed"
+        case paymentInProgress = "payment_in_progress"
+        case applePayAuthorized = "apple_pay_authorized"
+        case applePayFinished = "apple_pay_finished"
+    }
+}
+
 package protocol AnalyticsTracking: AnyObject {
     var extraCommonData: [String: Any] { get set }
     func info(eventName: String, extraInfo: [String: Any])
     func error(eventName: String, extraInfo: [String: Any])
 }
 
-extension Tracker: AnalyticsTracking {}
+public protocol ErrorLoggable: LocalizedError, CustomNSError {
+    var eventName: String { get }
+    var eventType: String? { get }
+}
+
+extension ErrorLoggable {
+    var eventType: String? { return nil }
+}
 
 /// Raw API failure passed from `APIClient` so the logger can build the analytics payload.
 package struct HTTPErrorLog {
@@ -23,6 +102,8 @@ package struct HTTPErrorLog {
     package let errorResponse: APIErrorResponse
     package let networkError: Error?
 }
+
+extension Tracker: AnalyticsTracking {}
 
 package final class AnalyticsLogger {
     package static let shared = AnalyticsLogger()
@@ -62,18 +143,109 @@ package final class AnalyticsLogger {
         bindExtraCommonData(["accountId": accountID])
     }
 
-    package func logPageView(withName pageName: String, additionalInfo: [String: Any] = [:]) {
-        let extraInfo = payload(additionalInfo: additionalInfo, eventType: "page_view")
-        record(eventName: pageName, extraInfo: extraInfo, isError: false)
+    func bindSession(
+        session: Session,
+        extraInfo: [AnalyticEvent.Fields: Any]? = nil
+    ) {
+        let info = Self.buildSessionLevelInfo(session: session, extraInfo: extraInfo)
+        bindSessionLevelInfo(info)
     }
 
-    package func logPaymentMethodView(withName name: String, additionalInfo: [String: Any] = [:]) {
-        let extraInfo = payload(additionalInfo: additionalInfo, eventType: "payment_method_view")
-        record(eventName: name, extraInfo: extraInfo, isError: false)
+    func bindSessionFields(_ fields: [AnalyticEvent.Fields: Any]) {
+        let info = fields.reduce(into: [String: Any]()) { partialResult, pair in
+            partialResult[pair.key.rawValue] = pair.value
+        }
+        bindSessionLevelInfo(info)
+    }
+
+    // MARK: - Typed Event Logging
+
+    package static func bindSession(
+        session: Session,
+        extraInfo: [AnalyticEvent.Fields: Any]? = nil
+    ) {
+        shared.bindSession(session: session, extraInfo: extraInfo)
+    }
+
+    package static func bindSessionFields(_ fields: [AnalyticEvent.Fields: Any]) {
+        shared.bindSessionFields(fields)
+    }
+
+    package static func log(
+        pageView name: AnalyticEvent.PageView,
+        extraInfo: [AnalyticEvent.Fields: Any]? = nil
+    ) {
+        let extraInfo = shared.payload(extraInfo: extraInfo, eventType: .pageView)
+        shared.record(eventName: name.rawValue, extraInfo: extraInfo, isError: false)
+    }
+
+    package static func log(
+        action name: AnalyticEvent.Action,
+        extraInfo: [AnalyticEvent.Fields: Any]? = nil
+    ) {
+        let extraInfo = shared.payload(extraInfo: extraInfo, eventType: .action)
+        shared.record(eventName: name.rawValue, extraInfo: extraInfo, isError: false)
+    }
+
+    package static func log(
+        paymentMethodView name: String,
+        extraInfo: [AnalyticEvent.Fields: Any]? = nil
+    ) {
+        log(paymentMethodView: AnalyticEvent.PaymentMethodView(rawValue: name), extraInfo: extraInfo)
+    }
+
+    package static func log(
+        paymentMethodView name: AnalyticEvent.PaymentMethodView,
+        extraInfo: [AnalyticEvent.Fields: Any]? = nil
+    ) {
+        let extraInfo = shared.payload(extraInfo: extraInfo, eventType: .paymentMethodView)
+        shared.record(eventName: name.rawValue, extraInfo: extraInfo, isError: false)
+    }
+
+    package static func log(
+        error: ErrorLoggable,
+        extraInfo: [AnalyticEvent.Fields: Any]? = nil
+    ) {
+        var info: [AnalyticEvent.Fields: Any] = [.message: error.localizedDescription]
+        if let eventType = error.eventType {
+            info[.eventType] = eventType
+        }
+        if let extraInfo {
+            for (key, value) in extraInfo {
+                info[key] = value
+            }
+        }
+        let payload = shared.payload(extraInfo: info, eventType: nil)
+        shared.record(eventName: error.eventName, extraInfo: payload, isError: true)
+    }
+
+    package static func log(
+        errorName: String,
+        errorType: String? = nil,
+        errorMessage: String? = nil,
+        extraInfo: [AnalyticEvent.Fields: Any]? = nil
+    ) {
+        var info: [AnalyticEvent.Fields: Any] = [:]
+        if let errorType {
+            info[.eventType] = errorType
+        }
+        if let errorMessage {
+            info[.message] = errorMessage
+        }
+        if let extraInfo {
+            for (key, value) in extraInfo {
+                info[key] = value
+            }
+        }
+        let payload = shared.payload(extraInfo: info, eventType: nil)
+        shared.record(eventName: errorName, extraInfo: payload, isError: true)
     }
 
     package func logError(withName eventName: String, additionalInfo: [String: Any]) {
-        let extraInfo = payload(additionalInfo: additionalInfo, eventType: nil)
+        var extraInfo = sessionPayload()
+        for (key, value) in additionalInfo {
+            extraInfo[key] = value
+        }
         record(eventName: eventName, extraInfo: extraInfo, isError: true)
     }
 
@@ -87,12 +259,59 @@ package final class AnalyticsLogger {
         logError(withName: eventName, additionalInfo: extraInfo)
     }
 
-    package func logAction(withName actionName: String, additionalInfo: [String: Any] = [:]) {
-        let extraInfo = payload(additionalInfo: additionalInfo, eventType: "action")
-        record(eventName: actionName, extraInfo: extraInfo, isError: false)
+    package func logRequestFailure(name: String, failure: HTTPErrorLog) {
+        let statusCode = failure.response?.statusCode ?? -1
+        let code = failure.errorResponse.code.flatMap { $0.isEmpty ? nil : $0 } ?? String(statusCode)
+        let message = failure.errorResponse.message.flatMap { $0.isEmpty ? nil : $0 }
+            ?? failure.networkError?.localizedDescription
+        var info: [String: Any] = [
+            "eventType": "pa_api_request",
+            "code": code
+        ]
+        if let requestID = failure.requestID, !requestID.isEmpty {
+            info["request_id"] = requestID
+        }
+        if let traceID = failure.response?.value(forHTTPHeaderField: "x-b3-traceid"), !traceID.isEmpty {
+            info["trace_id"] = traceID
+        }
+        if let absoluteString = failure.response?.url?.absoluteString, !absoluteString.isEmpty {
+            info["url"] = absoluteString
+        }
+        if let message, !message.isEmpty {
+            info["message"] = message
+        }
+        logError(withName: name, additionalInfo: info)
     }
 
-    package func bindSessionLevelInfo(_ info: [String: Any]) {
+    // MARK: - Internal Helpers
+
+    static func buildSessionLevelInfo(
+        session: Session,
+        extraInfo: [AnalyticEvent.Fields: Any]?
+    ) -> [String: Any] {
+        var dictionary: [AnalyticEvent.Fields: Any] = [
+            .expressCheckout: session.isExpressCheckout,
+            .transactionMode: session.transactionMode
+        ]
+        if let extraInfo {
+            dictionary.merge(extraInfo, uniquingKeysWith: { _, new in new })
+        }
+        var info = dictionary.reduce(into: [String: Any]()) { partialResult, keyValuePair in
+            partialResult[keyValuePair.key.rawValue] = keyValuePair.value
+        }
+        if let paymentIntentId = session.paymentIntentId {
+            info[AnalyticEvent.Fields.paymentIntentId.rawValue] = paymentIntentId
+        }
+        return info
+    }
+
+    func trackerEnvironment() -> Environment {
+        Self.environment(for: sdkMode)
+    }
+
+    // MARK: - Private Helpers
+
+    private func bindSessionLevelInfo(_ info: [String: Any]) {
         var existing = sessionInfo ?? [:]
         for (key, value) in info {
             existing[key] = value
@@ -100,7 +319,7 @@ package final class AnalyticsLogger {
         sessionInfo = existing
     }
 
-    package func bindExtraCommonData(_ extraCommonData: [String: Any]) {
+    private func bindExtraCommonData(_ extraCommonData: [String: Any]) {
         guard let tracker else { return }
         var info = tracker.extraCommonData
         for (key, value) in extraCommonData {
@@ -109,15 +328,10 @@ package final class AnalyticsLogger {
         tracker.extraCommonData = info
     }
 
-    func trackerEnvironment() -> Environment {
-        Self.environment(for: sdkMode)
-    }
-
     private func record(eventName: String, extraInfo: [String: Any], isError: Bool) {
         guard PaymentContext.isAnalyticsEnabled else { return }
         guard let tracker else { return }
-        let isRunningUnitTest = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
-        guard recordsWhileTesting || !isRunningUnitTest else { return }
+        guard recordsWhileTesting || !ProcessInfo.isRunningUnitTest else { return }
         if isError {
             tracker.error(eventName: eventName, extraInfo: extraInfo)
         } else {
@@ -127,17 +341,17 @@ package final class AnalyticsLogger {
         SDKLogger.debug("\(eventName), extraInfo: \(extraInfo)")
     }
 
-    private func payload(additionalInfo: [String: Any]?, eventType: String?) -> [String: Any] {
-        var extraInfo = sessionPayload()
-        if let additionalInfo {
-            for (key, value) in additionalInfo {
-                extraInfo[key] = value
+    private func payload(extraInfo: [AnalyticEvent.Fields: Any]?, eventType: AnalyticEvent.EventType?) -> [String: Any] {
+        var result = sessionPayload()
+        if let extraInfo {
+            for (key, value) in extraInfo {
+                result[key.rawValue] = value
             }
         }
         if let eventType {
-            extraInfo["eventType"] = eventType
+            result[AnalyticEvent.Fields.eventType.rawValue] = eventType.rawValue
         }
-        return extraInfo
+        return result
     }
 
     private func sessionPayload() -> [String: Any] {
@@ -178,31 +392,5 @@ package final class AnalyticsLogger {
         case .preview:
             return .preview
         }
-    }
-}
-
-extension AnalyticsLogger {
-    package func logRequestFailure(name: String, failure: HTTPErrorLog) {
-        let statusCode = failure.response?.statusCode ?? -1
-        let code = failure.errorResponse.code.flatMap { $0.isEmpty ? nil : $0 } ?? String(statusCode)
-        let message = failure.errorResponse.message.flatMap { $0.isEmpty ? nil : $0 }
-            ?? failure.networkError?.localizedDescription
-        var info: [String: Any] = [
-            "eventType": "pa_api_request",
-            "code": code
-        ]
-        if let requestID = failure.requestID, !requestID.isEmpty {
-            info["request_id"] = requestID
-        }
-        if let traceID = failure.response?.value(forHTTPHeaderField: "x-b3-traceid"), !traceID.isEmpty {
-            info["trace_id"] = traceID
-        }
-        if let absoluteString = failure.response?.url?.absoluteString, !absoluteString.isEmpty {
-            info["url"] = absoluteString
-        }
-        if let message, !message.isEmpty {
-            info["message"] = message
-        }
-        logError(withName: name, additionalInfo: info)
     }
 }

@@ -150,10 +150,6 @@ public extension Session {
         }
     }
 
-    var isExpressCheckout: Bool {
-        paymentIntentProvider != nil
-    }
-
     var shouldShowPayAsCta: Bool {
         amount > 0
     }

@@ -92,7 +92,7 @@
 		D86584EA30A717B00028F4DC /* ActionProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = D86584E430A717B00028F4DC /* ActionProvider.swift */; };
 		D86584EB30A717B00028F4DC /* AnalyticsLogger.swift in Sources */ = {isa = PBXBuildFile; fileRef = D86584E530A717B00028F4DC /* AnalyticsLogger.swift */; };
 		D86584EC30A717B00028F4DC /* ErrorMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = D86584E630A717B00028F4DC /* ErrorMessage.swift */; };
-		D86584ED30A717B00028F4DC /* Risk.swift in Sources */ = {isa = PBXBuildFile; fileRef = D86584E730A717B00028F4DC /* Risk.swift */; };
+		D86584ED30A717B00028F4DC /* RiskLogger.swift in Sources */ = {isa = PBXBuildFile; fileRef = D86584E730A717B00028F4DC /* RiskLogger.swift */; };
 		D86584EE30A717B00028F4DC /* SDKLogger.swift in Sources */ = {isa = PBXBuildFile; fileRef = D86584E830A717B00028F4DC /* SDKLogger.swift */; };
 		D87DC6C02F304E0C007CE434 /* PaymentReminderCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = D87DC6BF2F304E0C007CE434 /* PaymentReminderCell.swift */; };
 		D87FFFD62E70304F0008784D /* TermsOfUse.swift in Sources */ = {isa = PBXBuildFile; fileRef = D87FFFD52E70304F0008784D /* TermsOfUse.swift */; };
@@ -129,7 +129,6 @@
 		D8D36E822E5C5CAC005618D4 /* Session.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8D36E662E5C5CAC005618D4 /* Session.swift */; };
 		D8D36E832E5C5CAC005618D4 /* LoadingSpinnerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8D36E682E5C5CAC005618D4 /* LoadingSpinnerView.swift */; };
 		D8D36E842E5C5CAC005618D4 /* UIViewController+Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8D36E692E5C5CAC005618D4 /* UIViewController+Extensions.swift */; };
-		D8D36E882E5C5CAC005618D4 /* Events.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8D36E6E2E5C5CAC005618D4 /* Events.swift */; };
 		D8D36E892E5C5CAC005618D4 /* PaymentContext+Checkout.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8D36E6F2E5C5CAC005618D4 /* PaymentContext+Checkout.swift */; };
 		D8D36E8A2E5C5CAC005618D4 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = D8D36E532E5C5CAC005618D4 /* Localizable.strings */; };
 		D8D36E8B2E5C5CAC005618D4 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = D8D36E542E5C5CAC005618D4 /* PrivacyInfo.xcprivacy */; };
@@ -379,7 +378,7 @@
 		D86584E430A717B00028F4DC /* ActionProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActionProvider.swift; sourceTree = "<group>"; };
 		D86584E530A717B00028F4DC /* AnalyticsLogger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalyticsLogger.swift; sourceTree = "<group>"; };
 		D86584E630A717B00028F4DC /* ErrorMessage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ErrorMessage.swift; sourceTree = "<group>"; };
-		D86584E730A717B00028F4DC /* Risk.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Risk.swift; sourceTree = "<group>"; };
+		D86584E730A717B00028F4DC /* RiskLogger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RiskLogger.swift; sourceTree = "<group>"; };
 		D86584E830A717B00028F4DC /* SDKLogger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SDKLogger.swift; sourceTree = "<group>"; };
 		D87DC6BF2F304E0C007CE434 /* PaymentReminderCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaymentReminderCell.swift; sourceTree = "<group>"; };
 		D87FFFD52E70304F0008784D /* TermsOfUse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TermsOfUse.swift; sourceTree = "<group>"; };
@@ -419,7 +418,6 @@
 		D8D36E662E5C5CAC005618D4 /* Session.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Session.swift; sourceTree = "<group>"; };
 		D8D36E682E5C5CAC005618D4 /* LoadingSpinnerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoadingSpinnerView.swift; sourceTree = "<group>"; };
 		D8D36E692E5C5CAC005618D4 /* UIViewController+Extensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UIViewController+Extensions.swift"; sourceTree = "<group>"; };
-		D8D36E6E2E5C5CAC005618D4 /* Events.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Events.swift; sourceTree = "<group>"; };
 		D8D36E6F2E5C5CAC005618D4 /* PaymentContext+Checkout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PaymentContext+Checkout.swift"; sourceTree = "<group>"; };
 		D8D36E712E5C5CAC005618D4 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		D8D36E8D2E5C5CB0005618D4 /* Airwallex.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Airwallex.xcassets; sourceTree = "<group>"; };
@@ -863,7 +861,7 @@
 				D86584E530A717B00028F4DC /* AnalyticsLogger.swift */,
 				A1CVL0200000000000000001 /* CardValidator.swift */,
 				D86584E630A717B00028F4DC /* ErrorMessage.swift */,
-				D86584E730A717B00028F4DC /* Risk.swift */,
+				D86584E730A717B00028F4DC /* RiskLogger.swift */,
 				D86584E830A717B00028F4DC /* SDKLogger.swift */,
 			);
 			path = Internal;
@@ -914,7 +912,6 @@
 			children = (
 				A1FA77400300000000000001 /* AddressRule.swift */,
 				A1FA77400700000000000001 /* AWXPaymentLanguage.swift */,
-				D8D36E6E2E5C5CAC005618D4 /* Events.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -1514,7 +1511,7 @@
 				D86584EA30A717B00028F4DC /* ActionProvider.swift in Sources */,
 				D86584EB30A717B00028F4DC /* AnalyticsLogger.swift in Sources */,
 				D86584EC30A717B00028F4DC /* ErrorMessage.swift in Sources */,
-				D86584ED30A717B00028F4DC /* Risk.swift in Sources */,
+				D86584ED30A717B00028F4DC /* RiskLogger.swift in Sources */,
 				D86584EE30A717B00028F4DC /* SDKLogger.swift in Sources */,
 				A1CVL0100000000000000001 /* CardValidator.swift in Sources */,
 				A1SDKT010000000000000001 /* SDKTypes.swift in Sources */,
@@ -1732,7 +1729,6 @@
 				A1FA77400800000000000001 /* AWXPaymentLanguage.swift in Sources */,
 				D8D36E832E5C5CAC005618D4 /* LoadingSpinnerView.swift in Sources */,
 				D8D36E842E5C5CAC005618D4 /* UIViewController+Extensions.swift in Sources */,
-				D8D36E882E5C5CAC005618D4 /* Events.swift in Sources */,
 				D8D36E892E5C5CAC005618D4 /* PaymentContext+Checkout.swift in Sources */,
 				A1FA77400500000000000002 /* AddressRule.swift in Sources */,
 				A1UII0100000000000000001 /* UIImage+Bundle.swift in Sources */,

@@ -76,7 +76,7 @@ package final class WeChatPayActionProvider: NSObject, ActionProvider {
                 )
             )
         }
-        AnalyticsLogger.shared.logPageView(withName: "wechat_redirect")
+        AnalyticsLogger.log(pageView: .wechatRedirect)
         return .inProgress
     }
 }

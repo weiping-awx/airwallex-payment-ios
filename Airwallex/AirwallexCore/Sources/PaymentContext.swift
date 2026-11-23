@@ -178,7 +178,7 @@ public final class PaymentContext {
 
         session.paymentIntent = intent
         ClientSecret.update(intent.clientSecret)
-        AnalyticsLogger.shared.bindSessionLevelInfo(["paymentIntentId": intent.id])
+        AnalyticsLogger.bindSessionFields([.paymentIntentId: intent.id])
         return intent
     }
 

@@ -1,5 +1,5 @@
 //
-//  Risk.swift
+//  RiskLogger.swift
 //  AirwallexCore
 //
 //  Copyright © 2026 Airwallex. All rights reserved.
@@ -59,6 +59,42 @@ package enum ClientSecret {
         let accountID = accountID(from: clientSecret)
         Risk.set(accountID: accountID)
         AnalyticsLogger.shared.setAccountID(accountID)
+    }
+}
+
+package enum RiskEvent: String {
+    package enum Page: String {
+        case consent = "page_consent"
+        case createCard = "page_create_card"
+        case applePay = "page_apple_pay"
+    }
+
+    case showApplePay = "show_apple_pay"
+    case showCreateCard = "show_create_card"
+    case showConsent = "show_consent"
+
+    case inputCardNumber = "input_card_number"
+    case inputCardExpiry = "input_card_expiry"
+    case inputCardCVC = "input_card_cvc"
+    case inputCardHolderName = "input_card_holder_name"
+    case clickPaymentButton = "click_payment_button"
+}
+
+package enum RiskLogger {
+    package static func log(_ event: RiskEvent, screen: RiskEvent.Page?) {
+        guard !ProcessInfo.isRunningUnitTest else { return }
+        Risk.log(event: event.rawValue, screen: screen?.rawValue)
+    }
+
+    package static func log(_ event: Risk.Events, screen: RiskEvent.Page? = nil) {
+        guard !ProcessInfo.isRunningUnitTest else { return }
+        Risk.log(event: event, screen: screen?.rawValue)
+    }
+}
+
+extension ProcessInfo {
+    static var isRunningUnitTest: Bool {
+        processInfo.environment["XCTestConfigurationFilePath"] != nil
     }
 }
 

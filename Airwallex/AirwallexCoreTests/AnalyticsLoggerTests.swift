@@ -30,14 +30,14 @@ struct AnalyticsLoggerTests {
     @Test func recordSkipsEventsWhenAnalyticsIsDisabled() {
         defer { PaymentContext.isAnalyticsEnabled = true }
         PaymentContext.isAnalyticsEnabled = false
-        logger.logPageView(withName: "bank_list")
+        AnalyticsLogger.log(pageView: .paymentMethodList)
         #expect(tracker.infoEvents.isEmpty)
         #expect(tracker.errorEvents.isEmpty)
     }
 
     @Test func recordSkipsEventsWhileRunningTests() {
         logger.recordsWhileTesting = false
-        logger.logPageView(withName: "bank_list")
+        AnalyticsLogger.log(pageView: .paymentMethodList)
         #expect(tracker.infoEvents.isEmpty)
         #expect(tracker.errorEvents.isEmpty)
     }
@@ -63,11 +63,11 @@ struct AnalyticsLoggerTests {
     }
 
     @Test func updateTrackerKeepsTheTrackerWhenTheModeIsUnchanged() {
-        logger.bindSessionLevelInfo(["paymentIntentId": "intent_old"])
-        logger.logAction(withName: "kept")
+        logger.bindSessionFields([.paymentIntentId: "intent_old"])
+        AnalyticsLogger.log(action: .paymentLaunched)
         AnalyticsLogger.shared.updateTracker(mode: .production)
-        logger.logAction(withName: "still-kept")
-        #expect(tracker.infoEvents.map(\.name) == ["kept", "still-kept"])
+        AnalyticsLogger.log(action: .paymentSuccess)
+        #expect(tracker.infoEvents.map(\.name) == ["payment_launched", "payment_success"])
         #expect(tracker.infoEvents[0].info["paymentIntentId"] as? String == "intent_old")
         #expect(tracker.infoEvents[1].info["paymentIntentId"] == nil)
     }
@@ -86,35 +86,86 @@ struct AnalyticsLoggerTests {
     }
 
     @Test func logPageView() {
-        logger.logPageView(withName: "bank_list")
+        AnalyticsLogger.log(pageView: .wechatRedirect)
         expectInfo(tracker.infoEvents[0].info, equals: ["eventType": "page_view"])
-        #expect(tracker.infoEvents[0].name == "bank_list")
+        #expect(tracker.infoEvents[0].name == "wechat_redirect")
 
-        logger.logPageView(withName: "bank_list", additionalInfo: ["bank": "ABC"])
-        #expect(tracker.infoEvents[1].name == "bank_list")
-        expectInfo(tracker.infoEvents[1].info, equals: ["bank": "ABC", "eventType": "page_view"])
+        AnalyticsLogger.log(pageView: .paymentRedirect, extraInfo: [.url: "https://example.com"])
+        #expect(tracker.infoEvents[1].name == "payment_redirect")
+        expectInfo(
+            tracker.infoEvents[1].info,
+            equals: ["url": "https://example.com", "eventType": "page_view"]
+        )
     }
 
     @Test func logPaymentView() {
-        logger.logPaymentMethodView(withName: PaymentMethodKeys.card)
+        AnalyticsLogger.log(paymentMethodView: .card)
         #expect(tracker.infoEvents[0].name == PaymentMethodKeys.card)
         expectInfo(tracker.infoEvents[0].info, equals: ["eventType": "payment_method_view"])
 
-        logger.logPaymentMethodView(withName: PaymentMethodKeys.card, additionalInfo: ["bank": "ABC"])
-        expectInfo(tracker.infoEvents[1].info, equals: ["bank": "ABC", "eventType": "payment_method_view"])
+        AnalyticsLogger.log(
+            paymentMethodView: AnalyticEvent.PaymentMethodView(rawValue: "ideal"),
+            extraInfo: [.bankName: "ABC"]
+        )
+        #expect(tracker.infoEvents[1].name == "ideal")
+        expectInfo(
+            tracker.infoEvents[1].info,
+            equals: ["bankName": "ABC", "eventType": "payment_method_view"]
+        )
     }
 
     @Test func logError() {
-        let eventName = "confirm_payment"
-        let error = NSError(domain: "airwallex", code: 100, userInfo: ["message": "something"])
-        logger.logError(error, withEventName: eventName)
+        logger.logError(withName: "apple_pay", additionalInfo: ["message": "something"])
+        #expect(tracker.errorEvents[0].name == "apple_pay")
+        expectInfo(tracker.errorEvents[0].info, equals: ["message": "something"])
 
-        #expect(tracker.errorEvents[0].name == eventName)
-        #expect(tracker.errorEvents[0].info["code"] as? String == "100")
-        #expect(!(tracker.errorEvents[0].info["message"] as? String ?? "").isEmpty)
+        let error = NSError(
+            domain: "test",
+            code: 42,
+            userInfo: [NSLocalizedDescriptionKey: "boom"]
+        )
+        logger.logError(error, withEventName: "payment_error")
+        #expect(tracker.errorEvents[1].name == "payment_error")
+        expectInfo(
+            tracker.errorEvents[1].info,
+            equals: ["code": "42", "message": "boom"]
+        )
+    }
 
-        logger.logError(withName: eventName, additionalInfo: ["bank": "ABC"])
-        expectInfo(tracker.errorEvents[1].info, equals: ["bank": "ABC"])
+    @Test func logErrorLoggableAndErrorName() {
+        enum MockError: ErrorLoggable {
+            case mock
+
+            var eventName: String { "mock_error_name" }
+            var eventType: String? { "mock_error_type" }
+            var errorDescription: String? { "mock_error_description" }
+        }
+        AnalyticsLogger.log(error: MockError.mock, extraInfo: [.value: "mock_value"])
+        #expect(tracker.errorEvents[0].name == "mock_error_name")
+        expectInfo(
+            tracker.errorEvents[0].info,
+            equals: [
+                "message": "mock_error_description",
+                "eventType": "mock_error_type",
+                "value": "mock_value"
+            ]
+        )
+
+        AnalyticsLogger.log(
+            errorName: "custom_error",
+            errorType: "validation",
+            errorMessage: "invalid",
+            extraInfo: [.bankName: "ABC"]
+        )
+        #expect(tracker.errorEvents[1].name == "custom_error")
+        expectInfo(
+            tracker.errorEvents[1].info,
+            equals: [
+                "eventType": "validation",
+                "message": "invalid",
+                "bankName": "ABC"
+            ]
+        )
     }
 
     @Test func logRequestFailure() {
@@ -175,43 +226,28 @@ struct AnalyticsLoggerTests {
                 "message": "timed out"
             ]
         )
-
-        logger.logRequestFailure(
-            name: "get_payment_consents",
-            failure: HTTPErrorLog(
-                requestID: nil,
-                response: nil,
-                errorResponse: APIErrorResponse(message: "", code: ""),
-                networkError: networkError
-            )
-        )
-        expectInfo(
-            tracker.errorEvents[2].info,
-            equals: [
-                "eventType": "pa_api_request",
-                "code": "-1",
-                "message": "timed out"
-            ]
-        )
     }
 
     @Test func logAction() {
-        logger.logAction(withName: "select_payment")
+        AnalyticsLogger.log(action: .selectPayment)
         #expect(tracker.infoEvents[0].name == "select_payment")
         expectInfo(tracker.infoEvents[0].info, equals: ["eventType": "action"])
 
-        logger.logAction(withName: "select_payment", additionalInfo: ["method": "card"])
-        expectInfo(tracker.infoEvents[1].info, equals: ["eventType": "action", "method": "card"])
+        AnalyticsLogger.log(action: .selectPayment, extraInfo: [.paymentMethod: PaymentMethodKeys.card])
+        expectInfo(
+            tracker.infoEvents[1].info,
+            equals: ["eventType": "action", "paymentMethod": PaymentMethodKeys.card]
+        )
     }
 
-    @Test func bindSession() {
-        logger.bindSessionLevelInfo([
-            "paymentIntentId": "test_intent_id",
-            "launchType": "dropin",
-            "layout": "tab",
-            "transactionMode": "oneoff"
+    @Test func bindSessionFields() {
+        logger.bindSessionFields([
+            .paymentIntentId: "test_intent_id",
+            .launchType: "dropin",
+            .layout: "tab",
+            .transactionMode: "oneoff"
         ])
-        logger.logAction(withName: "test_action")
+        AnalyticsLogger.log(action: .paymentLaunched)
         expectInfo(
             tracker.infoEvents[0].info,
             equals: [
@@ -225,30 +261,17 @@ struct AnalyticsLoggerTests {
     }
 
     @Test func bindSessionWithNilPaymentIntentId() {
-        logger.bindSessionLevelInfo(["launchType": "component"])
-        logger.logAction(withName: "test_action")
+        logger.bindSessionFields([.launchType: "component"])
+        AnalyticsLogger.log(action: .paymentLaunched)
         expectInfo(
             tracker.infoEvents[0].info,
             equals: ["eventType": "action", "launchType": "component"]
         )
     }
 
-    @Test func bindExtraCommonData() {
-        tracker.extraCommonData = ["existingKey": "existingValue"]
-        logger.bindExtraCommonData(["newKey": "newValue", "anotherKey": "anotherValue"])
-        expectInfo(
-            tracker.extraCommonData,
-            equals: [
-                "existingKey": "existingValue",
-                "newKey": "newValue",
-                "anotherKey": "anotherValue"
-            ]
-        )
-    }
-
     @Test func logPageViewWithBoundSession() {
-        logger.bindSessionLevelInfo(["paymentIntentId": "intent_123", "expressCheckout": true])
-        logger.logPageView(withName: "payment_method_list")
+        logger.bindSessionFields([.paymentIntentId: "intent_123", .expressCheckout: true])
+        AnalyticsLogger.log(pageView: .paymentMethodList)
         expectInfo(
             tracker.infoEvents[0].info,
             equals: [
@@ -260,8 +283,8 @@ struct AnalyticsLoggerTests {
     }
 
     @Test func logPaymentMethodViewWithBoundSession() {
-        logger.bindSessionLevelInfo(["paymentIntentId": "intent_456", "layout": "accordion"])
-        logger.logPaymentMethodView(withName: PaymentMethodKeys.card)
+        logger.bindSessionFields([.paymentIntentId: "intent_456", .layout: "accordion"])
+        AnalyticsLogger.log(paymentMethodView: .card)
         expectInfo(
             tracker.infoEvents[0].info,
             equals: [
@@ -273,19 +296,20 @@ struct AnalyticsLoggerTests {
     }
 
     @Test func logErrorWithBoundSession() {
-        logger.bindSessionLevelInfo(["paymentIntentId": "intent_789", "transactionMode": "recurring"])
-        let error = NSError(domain: "test", code: 100, userInfo: [NSLocalizedDescriptionKey: "Test error"])
-        logger.logError(error, withEventName: "payment_failed")
+        logger.bindSessionFields([.paymentIntentId: "intent_789", .transactionMode: "recurring"])
+        let error = NSError(domain: "test", code: 1, userInfo: [NSLocalizedDescriptionKey: "Test error"])
+        logger.logError(error, withEventName: "test_error")
 
         let info = tracker.errorEvents[0].info
+        #expect(tracker.errorEvents[0].name == "test_error")
         #expect(info["paymentIntentId"] as? String == "intent_789")
         #expect(info["transactionMode"] as? String == "recurring")
-        #expect(info["code"] as? String == "100")
+        #expect(info["code"] as? String == "1")
         #expect(info["message"] as? String == "Test error")
     }
 
     @Test func logWithoutBoundSession() {
-        logger.logAction(withName: "test_action")
+        AnalyticsLogger.log(action: .paymentLaunched)
         expectInfo(tracker.infoEvents[0].info, equals: ["eventType": "action"])
     }
 
@@ -301,13 +325,13 @@ struct AnalyticsLoggerTests {
         #expect(logger.trackerEnvironment() == .preview)
     }
 
-    @Test func bindSessionLevelInfoMergesKeys() {
-        logger.bindSessionLevelInfo([
-            "paymentIntentId": "intent_123",
-            "launchType": "dropin",
-            "layout": "tab"
+    @Test func bindSessionFieldsMergesKeys() {
+        logger.bindSessionFields([
+            .paymentIntentId: "intent_123",
+            .launchType: "dropin",
+            .layout: "tab"
         ])
-        logger.logAction(withName: "action1")
+        AnalyticsLogger.log(action: .paymentLaunched)
         expectInfo(
             tracker.infoEvents[0].info,
             equals: [
@@ -318,8 +342,8 @@ struct AnalyticsLoggerTests {
             ]
         )
 
-        logger.bindSessionLevelInfo(["launchType": "component", "paymentIntentId": "intent_created"])
-        logger.logAction(withName: "action2")
+        logger.bindSessionFields([.launchType: "component", .paymentIntentId: "intent_created"])
+        AnalyticsLogger.log(action: .paymentSuccess)
         expectInfo(
             tracker.infoEvents[1].info,
             equals: [
@@ -328,6 +352,125 @@ struct AnalyticsLoggerTests {
                 "launchType": "component",
                 "layout": "tab"
             ]
+        )
+    }
+
+    // MARK: - buildSessionLevelInfo & bindSession
+
+    @Test func buildSessionLevelInfoWithDefaults() {
+        let session = makeOneOffSession()
+        let info = AnalyticsLogger.buildSessionLevelInfo(session: session, extraInfo: nil)
+
+        expectInfo(
+            info,
+            equals: [
+                "expressCheckout": false,
+                "transactionMode": "oneoff",
+                "paymentIntentId": "int_test"
+            ]
+        )
+    }
+
+    @Test func buildSessionLevelInfoWithRecurringSession() {
+        let session = makeRecurringSession()
+        let info = AnalyticsLogger.buildSessionLevelInfo(session: session, extraInfo: nil)
+
+        #expect(info["expressCheckout"] as? Bool == false)
+        #expect(info["transactionMode"] as? String == "recurring")
+        #expect(info["legacyConsentFlow"] == nil)
+    }
+
+    @Test func buildSessionLevelInfoWithRecurringWithAmount() {
+        let session = makeRecurringSession(amount: 100)
+        let info = AnalyticsLogger.buildSessionLevelInfo(session: session, extraInfo: nil)
+
+        #expect(info["transactionMode"] as? String == "recurring")
+        #expect(info["legacyConsentFlow"] == nil)
+    }
+
+    @Test func buildSessionLevelInfoWithExtraInfo() {
+        let session = makeOneOffSession()
+        let extraInfo: [AnalyticEvent.Fields: Any] = [
+            .launchType: "dropin",
+            .paymentMethod: PaymentMethodKeys.card
+        ]
+
+        let info = AnalyticsLogger.buildSessionLevelInfo(session: session, extraInfo: extraInfo)
+
+        expectInfo(
+            info,
+            equals: [
+                "expressCheckout": false,
+                "transactionMode": "oneoff",
+                "launchType": "dropin",
+                "paymentMethod": PaymentMethodKeys.card,
+                "paymentIntentId": "int_test"
+            ]
+        )
+    }
+
+    @Test func buildSessionLevelInfoExtraInfoOverridesDefaults() {
+        let session = makeOneOffSession()
+        let extraInfo: [AnalyticEvent.Fields: Any] = [
+            .layout: "tab",
+            .expressCheckout: true
+        ]
+
+        let info = AnalyticsLogger.buildSessionLevelInfo(session: session, extraInfo: extraInfo)
+
+        expectInfo(
+            info,
+            equals: [
+                "layout": "tab",
+                "expressCheckout": true,
+                "transactionMode": "oneoff",
+                "paymentIntentId": "int_test"
+            ]
+        )
+    }
+
+    @Test func bindSessionAppliesSessionFieldsToSubsequentEvents() {
+        let session = makeOneOffSession()
+        logger.bindSession(session: session, extraInfo: [.launchType: "dropin"])
+        AnalyticsLogger.log(action: .paymentLaunched)
+
+        expectInfo(
+            tracker.infoEvents[0].info,
+            equals: [
+                "eventType": "action",
+                "expressCheckout": false,
+                "transactionMode": "oneoff",
+                "paymentIntentId": "int_test",
+                "launchType": "dropin"
+            ]
+        )
+    }
+
+    private func makeOneOffSession() -> Session {
+        Session(
+            paymentIntent: PaymentIntent(
+                id: "int_test",
+                status: .requiresPaymentMethod,
+                amount: 100,
+                currency: "AUD",
+                clientSecret: "client_secret"
+            ),
+            countryCode: "AU"
+        )
+    }
+
+    private func makeRecurringSession(amount: Decimal = 0) -> Session {
+        Session(
+            paymentIntent: PaymentIntent(
+                id: "int_recurring",
+                status: .requiresPaymentMethod,
+                amount: amount,
+                currency: "AUD",
+                customerId: "cus_test",
+                clientSecret: "client_secret"
+            ),
+            countryCode: "AU",
+            paymentConsentOptions: PaymentConsentOptions(nextTriggeredBy: .customer)
         )
     }
 

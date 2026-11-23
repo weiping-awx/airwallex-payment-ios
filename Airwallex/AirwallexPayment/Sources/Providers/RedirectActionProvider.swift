@@ -53,7 +53,7 @@ final class RedirectActionProvider: ActionProvider {
 
     func handleRedirectionSuccess(_ url: URL) -> PaymentResult {
         SDKLogger.info("Redirect succeeded: \(url.absoluteString)")
-        AnalyticsLogger.shared.logPageView(withName: "payment_redirect", additionalInfo: ["url": url.absoluteString])
+        AnalyticsLogger.log(pageView: .paymentRedirect, extraInfo: [.url: url.absoluteString])
         return .inProgress
     }
 

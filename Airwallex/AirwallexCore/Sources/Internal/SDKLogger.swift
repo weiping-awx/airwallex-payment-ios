@@ -10,8 +10,7 @@ import os
 
 /// Console and local-file diagnostics for the SDK.
 ///
-/// Logs are written only when `PaymentContext.isAnalyticsEnabled` is on.
-/// The local file is written only when `PaymentContext.isLocalLogFileEnabled` is on.
+/// Console logs are always written. The local file is written only when `PaymentContext.isLocalLogFileEnabled` is on.
 package enum SDKLogger {
     static let logDateKey = "AirwallexSDK_last_log_date"
     static let logRetention: TimeInterval = 60 * 60 * 24 * 7
@@ -20,7 +19,7 @@ package enum SDKLogger {
 
     package static func debug(
         _ message: String? = nil,
-        file: String = #file,
+        file: String = #fileID,
         function: String = #function,
         line: Int = #line
     ) {
@@ -29,7 +28,7 @@ package enum SDKLogger {
 
     package static func info(
         _ message: String? = nil,
-        file: String = #file,
+        file: String = #fileID,
         function: String = #function,
         line: Int = #line
     ) {
@@ -38,7 +37,7 @@ package enum SDKLogger {
 
     package static func error(
         _ message: String? = nil,
-        file: String = #file,
+        file: String = #fileID,
         function: String = #function,
         line: Int = #line
     ) {
@@ -61,7 +60,6 @@ package enum SDKLogger {
 
         let directoryProvider: () -> URL?
         let userDefaults: UserDefaults
-        let isAnalyticsEnabled: () -> Bool
         let isLocalLogFileEnabled: () -> Bool
         private let fileQueue = DispatchQueue(label: "com.airwallex.payment.sdk.logger")
 
@@ -70,18 +68,16 @@ package enum SDKLogger {
                 FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first
             },
             userDefaults: UserDefaults = .standard,
-            isAnalyticsEnabled: @escaping () -> Bool = { PaymentContext.isAnalyticsEnabled },
             isLocalLogFileEnabled: @escaping () -> Bool = { PaymentContext.isLocalLogFileEnabled }
         ) {
             self.directoryProvider = directoryProvider
             self.userDefaults = userDefaults
-            self.isAnalyticsEnabled = isAnalyticsEnabled
             self.isLocalLogFileEnabled = isLocalLogFileEnabled
         }
 
         func debug(
             _ message: String? = nil,
-            file: String = #file,
+            file: String = #fileID,
             function: String = #function,
             line: Int = #line
         ) {
@@ -90,7 +86,7 @@ package enum SDKLogger {
 
         func info(
             _ message: String? = nil,
-            file: String = #file,
+            file: String = #fileID,
             function: String = #function,
             line: Int = #line
         ) {
@@ -99,7 +95,7 @@ package enum SDKLogger {
 
         func error(
             _ message: String? = nil,
-            file: String = #file,
+            file: String = #fileID,
             function: String = #function,
             line: Int = #line
         ) {
@@ -113,12 +109,11 @@ package enum SDKLogger {
             function: String,
             line: Int
         ) {
-            guard isAnalyticsEnabled() else { return }
             let text = formattedMessage(message, file: file, function: function, line: line)
             writeToConsole(level, text)
             guard isLocalLogFileEnabled() else { return }
             fileQueue.sync {
-                guard isAnalyticsEnabled(), isLocalLogFileEnabled() else { return }
+                guard isLocalLogFileEnabled() else { return }
                 writeToFile(text)
             }
         }
