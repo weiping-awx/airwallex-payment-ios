@@ -44,6 +44,10 @@ package enum SDKLogger {
         shared.error(message, file: file, function: function, line: line)
     }
 
+    package static func error(_ error: AirwallexError) {
+        shared.error(error)
+    }
+
     static func shouldReplaceLogFile(fileExists: Bool, lastLogDate: TimeInterval, now: Date) -> Bool {
         guard fileExists else { return true }
         return now.timeIntervalSince1970 - lastLogDate >= logRetention
@@ -100,6 +104,10 @@ package enum SDKLogger {
             line: Int = #line
         ) {
             log(.error, message, file: file, function: function, line: line)
+        }
+
+        func error(_ error: AirwallexError) {
+            log(.error, "\(error)", file: error.file, function: error.function, line: error.line)
         }
 
         private func log(

@@ -9,20 +9,7 @@
 import UIKit
 
 public final class PaymentContext {
-    /// Thrown when `configure(mode:baseURL:)` is called after the SDK has started.
-    public enum ConfigurationError: Error, LocalizedError, Equatable {
-        /// Risk and the analytics tracker already started with the current environment.
-        case alreadyInitialized
-
-        public var errorDescription: String? {
-            switch self {
-            case .alreadyInitialized:
-                return "PaymentContext.configure cannot be called after the SDK has been initialized."
-            }
-        }
-    }
-
-    /// Analytics collection. Defaults to `true`. Turning this off skips tracker events, console logs, and the local file.
+    /// Analytics collection. Defaults to `true`. Turning this off skips tracker events.
     public static var isAnalyticsEnabled = true
 
     /// Writes SDK logs to Documents/AirwallexSDK.log. Defaults to `false`.
@@ -41,15 +28,20 @@ public final class PaymentContext {
     /// Stores the process-wide environment.
     ///
     /// Calling this again before any `PaymentContext` is created replaces `mode` and `baseURL`.
-    /// Calling it after `initializeIfNeeded()` has run throws `ConfigurationError.alreadyInitialized`.
+    /// Calling it after `initializeIfNeeded()` has run throws `AirwallexError` with code `.alreadyInitialized`.
     public static func configure(
         mode: SDKMode,
         baseURL: URL? = nil,
         isAnalyticsEnabled: Bool = true,
         isLocalLogFileEnabled: Bool = false
-    ) throws {
+    ) throws(AirwallexError) {
         if didInitialize {
-            throw ConfigurationError.alreadyInitialized
+            let error = AirwallexError(
+                code: .alreadyInitialized,
+                message: "PaymentContext.configure cannot be called after the SDK has been initialized."
+            )
+            AnalyticsLogger.log(error: error)
+            throw error
         }
         self.mode = mode
         self.baseURL = baseURL
@@ -136,12 +128,11 @@ public final class PaymentContext {
     /// A checkout session throws. It does not create a payment intent.
     /// When this creates a new intent, `paymentIntentId` is merged into the analytics session info.
     @discardableResult
-    package func ensurePaymentIntent() async throws -> PaymentIntent {
+    package func ensurePaymentIntent() async throws(AirwallexError) -> PaymentIntent {
         guard !session.isCheckoutSession else {
-            throw NSError(
-                domain: AWXSDKErrorDomain,
-                code: -1,
-                userInfo: [NSLocalizedDescriptionKey: "Payment intent not available. Either provide a payment intent or a provider."]
+            throw AirwallexError(
+                code: .invalidPaymentIntent,
+                message: "Payment intent not available. Either provide a payment intent or a provider."
             )
         }
         if let paymentIntent = session.paymentIntent {
@@ -150,10 +141,9 @@ public final class PaymentContext {
         }
 
         guard let provider = session.paymentIntentProvider else {
-            throw NSError(
-                domain: AWXSDKErrorDomain,
-                code: -1,
-                userInfo: [NSLocalizedDescriptionKey: "Payment intent not available. Either provide a payment intent or a provider."]
+            throw AirwallexError(
+                code: .invalidPaymentIntent,
+                message: "Payment intent not available. Either provide a payment intent or a provider."
             )
         }
 
@@ -161,11 +151,11 @@ public final class PaymentContext {
         do {
             intent = try await provider.createPaymentIntent()
         } catch {
-            AnalyticsLogger.shared.logError(
-                withName: "ensure_intent",
-                additionalInfo: ["message": error.localizedDescription]
+            throw AirwallexError(
+                wrapping: error,
+                defaultCode: .intentCreationFailed,
+                additionalInfo: [.request: "ensure_intent"]
             )
-            throw error
         }
 
         assert(intent.customerId == provider.customerId)

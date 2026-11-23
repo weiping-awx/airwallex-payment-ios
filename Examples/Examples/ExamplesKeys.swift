@@ -376,7 +376,7 @@ extension ExamplesKeys {
     static func configureSDKEnvironment() {
         do {
             try PaymentContext.configure(mode: environment)
-        } catch PaymentContext.ConfigurationError.alreadyInitialized {
+        } catch where error.code == .alreadyInitialized {
         } catch {
         }
     }

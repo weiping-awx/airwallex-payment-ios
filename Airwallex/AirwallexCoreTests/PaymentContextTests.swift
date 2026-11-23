@@ -70,10 +70,10 @@ struct PaymentContextTests {
                 countryCode: "AU"
             )
         )
-        let error = #expect(throws: PaymentContext.ConfigurationError.self) {
+        let error = #expect(throws: AirwallexError.self) {
             try PaymentContext.configure(mode: .preview)
         }
-        #expect(error == .alreadyInitialized)
+        #expect(error?.code == .alreadyInitialized)
         #expect(PaymentContext.mode == .production)
     }
 
@@ -128,29 +128,30 @@ struct PaymentContextTests {
     }
 
     @Test func ensurePaymentIntentPropagatesProviderError() async {
+        let provider = MockPaymentIntentProviderWithError()
         let session = Session(
-            paymentIntentProvider: MockPaymentIntentProviderWithError(),
+            paymentIntentProvider: provider,
             countryCode: "AU"
         )
         let context = PaymentContext(session: session)
-        await #expect(throws: (any Error).self) {
+        let error = await #expect(throws: AirwallexError.self) {
             _ = try await context.ensurePaymentIntent()
         }
+        withExtendedLifetime(provider) {}
+        #expect(error?.code == .intentCreationFailed)
+        #expect(error?.underlyingError != nil)
     }
 
     @Test func ensurePaymentIntentRequiresIntentOrProvider() async throws {
         let session = Session(checkoutToken: "checkout-token")
         session.apply(makeCheckoutResponse(ipCountryCode: "AU", clientSecret: "pa-secret"))
         let context = PaymentContext(session: session, apiClient: nil)
-        let error = await #expect(throws: NSError.self) {
+        let error = await #expect(throws: AirwallexError.self) {
             try await context.ensurePaymentIntent()
         }
-        #expect(error?.domain == AWXSDKErrorDomain)
-        #expect(error?.code == -1)
-        #expect(
-            error?.userInfo[NSLocalizedDescriptionKey] as? String
-                == "Payment intent not available. Either provide a payment intent or a provider."
-        )
+        #expect(error?.code == .invalidPaymentIntent)
+        #expect((error as NSError?)?.domain == AirwallexError.errorDomain)
+        #expect(error?.message == "Payment intent not available. Either provide a payment intent or a provider.")
     }
 
     @Test func ensureCheckoutSessionLoadsResponseOnce() async throws {

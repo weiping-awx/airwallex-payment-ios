@@ -138,6 +138,24 @@ struct SDKLoggerTests {
         #expect(!FileManager.default.fileExists(atPath: logFile().path))
     }
 
+    @Test func logsAirwallexErrorWithCallSiteAndDetails() throws {
+        defer { cleanup() }
+        state.isLocalLogFileEnabled = true
+        let creationLine = #line + 1
+        let error = AirwallexError(
+            code: .unsupportedNextAction,
+            message: "Unknown next action type.",
+            additionalInfo: [.subtype: "custom_sdk"]
+        )
+
+        logger.error(error)
+
+        let contents = try String(contentsOf: logFile(), encoding: .utf8)
+        #expect(contents.contains("SDKLoggerTests.swift:\(creationLine)"))
+        #expect(contents.contains("unsupported_next_action"))
+        #expect(contents.contains("custom_sdk"))
+    }
+
     private func logFile() -> URL {
         directory.appendingPathComponent("AirwallexSDK.log")
     }

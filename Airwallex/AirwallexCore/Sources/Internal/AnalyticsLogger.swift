@@ -203,6 +203,38 @@ package final class AnalyticsLogger {
     }
 
     package static func log(
+        error: AirwallexError,
+        extraInfo: [AnalyticEvent.Fields: Any]? = nil
+    ) {
+        SDKLogger.error(error)
+        var info: [AnalyticEvent.Fields: Any] = error.additionalInfo
+        if let apiDetails = error.apiDetails {
+            info[.code] = apiDetails.code.flatMap { $0.isEmpty ? nil : $0 } ?? String(apiDetails.statusCode)
+            if let requestId = apiDetails.requestId, !requestId.isEmpty {
+                info[.requestId] = requestId
+            }
+            if let traceId = apiDetails.traceId, !traceId.isEmpty {
+                info[.traceId] = traceId
+            }
+            if let urlString = apiDetails.url?.absoluteString, !urlString.isEmpty {
+                info[.url] = urlString
+            }
+        }
+        if !error.message.isEmpty {
+            info[.message] = error.message
+        }
+        if let extraInfo {
+            for (key, value) in extraInfo {
+                info[key] = value
+            }
+        }
+        let resolvedEventType: AnalyticEvent.EventType? = (error.apiDetails != nil) ? .paApiRequest : nil
+        let eventName = error.apiDetails.flatMap { $0.requestName.isEmpty ? nil : $0.requestName } ?? error.code.rawValue
+        let payload = shared.payload(extraInfo: info, eventType: resolvedEventType)
+        shared.record(eventName: eventName, extraInfo: payload, isError: true)
+    }
+
+    package static func log(
         error: ErrorLoggable,
         extraInfo: [AnalyticEvent.Fields: Any]? = nil
     ) {

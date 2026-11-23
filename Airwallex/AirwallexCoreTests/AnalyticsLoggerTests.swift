@@ -114,6 +114,49 @@ struct AnalyticsLoggerTests {
         )
     }
 
+    @Test func logAirwallexError() {
+        let error = AirwallexError(code: .invalidCard, message: "something")
+        AnalyticsLogger.log(
+            error: error,
+            extraInfo: [.paymentMethod: PaymentMethodKeys.card]
+        )
+        #expect(tracker.errorEvents[0].name == "invalid_card")
+        expectInfo(
+            tracker.errorEvents[0].info,
+            equals: [
+                "message": "something",
+                "paymentMethod": PaymentMethodKeys.card
+            ]
+        )
+
+        let errorWithAPIDetails = AirwallexError(
+            code: .apiError,
+            message: "abc",
+            apiDetails: AirwallexError.APIDetails(
+                requestName: "confirm_payment",
+                statusCode: 400,
+                code: "invalid_key",
+                message: "abc",
+                requestId: "123456",
+                traceId: "trace_789",
+                url: URL(string: "http://airwallex.com")
+            )
+        )
+        AnalyticsLogger.log(error: errorWithAPIDetails)
+        #expect(tracker.errorEvents[1].name == "confirm_payment")
+        expectInfo(
+            tracker.errorEvents[1].info,
+            equals: [
+                "message": "abc",
+                "code": "invalid_key",
+                "eventType": "pa_api_request",
+                "url": "http://airwallex.com",
+                "requestId": "123456",
+                "traceId": "trace_789"
+            ]
+        )
+    }
+
     @Test func logError() {
         logger.logError(withName: "apple_pay", additionalInfo: ["message": "something"])
         #expect(tracker.errorEvents[0].name == "apple_pay")

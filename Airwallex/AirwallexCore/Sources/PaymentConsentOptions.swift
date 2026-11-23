@@ -40,14 +40,13 @@ public final class PaymentConsentOptions: NSObject {
         self.termsOfUse = termsOfUse
     }
     
-    package func validate() throws {
+    package func validate() throws(AirwallexError) {
         switch nextTriggeredBy {
         case .customer:
             guard merchantTriggerReason == .undefined else {
-                throw NSError(
-                    domain: AWXSDKErrorDomain,
-                    code: -1,
-                    userInfo: [NSLocalizedDescriptionKey: "merchant trigger reason should be .undefined for CIT recurring options"]
+                throw AirwallexError(
+                    code: .invalidSession,
+                    message: "merchant trigger reason should be .undefined for CIT recurring options"
                 )
             }
         case .merchant, .unknown:
