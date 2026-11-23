@@ -149,7 +149,8 @@ final class CardProvider: PaymentProvider {
             let controller = CardCVCViewController(
                 card: consent?.paymentMethod?.card,
                 totalAmountText: session.totalAmountText,
-                language: session.resolvedPaymentLanguage
+                language: session.resolvedPaymentLanguage,
+                analytics: context.analytics
             ) { result in
                 continuation.resume(returning: result)
             }

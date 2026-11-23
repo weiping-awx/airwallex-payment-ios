@@ -33,6 +33,7 @@ class PaymentViewController: UIViewController {
     private let onPaymentResult: PaymentSheet.PaymentResultHandler
 
     let methodProvider: PaymentMethodProvider
+    private let analytics: AnalyticsSession
 
     init(
         methodProvider: PaymentMethodProvider,
@@ -45,6 +46,7 @@ class PaymentViewController: UIViewController {
         )
         uiContext.apply(configuration)
         self.methodProvider = methodProvider
+        self.analytics = methodProvider.context.analytics
         self.uiContext = uiContext
         self.onPaymentResult = onPaymentResult
         self.layout = uiContext.layout
@@ -65,12 +67,12 @@ class PaymentViewController: UIViewController {
     }
 
     deinit {
-        Task { @MainActor [uiContext, onPaymentResult] in
+        Task { @MainActor [uiContext, onPaymentResult, analytics] in
             if uiContext.dismissAction != nil {
                 await uiContext.completePaymentSession()
                 // this fallback logic handles user cancel payment by navigation stack interactions
                 // e.g. screen edge pan gesture
-                AnalyticsLogger.log(action: .paymentCanceled)
+                analytics.log(action: .paymentCanceled)
                 onPaymentResult(nil, .cancel)
             }
         }
@@ -101,7 +103,7 @@ class PaymentViewController: UIViewController {
     
     override func viewDidLoad() {
         super.viewDidLoad()
-        AnalyticsLogger.log(pageView: .paymentMethodList)
+        methodProvider.context.analytics.log(pageView: .paymentMethodList)
         setupUI()
         getMethodList()
         cancellable = methodProvider.updatePublisher.sink {[weak self] type in
@@ -153,7 +155,7 @@ class PaymentViewController: UIViewController {
     @objc func onCloseButtonTapped() {
         Task {
             await uiContext.completePaymentSession()
-            AnalyticsLogger.log(action: .paymentCanceled)
+            methodProvider.context.analytics.log(action: .paymentCanceled)
             onPaymentResult(nil, .cancel)
         }
     }
@@ -168,7 +170,7 @@ class PaymentViewController: UIViewController {
                     sender.endRefreshing()
                 }
             } catch {
-                AnalyticsLogger.log(error: error)
+                methodProvider.context.analytics.log(error: error)
                 showAlert(
                     message: error.localizedDescription,
                     language: uiContext.language

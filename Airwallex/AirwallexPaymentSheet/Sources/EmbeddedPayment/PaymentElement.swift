@@ -101,7 +101,7 @@ public final class PaymentElement {
             try await methodProvider.getPaymentMethodTypes()
             self.init(methodProvider: methodProvider, delegate: delegate, configuration: configuration)
         } catch {
-            PaymentSheet.logLaunchFailure(error)
+            PaymentSheet.logLaunchFailure(error, analytics: context.analytics)
             throw error
         }
     }
@@ -140,7 +140,7 @@ public final class PaymentElement {
                 configuration: configuration.makeSheetConfiguration(from: response)
             )
         } catch {
-            PaymentSheet.logLaunchFailure(error)
+            PaymentSheet.logLaunchFailure(error, analytics: checkoutContext.analytics)
             throw error
         }
     }
@@ -181,8 +181,8 @@ public final class PaymentElement {
              .showsApplePayAsPrimaryButton: configuration.applePayButton.showsAsPrimaryButton,
              .layout: configuration.layout.displayName]
         }
-        AnalyticsLogger.bindSession(session: methodProvider.context.session, extraInfo: extraInfo)
-        AnalyticsLogger.log(action: .paymentLaunched)
+        methodProvider.context.analytics.bindSession(session: methodProvider.context.session, extraInfo: extraInfo)
+        methodProvider.context.analytics.log(action: .paymentLaunched)
 
         // Trigger initial data load
         collectionViewManager.performUpdates()

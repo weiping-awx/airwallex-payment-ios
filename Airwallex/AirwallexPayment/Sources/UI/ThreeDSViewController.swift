@@ -17,6 +17,7 @@ import WebKit
 final class ThreeDSViewController: UIViewController, WKNavigationDelegate, WKUIDelegate {
     let url: URL
     private let returnURLPrefix: String
+    private let analytics: AnalyticsSession
     private var webHandler: ((Result<String, AirwallexError>) -> Void)?
     private var webView: WKWebView?
     private var didFinish = false
@@ -24,10 +25,12 @@ final class ThreeDSViewController: UIViewController, WKNavigationDelegate, WKUID
     init(
         url: URL,
         returnURLPrefix: String,
+        analytics: AnalyticsSession = AnalyticsSession(),
         webHandler: @escaping (Result<String, AirwallexError>) -> Void
     ) {
         self.url = url
         self.returnURLPrefix = returnURLPrefix
+        self.analytics = analytics
         self.webHandler = webHandler
         super.init(nibName: nil, bundle: nil)
         isModalInPresentation = true
@@ -41,7 +44,7 @@ final class ThreeDSViewController: UIViewController, WKNavigationDelegate, WKUID
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .awxColor(.backgroundPrimary)
-        AnalyticsLogger.log(pageView: .webviewRedirect)
+        analytics.log(pageView: .webviewRedirect)
 
         let script = "var meta = document.createElement('meta'); meta.setAttribute('name', 'viewport'); meta.setAttribute('content', 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no'); document.getElementsByTagName('head')[0].appendChild(meta);"
         let userScript = WKUserScript(source: script, injectionTime: .atDocumentEnd, forMainFrameOnly: true)

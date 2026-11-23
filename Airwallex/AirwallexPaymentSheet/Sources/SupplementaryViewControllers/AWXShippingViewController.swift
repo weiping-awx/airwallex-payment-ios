@@ -195,7 +195,7 @@ public class AWXShippingViewController: UIViewController {
 
     public override func viewDidLoad() {
         super.viewDidLoad()
-        AnalyticsLogger.log(pageView: .shippingAddress)
+        AnalyticsSession.log(pageView: .shippingAddress)
         setupUI()
         setupFields()
     }

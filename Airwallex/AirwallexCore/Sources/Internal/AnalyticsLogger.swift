@@ -88,97 +88,63 @@ package protocol AnalyticsTracking: AnyObject {
 
 extension Tracker: AnalyticsTracking {}
 
-package final class AnalyticsLogger {
-    package static let shared = AnalyticsLogger()
+/// Per-`PaymentContext` analytics logger holding isolated session-level correlation metadata.
+package final class AnalyticsSession: @unchecked Sendable {
+    private let logger: AnalyticsLogger
+    private let lock = NSLock()
+    private var sessionInfo: [AnalyticEvent.Fields: Any] = [:]
 
-    /// Defaults to `false`. Prints every event when set to `true`.
-    package var verbose = false
-
-    private var sdkMode: SDKMode = .production
-    private var tracker: (any AnalyticsTracking)?
-    private var sessionInfo: [String: Any]?
-
-    /// Lets logger tests record events. Every other test run skips `record`.
-    var recordsWhileTesting = false
-
-    private init() {}
-
-    /// Installs the tracker for `mode` and clears session-level info.
-    /// The same mode keeps the current tracker.
-    /// Pass `tracker` to record into a test double instead of AirTracker.
-    package func updateTracker(mode: SDKMode, tracker: (any AnalyticsTracking)? = nil) {
-        sessionInfo = nil
-        if let tracker {
-            sdkMode = mode
-            self.tracker = tracker
-            tracker.extraCommonData = commonData()
-            return
-        }
-        guard sdkMode != mode || self.tracker == nil else { return }
-        sdkMode = mode
-        let created = Self.makeTracker(mode: mode)
-        created.extraCommonData = commonData()
-        self.tracker = created
+    package init(logger: AnalyticsLogger = .shared) {
+        self.logger = logger
     }
 
-    package func setAccountID(_ accountID: String?) {
-        guard let accountID, !accountID.isEmpty else { return }
-        bindExtraCommonData(["accountId": accountID])
-    }
-
-    func bindSession(
+    package func bindSession(
         session: Session,
         extraInfo: [AnalyticEvent.Fields: Any]? = nil
     ) {
         let info = Self.buildSessionLevelInfo(session: session, extraInfo: extraInfo)
-        bindSessionLevelInfo(info)
+        bindSessionFields(info)
     }
 
-    func bindSessionFields(_ fields: [AnalyticEvent.Fields: Any]) {
-        let info = fields.reduce(into: [String: Any]()) { partialResult, pair in
-            partialResult[pair.key.rawValue] = pair.value
+    package func bindSessionFields(_ fields: [AnalyticEvent.Fields: Any]) {
+        lock.lock()
+        defer { lock.unlock() }
+        for (key, value) in fields {
+            sessionInfo[key] = value
         }
-        bindSessionLevelInfo(info)
     }
 
-    // MARK: - Typed Event Logging
-
-    package static func bindSession(
-        session: Session,
-        extraInfo: [AnalyticEvent.Fields: Any]? = nil
-    ) {
-        shared.bindSession(session: session, extraInfo: extraInfo)
-    }
-
-    package static func bindSessionFields(_ fields: [AnalyticEvent.Fields: Any]) {
-        shared.bindSessionFields(fields)
-    }
-
-    package static func log(
+    package func log(
         pageView name: AnalyticEvent.PageView,
         extraInfo: [AnalyticEvent.Fields: Any]? = nil
     ) {
-        let extraInfo = shared.payload(extraInfo: extraInfo, eventType: .pageView)
-        shared.record(eventName: name.rawValue, extraInfo: extraInfo, isError: false)
+        logger.info(
+            eventName: name.rawValue,
+            extraInfo: payload(extraInfo: extraInfo, eventType: .pageView)
+        )
     }
 
-    package static func log(
+    package func log(
         action name: AnalyticEvent.Action,
         extraInfo: [AnalyticEvent.Fields: Any]? = nil
     ) {
-        let extraInfo = shared.payload(extraInfo: extraInfo, eventType: .action)
-        shared.record(eventName: name.rawValue, extraInfo: extraInfo, isError: false)
+        logger.info(
+            eventName: name.rawValue,
+            extraInfo: payload(extraInfo: extraInfo, eventType: .action)
+        )
     }
 
-    package static func log(
+    package func log(
         paymentMethodView name: AnalyticEvent.PaymentMethodView,
         extraInfo: [AnalyticEvent.Fields: Any]? = nil
     ) {
-        let extraInfo = shared.payload(extraInfo: extraInfo, eventType: .paymentMethodView)
-        shared.record(eventName: name.rawValue, extraInfo: extraInfo, isError: false)
+        logger.info(
+            eventName: name.rawValue,
+            extraInfo: payload(extraInfo: extraInfo, eventType: .paymentMethodView)
+        )
     }
 
-    package static func log(
+    package func log(
         error: AirwallexError,
         extraInfo: [AnalyticEvent.Fields: Any]? = nil
     ) {
@@ -206,47 +172,103 @@ package final class AnalyticsLogger {
         }
         let resolvedEventType: AnalyticEvent.EventType? = (error.apiDetails != nil) ? .paApiRequest : nil
         let eventName = error.apiDetails.flatMap { $0.requestName.isEmpty ? nil : $0.requestName } ?? error.code.rawValue
-        let payload = shared.payload(extraInfo: info, eventType: resolvedEventType)
-        shared.record(eventName: eventName, extraInfo: payload, isError: true)
+        logger.error(
+            eventName: eventName,
+            extraInfo: payload(extraInfo: info, eventType: resolvedEventType)
+        )
     }
 
-    // MARK: - Internal Helpers
+    package static func log(
+        pageView name: AnalyticEvent.PageView,
+        extraInfo: [AnalyticEvent.Fields: Any]? = nil
+    ) {
+        AnalyticsSession().log(pageView: name, extraInfo: extraInfo)
+    }
+
+    package static func log(
+        error: AirwallexError,
+        extraInfo: [AnalyticEvent.Fields: Any]? = nil
+    ) {
+        AnalyticsSession().log(error: error, extraInfo: extraInfo)
+    }
 
     static func buildSessionLevelInfo(
         session: Session,
         extraInfo: [AnalyticEvent.Fields: Any]?
-    ) -> [String: Any] {
-        var dictionary: [AnalyticEvent.Fields: Any] = [
+    ) -> [AnalyticEvent.Fields: Any] {
+        var info: [AnalyticEvent.Fields: Any] = [
             .expressCheckout: session.isExpressCheckout,
             .transactionMode: session.transactionMode
         ]
         if let extraInfo {
-            dictionary.merge(extraInfo, uniquingKeysWith: { _, new in new })
-        }
-        var info = dictionary.reduce(into: [String: Any]()) { partialResult, keyValuePair in
-            partialResult[keyValuePair.key.rawValue] = keyValuePair.value
+            info.merge(extraInfo, uniquingKeysWith: { _, new in new })
         }
         if let paymentIntentId = session.paymentIntentId {
-            info[AnalyticEvent.Fields.paymentIntentId.rawValue] = paymentIntentId
+            info[.paymentIntentId] = paymentIntentId
         }
         return info
     }
 
-    func trackerEnvironment() -> Environment {
-        Self.environment(for: sdkMode)
-    }
-
-    // MARK: - Private Helpers
-
-    private func bindSessionLevelInfo(_ info: [String: Any]) {
-        var existing = sessionInfo ?? [:]
-        for (key, value) in info {
-            existing[key] = value
+    private func payload(
+        extraInfo: [AnalyticEvent.Fields: Any]?,
+        eventType: AnalyticEvent.EventType?
+    ) -> [AnalyticEvent.Fields: Any] {
+        var merged = currentSessionInfo()
+        if let extraInfo {
+            for (key, value) in extraInfo {
+                merged[key] = value
+            }
         }
-        sessionInfo = existing
+        if let eventType {
+            merged[.eventType] = eventType.rawValue
+        }
+        return merged
     }
 
-    private func bindExtraCommonData(_ extraCommonData: [String: Any]) {
+    private func currentSessionInfo() -> [AnalyticEvent.Fields: Any] {
+        lock.lock()
+        defer { lock.unlock() }
+        return sessionInfo
+    }
+}
+
+public final class AnalyticsLogger {
+    public static let shared = AnalyticsLogger()
+
+    /// Defaults to `false`. Prints every event when set to `true`.
+    package var verbose = false
+
+    private var sdkMode: SDKMode = .production
+    private var tracker: (any AnalyticsTracking)?
+
+    /// Lets logger tests record events. Every other test run skips `record`.
+    var recordsWhileTesting = false
+
+    private init() {}
+
+    /// Installs the tracker for `mode`.
+    /// The same mode keeps the current tracker.
+    /// Pass `tracker` to record into a test double instead of AirTracker.
+    package func updateTracker(mode: SDKMode, tracker: (any AnalyticsTracking)? = nil) {
+        if let tracker {
+            sdkMode = mode
+            self.tracker = tracker
+            tracker.extraCommonData = commonData()
+            return
+        }
+        guard sdkMode != mode || self.tracker == nil else { return }
+        sdkMode = mode
+        let created = Self.makeTracker(mode: mode)
+        created.extraCommonData = commonData()
+        self.tracker = created
+    }
+
+    package func setAccountID(_ accountID: String?) {
+        guard let accountID, !accountID.isEmpty else { return }
+        bindExtraCommonData(["accountId": accountID])
+    }
+
+    public func bindExtraCommonData(_ extraCommonData: [String: Any]) {
         guard let tracker else { return }
         var info = tracker.extraCommonData
         for (key, value) in extraCommonData {
@@ -255,34 +277,44 @@ package final class AnalyticsLogger {
         tracker.extraCommonData = info
     }
 
-    private func record(eventName: String, extraInfo: [String: Any], isError: Bool) {
+    func info(eventName: String, extraInfo: [AnalyticEvent.Fields: Any]) {
+        record(eventName: eventName, extraInfo: extraInfo, isError: false)
+    }
+
+    func error(eventName: String, extraInfo: [AnalyticEvent.Fields: Any]) {
+        record(eventName: eventName, extraInfo: extraInfo, isError: true)
+    }
+
+    // MARK: - Internal Helpers
+
+    func trackerEnvironment() -> Environment {
+        Self.environment(for: sdkMode)
+    }
+
+    // MARK: - Private Helpers
+
+    private func record(eventName: String, extraInfo: [AnalyticEvent.Fields: Any], isError: Bool) {
+        defer {
+            if verbose || isError {
+                SDKLogger.debug("\(eventName), extraInfo: \(mapToRaw(extraInfo))")
+            }
+        }
         guard PaymentContext.isAnalyticsEnabled else { return }
         guard let tracker else { return }
         guard recordsWhileTesting || !ProcessInfo.isRunningUnitTest else { return }
+        let rawExtraInfo = mapToRaw(extraInfo)
         if isError {
-            tracker.error(eventName: eventName, extraInfo: extraInfo)
+            tracker.error(eventName: eventName, extraInfo: rawExtraInfo)
         } else {
-            tracker.info(eventName: eventName, extraInfo: extraInfo)
+            tracker.info(eventName: eventName, extraInfo: rawExtraInfo)
         }
-        guard verbose else { return }
-        SDKLogger.debug("\(eventName), extraInfo: \(extraInfo)")
     }
 
-    private func payload(extraInfo: [AnalyticEvent.Fields: Any]?, eventType: AnalyticEvent.EventType?) -> [String: Any] {
-        var result = sessionPayload()
-        if let extraInfo {
-            for (key, value) in extraInfo {
-                result[key.rawValue] = value
+    private func mapToRaw(_ extraInfo: [AnalyticEvent.Fields: Any]) -> [String: Any] {
+        extraInfo
+            .reduce(into: [String: Any]()) { result, pair in
+                result[pair.key.rawValue] = pair.value
             }
-        }
-        if let eventType {
-            result[AnalyticEvent.Fields.eventType.rawValue] = eventType.rawValue
-        }
-        return result
-    }
-
-    private func sessionPayload() -> [String: Any] {
-        sessionInfo ?? [:]
     }
 
     private func commonData() -> [String: Any] {

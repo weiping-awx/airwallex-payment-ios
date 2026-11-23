@@ -94,11 +94,23 @@ class PaymentSheetUIContext {
 /// Protocol for section controllers that handle payment checkout.
 @MainActor
 protocol PaymentSectionController: SectionController where SectionType == PaymentSectionType, ItemType == String {
+    var methodProvider: PaymentMethodProvider { get }
     var uiContext: PaymentSheetUIContext { get }
-    var session: Session { get }
 }
 
 extension PaymentSectionController {
+    var paymentContext: PaymentContext {
+        methodProvider.context
+    }
+
+    var analytics: AnalyticsSession {
+        paymentContext.analytics
+    }
+
+    var session: Session {
+        methodProvider.session
+    }
+
     /// The checkout button title, using the custom title from configuration if set,
     /// or falling back to the session-based default ("Pay" or "Confirm").
     var checkoutButtonTitle: String {

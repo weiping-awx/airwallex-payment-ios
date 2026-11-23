@@ -47,7 +47,11 @@ final class ThreeDSActionProvider: ActionProvider {
             )
         }
         let result: Result<String, AirwallexError> = await withCheckedContinuation { continuation in
-            let webViewController = ThreeDSViewController(url: url, returnURLPrefix: URLStrings.threeDSReturnURL) { result in
+            let webViewController = ThreeDSViewController(
+                url: url,
+                returnURLPrefix: URLStrings.threeDSReturnURL,
+                analytics: context.analytics
+            ) { result in
                 continuation.resume(returning: result)
             }
             host.present(UINavigationController(rootViewController: webViewController), animated: true)

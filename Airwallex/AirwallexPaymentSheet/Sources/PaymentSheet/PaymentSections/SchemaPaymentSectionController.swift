@@ -22,10 +22,7 @@ private extension String {
 /// This section controlelr is for schema payment
 class SchemaPaymentSectionController: NSObject, PaymentSectionController {
     typealias SectionItem = CompoundItem<PaymentSectionType, String>
-    var session: Session {
-        methodProvider.session
-    }
-    private var methodProvider: PaymentMethodProvider
+    let methodProvider: PaymentMethodProvider
     let uiContext: PaymentSheetUIContext
     private var language: AWXPaymentLanguage {
         uiContext.language
@@ -283,7 +280,7 @@ class SchemaPaymentSectionController: NSObject, PaymentSectionController {
                 schema = nil
                 bankList = nil
                 task = nil
-                AnalyticsLogger.log(error: error)
+                analytics.log(error: error)
                 UIViewController.topMost?.showAlert(
                     message: error.localizedDescription,
                     language: language
@@ -294,7 +291,7 @@ class SchemaPaymentSectionController: NSObject, PaymentSectionController {
     }
     
     func sectionWillDisplay() {
-        AnalyticsLogger.log(paymentMethodView: AnalyticEvent.PaymentMethodView(rawValue: name))
+        analytics.log(paymentMethodView: AnalyticEvent.PaymentMethodView(rawValue: name))
         // check schema data before displaying to user
         updateItemsIfNecessary()
     }
@@ -303,7 +300,7 @@ class SchemaPaymentSectionController: NSObject, PaymentSectionController {
 private extension SchemaPaymentSectionController {
     func checkout() {
         context.endEditing()
-        AnalyticsLogger.log(action: .tapPayButton, extraInfo: [.paymentMethod: name])
+        analytics.log(action: .tapPayButton, extraInfo: [.paymentMethod: name])
         guard let schema else {
             // check schema
             updateItemsIfNecessary()
@@ -384,7 +381,7 @@ private extension SchemaPaymentSectionController {
 
     func confirmRedirectPayment(paymentMethod: PaymentMethod) {
         confirmPayment(method: name) {
-            await self.methodProvider.context.confirmRedirectPayment(with: paymentMethod)
+            await self.paymentContext.confirmRedirectPayment(with: paymentMethod)
         }
     }
 
@@ -398,7 +395,7 @@ private extension SchemaPaymentSectionController {
         ) { [weak self] bank in
             guard let self else { return }
             self.bankSelectionViewModel?.bank = bank
-            AnalyticsLogger.log(action: .selectBank, extraInfo: [.bankName: bank.name])
+            analytics.log(action: .selectBank, extraInfo: [.bankName: bank.name])
         }
         
         UIViewController.topMost?.present(controller, animated: true)

@@ -18,6 +18,7 @@ final class CardCVCViewController: UIViewController {
     private let card: Card?
     private let totalAmountText: String
     private let language: AWXPaymentLanguage
+    private let analytics: AnalyticsSession
     private let requiredCVCLength: Int
 
     private lazy var scrollView: UIScrollView = {
@@ -92,11 +93,13 @@ final class CardCVCViewController: UIViewController {
         card: Card?,
         totalAmountText: String,
         language: AWXPaymentLanguage = .english,
+        analytics: AnalyticsSession = AnalyticsSession(),
         onComplete: @escaping (Result<String, AirwallexError>) -> Void
     ) {
         self.card = card
         self.totalAmountText = totalAmountText
         self.language = language
+        self.analytics = analytics
         self.onComplete = onComplete
         self.requiredCVCLength = CardValidator.cvcLength(for: card?.resolvedBrand ?? .unknown(""))
         super.init(nibName: nil, bundle: nil)
@@ -131,7 +134,7 @@ final class CardCVCViewController: UIViewController {
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
-        AnalyticsLogger.log(pageView: .cvcScreen)
+        analytics.log(pageView: .cvcScreen)
     }
 
     private func setupNavigationItem() {
@@ -275,7 +278,7 @@ final class CardCVCViewController: UIViewController {
 
     @objc private func payPressed() {
         close(with: .success(cvcTextField.text ?? ""))
-        AnalyticsLogger.log(action: .tapPayButton)
+        analytics.log(action: .tapPayButton)
     }
 
     @objc private func closePressed() {

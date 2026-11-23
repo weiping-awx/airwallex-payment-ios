@@ -38,10 +38,6 @@ class CardPaymentConsentSectionController: PaymentSectionController {
     }
     private var consents: [PaymentConsent]
 
-    var session: Session {
-        methodProvider.session
-    }
-
     let methodProvider: PaymentMethodProvider
     let uiContext: PaymentSheetUIContext
     private var language: AWXPaymentLanguage {
@@ -72,7 +68,7 @@ class CardPaymentConsentSectionController: PaymentSectionController {
             guard let self else { return }
             self.addNewCardAction()
             
-            AnalyticsLogger.log(
+            analytics.log(
                 action: .selectPayment,
                 extraInfo: [
                     .paymentMethod: PaymentMethodKeys.card,
@@ -302,7 +298,7 @@ class CardPaymentConsentSectionController: PaymentSectionController {
             assert(false, "consent not found")
             return
         }
-        AnalyticsLogger.log(
+        analytics.log(
             action: .selectPayment,
             extraInfo: [
                 .paymentMethod: PaymentMethodKeys.card,
@@ -326,7 +322,7 @@ class CardPaymentConsentSectionController: PaymentSectionController {
     }
     
     func sectionWillDisplay() {
-        AnalyticsLogger.log(
+        analytics.log(
             paymentMethodView: .card,
             extraInfo: [
                 .subtype: Self.subType
@@ -430,7 +426,7 @@ private extension CardPaymentConsentSectionController {
                         try await methodProvider.disable(consent: consent)
                         SDKLogger.info("remove consent successfully. ID: \(consent.id)")
                     } catch {
-                        AnalyticsLogger.log(error: error)
+                        analytics.log(error: error)
                         UIViewController.topMost?.showAlert(
                             message: error.localizedDescription,
                             language: language
@@ -477,13 +473,13 @@ private extension CardPaymentConsentSectionController {
             alert.addAction(cancelAction)
             UIViewController.topMost?.present(alert, animated: true)
         } catch {
-            AnalyticsLogger.log(error: error)
+            analytics.log(error: error)
         }
     }
 
     func checkout(consent: PaymentConsent) {
         context.endEditing()
-        AnalyticsLogger.log(
+        analytics.log(
             action: .tapPayButton,
             extraInfo: [
                 .paymentMethod: PaymentMethodKeys.card,
@@ -513,7 +509,7 @@ private extension CardPaymentConsentSectionController {
 
     func handleValidationFailure(_ error: Error) {
         let message = error.localizedDescription
-        AnalyticsLogger.log(
+        analytics.log(
             action: .cardPaymentValidation,
             extraInfo: [
                 .message: message,
@@ -527,7 +523,7 @@ private extension CardPaymentConsentSectionController {
         RiskLogger.log(.clickPaymentButton, screen: .consent)
 
         confirmPayment(method: PaymentMethodKeys.card) {
-            await self.methodProvider.context.confirmConsentPayment(with: consent)
+            await self.paymentContext.confirmConsentPayment(with: consent)
         }
     }
 }

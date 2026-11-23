@@ -46,7 +46,7 @@ public final class PaymentSheet {
                 code: .invalidCheckoutSession,
                 message: "Checkout session must use the checkout initializer"
             )
-            Self.logLaunchFailure(error)
+            Self.logLaunchFailure(error, analytics: context.analytics)
             throw error
         }
         self.init(
@@ -71,7 +71,7 @@ public final class PaymentSheet {
                 code: .invalidCheckoutSession,
                 message: "Checkout token required"
             )
-            Self.logLaunchFailure(error)
+            Self.logLaunchFailure(error, analytics: checkoutContext.analytics)
             throw error
         }
         self.init(
@@ -145,7 +145,7 @@ public final class PaymentSheet {
             context.paymentUIViewController = paymentVC
             isPresented = true
         } catch {
-            Self.logLaunchFailure(error)
+            Self.logLaunchFailure(error, analytics: context.analytics)
             throw error
         }
     }
@@ -236,8 +236,8 @@ extension PaymentSheet {
         }
     }
 
-    static func logLaunchFailure(_ error: AirwallexError) {
-        AnalyticsLogger.log(error: error)
+    static func logLaunchFailure(_ error: AirwallexError, analytics: AnalyticsSession) {
+        analytics.log(error: error)
     }
 }
 
@@ -306,14 +306,14 @@ private extension PaymentSheet {
     func logLaunchAnalytics(session: Session, elementType: ElementType) {
         switch elementType {
         case .paymentSheet:
-            AnalyticsLogger.bindSession(
+            context.analytics.bindSession(
                 session: session,
                 extraInfo: [
                     .launchType: Self.launchType,
                     .layout: configuration.layout.displayName
                 ]
             )
-            AnalyticsLogger.log(action: .paymentLaunched)
+            context.analytics.log(action: .paymentLaunched)
         case .addCard, .component:
             let name: String = if elementType == .addCard {
                 PaymentMethodKeys.card
@@ -321,13 +321,13 @@ private extension PaymentSheet {
                 configuration.paymentMethodName?.trimmed ?? "unknown"
             }
             assert(name != "unknown", "configuration.paymentMethodName is required")
-            AnalyticsLogger.bindSession(
+            context.analytics.bindSession(
                 session: session,
                 extraInfo: [
                     .launchType: Self.launchType,
                 ]
             )
-            AnalyticsLogger.log(
+            context.analytics.log(
                 action: .paymentLaunched,
                 extraInfo: [
                     .paymentMethod: name

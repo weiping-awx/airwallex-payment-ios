@@ -105,7 +105,7 @@ class PaymentMethodTabSectionController: SectionController {
             context.endEditing()
             return
         }
-        AnalyticsLogger.log(action: .selectPayment, extraInfo: [.paymentMethod: selected.name])
+        methodProvider.context.analytics.log(action: .selectPayment, extraInfo: [.paymentMethod: selected.name])
     
         let itemsToReload = [
             self.sectionItem(selected.name),

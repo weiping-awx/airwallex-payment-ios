@@ -157,7 +157,7 @@ final class ApplePayProvider: NSObject, PaymentProvider {
             RiskLogger.log(.showApplePay, screen: .applePay)
             SDKLogger.info("Show apple pay")
             paymentState = .notStarted
-            AnalyticsLogger.log(
+            context.analytics.log(
                 pageView: .applePaySheet,
                 extraInfo: extraEventInfo
             )
@@ -176,7 +176,7 @@ final class ApplePayProvider: NSObject, PaymentProvider {
 
     func handleControllerDidAuthorize(payment: PKPayment) async -> PKPaymentAuthorizationResult {
         SDKLogger.info()
-        AnalyticsLogger.log(action: .applePayAuthorized, extraInfo: extraEventInfo)
+        context.analytics.log(action: .applePayAuthorized, extraInfo: extraEventInfo)
 
         let billingPayload = payment.billingContact?.payloadForRequest()
         do {
@@ -201,7 +201,7 @@ final class ApplePayProvider: NSObject, PaymentProvider {
             }
             paymentState = .complete(response, nil)
             if didDismissWhilePending {
-                AnalyticsLogger.log(action: .applePayFinished, extraInfo: extraEventInfo)
+                context.analytics.log(action: .applePayFinished, extraInfo: extraEventInfo)
                 await finishPayment()
             }
             return PKPaymentAuthorizationResult(status: .success, errors: nil)
@@ -209,7 +209,7 @@ final class ApplePayProvider: NSObject, PaymentProvider {
             let enriched = AirwallexError(wrapping: error, additionalInfo: errorAdditionalInfo)
             paymentState = .complete(nil, enriched)
             if didDismissWhilePending {
-                AnalyticsLogger.log(action: .applePayFinished, extraInfo: extraEventInfo)
+                context.analytics.log(action: .applePayFinished, extraInfo: extraEventInfo)
                 await finishPayment()
             }
             return PKPaymentAuthorizationResult(status: .failure, errors: [enriched])
@@ -218,7 +218,7 @@ final class ApplePayProvider: NSObject, PaymentProvider {
 
     func handleControllerDidFinish(_ controller: PaymentAuthorizationControlling) async {
         await controller.dismiss()
-        AnalyticsLogger.log(action: .applePayFinished, extraInfo: extraEventInfo)
+        context.analytics.log(action: .applePayFinished, extraInfo: extraEventInfo)
         switch paymentState {
         case .notPresented:
             resumeFlow(

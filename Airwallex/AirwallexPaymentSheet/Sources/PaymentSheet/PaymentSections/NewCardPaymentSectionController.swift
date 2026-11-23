@@ -35,10 +35,7 @@ class NewCardPaymentSectionController: NSObject, PaymentSectionController {
     
     private var methodType: PaymentMethodTypeConfig
 
-    var session: Session {
-        methodProvider.session
-    }
-    private let methodProvider: PaymentMethodProvider
+    let methodProvider: PaymentMethodProvider
     let uiContext: PaymentSheetUIContext
     private var language: AWXPaymentLanguage {
         uiContext.language
@@ -66,7 +63,7 @@ class NewCardPaymentSectionController: NSObject, PaymentSectionController {
             guard let self else { return }
             self.switchToConsentPaymentAction()
             
-            AnalyticsLogger.log(
+            analytics.log(
                 action: .selectPayment,
                 extraInfo: [
                     .paymentMethod: PaymentMethodKeys.card,
@@ -268,7 +265,7 @@ class NewCardPaymentSectionController: NSObject, PaymentSectionController {
     func sectionWillDisplay() {
         RiskLogger.log(.showCreateCard, screen: .createCard)
         
-        AnalyticsLogger.log(
+        analytics.log(
             paymentMethodView: .card,
             extraInfo: [
                 .subtype: Self.subType,
@@ -324,7 +321,7 @@ private extension NewCardPaymentSectionController {
     
     func checkout() {
         context.endEditing()
-        AnalyticsLogger.log(
+        analytics.log(
             action: .tapPayButton,
             extraInfo: [
                 .paymentMethod: PaymentMethodKeys.card,
@@ -391,7 +388,7 @@ private extension NewCardPaymentSectionController {
 
         let message = error.localizedDescription
 
-        AnalyticsLogger.log(
+        analytics.log(
             action: .cardPaymentValidation,
             extraInfo: [
                 .message: message,
@@ -433,7 +430,7 @@ private extension NewCardPaymentSectionController {
 
     func confirmCardPayment(card: Card) {
         confirmPayment(method: PaymentMethodKeys.card) {
-            await self.methodProvider.context.confirmCardPayment(
+            await self.paymentContext.confirmCardPayment(
                 with: card,
                 saveCard: self.shouldSaveCard
             )
@@ -488,7 +485,7 @@ private extension NewCardPaymentSectionController {
     
     func toggleReuseShippingAddress() {
         shouldReuseShippingAddress.toggle()
-        AnalyticsLogger.log(
+        analytics.log(
             action: .toggleBillingAddress,
             extraInfo: [
                 .value: shouldReuseShippingAddress,
@@ -504,7 +501,7 @@ private extension NewCardPaymentSectionController {
     }
     
     func toggleCardSaving(_ shouldSaveCard: Bool) {
-        AnalyticsLogger.log(
+        analytics.log(
             action: .saveCard,
             extraInfo: [
                 .value: shouldSaveCard,

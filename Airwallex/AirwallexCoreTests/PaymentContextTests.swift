@@ -93,7 +93,7 @@ struct PaymentContextTests {
 
         let ensured = try await context.ensurePaymentIntent()
         #expect(ensured == intent)
-        AnalyticsLogger.log(action: .paymentLaunched)
+        context.analytics.log(action: .paymentLaunched)
         #expect(tracker.infoEvents[0].info["paymentIntentId"] == nil)
     }
 
@@ -118,13 +118,47 @@ struct PaymentContextTests {
         #expect(intent.amount == Decimal(100))
         #expect(session.paymentIntent == intent)
 
-        AnalyticsLogger.log(action: .paymentLaunched)
+        context.analytics.log(action: .paymentLaunched)
         #expect(tracker.infoEvents[0].info["paymentIntentId"] as? String == intent.id)
 
         let cached = try await context.ensurePaymentIntent()
         #expect(cached == intent)
-        AnalyticsLogger.log(action: .paymentSuccess)
+        context.analytics.log(action: .paymentSuccess)
         #expect(tracker.infoEvents[1].info["paymentIntentId"] as? String == intent.id)
+    }
+
+    @Test func concurrentContextsKeepIsolatedAnalyticsSessionInfo() throws {
+        try PaymentContext.configure(mode: .preview)
+        let tracker = ContextFakeTracker()
+        let logger = AnalyticsLogger.shared
+        logger.updateTracker(mode: .preview, tracker: tracker)
+        logger.recordsWhileTesting = true
+
+        let sessionA = Session(
+            paymentIntent: PaymentIntent(id: "intent_A", status: .requiresPaymentMethod, clientSecret: "secret_A"),
+            countryCode: "AU"
+        )
+        let contextA = PaymentContext(session: sessionA, apiClient: nil)
+        contextA.analytics.bindSession(session: sessionA, extraInfo: [.launchType: "hpp"])
+        contextA.analytics.log(action: .paymentLaunched)
+
+        let sessionB = Session(
+            paymentIntent: PaymentIntent(id: "intent_B", status: .requiresPaymentMethod, clientSecret: "secret_B"),
+            countryCode: "AU"
+        )
+        let contextB = PaymentContext(session: sessionB, apiClient: nil)
+        contextB.analytics.bindSession(session: sessionB, extraInfo: [.launchType: "api"])
+        contextB.analytics.log(action: .paymentLaunched)
+
+        contextA.analytics.log(action: .paymentSuccess)
+
+        #expect(tracker.infoEvents.count == 3)
+        #expect(tracker.infoEvents[0].info["paymentIntentId"] as? String == "intent_A")
+        #expect(tracker.infoEvents[0].info["launchType"] as? String == "hpp")
+        #expect(tracker.infoEvents[1].info["paymentIntentId"] as? String == "intent_B")
+        #expect(tracker.infoEvents[1].info["launchType"] as? String == "api")
+        #expect(tracker.infoEvents[2].info["paymentIntentId"] as? String == "intent_A")
+        #expect(tracker.infoEvents[2].info["launchType"] as? String == "hpp")
     }
 
     @Test func ensurePaymentIntentPropagatesProviderError() async {

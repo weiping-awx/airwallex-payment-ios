@@ -15,6 +15,7 @@ struct AnalyticsLoggerTests {
     private let isolation = LoggingTestIsolation()
     private let tracker: FakeTracker
     private let logger: AnalyticsLogger
+    private let analytics = AnalyticsSession()
 
     init() {
         _ = isolation
@@ -30,14 +31,14 @@ struct AnalyticsLoggerTests {
     @Test func recordSkipsEventsWhenAnalyticsIsDisabled() {
         defer { PaymentContext.isAnalyticsEnabled = true }
         PaymentContext.isAnalyticsEnabled = false
-        AnalyticsLogger.log(pageView: .paymentMethodList)
+        AnalyticsSession.log(pageView: .paymentMethodList)
         #expect(tracker.infoEvents.isEmpty)
         #expect(tracker.errorEvents.isEmpty)
     }
 
     @Test func recordSkipsEventsWhileRunningTests() {
         logger.recordsWhileTesting = false
-        AnalyticsLogger.log(pageView: .paymentMethodList)
+        AnalyticsSession.log(pageView: .paymentMethodList)
         #expect(tracker.infoEvents.isEmpty)
         #expect(tracker.errorEvents.isEmpty)
     }
@@ -62,14 +63,14 @@ struct AnalyticsLoggerTests {
         #expect(AnalyticsLogger.shared.trackerEnvironment() == .preview)
     }
 
-    @Test func updateTrackerKeepsTheTrackerWhenTheModeIsUnchanged() {
-        logger.bindSessionFields([.paymentIntentId: "intent_old"])
-        AnalyticsLogger.log(action: .paymentLaunched)
+    @Test func updateTrackerKeepsTheTrackerAndSessionInfoWhenTheModeIsUnchanged() {
+        analytics.bindSessionFields([.paymentIntentId: "intent_old"])
+        analytics.log(action: .paymentLaunched)
         AnalyticsLogger.shared.updateTracker(mode: .production)
-        AnalyticsLogger.log(action: .paymentSuccess)
+        analytics.log(action: .paymentSuccess)
         #expect(tracker.infoEvents.map(\.name) == ["payment_launched", "payment_success"])
         #expect(tracker.infoEvents[0].info["paymentIntentId"] as? String == "intent_old")
-        #expect(tracker.infoEvents[1].info["paymentIntentId"] == nil)
+        #expect(tracker.infoEvents[1].info["paymentIntentId"] as? String == "intent_old")
     }
 
     @Test func setAccountIDMergesIntoCommonData() {
@@ -85,12 +86,18 @@ struct AnalyticsLoggerTests {
         #expect(tracker.extraCommonData["accountId"] == nil)
     }
 
+    @Test func bindExtraCommonDataMergesIntoCommonData() {
+        logger.bindExtraCommonData(["framework": "react_native", "pluginVersion": "1.2.3"])
+        #expect(tracker.extraCommonData["framework"] as? String == "react_native")
+        #expect(tracker.extraCommonData["pluginVersion"] as? String == "1.2.3")
+    }
+
     @Test func logPageView() {
-        AnalyticsLogger.log(pageView: .wechatRedirect)
+        AnalyticsSession.log(pageView: .wechatRedirect)
         expectInfo(tracker.infoEvents[0].info, equals: ["eventType": "page_view"])
         #expect(tracker.infoEvents[0].name == "wechat_redirect")
 
-        AnalyticsLogger.log(pageView: .paymentRedirect, extraInfo: [.url: "https://example.com"])
+        AnalyticsSession.log(pageView: .paymentRedirect, extraInfo: [.url: "https://example.com"])
         #expect(tracker.infoEvents[1].name == "payment_redirect")
         expectInfo(
             tracker.infoEvents[1].info,
@@ -99,11 +106,11 @@ struct AnalyticsLoggerTests {
     }
 
     @Test func logPaymentView() {
-        AnalyticsLogger.log(paymentMethodView: .card)
+        analytics.log(paymentMethodView: .card)
         #expect(tracker.infoEvents[0].name == PaymentMethodKeys.card)
         expectInfo(tracker.infoEvents[0].info, equals: ["eventType": "payment_method_view"])
 
-        AnalyticsLogger.log(
+        analytics.log(
             paymentMethodView: AnalyticEvent.PaymentMethodView(rawValue: "ideal"),
             extraInfo: [.bankName: "ABC"]
         )
@@ -116,7 +123,7 @@ struct AnalyticsLoggerTests {
 
     @Test func logError() {
         let error = AirwallexError(code: .invalidCard, message: "something")
-        AnalyticsLogger.log(
+        AnalyticsSession.log(
             error: error,
             extraInfo: [.paymentMethod: PaymentMethodKeys.card]
         )
@@ -130,7 +137,7 @@ struct AnalyticsLoggerTests {
             ]
         )
 
-        AnalyticsLogger.log(
+        AnalyticsSession.log(
             error: AirwallexError(
                 code: .invalidPaymentMethod,
                 message: "bad bank",
@@ -161,7 +168,7 @@ struct AnalyticsLoggerTests {
                 url: URL(string: "http://airwallex.com")
             )
         )
-        AnalyticsLogger.log(error: errorWithTrace)
+        AnalyticsSession.log(error: errorWithTrace)
         #expect(tracker.errorEvents[0].name == "confirm_payment")
         expectInfo(
             tracker.errorEvents[0].info,
@@ -186,7 +193,7 @@ struct AnalyticsLoggerTests {
                 url: URL(string: "http://airwallex.com")
             )
         )
-        AnalyticsLogger.log(error: errorFallbackStatusCode)
+        AnalyticsSession.log(error: errorFallbackStatusCode)
         #expect(tracker.errorEvents[1].name == "confirm_payment")
         expectInfo(
             tracker.errorEvents[1].info,
@@ -203,7 +210,7 @@ struct AnalyticsLoggerTests {
             message: "declined",
             apiDetails: AirwallexError.APIDetails(requestName: "", statusCode: 402, code: "card_declined")
         )
-        AnalyticsLogger.log(
+        AnalyticsSession.log(
             error: errorFallbackEventName,
             extraInfo: [.paymentMethod: PaymentMethodKeys.card]
         )
@@ -220,11 +227,11 @@ struct AnalyticsLoggerTests {
     }
 
     @Test func logAction() {
-        AnalyticsLogger.log(action: .selectPayment)
+        analytics.log(action: .selectPayment)
         #expect(tracker.infoEvents[0].name == "select_payment")
         expectInfo(tracker.infoEvents[0].info, equals: ["eventType": "action"])
 
-        AnalyticsLogger.log(action: .selectPayment, extraInfo: [.paymentMethod: PaymentMethodKeys.card])
+        analytics.log(action: .selectPayment, extraInfo: [.paymentMethod: PaymentMethodKeys.card])
         expectInfo(
             tracker.infoEvents[1].info,
             equals: ["eventType": "action", "paymentMethod": PaymentMethodKeys.card]
@@ -232,13 +239,13 @@ struct AnalyticsLoggerTests {
     }
 
     @Test func bindSessionFields() {
-        logger.bindSessionFields([
+        analytics.bindSessionFields([
             .paymentIntentId: "test_intent_id",
             .launchType: "dropin",
             .layout: "tab",
             .transactionMode: "oneoff"
         ])
-        AnalyticsLogger.log(action: .paymentLaunched)
+        analytics.log(action: .paymentLaunched)
         expectInfo(
             tracker.infoEvents[0].info,
             equals: [
@@ -252,8 +259,8 @@ struct AnalyticsLoggerTests {
     }
 
     @Test func bindSessionWithNilPaymentIntentId() {
-        logger.bindSessionFields([.launchType: "component"])
-        AnalyticsLogger.log(action: .paymentLaunched)
+        analytics.bindSessionFields([.launchType: "component"])
+        analytics.log(action: .paymentLaunched)
         expectInfo(
             tracker.infoEvents[0].info,
             equals: ["eventType": "action", "launchType": "component"]
@@ -261,8 +268,8 @@ struct AnalyticsLoggerTests {
     }
 
     @Test func logPageViewWithBoundSession() {
-        logger.bindSessionFields([.paymentIntentId: "intent_123", .expressCheckout: true])
-        AnalyticsLogger.log(pageView: .paymentMethodList)
+        analytics.bindSessionFields([.paymentIntentId: "intent_123", .expressCheckout: true])
+        analytics.log(pageView: .paymentMethodList)
         expectInfo(
             tracker.infoEvents[0].info,
             equals: [
@@ -274,8 +281,8 @@ struct AnalyticsLoggerTests {
     }
 
     @Test func logPaymentMethodViewWithBoundSession() {
-        logger.bindSessionFields([.paymentIntentId: "intent_456", .layout: "accordion"])
-        AnalyticsLogger.log(paymentMethodView: .card)
+        analytics.bindSessionFields([.paymentIntentId: "intent_456", .layout: "accordion"])
+        analytics.log(paymentMethodView: .card)
         expectInfo(
             tracker.infoEvents[0].info,
             equals: [
@@ -287,9 +294,9 @@ struct AnalyticsLoggerTests {
     }
 
     @Test func logErrorWithBoundSession() {
-        logger.bindSessionFields([.paymentIntentId: "intent_789", .transactionMode: "recurring"])
+        analytics.bindSessionFields([.paymentIntentId: "intent_789", .transactionMode: "recurring"])
         let error = AirwallexError(code: .invalidCard, message: "Test error")
-        AnalyticsLogger.log(error: error)
+        analytics.log(error: error)
 
         let info = tracker.errorEvents[0].info
         #expect(tracker.errorEvents[0].name == "invalid_card")
@@ -300,7 +307,7 @@ struct AnalyticsLoggerTests {
     }
 
     @Test func logWithoutBoundSession() {
-        AnalyticsLogger.log(action: .paymentLaunched)
+        analytics.log(action: .paymentLaunched)
         expectInfo(tracker.infoEvents[0].info, equals: ["eventType": "action"])
     }
 
@@ -317,12 +324,12 @@ struct AnalyticsLoggerTests {
     }
 
     @Test func bindSessionFieldsMergesKeys() {
-        logger.bindSessionFields([
+        analytics.bindSessionFields([
             .paymentIntentId: "intent_123",
             .launchType: "dropin",
             .layout: "tab"
         ])
-        AnalyticsLogger.log(action: .paymentLaunched)
+        analytics.log(action: .paymentLaunched)
         expectInfo(
             tracker.infoEvents[0].info,
             equals: [
@@ -333,8 +340,8 @@ struct AnalyticsLoggerTests {
             ]
         )
 
-        logger.bindSessionFields([.launchType: "component", .paymentIntentId: "intent_created"])
-        AnalyticsLogger.log(action: .paymentSuccess)
+        analytics.bindSessionFields([.launchType: "component", .paymentIntentId: "intent_created"])
+        analytics.log(action: .paymentSuccess)
         expectInfo(
             tracker.infoEvents[1].info,
             equals: [
@@ -346,37 +353,60 @@ struct AnalyticsLoggerTests {
         )
     }
 
+    @Test func isolatesSessionInfoAcrossAnalyticsSessions() {
+        let sessionA = AnalyticsSession()
+        let sessionB = AnalyticsSession()
+
+        sessionA.bindSessionFields([.paymentIntentId: "intent_A", .launchType: "hpp"])
+        sessionB.bindSessionFields([.paymentIntentId: "intent_B", .launchType: "api"])
+
+        sessionA.log(action: .paymentLaunched)
+        sessionB.log(action: .paymentLaunched)
+        sessionA.log(action: .paymentSuccess)
+
+        expectInfo(
+            tracker.infoEvents[0].info,
+            equals: ["eventType": "action", "paymentIntentId": "intent_A", "launchType": "hpp"]
+        )
+        expectInfo(
+            tracker.infoEvents[1].info,
+            equals: ["eventType": "action", "paymentIntentId": "intent_B", "launchType": "api"]
+        )
+        expectInfo(
+            tracker.infoEvents[2].info,
+            equals: ["eventType": "action", "paymentIntentId": "intent_A", "launchType": "hpp"]
+        )
+    }
+
     // MARK: - buildSessionLevelInfo & bindSession
 
     @Test func buildSessionLevelInfoWithDefaults() {
         let session = makeOneOffSession()
-        let info = AnalyticsLogger.buildSessionLevelInfo(session: session, extraInfo: nil)
+        let info = AnalyticsSession.buildSessionLevelInfo(session: session, extraInfo: nil)
 
-        expectInfo(
+        expectFields(
             info,
             equals: [
-                "expressCheckout": false,
-                "transactionMode": "oneoff",
-                "paymentIntentId": "int_test"
+                .expressCheckout: false,
+                .transactionMode: "oneoff",
+                .paymentIntentId: "int_test"
             ]
         )
     }
 
     @Test func buildSessionLevelInfoWithRecurringSession() {
         let session = makeRecurringSession()
-        let info = AnalyticsLogger.buildSessionLevelInfo(session: session, extraInfo: nil)
+        let info = AnalyticsSession.buildSessionLevelInfo(session: session, extraInfo: nil)
 
-        #expect(info["expressCheckout"] as? Bool == false)
-        #expect(info["transactionMode"] as? String == "recurring")
-        #expect(info["legacyConsentFlow"] == nil)
+        #expect(info[.expressCheckout] as? Bool == false)
+        #expect(info[.transactionMode] as? String == "recurring")
     }
 
     @Test func buildSessionLevelInfoWithRecurringWithAmount() {
         let session = makeRecurringSession(amount: 100)
-        let info = AnalyticsLogger.buildSessionLevelInfo(session: session, extraInfo: nil)
+        let info = AnalyticsSession.buildSessionLevelInfo(session: session, extraInfo: nil)
 
-        #expect(info["transactionMode"] as? String == "recurring")
-        #expect(info["legacyConsentFlow"] == nil)
+        #expect(info[.transactionMode] as? String == "recurring")
     }
 
     @Test func buildSessionLevelInfoWithExtraInfo() {
@@ -386,16 +416,16 @@ struct AnalyticsLoggerTests {
             .paymentMethod: PaymentMethodKeys.card
         ]
 
-        let info = AnalyticsLogger.buildSessionLevelInfo(session: session, extraInfo: extraInfo)
+        let info = AnalyticsSession.buildSessionLevelInfo(session: session, extraInfo: extraInfo)
 
-        expectInfo(
+        expectFields(
             info,
             equals: [
-                "expressCheckout": false,
-                "transactionMode": "oneoff",
-                "launchType": "dropin",
-                "paymentMethod": PaymentMethodKeys.card,
-                "paymentIntentId": "int_test"
+                .expressCheckout: false,
+                .transactionMode: "oneoff",
+                .launchType: "dropin",
+                .paymentMethod: PaymentMethodKeys.card,
+                .paymentIntentId: "int_test"
             ]
         )
     }
@@ -407,23 +437,23 @@ struct AnalyticsLoggerTests {
             .expressCheckout: true
         ]
 
-        let info = AnalyticsLogger.buildSessionLevelInfo(session: session, extraInfo: extraInfo)
+        let info = AnalyticsSession.buildSessionLevelInfo(session: session, extraInfo: extraInfo)
 
-        expectInfo(
+        expectFields(
             info,
             equals: [
-                "layout": "tab",
-                "expressCheckout": true,
-                "transactionMode": "oneoff",
-                "paymentIntentId": "int_test"
+                .layout: "tab",
+                .expressCheckout: true,
+                .transactionMode: "oneoff",
+                .paymentIntentId: "int_test"
             ]
         )
     }
 
     @Test func bindSessionAppliesSessionFieldsToSubsequentEvents() {
         let session = makeOneOffSession()
-        logger.bindSession(session: session, extraInfo: [.launchType: "dropin"])
-        AnalyticsLogger.log(action: .paymentLaunched)
+        analytics.bindSession(session: session, extraInfo: [.launchType: "dropin"])
+        analytics.log(action: .paymentLaunched)
 
         expectInfo(
             tracker.infoEvents[0].info,
@@ -471,6 +501,16 @@ struct AnalyticsLoggerTests {
         sourceLocation: SourceLocation = #_sourceLocation
     ) {
         #expect(actual as NSDictionary == expected as NSDictionary, sourceLocation: sourceLocation)
+    }
+
+    private func expectFields(
+        _ actual: [AnalyticEvent.Fields: Any],
+        equals expected: [AnalyticEvent.Fields: Any],
+        sourceLocation: SourceLocation = #_sourceLocation
+    ) {
+        let actualRaw = actual.reduce(into: [String: Any]()) { $0[$1.key.rawValue] = $1.value }
+        let expectedRaw = expected.reduce(into: [String: Any]()) { $0[$1.key.rawValue] = $1.value }
+        expectInfo(actualRaw, equals: expectedRaw, sourceLocation: sourceLocation)
     }
 }
 

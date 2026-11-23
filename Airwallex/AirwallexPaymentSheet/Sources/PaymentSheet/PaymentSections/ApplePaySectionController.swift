@@ -34,7 +34,7 @@ class ApplePaySectionController: PaymentSectionController {
 
     let session: Session
     private let methodType: PaymentMethodTypeConfig
-    private let methodProvider: PaymentMethodProvider
+    let methodProvider: PaymentMethodProvider
     let uiContext: PaymentSheetUIContext
 
     init(session: Session,
@@ -116,10 +116,10 @@ class ApplePaySectionController: PaymentSectionController {
     }
 
     func checkout() {
-        AnalyticsLogger.log(action: .tapPayButton, extraInfo: [.paymentMethod: methodType.name])
+        analytics.log(action: .tapPayButton, extraInfo: [.paymentMethod: methodType.name])
 
         confirmPayment(method: PaymentMethodKeys.applePay) {
-            await self.methodProvider.context.confirmApplePay()
+            await self.paymentContext.confirmApplePay()
         }
     }
 
@@ -227,6 +227,6 @@ class ApplePaySectionController: PaymentSectionController {
     }
     
     func sectionWillDisplay() {
-        AnalyticsLogger.log(paymentMethodView: .applePay)
+        analytics.log(paymentMethodView: .applePay)
     }
 }

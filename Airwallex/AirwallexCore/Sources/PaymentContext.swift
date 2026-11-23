@@ -40,7 +40,7 @@ public final class PaymentContext {
                 code: .alreadyInitialized,
                 message: "PaymentContext.configure cannot be called after the SDK has been initialized."
             )
-            AnalyticsLogger.log(error: error)
+            AnalyticsSession.log(error: error)
             throw error
         }
         self.mode = mode
@@ -68,6 +68,7 @@ public final class PaymentContext {
     package var providerFactoryBox: Any?
 
     package let session: Session
+    package let analytics = AnalyticsSession()
     private weak var storedHostViewController: UIViewController?
     /// View controller used to present 3DS, redirects, and Apple Pay when no payment sheet is on screen.
     /// When unset, presentation uses the top-most view controller.
@@ -167,7 +168,7 @@ public final class PaymentContext {
 
         session.paymentIntent = intent
         ClientSecret.update(intent.clientSecret)
-        AnalyticsLogger.bindSessionFields([.paymentIntentId: intent.id])
+        analytics.bindSessionFields([.paymentIntentId: intent.id])
         return intent
     }
 

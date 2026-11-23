@@ -166,14 +166,14 @@ private extension PaymentContext {
     }
 
     func logPaymentLaunched(_ methodName: String, extraInfo: [AnalyticEvent.Fields: Any]? = nil) {
-        AnalyticsLogger.bindSession(
+        analytics.bindSession(
             session: session,
             extraInfo: [
                 .launchType: "api",
                 .paymentMethod: methodName
             ]
         )
-        AnalyticsLogger.log(
+        analytics.log(
             action: .paymentLaunched,
             extraInfo: extraInfo
         )
@@ -185,18 +185,18 @@ private extension PaymentContext {
         ]
         switch result {
         case .success:
-            AnalyticsLogger.log(action: .paymentSuccess, extraInfo: extraInfo)
+            analytics.log(action: .paymentSuccess, extraInfo: extraInfo)
         case .cancel:
-            AnalyticsLogger.log(action: .paymentCanceled, extraInfo: extraInfo)
+            analytics.log(action: .paymentCanceled, extraInfo: extraInfo)
         case .failure(let error):
             extraInfo[.message] = error.localizedDescription
-            AnalyticsLogger.log(action: .paymentFailed, extraInfo: extraInfo)
-            AnalyticsLogger.log(
+            analytics.log(action: .paymentFailed, extraInfo: extraInfo)
+            analytics.log(
                 error: error,
                 extraInfo: [.paymentMethod: methodName]
             )
         case .inProgress:
-            AnalyticsLogger.log(action: .paymentInProgress, extraInfo: extraInfo)
+            analytics.log(action: .paymentInProgress, extraInfo: extraInfo)
         }
     }
 }
