@@ -52,10 +52,10 @@ final class TermsOfUseTests: XCTestCase {
     }
 
     func testInit_withAllParameters() {
-        let firstPaymentAmount = NSDecimalNumber(value: 100.50)
-        let fixedPaymentAmount = NSDecimalNumber(value: 50.00)
-        let maxPaymentAmount = NSDecimalNumber(value: 200.00)
-        let minPaymentAmount = NSDecimalNumber(value: 10.00)
+        let firstPaymentAmount = Decimal(string: "100.50")!
+        let fixedPaymentAmount = Decimal(string: "50.00")!
+        let maxPaymentAmount = Decimal(string: "200.00")!
+        let minPaymentAmount = Decimal(string: "10.00")!
 
         let termsOfUse = TermsOfUse(
             billingCycleChargeDay: 15,
@@ -90,6 +90,8 @@ final class TermsOfUseTests: XCTestCase {
         XCTAssertEqual(PaymentAmountType.allCases.count, 2)
         XCTAssertTrue(PaymentAmountType.allCases.contains(.fixed))
         XCTAssertTrue(PaymentAmountType.allCases.contains(.variable))
+        XCTAssertEqual(PaymentAmountType.fixed.rawValue, "FIXED")
+        XCTAssertEqual(PaymentAmountType.variable.rawValue, "VARIABLE")
     }
 
     // MARK: - PeriodUnit Enum Tests
@@ -100,6 +102,10 @@ final class TermsOfUseTests: XCTestCase {
         XCTAssertTrue(PeriodUnit.allCases.contains(.week))
         XCTAssertTrue(PeriodUnit.allCases.contains(.month))
         XCTAssertTrue(PeriodUnit.allCases.contains(.year))
+        XCTAssertEqual(PeriodUnit.day.rawValue, "DAY")
+        XCTAssertEqual(PeriodUnit.week.rawValue, "WEEK")
+        XCTAssertEqual(PeriodUnit.month.rawValue, "MONTH")
+        XCTAssertEqual(PeriodUnit.year.rawValue, "YEAR")
     }
 
     // MARK: - PaymentSchedule Tests
@@ -129,7 +135,7 @@ final class TermsOfUseTests: XCTestCase {
     }
 
     func testTermsOfUse_encodeToJSON_fixedAmountType() throws {
-        let fixedAmount = NSDecimalNumber(value: 99.99)
+        let fixedAmount = Decimal(string: "99.99")!
         let termsOfUse = TermsOfUse(
             fixedPaymentAmount: fixedAmount,
             paymentAmountType: .fixed
@@ -142,8 +148,8 @@ final class TermsOfUseTests: XCTestCase {
     }
 
     func testTermsOfUse_encodeToJSON_variableAmountType() throws {
-        let minAmount = NSDecimalNumber(value: 10.00)
-        let maxAmount = NSDecimalNumber(value: 500.00)
+        let minAmount = Decimal(string: "10.00")!
+        let maxAmount = Decimal(string: "500.00")!
         let termsOfUse = TermsOfUse(
             maxPaymentAmount: maxAmount,
             minPaymentAmount: minAmount,
@@ -218,10 +224,10 @@ final class TermsOfUseTests: XCTestCase {
     }
 
     func testTermsOfUse_encodeToJSON_allDecimalFields() throws {
-        let firstPayment = NSDecimalNumber(string: "150.75")
-        let fixedPayment = NSDecimalNumber(string: "100.00")
-        let maxPayment = NSDecimalNumber(string: "999.99")
-        let minPayment = NSDecimalNumber(string: "1.00")
+        let firstPayment = Decimal(string: "150.75")!
+        let fixedPayment = Decimal(string: "100.00")!
+        let maxPayment = Decimal(string: "999.99")!
+        let minPayment = Decimal(string: "1.00")!
 
         let termsOfUse = TermsOfUse(
             firstPaymentAmount: firstPayment,
@@ -240,9 +246,9 @@ final class TermsOfUseTests: XCTestCase {
     }
 
     func testTermsOfUse_encodeToJSON_edgeCaseDecimalValues() throws {
-        let verySmallAmount = NSDecimalNumber(string: "0.01")
-        let veryLargeAmount = NSDecimalNumber(string: "99999999.99")
-        let zeroAmount = NSDecimalNumber.zero
+        let verySmallAmount = Decimal(string: "0.01")!
+        let veryLargeAmount = Decimal(string: "99999999.99")!
+        let zeroAmount = Decimal.zero
 
         let termsOfUse = TermsOfUse(
             firstPaymentAmount: verySmallAmount,
@@ -276,8 +282,8 @@ final class TermsOfUseTests: XCTestCase {
     }
 
     func testTermsOfUse_encoding() throws {
-        let firstPaymentAmount = NSDecimalNumber(value: 100.50)
-        let fixedPaymentAmount = NSDecimalNumber(value: 50.00)
+        let firstPaymentAmount = Decimal(string: "100.50")!
+        let fixedPaymentAmount = Decimal(string: "50.00")!
 
         let termsOfUse = TermsOfUse(
             billingCycleChargeDay: 15,
@@ -371,9 +377,9 @@ final class TermsOfUseTests: XCTestCase {
 
     // MARK: - Edge Cases
 
-    func testNSDecimalNumber_encoding() throws {
-        let smallAmount = NSDecimalNumber(string: "0.01")
-        let largeAmount = NSDecimalNumber(string: "999999.99")
+    func testDecimal_encoding() throws {
+        let smallAmount = Decimal(string: "0.01")!
+        let largeAmount = Decimal(string: "999999.99")!
 
         let termsOfUse = TermsOfUse(
             firstPaymentAmount: smallAmount,

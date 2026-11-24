@@ -68,7 +68,7 @@ final class PaymentConsentOptionsTests: XCTestCase {
         let paymentSchedule = PaymentSchedule(period: 3, periodUnit: .month)
         let termsOfUse = TermsOfUse(
             billingCycleChargeDay: 15,
-            fixedPaymentAmount: NSDecimalNumber(value: 100.00),
+            fixedPaymentAmount: Decimal(100),
             paymentAmountType: .fixed,
             paymentCurrency: "USD",
             paymentSchedule: paymentSchedule,

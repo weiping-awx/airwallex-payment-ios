@@ -9,48 +9,48 @@
 import Foundation
 
 /// Terms to specify how this Payment Consent will be used
-public final class TermsOfUse: NSObject {
+public struct TermsOfUse: Equatable, Hashable, Sendable {
     /// The granularity per billing cycle. Required when payment_schedule.period_unit is WEEK, MONTH, or YEAR.
     public let billingCycleChargeDay: Int
-    
+
     /// End date to expect payment request.
     /// This Date object will be converted to a string of the format yyyy-MM-dd during JSON encoding.
     public let endDate: Date?
-    
+
     /// The first payment. It could include the costs associated with the first debited amount.
     /// Optional if payment agreement type is VARIABLE.
-    public let firstPaymentAmount: NSDecimalNumber?
-    
+    public let firstPaymentAmount: Decimal?
+
     /// The fixed payment amount that can be charged for a single payment.
     /// Required if payment agreement type is FIXED.
-    public let fixedPaymentAmount: NSDecimalNumber?
-    
+    public let fixedPaymentAmount: Decimal?
+
     /// The maximum payment amount that can be charged for a single payment.
     /// Optional if payment agreement type is VARIABLE.
-    public let maxPaymentAmount: NSDecimalNumber?
-    
+    public let maxPaymentAmount: Decimal?
+
     /// The minimum payment amount that can be charged for a single payment.
     /// Optional if payment agreement type is VARIABLE.
-    public let minPaymentAmount: NSDecimalNumber?
-    
+    public let minPaymentAmount: Decimal?
+
     /// The agreed type of amounts for subsequent payment. Should be one of FIXED, VARIABLE.
     public let paymentAmountType: PaymentAmountType
-    
+
     /// The currency of this payment
     public let paymentCurrency: String?
-    
+
     /// Payment schedule configuration
     /// Required if merchant_trigger_reason = scheduled
     public let paymentSchedule: PaymentSchedule?
-    
+
     /// Start date to expect payment request.
     /// This Date object will be converted to a string of the format yyyy-MM-dd during JSON encoding.
     public let startDate: Date?
-    
+
     /// The total number of billing cycles.
     /// The mandate will continue indefinitely if totalBillingCycles is null.
     public let totalBillingCycles: Int
-    
+
     /// Creates a new TermsOfUse instance to specify how Payment Consent will be used.
     ///
     /// - Parameters:
@@ -80,17 +80,19 @@ public final class TermsOfUse: NSObject {
     ///                        Merchant can bill customers 12 times when totalBillingCycles=12 if merchant_trigger_reason is unscheduled.
     ///                        The mandate will continue indefinitely if totalBillingCycles is 0 (default).
     ///                        Default: 0 (will not be included in JSON encoding).
-    public init(billingCycleChargeDay: Int = 0,
-                endDate: Date? = nil,
-                firstPaymentAmount: NSDecimalNumber? = nil,
-                fixedPaymentAmount: NSDecimalNumber? = nil,
-                maxPaymentAmount: NSDecimalNumber? = nil,
-                minPaymentAmount: NSDecimalNumber? = nil,
-                paymentAmountType: PaymentAmountType,
-                paymentCurrency: String? = nil,
-                paymentSchedule: PaymentSchedule? = nil,
-                startDate: Date? = nil,
-                totalBillingCycles: Int = 0) {
+    public init(
+        billingCycleChargeDay: Int = 0,
+        endDate: Date? = nil,
+        firstPaymentAmount: Decimal? = nil,
+        fixedPaymentAmount: Decimal? = nil,
+        maxPaymentAmount: Decimal? = nil,
+        minPaymentAmount: Decimal? = nil,
+        paymentAmountType: PaymentAmountType,
+        paymentCurrency: String? = nil,
+        paymentSchedule: PaymentSchedule? = nil,
+        startDate: Date? = nil,
+        totalBillingCycles: Int = 0
+    ) {
         self.billingCycleChargeDay = billingCycleChargeDay
         self.endDate = endDate
         self.firstPaymentAmount = firstPaymentAmount
@@ -106,17 +108,19 @@ public final class TermsOfUse: NSObject {
 }
 
 /// Payment schedule configuration
-public final class PaymentSchedule: NSObject {
+public struct PaymentSchedule: Equatable, Hashable, Sendable {
     /// The number of period units between billing cycles.
     /// Required when merchant_trigger_reason = scheduled
     public let period: Int
-    
+
     /// Specifies billing frequency. One of DAY, WEEK, MONTH, and YEAR.
     /// Required when merchant_trigger_reason = scheduled
     public let periodUnit: PeriodUnit
-    
-    public init(period: Int = 1,
-                periodUnit: PeriodUnit) {
+
+    public init(
+        period: Int = 1,
+        periodUnit: PeriodUnit
+    ) {
         self.period = period
         self.periodUnit = periodUnit
     }
@@ -125,17 +129,17 @@ public final class PaymentSchedule: NSObject {
 // MARK: - Enums
 
 /// Payment amount type enumeration
-public enum PaymentAmountType: Int, CaseIterable {
-    case fixed
-    case variable
+public enum PaymentAmountType: String, CaseIterable, Codable, Sendable {
+    case fixed = "FIXED"
+    case variable = "VARIABLE"
 }
 
 /// Period unit enumeration for billing frequency
-public enum PeriodUnit: Int, CaseIterable {
-    case day
-    case week
-    case month
-    case year
+public enum PeriodUnit: String, CaseIterable, Codable, Sendable {
+    case day = "DAY"
+    case week = "WEEK"
+    case month = "MONTH"
+    case year = "YEAR"
 }
 
 // MARK: - Encodable Extensions
@@ -154,18 +158,18 @@ extension TermsOfUse: Encodable {
         case startDate
         case totalBillingCycles
     }
-    
+
     public func encode(to encoder: any Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         if billingCycleChargeDay != 0 {
             try container.encode(billingCycleChargeDay, forKey: .billingCycleChargeDay)
         }
         try container.encodeIfPresent(formatDate(endDate), forKey: .endDate)
-        try container.encodeIfPresent(firstPaymentAmount?.decimalValue, forKey: .firstPaymentAmount)
-        try container.encodeIfPresent(fixedPaymentAmount?.decimalValue, forKey: .fixedPaymentAmount)
-        try container.encodeIfPresent(maxPaymentAmount?.decimalValue, forKey: .maxPaymentAmount)
-        try container.encodeIfPresent(minPaymentAmount?.decimalValue, forKey: .minPaymentAmount)
-        try container.encode(formatPaymentAmountType(paymentAmountType), forKey: .paymentAmountType)
+        try container.encodeIfPresent(firstPaymentAmount, forKey: .firstPaymentAmount)
+        try container.encodeIfPresent(fixedPaymentAmount, forKey: .fixedPaymentAmount)
+        try container.encodeIfPresent(maxPaymentAmount, forKey: .maxPaymentAmount)
+        try container.encodeIfPresent(minPaymentAmount, forKey: .minPaymentAmount)
+        try container.encode(paymentAmountType, forKey: .paymentAmountType)
         try container.encodeIfPresent(paymentCurrency, forKey: .paymentCurrency)
         try container.encodeIfPresent(paymentSchedule, forKey: .paymentSchedule)
         try container.encodeIfPresent(formatDate(startDate), forKey: .startDate)
@@ -180,42 +184,20 @@ extension PaymentSchedule: Encodable {
         case period
         case periodUnit
     }
-    
+
     public func encode(to encoder: any Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         if period > 0 {
             try container.encode(period, forKey: .period)
         }
-        try container.encode(formatPeriodUnit(periodUnit), forKey: .periodUnit)
+        try container.encode(periodUnit, forKey: .periodUnit)
     }
 }
 
 // MARK: - Helper Functions
 
-private func formatPaymentAmountType(_ type: PaymentAmountType) -> String {
-    switch type {
-    case .fixed:
-        return "FIXED"
-    case .variable:
-        return "VARIABLE"
-    }
-}
-
-private func formatPeriodUnit(_ unit: PeriodUnit) -> String {
-    switch unit {
-    case .day:
-        return "DAY"
-    case .week:
-        return "WEEK"
-    case .month:
-        return "MONTH"
-    case .year:
-        return "YEAR"
-    }
-}
-
 private func formatDate(_ date: Date?) -> String? {
-    guard let date = date else { return nil }
+    guard let date else { return nil }
     let formatter = DateFormatter()
     formatter.dateFormat = "yyyy-MM-dd"
     return formatter.string(from: date)
