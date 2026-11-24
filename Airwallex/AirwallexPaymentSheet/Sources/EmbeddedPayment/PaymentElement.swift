@@ -9,6 +9,7 @@
 import Combine
 import UIKit
 #if canImport(AirwallexPayment)
+import AirwallexCore
 import AirwallexPayment
 #endif
 
@@ -24,7 +25,7 @@ import AirwallexPayment
 /// configuration.layout = .accordion
 ///
 /// let element = try await PaymentElement(
-///     context: context,
+///     session: session,
 ///     configuration: configuration,
 ///     delegate: self
 /// )
@@ -75,12 +76,13 @@ public final class PaymentElement {
     ///
     /// Throws `AirwallexError` when the session or configuration is invalid, or when payment methods cannot be fetched. The caller does not receive an element in that case.
     public convenience init(
-        context: PaymentContext,
+        session: Session,
         configuration: PaymentSheet.Configuration = PaymentSheet.Configuration(),
         delegate: PaymentElementDelegate
     ) async throws(AirwallexError) {
+        let context = PaymentContext(session: session)
         do throws(AirwallexError) {
-            guard !context.session.isCheckoutSession else {
+            guard !session.isCheckoutSession else {
                 throw AirwallexError(
                     code: .invalidCheckoutSession,
                     message: "Checkout session must use the checkout initializer"
@@ -92,7 +94,7 @@ public final class PaymentElement {
                     message: "component element type is not supported"
                 )
             }
-            try context.session.validate()
+            try session.validate()
             let methodProvider = try PaymentSheet.makeMethodProvider(
                 context: context,
                 configuration: configuration,
@@ -108,27 +110,32 @@ public final class PaymentElement {
 
     /// Loads a checkout session, fetches its method list, and returns an embeddable element.
     ///
-    /// Throws when the session has no checkout token, or when the checkout session or its methods cannot be loaded.
+    /// Throws when `checkoutToken` is empty, or when the checkout session or its methods cannot be loaded.
     public convenience init(
-        checkoutContext: PaymentContext,
+        checkoutToken: String,
         configuration: PaymentSheet.CheckoutConfiguration = PaymentSheet.CheckoutConfiguration(),
         delegate: PaymentElementDelegate
     ) async throws(AirwallexError) {
+        let session = Session(
+            checkoutToken: checkoutToken,
+            applePayOptions: configuration.applePayOptions
+        )
+        let context = PaymentContext(session: session)
         do throws(AirwallexError) {
-            guard checkoutContext.session.isCheckoutSession else {
+            guard context.session.isCheckoutSession else {
                 throw AirwallexError(
                     code: .invalidCheckoutSession,
                     message: "Checkout token required"
                 )
             }
             let methodProvider = CheckoutSessionMethodProvider(
-                context: checkoutContext,
+                context: context,
                 isApplePayShownAsPrimaryButton: configuration.applePayButton.showsAsPrimaryButton,
                 hidePaymentConsents: configuration.hidePaymentConsents
             )
             try await methodProvider.getPaymentMethodTypes()
-            try checkoutContext.session.validate()
-            guard let response = checkoutContext.session.checkoutSession else {
+            try context.session.validate()
+            guard let response = context.session.checkoutSession else {
                 throw AirwallexError(
                     code: .invalidCheckoutSession,
                     message: "Checkout session has not been loaded"
@@ -140,7 +147,7 @@ public final class PaymentElement {
                 configuration: configuration.makeSheetConfiguration(from: response)
             )
         } catch {
-            PaymentSheet.logLaunchFailure(error, analytics: checkoutContext.analytics)
+            PaymentSheet.logLaunchFailure(error, analytics: context.analytics)
             throw error
         }
     }

@@ -160,12 +160,12 @@ struct PaymentSheetTests {
     @Test func secondPresentWhileOnScreenThrows() throws {
         let fixture = makeFixture()
         let sheet = try PaymentSheet(
-            context: PaymentContext(session: fixture.session, hostViewController: fixture.host),
+            session: fixture.session,
             configuration: PaymentSheet.Configuration()
         ) { _, _ in }
-        try sheet.launch(style: .present)
+        try sheet.launch(from: fixture.host, style: .present)
         let error = #expect(throws: AirwallexError.self) {
-            try sheet.launch(style: .present)
+            try sheet.launch(from: fixture.host, style: .present)
         }
         #expect(error?.code == .alreadyPresented)
     }
@@ -207,12 +207,12 @@ struct PaymentSheetTests {
         style: PaymentSheet.LaunchStyle
     ) throws(AirwallexError) {
         let sheet = try PaymentSheet(
-            context: PaymentContext(session: session, hostViewController: host),
+            session: session,
             configuration: configuration
         ) { [weak host] _, result in
             host?.record(result)
         }
-        try sheet.launch(style: style)
+        try sheet.launch(from: host, style: style)
     }
 
     private func configuration(

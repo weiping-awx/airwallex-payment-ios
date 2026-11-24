@@ -98,12 +98,12 @@ private extension UIIntegrationDemoViewController {
                 var configuration = PaymentSheet.Configuration()
                 configuration.layout = ExamplesKeys.paymentLayout
                 let sheet = try PaymentSheet(
-                    context: PaymentContext(session: session, hostViewController: self),
+                    session: session,
                     configuration: configuration
                 ) { [weak self = self] paymentMethod, result in
                     self?.handlePaymentResult(paymentMethod, result)
                 }
-                try sheet.launch(style: launchStyle)
+                try sheet.launch(from: self, style: launchStyle)
             } catch {
                 showAlert(message: error.localizedDescription)
             }
@@ -119,12 +119,12 @@ private extension UIIntegrationDemoViewController {
                 var configuration = PaymentSheet.Configuration()
                 configuration.layout = ExamplesKeys.paymentLayout
                 let sheet = try PaymentSheet(
-                    context: PaymentContext(session: session, hostViewController: self),
+                    session: session,
                     configuration: configuration
                 ) { [weak self] paymentMethod, result in
                     self?.handlePaymentResult(paymentMethod, result)
                 }
-                try sheet.launch(style: .push)
+                try sheet.launch(from: self, style: .push)
             } catch {
                 showAlert(message: error.localizedDescription)
             }
@@ -141,12 +141,12 @@ private extension UIIntegrationDemoViewController {
                 configuration.elementType = .addCard
                 configuration.supportedCardBrands = CardBrand.allAvailable
                 let sheet = try PaymentSheet(
-                    context: PaymentContext(session: session, hostViewController: self),
+                    session: session,
                     configuration: configuration
                 ) { [weak self] paymentMethod, result in
                     self?.handlePaymentResult(paymentMethod, result)
                 }
-                try sheet.launch(style: launchStyle)
+                try sheet.launch(from: self, style: launchStyle)
             } catch {
                 showAlert(message: error.localizedDescription)
             }

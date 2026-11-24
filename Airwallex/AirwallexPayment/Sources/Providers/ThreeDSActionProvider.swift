@@ -40,7 +40,7 @@ final class ThreeDSActionProvider: ActionProvider {
     }
 
     func present3DSFlow(url: URL) async throws(AirwallexError) -> String {
-        guard let host = context.presentingViewController else {
+        guard let host = context.hostViewController else {
             throw AirwallexError(
                 code: .invalidViewHierarchy,
                 message: "Missing host view controller."

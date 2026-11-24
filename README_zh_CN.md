@@ -164,7 +164,6 @@ pod install
 
 ```swift
 try PaymentContext.configure(mode: .demo) // .demo, .preview, .staging, .production
-let context = PaymentContext(session: session, hostViewController: self)
 PaymentContext.isAnalyticsEnabled = true
 PaymentContext.isLocalLogFileEnabled = false
 ```
@@ -194,7 +193,7 @@ PaymentContext.isLocalLogFileEnabled = false
 
 #### 创建 Session
 
-构造 `Session`，再创建 `PaymentContext`，并把该 context 传入 `PaymentSheet` 或 `PaymentElement`。Low-level API 在同一个 context 上调用 `start*`。
+构造 `Session` 后直接传入 `PaymentSheet` 或 `PaymentElement`（也可以直接使用 `checkoutToken` 初始化）。Low-level API 支付通过 `PaymentContext(session:hostViewController:)` 或 `PaymentContext(checkoutToken:applePayOptions:hostViewController:)` 创建 context 并调用 `start*`。
 
 **方式 1：使用预先创建的 payment intent 初始化**
 
@@ -337,10 +336,22 @@ let session = Session(
 var configuration = PaymentSheet.Configuration()
 configuration.layout = .tab // or .accordion
 
-let sheet = PaymentSheet(context: context, configuration: configuration) { paymentMethod, result in
+let sheet = try PaymentSheet(session: session, configuration: configuration) { paymentMethod, result in
     // PaymentResult
 }
-try sheet.launch(style: .push) // 省略 style 时默认为 .present
+try sheet.launch(from: self, style: .push) // 省略 from/style 时默认使用最上层视图控制器和 .present
+```
+
+对于 Checkout Session，可直接使用 checkout token 初始化 `PaymentSheet`：
+
+```swift
+var configuration = PaymentSheet.CheckoutConfiguration()
+configuration.applePayOptions = applePayOptions // 可选
+
+let sheet = try PaymentSheet(checkoutToken: checkoutToken, configuration: configuration) { paymentMethod, result in
+    // PaymentResult
+}
+try sheet.launch(from: self)
 ```
 
 我们提供 `tab` 和 `accordion` 两种支付列表布局：
@@ -356,8 +367,8 @@ var configuration = PaymentSheet.Configuration()
 configuration.elementType = .addCard
 configuration.supportedCardBrands = [.visa, .mastercard, .unionPay]
 
-let sheet = PaymentSheet(context: context, configuration: configuration) { paymentMethod, result in }
-try sheet.launch()
+let sheet = try PaymentSheet(session: session, configuration: configuration) { paymentMethod, result in }
+try sheet.launch(from: self)
 ```
 
 > [!TIP]
@@ -367,8 +378,8 @@ let session = Session(...)
 var configuration = PaymentSheet.Configuration()
 configuration.paymentMethods = [PaymentMethodKeys.card]
 
-let sheet = PaymentSheet(context: context, configuration: configuration) { paymentMethod, result in }
-try sheet.launch()
+let sheet = try PaymentSheet(session: session, configuration: configuration) { paymentMethod, result in }
+try sheet.launch(from: self)
 ```
 #### 按名称启动支付方式
 ```swift
@@ -376,8 +387,8 @@ var configuration = PaymentSheet.Configuration()
 configuration.elementType = .component
 configuration.paymentMethodName = "payment method name"
 
-let sheet = PaymentSheet(context: context, configuration: configuration) { paymentMethod, result in }
-try sheet.launch()
+let sheet = try PaymentSheet(session: session, configuration: configuration) { paymentMethod, result in }
+try sheet.launch(from: self)
 ```
 > [!TIP]
 > 可用的支付方式名称见 [Airwallex API](https://www.airwallex.com/docs/api#/Payment_Acceptance/Config/_api_v1_pa_config_payment_method_types/get)。
@@ -412,7 +423,7 @@ SDK 会根据自身支持的语言解析 `"ja-JP"` 和 `"zh-Hant"` 等地区或�
 传给 `PaymentSheet` 的结果闭包会收到支付方式名称（如果已知）和一个 `PaymentResult`：
 
 ```swift
-let sheet = PaymentSheet(context: context, configuration: configuration) { paymentMethod, result in
+let sheet = try PaymentSheet(session: session, configuration: configuration) { paymentMethod, result in
     switch result {
     case .success(let consentId):
         break
@@ -420,10 +431,10 @@ let sheet = PaymentSheet(context: context, configuration: configuration) { payme
         break
     }
 }
-try sheet.launch(style: .push)
+try sheet.launch(from: self, style: .push)
 ```
 
-`launch(style:)` 在无法展示支付页时抛出 `PaymentSheet.LaunchError`。这类失败不会进入结果闭包。`launch` 使用 `context.hostViewController`，未设置时回退到最上层的视图控制器。
+`launch(from:style:)` 在无法展示支付页时抛出 `AirwallexError`。这类失败不会进入结果闭包。未传 `from` 或传 `nil` 时，`launch` 回退到最上层的视图控制器。
 
 ### UI 集成 - 嵌入式
 
@@ -453,10 +464,17 @@ var configuration = PaymentSheet.Configuration()
 configuration.layout = .tab // or .accordion
 
 let element = try await PaymentElement(
-    context: context,
+    session: session,
     configuration: configuration,
     delegate: self // PaymentElementDelegate
 )
+
+// Checkout Session 用法：
+// let element = try await PaymentElement(
+//     checkoutToken: checkoutToken,
+//     configuration: checkoutConfiguration,
+//     delegate: self
+// )
 
 // 将 element 的视图添加到您的视图层级中
 let paymentView = element.view
@@ -474,7 +492,7 @@ configuration.elementType = .addCard
 configuration.supportedCardBrands = [.visa, .mastercard, .unionPay] // 默认为所有可用的卡品牌
 
 let element = try await PaymentElement(
-    context: context,
+    session: session,
     configuration: configuration,
     delegate: self // PaymentElementDelegate
 )

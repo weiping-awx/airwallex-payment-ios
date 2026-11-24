@@ -70,27 +70,33 @@ public final class PaymentContext {
     package let session: Session
     package let analytics = AnalyticsSession()
     private weak var storedHostViewController: UIViewController?
-    /// View controller used to present 3DS, redirects, and Apple Pay when no payment sheet is on screen.
+    /// View controller used to present 3DS, CVC, redirects, and Apple Pay.
     /// When unset, presentation uses the top-most view controller.
     public package(set) var hostViewController: UIViewController? {
         get { storedHostViewController ?? UIViewController.topMost }
         set { storedHostViewController = newValue }
     }
 
-    /// Payment sheet view controller while that sheet is on screen. `PaymentSheet` sets and clears this.
-    package weak var paymentUIViewController: UIViewController?
-
-    /// Presents 3DS, CVC, and redirects from the payment sheet when it is on screen, otherwise from `hostViewController`.
-    package var presentingViewController: UIViewController? {
-        paymentUIViewController ?? hostViewController
-    }
     public let apiClient: any APIClientProtocol
 
-    /// Creates a payment context for an intent session or a checkout session.
-    ///
-    /// A checkout session stays unloaded until the first confirm call or payment UI load.
+    /// Creates a payment context for an intent session.
     public convenience init(session: Session, hostViewController: UIViewController? = nil) {
         self.init(session: session, hostViewController: hostViewController, apiClient: nil)
+    }
+
+    /// Creates a payment context for a checkout session.
+    ///
+    /// The checkout session stays unloaded until the first confirm call or payment UI load.
+    public convenience init(
+        checkoutToken: String,
+        applePayOptions: ApplePayOptions? = nil,
+        hostViewController: UIViewController? = nil
+    ) {
+        self.init(
+            session: Session(checkoutToken: checkoutToken, applePayOptions: applePayOptions),
+            hostViewController: hostViewController,
+            apiClient: nil
+        )
     }
 
     package init(
@@ -120,7 +126,7 @@ public final class PaymentContext {
 
     @MainActor
     package func dismissPresented(animated: Bool = true) {
-        presentingViewController?.presentedViewController?.dismiss(animated: animated)
+        hostViewController?.presentedViewController?.dismiss(animated: animated)
     }
 
     /// Ensures that a payment intent exists, creating it from the provider if necessary.

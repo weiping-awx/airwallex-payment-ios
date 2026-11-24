@@ -18,36 +18,27 @@ struct CheckoutSessionUITests {
     private let host = MockPaymentResultDelegate()
 
     @Test func intentInitializerRejectsCheckoutSession() {
-        let context = makeContext(response: makeResponse())
+        let session = Session(checkoutToken: "checkout-token")
         let error = #expect(throws: AirwallexError.self) {
-            try PaymentSheet(context: context, configuration: PaymentSheet.Configuration()) { _, _ in }
+            try PaymentSheet(session: session, configuration: PaymentSheet.Configuration()) { _, _ in }
         }
         #expect(error?.code == .invalidCheckoutSession)
         #expect(error?.message == "Checkout session must use the checkout initializer")
     }
 
-    @Test func checkoutInitializerRejectsIntentSession() {
-        let intent = PaymentIntent(
-            id: "int_1",
-            status: .requiresPaymentMethod,
-            amount: 1,
-            currency: "AUD",
-            clientSecret: "secret"
-        )
-        let session = Session(paymentIntent: intent, countryCode: "AU")
-        let context = PaymentContext(session: session, hostViewController: host, apiClient: nil)
+    @Test func checkoutInitializerRejectsEmptyToken() {
         let error = #expect(throws: AirwallexError.self) {
-            try PaymentSheet(checkoutContext: context) { _, _ in }
+            try PaymentSheet(checkoutToken: "") { _, _ in }
         }
         #expect(error?.code == .invalidCheckoutSession)
         #expect(error?.message == "Checkout token required")
     }
 
-    @Test func checkoutInitializerAcceptsUnloadedSession() throws {
-        let session = Session(checkoutToken: "checkout-token")
-        let context = PaymentContext(session: session, hostViewController: host, apiClient: nil)
-        let sheet = try PaymentSheet(checkoutContext: context) { _, _ in }
+    @Test func checkoutInitializerAcceptsUnloadedToken() throws {
+        let sheet = try PaymentSheet(checkoutToken: "checkout-token") { _, _ in }
         #expect(sheet.configuration.elementType == .paymentSheet)
+        #expect(sheet.context.session.isCheckoutSession)
+        #expect(sheet.context.session.checkoutToken == "checkout-token")
     }
 
     @Test func checkoutInitializerMergesResponseIntoSheetConfiguration() async throws {
@@ -80,6 +71,7 @@ struct CheckoutSessionUITests {
             )
         )
         var checkoutConfiguration = PaymentSheet.CheckoutConfiguration()
+        checkoutConfiguration.applePayOptions = options
         checkoutConfiguration.appearance.tintColor = .systemRed
         checkoutConfiguration.autoSaveCardForFuturePayments = false
         checkoutConfiguration.hidePaymentConsents = true
@@ -88,8 +80,7 @@ struct CheckoutSessionUITests {
 
         let sheet = try await loadSheet(
             response: response,
-            configuration: checkoutConfiguration,
-            applePayOptions: options
+            configuration: checkoutConfiguration
         )
 
         #expect(sheet.configuration.elementType == .paymentSheet)
@@ -170,10 +161,13 @@ struct CheckoutSessionUITests {
         #expect(Palette.tintColor == .systemGreen)
 
         Palette.tintColor = nil
+        let mock = MockAPIClient()
+        mock.checkoutSessionRequest.handler = { _ in response }
         let element = try await PaymentElement(
-            checkoutContext: context,
+            checkoutToken: "checkout-token",
             configuration: checkoutConfiguration,
-            delegate: host
+            delegate: host,
+            apiClient: mock
         )
         #expect(element.uiContext.layout == .tab)
         #expect(element.uiContext.requiredBillingContactFields == [.name, .email])
@@ -182,44 +176,38 @@ struct CheckoutSessionUITests {
     }
 
     @Test func intentElementRejectsCheckoutSession() async {
-        let context = makeContext(response: makeResponse())
+        let session = Session(checkoutToken: "checkout-token")
         let error = await #expect(throws: AirwallexError.self) {
-            try await PaymentElement(context: context, delegate: host)
+            try await PaymentElement(session: session, delegate: host)
         }
         #expect(error?.code == .invalidCheckoutSession)
         #expect(error?.message == "Checkout session must use the checkout initializer")
     }
 
-    @Test func checkoutElementRejectsIntentSession() async {
-        let intent = PaymentIntent(
-            id: "int_1",
-            status: .requiresPaymentMethod,
-            amount: 1,
-            currency: "AUD",
-            clientSecret: "secret"
-        )
-        let session = Session(paymentIntent: intent, countryCode: "AU")
-        let context = PaymentContext(session: session, hostViewController: host, apiClient: nil)
+    @Test func checkoutElementRejectsEmptyToken() async {
         let error = await #expect(throws: AirwallexError.self) {
-            try await PaymentElement(checkoutContext: context, delegate: host)
+            try await PaymentElement(checkoutToken: "", delegate: host)
         }
         #expect(error?.code == .invalidCheckoutSession)
         #expect(error?.message == "Checkout token required")
     }
 
     @Test func checkoutElementFailsWhenMethodsAreNotConverted() async {
-        let context = makeContext(response: makeResponse(
-            methods: [
-                PaymentMethodTypeConfig(
-                    name: "card",
-                    displayName: "Card",
-                    transactionMode: TransactionMode.oneOff,
-                    resources: .init()
-                )
-            ]
-        ))
+        let mock = MockAPIClient()
+        mock.checkoutSessionRequest.handler = { _ in
+            makeResponse(
+                methods: [
+                    PaymentMethodTypeConfig(
+                        name: "card",
+                        displayName: "Card",
+                        transactionMode: TransactionMode.oneOff,
+                        resources: .init()
+                    )
+                ]
+            )
+        }
         let error = await #expect(throws: AirwallexError.self) {
-            try await PaymentElement(checkoutContext: context, delegate: host)
+            try await PaymentElement(checkoutToken: "checkout-token", delegate: host, apiClient: mock)
         }
         #expect(error?.code == .noPaymentMethodsAvailable)
         #expect(error?.localizedDescription == "No payment methods available for this transaction.")
@@ -227,11 +215,15 @@ struct CheckoutSessionUITests {
 
     private func loadSheet(
         response: CheckoutSessionResponse,
-        configuration: PaymentSheet.CheckoutConfiguration = PaymentSheet.CheckoutConfiguration(),
-        applePayOptions: ApplePayOptions? = nil
+        configuration: PaymentSheet.CheckoutConfiguration = PaymentSheet.CheckoutConfiguration()
     ) async throws -> PaymentSheet {
-        let context = makeContext(response: response, applePayOptions: applePayOptions)
-        let sheet = try PaymentSheet(checkoutContext: context, configuration: configuration) { _, _ in }
+        let sheet = try PaymentSheet(checkoutToken: "checkout-token", configuration: configuration) { _, _ in }
+        sheet.context.session.apply(response)
+        let context = PaymentContext(
+            session: sheet.context.session,
+            hostViewController: host,
+            apiClient: MockAPIClient()
+        )
         let provider = try #require(
             PaymentSheet.makeMethodProvider(context: context, configuration: sheet.configuration) as? CheckoutSessionMethodProvider
         )
@@ -242,15 +234,6 @@ struct CheckoutSessionUITests {
             #expect(error.localizedDescription == "No payment methods available for this transaction.")
         }
         return sheet
-    }
-
-    private func makeContext(
-        response: CheckoutSessionResponse,
-        applePayOptions: ApplePayOptions? = nil
-    ) -> PaymentContext {
-        let session = Session(checkoutToken: "checkout-token", applePayOptions: applePayOptions)
-        session.apply(response)
-        return PaymentContext(session: session, hostViewController: host, apiClient: MockAPIClient())
     }
 
     private func makeResponse(

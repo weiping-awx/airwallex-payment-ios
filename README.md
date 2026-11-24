@@ -165,7 +165,6 @@ Configure the API host once, before creating a checkout. `mode` selects the host
 
 ```swift
 try PaymentContext.configure(mode: .demo) // .demo, .preview, .staging, .production
-let context = PaymentContext(session: session, hostViewController: self)
 PaymentContext.isAnalyticsEnabled = true
 PaymentContext.isLocalLogFileEnabled = false
 ```
@@ -195,7 +194,7 @@ If you use the `Session` object, you do not need to update the client secret you
 
 #### Payment Session
 
-Construct a `Session`, then a `PaymentContext`, and pass that context into `PaymentSheet` or `PaymentElement`. Low-level payments call `start*` on the same context.
+Construct a `Session` and pass it directly into `PaymentSheet` or `PaymentElement` (or initialize them directly with a `checkoutToken`). For low-level API payments, create a `PaymentContext(session:hostViewController:)` or `PaymentContext(checkoutToken:applePayOptions:hostViewController:)` and call `start*` on it.
 
 **Option 1: Initialize with a pre-created payment intent**
 
@@ -338,10 +337,22 @@ Add the `Airwallex` or `AirwallexPaymentSheet` dependency. At checkout, create a
 var configuration = PaymentSheet.Configuration()
 configuration.layout = .tab // or .accordion
 
-let sheet = PaymentSheet(context: context, configuration: configuration) { paymentMethod, result in
+let sheet = try PaymentSheet(session: session, configuration: configuration) { paymentMethod, result in
     // PaymentResult
 }
-try sheet.launch(style: .push) // or omit style for .present
+try sheet.launch(from: self, style: .push) // or omit from/style for top-most VC and .present
+```
+
+For checkout sessions, initialize `PaymentSheet` directly with a checkout token:
+
+```swift
+var configuration = PaymentSheet.CheckoutConfiguration()
+configuration.applePayOptions = applePayOptions // optional
+
+let sheet = try PaymentSheet(checkoutToken: checkoutToken, configuration: configuration) { paymentMethod, result in
+    // PaymentResult
+}
+try sheet.launch(from: self)
 ```
 
 We provide `tab` and `accordion` layouts for the payment sheet:
@@ -357,8 +368,8 @@ var configuration = PaymentSheet.Configuration()
 configuration.elementType = .addCard
 configuration.supportedCardBrands = [.visa, .mastercard, .unionPay]
 
-let sheet = PaymentSheet(context: context, configuration: configuration) { paymentMethod, result in }
-try sheet.launch()
+let sheet = try PaymentSheet(session: session, configuration: configuration) { paymentMethod, result in }
+try sheet.launch(from: self)
 ```
 
 > [!TIP]
@@ -368,8 +379,8 @@ let session = Session(...)
 var configuration = PaymentSheet.Configuration()
 configuration.paymentMethods = [PaymentMethodKeys.card]
 
-let sheet = PaymentSheet(context: context, configuration: configuration) { paymentMethod, result in }
-try sheet.launch()
+let sheet = try PaymentSheet(session: session, configuration: configuration) { paymentMethod, result in }
+try sheet.launch(from: self)
 ```
 
 #### Launch Payment Method by Name
@@ -378,8 +389,8 @@ var configuration = PaymentSheet.Configuration()
 configuration.elementType = .component
 configuration.paymentMethodName = "payment method name"
 
-let sheet = PaymentSheet(context: context, configuration: configuration) { paymentMethod, result in }
-try sheet.launch()
+let sheet = try PaymentSheet(session: session, configuration: configuration) { paymentMethod, result in }
+try sheet.launch(from: self)
 ```
 > [!TIP]
 > Payment method names are listed in the [Airwallex API docs](https://www.airwallex.com/docs/api#/Payment_Acceptance/Config/_api_v1_pa_config_payment_method_types/get).
@@ -414,7 +425,7 @@ Regional and script variants such as `"ja-JP"` and `"zh-Hant"` are negotiated ag
 The result handler passed to `PaymentSheet` receives the payment method name, when one is known, and one `PaymentResult`:
 
 ```swift
-let sheet = PaymentSheet(context: context, configuration: configuration) { paymentMethod, result in
+let sheet = try PaymentSheet(session: session, configuration: configuration) { paymentMethod, result in
     switch result {
     case .success(let consentId):
         break
@@ -422,10 +433,10 @@ let sheet = PaymentSheet(context: context, configuration: configuration) { payme
         break
     }
 }
-try sheet.launch(style: .push)
+try sheet.launch(from: self, style: .push)
 ```
 
-`launch(style:)` throws `PaymentSheet.LaunchError` when the sheet cannot be shown. That failure is not delivered to the result handler. `launch` uses `context.hostViewController`, which falls back to the top-most view controller.
+`launch(from:style:)` throws `AirwallexError` when the sheet cannot be shown. That failure is not delivered to the result handler. When `from` is omitted or `nil`, `launch` falls back to the top-most view controller.
 
 ### UI Integration - Embedded
 
@@ -455,10 +466,17 @@ var configuration = PaymentSheet.Configuration()
 configuration.layout = .tab // or .accordion
 
 let element = try await PaymentElement(
-    context: context,
+    session: session,
     configuration: configuration,
     delegate: self // PaymentElementDelegate
 )
+
+// For checkout sessions:
+// let element = try await PaymentElement(
+//     checkoutToken: checkoutToken,
+//     configuration: checkoutConfiguration,
+//     delegate: self
+// )
 
 // Add the element's view to your view hierarchy
 let paymentView = element.view
@@ -476,7 +494,7 @@ configuration.elementType = .addCard
 configuration.supportedCardBrands = [.visa, .mastercard, .unionPay] // defaults to all available brands
 
 let element = try await PaymentElement(
-    context: context,
+    session: session,
     configuration: configuration,
     delegate: self // PaymentElementDelegate
 )

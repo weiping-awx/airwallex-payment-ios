@@ -159,7 +159,7 @@ public final class Session {
     ///
     /// `apply(_:)` fills consent options, capture, and country from the response.
     /// Language, billing, and return URL are filled only when they are still nil.
-    public init(
+    package init(
         checkoutToken: String,
         applePayOptions: ApplePayOptions? = nil
     ) {

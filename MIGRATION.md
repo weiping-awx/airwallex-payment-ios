@@ -5,7 +5,7 @@ This is a **source-breaking** change. Public payment APIs now take a concrete `S
 
 ### Session
 
-- Call `PaymentContext.configure(mode:baseURL:)` once, then construct a `PaymentContext` with the session and host view controller. Pass that context into `PaymentSheet` or `PaymentElement`. Low-level payments call `context.start*`.
+- Call `PaymentContext.configure(mode:baseURL:)` once. Pass a `Session` or `checkoutToken` directly into `PaymentSheet` or `PaymentElement` (call `sheet.launch(from: self, style: ...)`). For low-level API payments, construct a `PaymentContext(session:hostViewController:)` or `PaymentContext(checkoutToken:applePayOptions:hostViewController:)` and call `context.start*`.
 - Removed: `Session.mode`, `Session.baseURL`, and `Session.resolvedBaseURL`. `mode` and `baseURL` are static on `PaymentContext` and are set by `configure`.
 - Removed: the public `PaymentSessionHandler`. Use `PaymentContext.startApplePay()`, `startCardPayment`, `startConsentPayment`, and `startRedirectPayment`.
 - Removed: the public `APIClient` type. Send payment API requests through `context.apiClient`.
@@ -15,13 +15,21 @@ This is a **source-breaking** change. Public payment APIs now take a concrete `S
 
 ```swift
 try PaymentContext.configure(mode: .demo, baseURL: nil)
-let context = PaymentContext(session: session, hostViewController: self)
 PaymentContext.isAnalyticsEnabled = true
 PaymentContext.isLocalLogFileEnabled = false
-let sheet = PaymentSheet(context: context, configuration: configuration) { paymentMethod, result in }
-try sheet.launch()
+
+// UI integration
+let sheet = try PaymentSheet(session: session, configuration: configuration) { paymentMethod, result in }
+try sheet.launch(from: self)
+let element = try await PaymentElement(session: session, configuration: configuration, delegate: self)
+
+// Checkout session UI integration
+let checkoutSheet = try PaymentSheet(checkoutToken: checkoutToken, configuration: checkoutConfiguration) { paymentMethod, result in }
+try checkoutSheet.launch(from: self)
+
+// Low-level API integration
+let context = PaymentContext(session: session, hostViewController: self)
 let result = await context.startCardPayment(with: card)
-let element = try await PaymentElement(context: context, configuration: configuration, delegate: self)
 let methods = try await context.apiClient.getPaymentMethodTypes(request)
 ```
 
@@ -44,12 +52,12 @@ Removed: `AWXCardProvider` and `AWXApplePayProvider`. Call `PaymentContext.start
 ```swift
 do {
     try PaymentContext.configure(mode: .staging)
-    let sheet = try PaymentSheet(context: context, configuration: configuration) { paymentMethod, result in
+    let sheet = try PaymentSheet(session: session, configuration: configuration) { paymentMethod, result in
         if case .failure(let error) = result {
             print(error.code.rawValue, error.message, error.apiDetails?.code as Any)
         }
     }
-    try sheet.launch()
+    try sheet.launch(from: self)
 } catch {
     // `error` is typed as `AirwallexError`
     print(error.code, error.localizedDescription)

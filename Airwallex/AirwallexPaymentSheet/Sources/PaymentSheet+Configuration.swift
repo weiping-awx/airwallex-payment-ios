@@ -165,9 +165,11 @@ extension PaymentSheet {
     /// Local UI settings for a checkout session.
     ///
     /// Card brands, billing fields, and the method list come from the checkout response.
-    /// Apple Pay request options stay on `session.applePayOptions`.
     public struct CheckoutConfiguration {
         public init() {}
+
+        /// Configuration for Apple Pay integration. Specify to enable Apple Pay as a payment option.
+        public var applePayOptions: ApplePayOptions?
 
         /// Configuration for the Apple Pay button.
         public var applePayButton = Configuration.ApplePayButton()

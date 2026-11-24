@@ -17,8 +17,8 @@ import AirwallexCore
 ///
 /// ## Usage
 /// ```swift
-/// let sheet = try PaymentSheet(context: context, configuration: configuration) { paymentMethod, result in }
-/// try sheet.launch(style: .push)
+/// let sheet = try PaymentSheet(session: session, configuration: configuration) { paymentMethod, result in }
+/// try sheet.launch(from: self, style: .push)
 /// ```
 @MainActor
 public final class PaymentSheet {
@@ -35,13 +35,14 @@ public final class PaymentSheet {
 
     /// Creates a payment sheet for an intent session.
     ///
-    /// Throws when `context.session` is a checkout session.
+    /// Throws when `session` is a checkout session.
     public convenience init(
-        context: PaymentContext,
+        session: Session,
         configuration: Configuration = Configuration(),
         onPaymentResult: @escaping PaymentResultHandler
     ) throws(AirwallexError) {
-        guard !context.session.isCheckoutSession else {
+        let context = PaymentContext(session: session)
+        guard !session.isCheckoutSession else {
             let error = AirwallexError(
                 code: .invalidCheckoutSession,
                 message: "Checkout session must use the checkout initializer"
@@ -60,22 +61,26 @@ public final class PaymentSheet {
     /// Creates a payment sheet for a checkout session.
     ///
     /// The payer response is loaded when the sheet fetches payment methods.
-    /// Throws when the session has no checkout token.
+    /// Throws when `checkoutToken` is empty.
     public convenience init(
-        checkoutContext: PaymentContext,
+        checkoutToken: String,
         configuration: CheckoutConfiguration = CheckoutConfiguration(),
         onPaymentResult: @escaping PaymentResultHandler
     ) throws(AirwallexError) {
-        guard checkoutContext.session.isCheckoutSession else {
+        let context = PaymentContext(
+            checkoutToken: checkoutToken,
+            applePayOptions: configuration.applePayOptions
+        )
+        guard context.session.isCheckoutSession else {
             let error = AirwallexError(
                 code: .invalidCheckoutSession,
                 message: "Checkout token required"
             )
-            Self.logLaunchFailure(error, analytics: checkoutContext.analytics)
+            Self.logLaunchFailure(error, analytics: context.analytics)
             throw error
         }
         self.init(
-            paymentContext: checkoutContext,
+            paymentContext: context,
             configuration: configuration.makeShellConfiguration(),
             checkoutConfiguration: configuration,
             onPaymentResult: onPaymentResult
@@ -94,12 +99,15 @@ public final class PaymentSheet {
         self.onPaymentResult = onPaymentResult
     }
 
-    /// Launches the payment sheet from `context.hostViewController`, which falls back to the top-most view controller.
+    /// Launches the payment sheet from `hostViewController`, or falls back to the top-most view controller when `nil`.
     ///
     /// A problem that prevents the sheet from appearing throws `AirwallexError` and does not call
     /// the payment result handler. A second call, while this sheet is on screen, throws
     /// `AirwallexError` with `.alreadyPresented` and leaves the visible sheet alone.
-    public func launch(style: LaunchStyle = .present) throws(AirwallexError) {
+    public func launch(
+        from hostViewController: UIViewController? = nil,
+        style: LaunchStyle = .present
+    ) throws(AirwallexError) {
         do throws(AirwallexError) {
             if isPresented {
                 throw AirwallexError(
@@ -107,7 +115,7 @@ public final class PaymentSheet {
                     message: "PaymentSheet has already been presented."
                 )
             }
-            guard let host = context.hostViewController else {
+            guard let host = hostViewController ?? UIViewController.topMost else {
                 throw AirwallexError(
                     code: .invalidViewHierarchy,
                     message: "no view controller is available to launch the payment sheet"
@@ -123,7 +131,7 @@ public final class PaymentSheet {
             let context = context
             let wrappedResult: PaymentResultHandler = { [weak self] paymentMethod, result in
                 self?.isPresented = false
-                context.paymentUIViewController = nil
+                context.hostViewController = nil
                 merchantHandler(paymentMethod, result)
             }
             let methodProvider = try Self.makeMethodProvider(
@@ -142,7 +150,7 @@ public final class PaymentSheet {
             try presentPaymentUI(paymentVC, from: host, style: style)
             RiskLogger.log(.transactionInitiated)
             logLaunchAnalytics(session: context.session, elementType: elementType)
-            context.paymentUIViewController = paymentVC
+            context.hostViewController = paymentVC
             isPresented = true
         } catch {
             Self.logLaunchFailure(error, analytics: context.analytics)

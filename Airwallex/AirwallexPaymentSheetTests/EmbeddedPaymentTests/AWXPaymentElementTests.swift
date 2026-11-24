@@ -286,7 +286,7 @@ final class PaymentElementTests: XCTestCase {
 
         do {
             _ = try await PaymentElement(
-                context: PaymentContext(session: invalidSession, hostViewController: nil),
+                session: invalidSession,
                 delegate: mockViewController
             )
             XCTFail("Expected error to be thrown")

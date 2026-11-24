@@ -8,6 +8,7 @@
 @testable import AirwallexCore
 import Foundation
 import Testing
+import UIKit
 
 @Suite(.serialized)
 struct PaymentContextTests {
@@ -44,6 +45,33 @@ struct PaymentContextTests {
         let schema = GetPaymentMethodSchemaRequest(name: "card")
         let schemaRequest = try client.makeURLRequest(for: schema)
         #expect(schemaRequest.url?.host == "api-staging.airwallex.com")
+    }
+
+    @MainActor
+    @Test func checkoutTokenInitializerCreatesCheckoutSession() {
+        var options = ApplePayOptions(merchantIdentifier: "merchant.id")
+        options.supportedNetworks = [.visa]
+        let host = UIViewController()
+
+        let context = PaymentContext(
+            checkoutToken: "checkout-token",
+            applePayOptions: options,
+            hostViewController: host
+        )
+
+        #expect(context.session.isCheckoutSession)
+        #expect(context.session.checkoutToken == "checkout-token")
+        #expect(context.session.applePayOptions?.merchantIdentifier == "merchant.id")
+        #expect(context.session.applePayOptions?.supportedNetworks == [.visa])
+        #expect(context.hostViewController === host)
+    }
+
+    @Test func checkoutTokenInitializerUsesDefaultArguments() {
+        let context = PaymentContext(checkoutToken: "checkout-token")
+
+        #expect(context.session.isCheckoutSession)
+        #expect(context.session.checkoutToken == "checkout-token")
+        #expect(context.session.applePayOptions == nil)
     }
 
     @Test func resolvedCheckoutBaseURLUsesCustomHost() throws {

@@ -116,10 +116,7 @@ private extension EmbeddedIntegrationDemoViewController {
                 configuration.applePayButton.showsAsPrimaryButton = showsApplePayAsPrimaryButton
                 configuration.elementType = elementType
                 let element = try await PaymentElement(
-                    context: PaymentContext(
-                        session: session,
-                        hostViewController: self
-                    ),
+                    session: session,
                     configuration: configuration,
                     delegate: self
                 )

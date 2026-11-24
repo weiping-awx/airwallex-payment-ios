@@ -138,7 +138,7 @@ final class CardProvider: PaymentProvider {
     /// Collects CVC for a card that requires it
     /// - Parameter consent: The associated payment consent
     @MainActor private func collectCVC(for consent: PaymentConsent? = nil) async throws(AirwallexError) -> String {
-        guard let hostVC = context.presentingViewController else {
+        guard let hostVC = context.hostViewController else {
             throw AirwallexError(
                 code: .invalidViewHierarchy,
                 message: "Host view controller not found"
