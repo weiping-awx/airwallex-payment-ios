@@ -9,7 +9,7 @@
 import Foundation
 
 /// The associated Payment Consent to set up along with the Payment Intent.
-public final class PaymentConsentOptions: NSObject {
+public struct PaymentConsentOptions: Equatable, Sendable {
     /// The party to trigger subsequent payments. One of `merchant`, `customer`.
     public let nextTriggeredBy: NextTriggerBy
 
@@ -21,7 +21,7 @@ public final class PaymentConsentOptions: NSObject {
     /// Terms to specify how this Payment Consent will be used.
     /// Optional.
     public let termsOfUse: TermsOfUse?
-    
+
     /// Creates a new payment consent options instance for recurring payments.
     ///
     /// - Parameters:
@@ -32,9 +32,11 @@ public final class PaymentConsentOptions: NSObject {
     ///                           Only applicable when nextTriggeredBy is `.merchant`.
     ///                           Default value is `.undefined`.
     ///   - termsOfUse: Terms to specify how this Payment Consent will be used.
-    public init(nextTriggeredBy: NextTriggerBy,
-                merchantTriggerReason: MerchantTriggerReason = .undefined,
-                termsOfUse: TermsOfUse? = nil) {
+    public init(
+        nextTriggeredBy: NextTriggerBy,
+        merchantTriggerReason: MerchantTriggerReason = .undefined,
+        termsOfUse: TermsOfUse? = nil
+    ) {
         self.nextTriggeredBy = nextTriggeredBy
         self.merchantTriggerReason = nextTriggeredBy == .customer ? .undefined : merchantTriggerReason
         self.termsOfUse = termsOfUse
