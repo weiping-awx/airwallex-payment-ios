@@ -114,7 +114,7 @@ public final class PaymentSheet {
                 )
             }
             Palette.tintColor = configuration.appearance.tintColor
-            let elementType = configuration.resolvedElementType
+            let elementType = configuration.elementType
             try Self.validateElementConfiguration(configuration, elementType: elementType)
             if checkoutConfiguration == nil {
                 try context.session.validate()
@@ -178,7 +178,7 @@ extension PaymentSheet {
                 hidePaymentConsents: configuration.hidePaymentConsents
             )
         }
-        let elementType = elementType ?? configuration.resolvedElementType
+        let elementType = elementType ?? configuration.elementType
         try validateElementConfiguration(configuration, elementType: elementType)
         switch elementType {
         case .paymentSheet:
@@ -194,11 +194,10 @@ extension PaymentSheet {
                 name: PaymentMethodKeys.card,
                 supportedCardBrands: configuration.supportedCardBrands
             )
-        case .component:
-            let name = configuration.paymentMethodName!.trimmed
+        case .component(let name):
             return SinglePaymentMethodProvider(
                 context: context,
-                name: name,
+                name: name.trimmed,
                 supportedCardBrands: configuration.supportedCardBrands
             )
         }
@@ -213,9 +212,15 @@ extension PaymentSheet {
             break
         case .addCard:
             try validateCardBrands(configuration.supportedCardBrands)
-        case .component:
-            let name = configuration.paymentMethodName!.trimmed
-            if name == PaymentMethodKeys.card {
+        case .component(let name):
+            let trimmed = name.trimmed
+            guard !trimmed.isEmpty else {
+                throw AirwallexError(
+                    code: .invalidConfiguration,
+                    message: "payment method name should not be empty for component element type"
+                )
+            }
+            if trimmed == PaymentMethodKeys.card {
                 try validateCardBrands(configuration.supportedCardBrands)
             }
         }
@@ -314,25 +319,25 @@ private extension PaymentSheet {
                 ]
             )
             context.analytics.log(action: .paymentLaunched)
-        case .addCard, .component:
-            let name: String = if elementType == .addCard {
-                PaymentMethodKeys.card
-            } else {
-                configuration.paymentMethodName?.trimmed ?? "unknown"
-            }
-            assert(name != "unknown", "configuration.paymentMethodName is required")
-            context.analytics.bindSession(
-                session: session,
-                extraInfo: [
-                    .launchType: Self.launchType,
-                ]
-            )
-            context.analytics.log(
-                action: .paymentLaunched,
-                extraInfo: [
-                    .paymentMethod: name
-                ]
-            )
+        case .addCard:
+            logSingleMethodLaunchAnalytics(session: session, paymentMethod: PaymentMethodKeys.card)
+        case .component(let name):
+            logSingleMethodLaunchAnalytics(session: session, paymentMethod: name.trimmed)
         }
+    }
+
+    func logSingleMethodLaunchAnalytics(session: Session, paymentMethod: String) {
+        context.analytics.bindSession(
+            session: session,
+            extraInfo: [
+                .launchType: Self.launchType,
+            ]
+        )
+        context.analytics.log(
+            action: .paymentLaunched,
+            extraInfo: [
+                .paymentMethod: paymentMethod
+            ]
+        )
     }
 }

@@ -110,8 +110,7 @@ struct PaymentSheetTests {
     @Test func launchWithComponentCardEmptyBrands() throws {
         let fixture = makeFixture()
         var configuration = PaymentSheet.Configuration()
-        configuration.elementType = .component
-        configuration.paymentMethodName = PaymentMethodKeys.card
+        configuration.elementType = .component(PaymentMethodKeys.card)
         configuration.supportedCardBrands = []
 
         let error = #expect(throws: AirwallexError.self) {
@@ -123,8 +122,7 @@ struct PaymentSheetTests {
     @Test func launchWithComponentCardInvalidBrands() throws {
         let fixture = makeFixture()
         var configuration = PaymentSheet.Configuration()
-        configuration.elementType = .component
-        configuration.paymentMethodName = PaymentMethodKeys.card
+        configuration.elementType = .component(PaymentMethodKeys.card)
         configuration.supportedCardBrands = [CardBrand(rawValue: "invalid_brand")]
 
         let error = #expect(throws: AirwallexError.self) {
@@ -133,12 +131,16 @@ struct PaymentSheetTests {
         #expect(error?.code == .invalidConfiguration)
     }
 
-    @Test func launchWithComponentNilNameFallsBackToPaymentSheet() throws {
+    @Test(arguments: ["", "   "])
+    func launchWithComponentEmptyNameThrowsInvalidConfiguration(name: String) throws {
         let fixture = makeFixture()
         var configuration = PaymentSheet.Configuration()
-        configuration.elementType = .component
-        configuration.paymentMethodName = nil
-        try present(session: fixture.session, host: fixture.host, configuration: configuration, style: .present)
+        configuration.elementType = .component(name)
+
+        let error = #expect(throws: AirwallexError.self) {
+            try present(session: fixture.session, host: fixture.host, configuration: configuration, style: .present)
+        }
+        #expect(error?.code == .invalidConfiguration)
     }
 
     @Test func launchWithPushStyleWithoutNavController() throws {
@@ -152,8 +154,7 @@ struct PaymentSheetTests {
     @Test func launchWithComponentNonCardMethod() throws {
         let fixture = makeFixture()
         var configuration = PaymentSheet.Configuration()
-        configuration.elementType = .component
-        configuration.paymentMethodName = PaymentMethodKeys.applePay
+        configuration.elementType = .component(PaymentMethodKeys.applePay)
         try present(session: fixture.session, host: fixture.host, configuration: configuration, style: .present)
     }
 

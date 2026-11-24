@@ -209,8 +209,7 @@ struct CheckoutSessionMethodProviderTests {
         session.apply(response)
         let context = PaymentContext(session: session, hostViewController: nil, apiClient: apiClient)
         var configuration = PaymentSheet.Configuration()
-        configuration.elementType = .component
-        configuration.paymentMethodName = PaymentMethodKeys.card
+        configuration.elementType = .component(PaymentMethodKeys.card)
         configuration.hidePaymentConsents = true
 
         let provider = try PaymentSheet.makeMethodProvider(context: context, configuration: configuration)

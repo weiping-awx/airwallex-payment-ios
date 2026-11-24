@@ -37,14 +37,13 @@ extension PaymentSheet {
     }
 
     /// The type of payment flow to display.
-    public enum ElementType {
+    public enum ElementType: Equatable, Hashable, Sendable {
         /// Display all available payment methods (default).
         case paymentSheet
         /// Display the card payment element only (for adding new cards).
         case addCard
-        /// Display a single payment method.
-        /// Requires `paymentMethodName` to be set on the configuration.
-        case component
+        /// Display a single payment method by name (e.g. `"card"`, `"wechatpay"`).
+        case component(String)
     }
 
     /// Configuration for `PaymentSheet` and `PaymentElement`.
@@ -93,11 +92,6 @@ extension PaymentSheet {
         /// The type of payment flow to display.
         public var elementType: ElementType = .paymentSheet
 
-        /// The payment method name to display when `elementType` is `.component`.
-        ///
-        /// Required for `.component`. When it is missing or empty, the flow falls back to `.paymentSheet`.
-        public var paymentMethodName: String?
-
         /// Layout style for payment sections.
         ///
         /// Only applies when `elementType` is `.paymentSheet`.
@@ -126,7 +120,7 @@ extension PaymentSheet {
 
         /// Supported card brands.
         ///
-        /// Applies when `elementType` is `.addCard`, and when `elementType` is `.component` with `paymentMethodName` `"card"`.
+        /// Applies when `elementType` is `.addCard`, and when `elementType` is `.component("card")`.
         /// Defaults to all available card brands.
         public var supportedCardBrands: [CardBrand] = CardBrand.allAvailable
 
@@ -145,19 +139,6 @@ extension PaymentSheet {
 
         /// Whether to hide saved cards. Default is `false`.
         public var hidePaymentConsents: Bool = false
-
-        /// Element type after applying the `.component` fallback.
-        var resolvedElementType: ElementType {
-            switch elementType {
-            case .paymentSheet, .addCard:
-                return elementType
-            case .component:
-                guard let name = paymentMethodName?.trimmed, !name.isEmpty else {
-                    return .paymentSheet
-                }
-                return .component
-            }
-        }
 
         private var _layout: Layout = .tab
 

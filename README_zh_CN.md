@@ -384,8 +384,7 @@ try sheet.launch(from: self)
 #### 按名称启动支付方式
 ```swift
 var configuration = PaymentSheet.Configuration()
-configuration.elementType = .component
-configuration.paymentMethodName = "payment method name"
+configuration.elementType = .component("payment method name")
 
 let sheet = try PaymentSheet(session: session, configuration: configuration) { paymentMethod, result in }
 try sheet.launch(from: self)
@@ -397,8 +396,7 @@ try sheet.launch(from: self)
 
 | 属性 | 描述 | 默认值 |
 |------|------|--------|
-| `elementType` | `.paymentSheet`（所有支付方式）、`.addCard`（仅卡支付）或 `.component`（单个支付方式） | `.paymentSheet` |
-| `paymentMethodName` | 支付方式名称（`.component` 时必填） | `nil` |
+| `elementType` | `.paymentSheet`（所有支付方式）、`.addCard`（仅卡支付）或 `.component(String)`（按名称指定单个支付方式） | `.paymentSheet` |
 | `layout` | `.tab` 或 `.accordion`（仅适用于 `.paymentSheet`） | `.tab` |
 | `supportedCardBrands` | 接受的卡品牌（仅适用于 `.addCard`） | 所有可用品牌 |
 | `paymentMethods` | 要展示的支付方式名称及其顺序。`nil` 表示展示全部可用方式 | `nil` |

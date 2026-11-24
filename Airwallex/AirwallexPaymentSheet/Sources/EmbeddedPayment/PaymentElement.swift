@@ -124,7 +124,7 @@ public final class PaymentElement {
                     )
                 }
             } else {
-                guard configuration.elementType != .component else {
+                if case .component = configuration.elementType {
                     throw AirwallexError(
                         code: .invalidConfiguration,
                         message: "component element type is not supported"

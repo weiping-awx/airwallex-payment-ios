@@ -386,8 +386,7 @@ try sheet.launch(from: self)
 #### Launch Payment Method by Name
 ```swift
 var configuration = PaymentSheet.Configuration()
-configuration.elementType = .component
-configuration.paymentMethodName = "payment method name"
+configuration.elementType = .component("payment method name")
 
 let sheet = try PaymentSheet(session: session, configuration: configuration) { paymentMethod, result in }
 try sheet.launch(from: self)
@@ -399,8 +398,7 @@ try sheet.launch(from: self)
 
 | Property | Description | Default |
 |----------|-------------|---------|
-| `elementType` | `.paymentSheet` (all methods), `.addCard` (card only), or `.component` (single method) | `.paymentSheet` |
-| `paymentMethodName` | Payment method name (required for `.component`) | `nil` |
+| `elementType` | `.paymentSheet` (all methods), `.addCard` (card only), or `.component(String)` (single method by name) | `.paymentSheet` |
 | `layout` | `.tab` or `.accordion` (only applies to `.paymentSheet`) | `.tab` |
 | `supportedCardBrands` | Accepted card brands (only applies to `.addCard`) | All available brands |
 | `paymentMethods` | Payment method names to show, in this order. `nil` shows every available method | `nil` |
