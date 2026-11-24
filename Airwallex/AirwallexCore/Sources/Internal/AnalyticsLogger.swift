@@ -244,7 +244,9 @@ public final class AnalyticsLogger {
     /// Lets logger tests record events. Every other test run skips `record`.
     var recordsWhileTesting = false
 
-    private init() {}
+    private init() {
+        // Intentionally empty to enforce singleton usage via `shared`.
+    }
 
     /// Installs the tracker for `mode`.
     /// The same mode keeps the current tracker.
