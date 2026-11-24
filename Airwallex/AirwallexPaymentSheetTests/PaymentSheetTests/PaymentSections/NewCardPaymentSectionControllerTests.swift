@@ -601,9 +601,9 @@ class NewCardPaymentSectionControllerTests: BasePaymentSectionControllerTests {
         return session
     }
 
-    func testCheckout_Embedded_InvalidCard_NotifiesDelegateOfValidationFailure() {
+    func testCheckout_Embedded_InvalidCard_NotifiesDelegateOfValidationFailure() async {
         let mockDelegate = MockValidationFailureDelegate()
-        mockSectionProvider.simulateEmbeddedMode(delegate: mockDelegate)
+        await mockSectionProvider.simulateEmbeddedMode(delegate: mockDelegate)
         mockSectionProvider.uiContext.requiredBillingContactFields = []
         mockManager.performUpdates()
         mockViewController.view.layoutIfNeeded()

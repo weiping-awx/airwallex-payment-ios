@@ -188,10 +188,10 @@ public struct CheckoutSessionResponse: Decodable, Equatable {
         /// Method-list layout from `uiOptions.layout`.
         public struct Layout: Decodable, Equatable {
             /// `tab` or `accordion`. A value this SDK does not recognize is preserved.
-            public let paymentMethods: Style?
+            public let type: Style?
 
-            public init(paymentMethods: Style? = nil) {
-                self.paymentMethods = paymentMethods
+            public init(type: Style? = nil) {
+                self.type = type
             }
 
             /// Method list style. A value this SDK does not recognize is preserved.

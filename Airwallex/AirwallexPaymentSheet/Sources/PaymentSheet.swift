@@ -42,14 +42,6 @@ public final class PaymentSheet {
         onPaymentResult: @escaping PaymentResultHandler
     ) throws(AirwallexError) {
         let context = PaymentContext(session: session)
-        guard !session.isCheckoutSession else {
-            let error = AirwallexError(
-                code: .invalidCheckoutSession,
-                message: "Checkout session must use the checkout initializer"
-            )
-            Self.logLaunchFailure(error, analytics: context.analytics)
-            throw error
-        }
         self.init(
             paymentContext: context,
             configuration: configuration,

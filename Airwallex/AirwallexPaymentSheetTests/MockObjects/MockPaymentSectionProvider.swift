@@ -42,9 +42,9 @@ import XCTest
 
     /// Simulates embedded mode by creating a payment element.
     /// This sets `uiContext.isEmbedded` to `true`.
-    func simulateEmbeddedMode(delegate: PaymentElementDelegate? = nil) {
+    func simulateEmbeddedMode(delegate: PaymentElementDelegate? = nil) async {
         let mockDelegate = delegate ?? MockPaymentResultDelegate()
-        let element = PaymentElement(
+        let element = try! await PaymentElement(
             methodProvider: methodProvider,
             delegate: mockDelegate
         )

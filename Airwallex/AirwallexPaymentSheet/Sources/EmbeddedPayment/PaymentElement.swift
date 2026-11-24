@@ -52,7 +52,7 @@ public final class PaymentElement {
 
     // MARK: - Private Properties
 
-    private let methodProvider: PaymentMethodProvider
+    let methodProvider: PaymentMethodProvider
     let uiContext: PaymentSheetUIContext
     private lazy var collectionViewManager: CollectionViewManager = {
         let listConfiguration = UICollectionViewCompositionalLayoutConfiguration()
@@ -68,7 +68,7 @@ public final class PaymentElement {
     }()
     private var cancellable: AnyCancellable?
     private var preferConsentPayment = true
-    private let configuration: PaymentSheet.Configuration
+    private(set) var configuration: PaymentSheet.Configuration
 
     // MARK: - Initialization
 
@@ -80,32 +80,12 @@ public final class PaymentElement {
         configuration: PaymentSheet.Configuration = PaymentSheet.Configuration(),
         delegate: PaymentElementDelegate
     ) async throws(AirwallexError) {
-        let context = PaymentContext(session: session)
-        do throws(AirwallexError) {
-            guard !session.isCheckoutSession else {
-                throw AirwallexError(
-                    code: .invalidCheckoutSession,
-                    message: "Checkout session must use the checkout initializer"
-                )
-            }
-            guard configuration.elementType != .component else {
-                throw AirwallexError(
-                    code: .invalidConfiguration,
-                    message: "component element type is not supported"
-                )
-            }
-            try session.validate()
-            let methodProvider = try PaymentSheet.makeMethodProvider(
-                context: context,
-                configuration: configuration,
-                isApplePayShownAsPrimaryButton: configuration.applePayButton.showsAsPrimaryButton
-            )
-            try await methodProvider.getPaymentMethodTypes()
-            self.init(methodProvider: methodProvider, delegate: delegate, configuration: configuration)
-        } catch {
-            PaymentSheet.logLaunchFailure(error, analytics: context.analytics)
-            throw error
-        }
+        try await self.init(
+            session: session,
+            configuration: configuration,
+            delegate: delegate,
+            apiClient: nil
+        )
     }
 
     /// Loads a checkout session, fetches its method list, and returns an embeddable element.
@@ -120,33 +100,54 @@ public final class PaymentElement {
             checkoutToken: checkoutToken,
             applePayOptions: configuration.applePayOptions
         )
-        let context = PaymentContext(session: session)
+        try await self.init(
+            session: session,
+            configuration: configuration.makeShellConfiguration(),
+            delegate: delegate,
+            apiClient: nil
+        )
+    }
+
+    convenience init(
+        session: Session,
+        configuration: PaymentSheet.Configuration = PaymentSheet.Configuration(),
+        delegate: PaymentElementDelegate,
+        apiClient: (any APIClientProtocol)?
+    ) async throws(AirwallexError) {
+        let context = PaymentContext(session: session, apiClient: apiClient)
         do throws(AirwallexError) {
-            guard context.session.isCheckoutSession else {
-                throw AirwallexError(
-                    code: .invalidCheckoutSession,
-                    message: "Checkout token required"
-                )
+            if session.checkoutToken != nil {
+                guard session.isCheckoutSession else {
+                    throw AirwallexError(
+                        code: .invalidCheckoutSession,
+                        message: "Checkout token required"
+                    )
+                }
+            } else {
+                guard configuration.elementType != .component else {
+                    throw AirwallexError(
+                        code: .invalidConfiguration,
+                        message: "component element type is not supported"
+                    )
+                }
+                try session.validate()
             }
-            let methodProvider = CheckoutSessionMethodProvider(
+            let methodProvider = try PaymentSheet.makeMethodProvider(
                 context: context,
-                isApplePayShownAsPrimaryButton: configuration.applePayButton.showsAsPrimaryButton,
-                hidePaymentConsents: configuration.hidePaymentConsents
+                configuration: configuration,
+                isApplePayShownAsPrimaryButton: configuration.applePayButton.showsAsPrimaryButton
             )
-            try await methodProvider.getPaymentMethodTypes()
-            try context.session.validate()
-            guard let response = context.session.checkoutSession else {
-                throw AirwallexError(
-                    code: .invalidCheckoutSession,
-                    message: "Checkout session has not been loaded"
-                )
-            }
-            self.init(
+            try await self.init(
                 methodProvider: methodProvider,
                 delegate: delegate,
-                configuration: configuration.makeSheetConfiguration(from: response)
+                configuration: configuration
             )
         } catch {
+            let failureConfig = session.checkoutSession.map { configuration.mergingCheckoutResponse($0) } ?? configuration
+            context.analytics.bindSession(
+                session: session,
+                extraInfo: Self.launchExtraInfo(for: failureConfig)
+            )
             PaymentSheet.logLaunchFailure(error, analytics: context.analytics)
             throw error
         }
@@ -156,43 +157,72 @@ public final class PaymentElement {
         methodProvider: PaymentMethodProvider,
         delegate: PaymentElementDelegate,
         configuration: PaymentSheet.Configuration = PaymentSheet.Configuration()
-    ) {
+    ) async throws(AirwallexError) {
+        // 1. Initialize stored properties & UI context
         self.methodProvider = methodProvider
         self.uiContext = PaymentSheetUIContext(language: methodProvider.language)
         self.delegate = delegate
         self.configuration = configuration
 
+        // 2. Configure UI context & views
         self.uiContext.apply(configuration)
         self.uiContext.paymentElement = self
         self.uiContext.onPaymentResult = { [weak self] paymentMethod, result in
             self?.complete(paymentMethod: paymentMethod, result: result)
         }
-
-        // Configure collection view
         let collectionView = collectionViewManager.collectionView!
         collectionView.backgroundColor = .awxColor(.backgroundPrimary)
 
-        // Subscribe to method provider updates
+        // 3. Set up onCheckoutLoaded on method provider
+        if let checkoutProvider = methodProvider as? CheckoutSessionMethodProvider {
+            installCheckoutLoadHandler(on: checkoutProvider, baseConfiguration: configuration)
+        }
+
+        // 4. Load payment methods (triggers onCheckoutLoaded for checkout sessions)
+        try await methodProvider.getPaymentMethodTypes()
+
+        // 5. Render UI & subscribe to subsequent updates
+        collectionViewManager.performUpdates()
         cancellable = methodProvider.updatePublisher.sink { [weak self] _ in
             self?.collectionViewManager.performUpdates(animatingDifferences: true)
         }
-        // Risk event
+
+        // 6. Log risk & launch analytics
         RiskLogger.log(.transactionInitiated)
+        let context = methodProvider.context
+        context.analytics.bindSession(
+            session: context.session,
+            extraInfo: Self.launchExtraInfo(for: self.configuration)
+        )
+        context.analytics.log(action: .paymentLaunched)
+    }
 
-        // Analytics
-        let extraInfo: [AnalyticEvent.Fields: Any] = if configuration.elementType == .addCard {
-            [.launchType: Self.launchType,
-             .paymentMethod: PaymentMethodKeys.card]
-        } else {
-            [.launchType: Self.launchType,
-             .showsApplePayAsPrimaryButton: configuration.applePayButton.showsAsPrimaryButton,
-             .layout: configuration.layout.displayName]
+    func installCheckoutLoadHandler(
+        on provider: CheckoutSessionMethodProvider,
+        baseConfiguration: PaymentSheet.Configuration
+    ) {
+        provider.onCheckoutLoaded = { [weak self] response in
+            guard let self else { return }
+            let merged = baseConfiguration.mergingCheckoutResponse(response)
+            self.configuration = merged
+            self.uiContext.apply(merged)
         }
-        methodProvider.context.analytics.bindSession(session: methodProvider.context.session, extraInfo: extraInfo)
-        methodProvider.context.analytics.log(action: .paymentLaunched)
+    }
 
-        // Trigger initial data load
-        collectionViewManager.performUpdates()
+    private static func launchExtraInfo(
+        for configuration: PaymentSheet.Configuration
+    ) -> [AnalyticEvent.Fields: Any] {
+        if configuration.elementType == .addCard {
+            return [
+                .launchType: Self.launchType,
+                .paymentMethod: PaymentMethodKeys.card
+            ]
+        }
+        return [
+            .launchType: Self.launchType,
+            .showsApplePayAsPrimaryButton: configuration.applePayButton.showsAsPrimaryButton,
+            .layout: configuration.layout.displayName
+        ]
     }
 }
 

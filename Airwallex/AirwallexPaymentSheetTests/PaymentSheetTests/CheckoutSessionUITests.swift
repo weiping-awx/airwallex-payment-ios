@@ -17,15 +17,6 @@ import UIKit
 struct CheckoutSessionUITests {
     private let host = MockPaymentResultDelegate()
 
-    @Test func intentInitializerRejectsCheckoutSession() {
-        let session = Session(checkoutToken: "checkout-token")
-        let error = #expect(throws: AirwallexError.self) {
-            try PaymentSheet(session: session, configuration: PaymentSheet.Configuration()) { _, _ in }
-        }
-        #expect(error?.code == .invalidCheckoutSession)
-        #expect(error?.message == "Checkout session must use the checkout initializer")
-    }
-
     @Test func checkoutInitializerRejectsEmptyToken() {
         let error = #expect(throws: AirwallexError.self) {
             try PaymentSheet(checkoutToken: "") { _, _ in }
@@ -98,7 +89,7 @@ struct CheckoutSessionUITests {
 
     @Test func checkoutLayoutComesFromUIOptions() async throws {
         let response = makeResponse(
-            uiOptions: .init(layout: .init(paymentMethods: .accordion))
+            uiOptions: .init(layout: .init(type: .accordion))
         )
         let sheet = try await loadSheet(response: response)
         #expect(sheet.configuration.layout == .accordion)
@@ -164,8 +155,8 @@ struct CheckoutSessionUITests {
         let mock = MockAPIClient()
         mock.checkoutSessionRequest.handler = { _ in response }
         let element = try await PaymentElement(
-            checkoutToken: "checkout-token",
-            configuration: checkoutConfiguration,
+            session: Session(checkoutToken: "checkout-token"),
+            configuration: checkoutConfiguration.makeShellConfiguration(),
             delegate: host,
             apiClient: mock
         )
@@ -175,13 +166,55 @@ struct CheckoutSessionUITests {
         #expect(Palette.tintColor == .systemGreen)
     }
 
-    @Test func intentElementRejectsCheckoutSession() async {
+    @Test func elementUpdatesConfigurationWhenCheckoutReloads() async throws {
+        defer { Palette.tintColor = nil }
+        var checkoutConfiguration = PaymentSheet.CheckoutConfiguration()
+        checkoutConfiguration.appearance.tintColor = .systemBlue
+        let initialResponse = makeResponse(
+            methods: [
+                PaymentMethodTypeConfig(
+                    name: "card",
+                    displayName: "Card",
+                    transactionMode: TransactionMode.oneOff,
+                    cardSchemes: [.visa],
+                    resources: .init()
+                )
+            ],
+            dataCollection: CheckoutSessionResponse.DataCollection(name: true)
+        )
+        let mock = MockAPIClient()
+        mock.checkoutSessionRequest.handler = { _ in initialResponse }
+
         let session = Session(checkoutToken: "checkout-token")
-        let error = await #expect(throws: AirwallexError.self) {
-            try await PaymentElement(session: session, delegate: host)
-        }
-        #expect(error?.code == .invalidCheckoutSession)
-        #expect(error?.message == "Checkout session must use the checkout initializer")
+        let element = try await PaymentElement(
+            session: session,
+            configuration: checkoutConfiguration.makeShellConfiguration(),
+            delegate: host,
+            apiClient: mock
+        )
+        #expect(element.uiContext.layout == .tab)
+        #expect(element.uiContext.requiredBillingContactFields == [.name])
+
+        let updatedResponse = makeResponse(
+            methods: [
+                PaymentMethodTypeConfig(
+                    name: "card",
+                    displayName: "Card",
+                    transactionMode: TransactionMode.oneOff,
+                    cardSchemes: [.mastercard],
+                    resources: .init()
+                )
+            ],
+            dataCollection: CheckoutSessionResponse.DataCollection(name: true, email: true, phoneNumber: true),
+            uiOptions: .init(layout: .init(type: .accordion))
+        )
+        session.apply(updatedResponse)
+        let provider = try #require(element.methodProvider as? CheckoutSessionMethodProvider)
+        try await provider.getPaymentMethodTypes()
+
+        #expect(element.uiContext.layout == .accordion)
+        #expect(element.uiContext.requiredBillingContactFields == [.name, .email, .phone])
+        #expect(element.configuration.supportedCardBrands == [.mastercard])
     }
 
     @Test func checkoutElementRejectsEmptyToken() async {
@@ -207,7 +240,11 @@ struct CheckoutSessionUITests {
             )
         }
         let error = await #expect(throws: AirwallexError.self) {
-            try await PaymentElement(checkoutToken: "checkout-token", delegate: host, apiClient: mock)
+            try await PaymentElement(
+                session: Session(checkoutToken: "checkout-token"),
+                delegate: host,
+                apiClient: mock
+            )
         }
         #expect(error?.code == .noPaymentMethodsAvailable)
         #expect(error?.localizedDescription == "No payment methods available for this transaction.")
@@ -230,7 +267,7 @@ struct CheckoutSessionUITests {
         sheet.installCheckoutLoadHandler(on: provider)
         do {
             try await provider.getPaymentMethodTypes()
-        } catch let error as AirwallexError where error.code == .noPaymentMethodsAvailable {
+        } catch where error.code == .noPaymentMethodsAvailable {
             #expect(error.localizedDescription == "No payment methods available for this transaction.")
         }
         return sheet

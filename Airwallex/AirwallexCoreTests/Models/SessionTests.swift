@@ -220,7 +220,7 @@ struct SessionTests {
           "configuration": {},
           "uiOptions": {
             "layout": {
-              "paymentMethods": "accordion"
+              "type": "accordion"
             },
             "submitType": "pay"
           }
@@ -228,7 +228,7 @@ struct SessionTests {
         """.utf8)
         let response = try JSONDecoder().decode(CheckoutSessionResponse.self, from: data)
         #expect(response.uiOptions?.submitType == .pay)
-        #expect(response.uiOptions?.layout?.paymentMethods == .accordion)
+        #expect(response.uiOptions?.layout?.type == .accordion)
     }
 
     @Test func decodeUnrecognizedEnumsKeepsRawValues() throws {
@@ -254,7 +254,7 @@ struct SessionTests {
             }
           },
           "uiOptions": {
-            "layout": { "paymentMethods": "list" },
+            "layout": { "type": "list" },
             "submitType": "donate"
           }
         }
@@ -264,7 +264,7 @@ struct SessionTests {
         #expect(response.type == .payment)
         #expect(response.status == .unknown("PAUSED"))
         #expect(response.uiOptions?.submitType == .unknown("donate"))
-        #expect(response.uiOptions?.layout?.paymentMethods == .unknown("list"))
+        #expect(response.uiOptions?.layout?.type == .unknown("list"))
         #expect(response.configuration.paymentOptions?.authorizationType == "INCREMENTAL")
         #expect(response.configuration.paymentOptions?.paymentMethodSave?.mode == .unknown("MERCHANT_ONLY"))
         #expect(response.paymentConsentOptions == nil)

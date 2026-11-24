@@ -210,7 +210,7 @@ class SchemaPaymentSectionControllerTests: BasePaymentSectionControllerTests {
 
     func testCheckout_Embedded_InvalidInput_NotifiesDelegateOfValidationFailure() async {
         let mockDelegate = MockValidationFailureDelegate()
-        mockSectionProvider.simulateEmbeddedMode(delegate: mockDelegate)
+        await mockSectionProvider.simulateEmbeddedMode(delegate: mockDelegate)
         mockManager.performUpdates()
         mockViewController.view.layoutIfNeeded()
 

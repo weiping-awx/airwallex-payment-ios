@@ -59,9 +59,9 @@ class PaymentSheetUIContextTests: XCTestCase {
         XCTAssertNil(sut.viewController)
     }
 
-    func testPaymentElementIsWeak() {
+    func testPaymentElementIsWeak() async throws {
         let methodProvider = MockMethodProvider(methods: [], consents: [])
-        var element: PaymentElement? = PaymentElement(
+        var element: PaymentElement? = try await PaymentElement(
             methodProvider: methodProvider,
             delegate: MockPaymentResultDelegate()
         )
@@ -73,9 +73,9 @@ class PaymentSheetUIContextTests: XCTestCase {
         XCTAssertFalse(sut.isEmbedded)
     }
 
-    func testIsEmbedded_ReturnsTrueWhenPaymentElementSet() {
+    func testIsEmbedded_ReturnsTrueWhenPaymentElementSet() async throws {
         let methodProvider = MockMethodProvider(methods: [], consents: [])
-        let element = PaymentElement(
+        let element = try await PaymentElement(
             methodProvider: methodProvider,
             delegate: MockPaymentResultDelegate()
         )

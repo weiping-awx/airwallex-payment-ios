@@ -160,6 +160,26 @@ extension PaymentSheet {
         }
 
         private var _layout: Layout = .tab
+
+        /// Fills response-driven fields while preserving local checkout settings on this configuration.
+        func mergingCheckoutResponse(_ response: CheckoutSessionResponse) -> Configuration {
+            var sheet = self
+            if let style = response.uiOptions?.layout?.type {
+                switch style {
+                case .accordion:
+                    sheet.layout = .accordion
+                case .tab, .unknown:
+                    sheet.layout = .tab
+                }
+            } else {
+                sheet.layout = .tab
+            }
+            sheet.supportedCardBrands = CheckoutConfiguration.cardBrands(from: response)
+            sheet.requiredBillingContactFields = CheckoutConfiguration.billingFields(from: response.dataCollection)
+            sheet.paymentMethods = response.availablePaymentMethods?.map(\.name)
+            sheet.elementType = .paymentSheet
+            return sheet
+        }
     }
 
     /// Local UI settings for a checkout session.
@@ -201,28 +221,10 @@ extension PaymentSheet {
         }
 
         func makeSheetConfiguration(from response: CheckoutSessionResponse) -> Configuration {
-            var sheet = Configuration()
-            if let style = response.uiOptions?.layout?.paymentMethods {
-                switch style {
-                case .accordion:
-                    sheet.layout = .accordion
-                case .tab, .unknown:
-                    sheet.layout = .tab
-                }
-            }
-            sheet.applePayButton = applePayButton
-            sheet.checkoutButton = checkoutButton
-            sheet.appearance = appearance
-            sheet.autoSaveCardForFuturePayments = autoSaveCardForFuturePayments
-            sheet.hidePaymentConsents = hidePaymentConsents
-            sheet.supportedCardBrands = Self.cardBrands(from: response)
-            sheet.requiredBillingContactFields = Self.billingFields(from: response.dataCollection)
-            sheet.paymentMethods = response.availablePaymentMethods?.map(\.name)
-            sheet.elementType = .paymentSheet
-            return sheet
+            makeShellConfiguration().mergingCheckoutResponse(response)
         }
 
-        private static func cardBrands(from response: CheckoutSessionResponse) -> [CardBrand] {
+        fileprivate static func cardBrands(from response: CheckoutSessionResponse) -> [CardBrand] {
             let knownBrands = Set(CardBrand.allAvailable)
             var brands = [CardBrand]()
             var seen = Set<CardBrand>()
@@ -233,7 +235,7 @@ extension PaymentSheet {
             return brands
         }
 
-        private static func billingFields(
+        fileprivate static func billingFields(
             from collection: CheckoutSessionResponse.DataCollection
         ) -> RequiredBillingContactFields {
             var fields = RequiredBillingContactFields()

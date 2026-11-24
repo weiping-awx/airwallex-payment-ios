@@ -136,7 +136,7 @@ final class PaymentElementTests: XCTestCase {
         XCTAssertEqual(configuration.checkoutButton.title, "Subscribe")
     }
 
-    func testCreate_AppliesCheckoutButtonConfiguration() {
+    func testCreate_AppliesCheckoutButtonConfiguration() async throws {
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
@@ -148,7 +148,7 @@ final class PaymentElementTests: XCTestCase {
         var configuration = PaymentSheet.Configuration()
         configuration.checkoutButton.title = "Subscribe"
 
-        let element = PaymentElement(
+        let element = try await PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController,
             configuration: configuration
@@ -178,7 +178,7 @@ final class PaymentElementTests: XCTestCase {
         XCTAssertEqual(configuration.appearance.tintColor, .systemRed)
     }
 
-    func testCreate_AppliesAppearanceColorBrand() {
+    func testCreate_AppliesAppearanceColorBrand() async throws {
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
@@ -191,7 +191,7 @@ final class PaymentElementTests: XCTestCase {
         let customColor = UIColor.systemPurple
         configuration.appearance.tintColor = customColor
 
-        _ = PaymentElement(
+        _ = try await PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController,
             configuration: configuration
@@ -255,7 +255,7 @@ final class PaymentElementTests: XCTestCase {
 
     // MARK: - Initialization Tests
 
-    func testInit_WithMockProvider_ReturnsElement() {
+    func testInit_WithMockProvider_ReturnsElement() async throws {
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
@@ -264,7 +264,7 @@ final class PaymentElementTests: XCTestCase {
         mockMethodProvider.methods = [cardMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
-        let element = PaymentElement(
+        let element = try await PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController
         )
@@ -295,7 +295,7 @@ final class PaymentElementTests: XCTestCase {
         }
     }
 
-    func testInit_WithAccordionConfiguration_AppliesLayout() {
+    func testInit_WithAccordionConfiguration_AppliesLayout() async throws {
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
@@ -314,7 +314,7 @@ final class PaymentElementTests: XCTestCase {
         var configuration = PaymentSheet.Configuration()
         configuration.layout = .accordion
 
-        let element = PaymentElement(
+        let element = try await PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController,
             configuration: configuration
@@ -329,7 +329,7 @@ final class PaymentElementTests: XCTestCase {
         XCTAssertTrue(hasAccordion, "Accordion configuration should result in accordion sections")
     }
 
-    func testInit_WithDefaultConfiguration_UsesTabLayout() {
+    func testInit_WithDefaultConfiguration_UsesTabLayout() async throws {
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
@@ -345,7 +345,7 @@ final class PaymentElementTests: XCTestCase {
         mockMethodProvider.methods = [cardMethod, alipayMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
-        let element = PaymentElement(
+        let element = try await PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController
         )
@@ -361,7 +361,7 @@ final class PaymentElementTests: XCTestCase {
 
     // MARK: - PaymentUIContext Initialization Tests
 
-    func testInit_PaymentUIContext_IsEmbeddedTrue() {
+    func testInit_PaymentUIContext_IsEmbeddedTrue() async throws {
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
@@ -370,7 +370,7 @@ final class PaymentElementTests: XCTestCase {
         mockMethodProvider.methods = [cardMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
-        let element = PaymentElement(
+        let element = try await PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController
         )
@@ -378,7 +378,7 @@ final class PaymentElementTests: XCTestCase {
         XCTAssertTrue(element.uiContext.isEmbedded)
     }
 
-    func testInit_PaymentUIContext_DefaultLayoutIsTab() {
+    func testInit_PaymentUIContext_DefaultLayoutIsTab() async throws {
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
@@ -387,7 +387,7 @@ final class PaymentElementTests: XCTestCase {
         mockMethodProvider.methods = [cardMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
-        let element = PaymentElement(
+        let element = try await PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController
         )
@@ -395,7 +395,7 @@ final class PaymentElementTests: XCTestCase {
         XCTAssertEqual(element.uiContext.layout, .tab)
     }
 
-    func testInit_PaymentUIContext_LayoutFromConfiguration() {
+    func testInit_PaymentUIContext_LayoutFromConfiguration() async throws {
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
@@ -407,7 +407,7 @@ final class PaymentElementTests: XCTestCase {
         var configuration = PaymentSheet.Configuration()
         configuration.layout = .accordion
 
-        let element = PaymentElement(
+        let element = try await PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController,
             configuration: configuration
@@ -416,7 +416,7 @@ final class PaymentElementTests: XCTestCase {
         XCTAssertEqual(element.uiContext.layout, .accordion)
     }
 
-    func testInit_PaymentUIContext_DelegateIsSet() {
+    func testInit_PaymentUIContext_DelegateIsSet() async throws {
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
@@ -425,7 +425,7 @@ final class PaymentElementTests: XCTestCase {
         mockMethodProvider.methods = [cardMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
-        let element = PaymentElement(
+        let element = try await PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController
         )
@@ -435,7 +435,7 @@ final class PaymentElementTests: XCTestCase {
         XCTAssertTrue(mockViewController.result?.isSuccess == true)
     }
 
-    func testInit_PaymentUIContext_PaymentElementIsSet() {
+    func testInit_PaymentUIContext_PaymentElementIsSet() async throws {
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
@@ -444,7 +444,7 @@ final class PaymentElementTests: XCTestCase {
         mockMethodProvider.methods = [cardMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
-        let element = PaymentElement(
+        let element = try await PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController
         )
@@ -454,7 +454,7 @@ final class PaymentElementTests: XCTestCase {
 
     // MARK: - View Tests
 
-    func testView_IsNotNil() async {
+    func testView_IsNotNil() async throws {
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
@@ -463,7 +463,7 @@ final class PaymentElementTests: XCTestCase {
         mockMethodProvider.methods = [cardMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
-        let element = PaymentElement(
+        let element = try await PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController
         )
@@ -478,7 +478,7 @@ final class PaymentElementTests: XCTestCase {
 
     // MARK: - Section Tests (Tab Layout)
 
-    func testSections_TabLayout_WithCardOnly_ReturnsCardSection() {
+    func testSections_TabLayout_WithCardOnly_ReturnsCardSection() async throws {
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
@@ -487,7 +487,7 @@ final class PaymentElementTests: XCTestCase {
         mockMethodProvider.methods = [cardMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
-        let element = PaymentElement(
+        let element = try await PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController
         )
@@ -499,7 +499,7 @@ final class PaymentElementTests: XCTestCase {
         XCTAssertFalse(sections.contains(.methodList))
     }
 
-    func testSections_TabLayout_WithApplePay_IncludesApplePaySection() {
+    func testSections_TabLayout_WithApplePay_IncludesApplePaySection() async throws {
         let applePayMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.applePay,
             displayName: "",
@@ -507,7 +507,7 @@ final class PaymentElementTests: XCTestCase {
         )
         mockMethodProvider.methods = [applePayMethod]
 
-        let element = PaymentElement(
+        let element = try await PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController
         )
@@ -517,7 +517,7 @@ final class PaymentElementTests: XCTestCase {
         XCTAssertTrue(sections.contains(.applePay))
     }
 
-    func testSections_TabLayout_WithAlipay_IncludesSchemaSection() {
+    func testSections_TabLayout_WithAlipay_IncludesSchemaSection() async throws {
         let mockAlipay = PaymentMethodTypeConfig(
             name: "alipayhk",
             displayName: "",
@@ -527,7 +527,7 @@ final class PaymentElementTests: XCTestCase {
         mockMethodProvider.methods = [mockAlipay]
         mockMethodProvider.selectedMethod = mockAlipay
 
-        let element = PaymentElement(
+        let element = try await PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController
         )
@@ -537,7 +537,7 @@ final class PaymentElementTests: XCTestCase {
         XCTAssertTrue(sections.contains(.schemaPayment("alipayhk")))
     }
 
-    func testSections_TabLayout_WithCardConsents_ReturnsConsentSection() {
+    func testSections_TabLayout_WithCardConsents_ReturnsConsentSection() async throws {
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
@@ -553,7 +553,7 @@ final class PaymentElementTests: XCTestCase {
         )
         mockMethodProvider.consents = [consent]
 
-        let element = PaymentElement(
+        let element = try await PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController
         )
@@ -564,7 +564,7 @@ final class PaymentElementTests: XCTestCase {
         XCTAssertFalse(sections.contains(.cardPaymentNew))
     }
 
-    func testSections_TabLayout_WithMultipleMethods_IncludesMethodList() {
+    func testSections_TabLayout_WithMultipleMethods_IncludesMethodList() async throws {
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
@@ -580,7 +580,7 @@ final class PaymentElementTests: XCTestCase {
         mockMethodProvider.methods = [cardMethod, alipayMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
-        let element = PaymentElement(
+        let element = try await PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController
         )
@@ -592,7 +592,7 @@ final class PaymentElementTests: XCTestCase {
         XCTAssertFalse(sections.contains(.accordion(.bottom)), "Tab layout should not include accordion sections")
     }
 
-    func testSections_TabLayout_WithApplePayAndOneOther_ExcludesMethodList() {
+    func testSections_TabLayout_WithApplePayAndOneOther_ExcludesMethodList() async throws {
         let applePayMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.applePay,
             displayName: "",
@@ -608,7 +608,7 @@ final class PaymentElementTests: XCTestCase {
         mockMethodProvider.methods = [applePayMethod, cardMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
-        let element = PaymentElement(
+        let element = try await PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController
         )
@@ -619,7 +619,7 @@ final class PaymentElementTests: XCTestCase {
         XCTAssertTrue(sections.contains(.cardPaymentNew))
     }
 
-    func testSections_TabLayout_WithApplePayAndTwoOthers_IncludesMethodList() {
+    func testSections_TabLayout_WithApplePayAndTwoOthers_IncludesMethodList() async throws {
         let applePayMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.applePay,
             displayName: "",
@@ -641,7 +641,7 @@ final class PaymentElementTests: XCTestCase {
         mockMethodProvider.methods = [applePayMethod, cardMethod, alipayMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
-        let element = PaymentElement(
+        let element = try await PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController
         )
@@ -653,7 +653,7 @@ final class PaymentElementTests: XCTestCase {
         XCTAssertTrue(sections.contains(.applePay))
     }
 
-    func testSections_TabLayout_ShowsApplePayAsPrimaryButton_ShowsApplePayAtTop() {
+    func testSections_TabLayout_ShowsApplePayAsPrimaryButton_ShowsApplePayAtTop() async throws {
         let applePayMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.applePay,
             displayName: "",
@@ -673,7 +673,7 @@ final class PaymentElementTests: XCTestCase {
         var configuration = PaymentSheet.Configuration()
         configuration.layout = .tab
 
-        let element = PaymentElement(
+        let element = try await PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController,
             configuration: configuration
@@ -688,7 +688,7 @@ final class PaymentElementTests: XCTestCase {
         XCTAssertTrue(sections.contains(.methodList), "Should contain method list")
     }
 
-    func testSections_TabLayout_ShowsApplePayAsPrimaryButtonFalse_IncludesApplePayInMethodListWhenSelected() {
+    func testSections_TabLayout_ShowsApplePayAsPrimaryButtonFalse_IncludesApplePayInMethodListWhenSelected() async throws {
         let applePayMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.applePay,
             displayName: "",
@@ -709,7 +709,7 @@ final class PaymentElementTests: XCTestCase {
         configuration.layout = .tab
         configuration.applePayButton.showsAsPrimaryButton = false
 
-        let element = PaymentElement(
+        let element = try await PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController,
             configuration: configuration
@@ -726,7 +726,7 @@ final class PaymentElementTests: XCTestCase {
 
     // MARK: - Section Tests (Accordion Layout)
 
-    func testSections_AccordionLayout_WithMultipleMethods_ReturnsAccordionSections() {
+    func testSections_AccordionLayout_WithMultipleMethods_ReturnsAccordionSections() async throws {
         let method1 = PaymentMethodTypeConfig(
             name: "method1",
             displayName: "",
@@ -750,7 +750,7 @@ final class PaymentElementTests: XCTestCase {
 
         var configuration = PaymentSheet.Configuration()
         configuration.layout = .accordion
-        let element = PaymentElement(
+        let element = try await PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController,
             configuration: configuration
@@ -764,7 +764,7 @@ final class PaymentElementTests: XCTestCase {
 
         // First method selected: only bottom
         mockMethodProvider.selectedMethod = method1
-        let element2 = PaymentElement(
+        let element2 = try await PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController,
             configuration: configuration
@@ -775,7 +775,7 @@ final class PaymentElementTests: XCTestCase {
 
         // Last method selected: only top
         mockMethodProvider.selectedMethod = method3
-        let element3 = PaymentElement(
+        let element3 = try await PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController,
             configuration: configuration
@@ -785,7 +785,7 @@ final class PaymentElementTests: XCTestCase {
         XCTAssertFalse(sections3.contains(.accordion(.bottom)))
     }
 
-    func testSections_AccordionLayout_ExcludesMethodList() {
+    func testSections_AccordionLayout_ExcludesMethodList() async throws {
         let applePayMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.applePay,
             displayName: "",
@@ -811,7 +811,7 @@ final class PaymentElementTests: XCTestCase {
         configuration.layout = .accordion
         configuration.applePayButton.showsAsPrimaryButton = false  // Apple Pay integrated in accordion
 
-        let element = PaymentElement(
+        let element = try await PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController,
             configuration: configuration
@@ -825,7 +825,7 @@ final class PaymentElementTests: XCTestCase {
         XCTAssertTrue(sections.contains(.accordion(.top)))
     }
 
-    func testSections_AccordionLayout_ApplePaySelected_ShowsApplePaySection() {
+    func testSections_AccordionLayout_ApplePaySelected_ShowsApplePaySection() async throws {
         let applePayMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.applePay,
             displayName: "",
@@ -851,7 +851,7 @@ final class PaymentElementTests: XCTestCase {
         configuration.layout = .accordion
         configuration.applePayButton.showsAsPrimaryButton = false  // Apple Pay integrated in accordion
 
-        let element = PaymentElement(
+        let element = try await PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController,
             configuration: configuration
@@ -864,7 +864,7 @@ final class PaymentElementTests: XCTestCase {
         XCTAssertTrue(sections.contains(.accordion(.bottom)), "Methods below Apple Pay should be in bottom accordion")
     }
 
-    func testSections_AccordionLayout_ShowsApplePayAsPrimaryButton_ShowsApplePayAtTopBeforeAccordion() {
+    func testSections_AccordionLayout_ShowsApplePayAsPrimaryButton_ShowsApplePayAtTopBeforeAccordion() async throws {
         let applePayMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.applePay,
             displayName: "",
@@ -899,7 +899,7 @@ final class PaymentElementTests: XCTestCase {
         var configuration = PaymentSheet.Configuration()
         configuration.layout = .accordion
 
-        let element = PaymentElement(
+        let element = try await PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController,
             configuration: configuration
@@ -915,7 +915,7 @@ final class PaymentElementTests: XCTestCase {
         XCTAssertTrue(sections.contains(.accordion(.bottom)), "Should have accordion bottom section with methods below Card")
     }
 
-    func testSections_AccordionLayout_CardWithoutConsents_ShowsCardPaymentNew() {
+    func testSections_AccordionLayout_CardWithoutConsents_ShowsCardPaymentNew() async throws {
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
@@ -934,7 +934,7 @@ final class PaymentElementTests: XCTestCase {
         var configuration = PaymentSheet.Configuration()
         configuration.layout = .accordion
 
-        let element = PaymentElement(
+        let element = try await PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController,
             configuration: configuration
@@ -945,7 +945,7 @@ final class PaymentElementTests: XCTestCase {
         XCTAssertFalse(sections.contains(.cardPaymentConsent))
     }
 
-    func testSections_AccordionLayout_CardWithConsents_ShowsCardPaymentConsent() {
+    func testSections_AccordionLayout_CardWithConsents_ShowsCardPaymentConsent() async throws {
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
@@ -970,7 +970,7 @@ final class PaymentElementTests: XCTestCase {
         var configuration = PaymentSheet.Configuration()
         configuration.layout = .accordion
 
-        let element = PaymentElement(
+        let element = try await PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController,
             configuration: configuration
@@ -981,7 +981,7 @@ final class PaymentElementTests: XCTestCase {
         XCTAssertFalse(sections.contains(.cardPaymentNew))
     }
 
-    func testSections_AccordionLayout_SchemaMethodSelected_ShowsSchemaPayment() {
+    func testSections_AccordionLayout_SchemaMethodSelected_ShowsSchemaPayment() async throws {
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
@@ -1000,7 +1000,7 @@ final class PaymentElementTests: XCTestCase {
         var configuration = PaymentSheet.Configuration()
         configuration.layout = .accordion
 
-        let element = PaymentElement(
+        let element = try await PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController,
             configuration: configuration
@@ -1013,7 +1013,7 @@ final class PaymentElementTests: XCTestCase {
 
     // MARK: - Section Tests (Card Element Type)
 
-    func testSections_CardElementType_OnlyReturnsCardPaymentNew() {
+    func testSections_CardElementType_OnlyReturnsCardPaymentNew() async throws {
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
@@ -1025,7 +1025,7 @@ final class PaymentElementTests: XCTestCase {
         var configuration = PaymentSheet.Configuration()
         configuration.elementType = .addCard
 
-        let element = PaymentElement(
+        let element = try await PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController,
             configuration: configuration
@@ -1037,7 +1037,7 @@ final class PaymentElementTests: XCTestCase {
         XCTAssertTrue(sections.contains(.cardPaymentNew))
     }
 
-    func testSections_CardElementType_ExcludesApplePay() {
+    func testSections_CardElementType_ExcludesApplePay() async throws {
         let applePayMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.applePay,
             displayName: "",
@@ -1056,7 +1056,7 @@ final class PaymentElementTests: XCTestCase {
         var configuration = PaymentSheet.Configuration()
         configuration.elementType = .addCard
 
-        let element = PaymentElement(
+        let element = try await PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController,
             configuration: configuration
@@ -1069,7 +1069,7 @@ final class PaymentElementTests: XCTestCase {
         XCTAssertTrue(sections.contains(.cardPaymentNew))
     }
 
-    func testSections_CardElementType_ExcludesMethodList() {
+    func testSections_CardElementType_ExcludesMethodList() async throws {
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
@@ -1088,7 +1088,7 @@ final class PaymentElementTests: XCTestCase {
         var configuration = PaymentSheet.Configuration()
         configuration.elementType = .addCard
 
-        let element = PaymentElement(
+        let element = try await PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController,
             configuration: configuration
@@ -1101,7 +1101,7 @@ final class PaymentElementTests: XCTestCase {
         XCTAssertTrue(sections.contains(.cardPaymentNew))
     }
 
-    func testSections_CardElementType_ExcludesConsents() {
+    func testSections_CardElementType_ExcludesConsents() async throws {
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
@@ -1120,7 +1120,7 @@ final class PaymentElementTests: XCTestCase {
         var configuration = PaymentSheet.Configuration()
         configuration.elementType = .addCard
 
-        let element = PaymentElement(
+        let element = try await PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController,
             configuration: configuration
@@ -1135,7 +1135,7 @@ final class PaymentElementTests: XCTestCase {
 
     // MARK: - displayMethodList Tests
 
-    func testDisplayMethodList_SingleApplePay_HidesMethodList() {
+    func testDisplayMethodList_SingleApplePay_HidesMethodList() async throws {
         let applePayMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.applePay,
             displayName: "",
@@ -1144,7 +1144,7 @@ final class PaymentElementTests: XCTestCase {
         mockMethodProvider.methods = [applePayMethod]
         mockMethodProvider.selectedMethod = applePayMethod
 
-        let element = PaymentElement(
+        let element = try await PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController
         )
@@ -1154,7 +1154,7 @@ final class PaymentElementTests: XCTestCase {
         XCTAssertFalse(sections.contains(.methodList), "Single Apple Pay should hide method list")
     }
 
-    func testDisplayMethodList_SingleApplePayWithShowsApplePayAsPrimaryButtonFalse_ShowsMethodList() {
+    func testDisplayMethodList_SingleApplePayWithShowsApplePayAsPrimaryButtonFalse_ShowsMethodList() async throws {
         let applePayMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.applePay,
             displayName: "",
@@ -1168,7 +1168,7 @@ final class PaymentElementTests: XCTestCase {
         configuration.layout = .tab
         configuration.applePayButton.showsAsPrimaryButton = false
 
-        let element = PaymentElement(
+        let element = try await PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController,
             configuration: configuration
@@ -1179,7 +1179,7 @@ final class PaymentElementTests: XCTestCase {
         XCTAssertTrue(sections.contains(.methodList), "Single Apple Pay with showsApplePayAsPrimaryButton=false should show method list")
     }
 
-    func testDisplayMethodList_SingleCardWithoutConsents_HidesMethodList() {
+    func testDisplayMethodList_SingleCardWithoutConsents_HidesMethodList() async throws {
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
@@ -1189,7 +1189,7 @@ final class PaymentElementTests: XCTestCase {
         mockMethodProvider.selectedMethod = cardMethod
         mockMethodProvider.consents = []
 
-        let element = PaymentElement(
+        let element = try await PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController
         )
@@ -1199,7 +1199,7 @@ final class PaymentElementTests: XCTestCase {
         XCTAssertFalse(sections.contains(.methodList), "Single card without consents should hide method list")
     }
 
-    func testDisplayMethodList_SingleCardWithConsents_ShowsMethodList() {
+    func testDisplayMethodList_SingleCardWithConsents_ShowsMethodList() async throws {
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
@@ -1214,7 +1214,7 @@ final class PaymentElementTests: XCTestCase {
         )
         mockMethodProvider.consents = [consent]
 
-        let element = PaymentElement(
+        let element = try await PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController
         )
@@ -1224,7 +1224,7 @@ final class PaymentElementTests: XCTestCase {
         XCTAssertTrue(sections.contains(.methodList), "Single card with consents should show method list")
     }
 
-    func testDisplayMethodList_SingleOtherMethod_ShowsMethodList() {
+    func testDisplayMethodList_SingleOtherMethod_ShowsMethodList() async throws {
         let alipayMethod = PaymentMethodTypeConfig(
             name: "alipayhk",
             displayName: "",
@@ -1233,7 +1233,7 @@ final class PaymentElementTests: XCTestCase {
         mockMethodProvider.methods = [alipayMethod]
         mockMethodProvider.selectedMethod = alipayMethod
 
-        let element = PaymentElement(
+        let element = try await PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController
         )
@@ -1243,7 +1243,7 @@ final class PaymentElementTests: XCTestCase {
         XCTAssertTrue(sections.contains(.methodList), "Single non-card/non-applepay method should show method list")
     }
 
-    func testDisplayMethodList_MultipleMethods_ShowsMethodList() {
+    func testDisplayMethodList_MultipleMethods_ShowsMethodList() async throws {
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
@@ -1259,7 +1259,7 @@ final class PaymentElementTests: XCTestCase {
         mockMethodProvider.methods = [cardMethod, alipayMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
-        let element = PaymentElement(
+        let element = try await PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController
         )
@@ -1269,7 +1269,7 @@ final class PaymentElementTests: XCTestCase {
         XCTAssertTrue(sections.contains(.methodList), "Multiple methods should show method list")
     }
 
-    func testDisplayMethodList_AccordionLayout_NeverShowsMethodList() {
+    func testDisplayMethodList_AccordionLayout_NeverShowsMethodList() async throws {
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
@@ -1288,7 +1288,7 @@ final class PaymentElementTests: XCTestCase {
         var configuration = PaymentSheet.Configuration()
         configuration.layout = .accordion
 
-        let element = PaymentElement(
+        let element = try await PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController,
             configuration: configuration
@@ -1301,7 +1301,7 @@ final class PaymentElementTests: XCTestCase {
 
     // MARK: - Section Controller Tests
 
-    func testSectionController_WithUnexpectedSectionType_ReturnsFallbackController() {
+    func testSectionController_WithUnexpectedSectionType_ReturnsFallbackController() async throws {
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
@@ -1310,7 +1310,7 @@ final class PaymentElementTests: XCTestCase {
         mockMethodProvider.methods = [cardMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
-        let element = PaymentElement(
+        let element = try await PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController
         )
@@ -1325,7 +1325,7 @@ final class PaymentElementTests: XCTestCase {
 
     // MARK: - AWXPaymentResultDelegate Bridging Tests
 
-    func testPaymentViewController_didCompleteWithStatus_bridgesToDelegate() {
+    func testPaymentViewController_didCompleteWithStatus_bridgesToDelegate() async throws {
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
@@ -1334,7 +1334,7 @@ final class PaymentElementTests: XCTestCase {
         mockMethodProvider.methods = [cardMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
-        let element = PaymentElement(
+        let element = try await PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController
         )
@@ -1346,7 +1346,7 @@ final class PaymentElementTests: XCTestCase {
         XCTAssertNil(mockViewController.error)
     }
 
-    func testPaymentViewController_didCompleteWithStatusAndError_bridgesToDelegate() {
+    func testPaymentViewController_didCompleteWithStatusAndError_bridgesToDelegate() async throws {
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
@@ -1355,7 +1355,7 @@ final class PaymentElementTests: XCTestCase {
         mockMethodProvider.methods = [cardMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
-        let element = PaymentElement(
+        let element = try await PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController
         )
@@ -1369,7 +1369,7 @@ final class PaymentElementTests: XCTestCase {
         XCTAssertEqual((mockViewController.error as? AirwallexError)?.code, .networkError)
     }
 
-    func testPaymentViewController_didCompleteWithStatus_passesNilWhenNoCurrentPaymentMethod() {
+    func testPaymentViewController_didCompleteWithStatus_passesNilWhenNoCurrentPaymentMethod() async throws {
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
@@ -1378,7 +1378,7 @@ final class PaymentElementTests: XCTestCase {
         mockMethodProvider.methods = [cardMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
-        let element = PaymentElement(
+        let element = try await PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController
         )
@@ -1389,7 +1389,7 @@ final class PaymentElementTests: XCTestCase {
         XCTAssertNil(mockViewController.paymentMethod)
     }
 
-    func testPaymentViewController_didCompleteWithConsentId_bridgesToDelegate() {
+    func testPaymentViewController_didCompleteWithConsentId_bridgesToDelegate() async throws {
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
@@ -1398,7 +1398,7 @@ final class PaymentElementTests: XCTestCase {
         mockMethodProvider.methods = [cardMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
-        let element = PaymentElement(
+        let element = try await PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController
         )
@@ -1410,7 +1410,7 @@ final class PaymentElementTests: XCTestCase {
         XCTAssertTrue(mockViewController.result?.isSuccess == true)
     }
 
-    func testPaymentViewController_didCompleteWithConsentId_passesNilWhenNoCurrentPaymentMethod() {
+    func testPaymentViewController_didCompleteWithConsentId_passesNilWhenNoCurrentPaymentMethod() async throws {
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
@@ -1419,7 +1419,7 @@ final class PaymentElementTests: XCTestCase {
         mockMethodProvider.methods = [cardMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
-        let element = PaymentElement(
+        let element = try await PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController
         )
@@ -1433,7 +1433,7 @@ final class PaymentElementTests: XCTestCase {
 
     // MARK: - notifyProcessingStateChanged Tests
 
-    func testNotifyProcessingStateChanged_WhenDelegateImplementsMethod_ReturnsTrue() {
+    func testNotifyProcessingStateChanged_WhenDelegateImplementsMethod_ReturnsTrue() async throws {
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
@@ -1444,7 +1444,7 @@ final class PaymentElementTests: XCTestCase {
 
         let mockDelegateWithProcessing = MockProcessingStateDelegate()
 
-        let element = PaymentElement(
+        let element = try await PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockDelegateWithProcessing
         )
@@ -1457,7 +1457,7 @@ final class PaymentElementTests: XCTestCase {
         XCTAssertEqual(mockDelegateWithProcessing.processingStateIsProcessing, true)
     }
 
-    func testNotifyProcessingStateChanged_WhenDelegateDoesNotImplementMethod_ReturnsFalse() {
+    func testNotifyProcessingStateChanged_WhenDelegateDoesNotImplementMethod_ReturnsFalse() async throws {
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
@@ -1467,7 +1467,7 @@ final class PaymentElementTests: XCTestCase {
         mockMethodProvider.selectedMethod = cardMethod
 
         // mockViewController is MockPaymentResultDelegate which does NOT implement onProcessingStateChangedFor
-        let element = PaymentElement(
+        let element = try await PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController
         )
@@ -1477,7 +1477,7 @@ final class PaymentElementTests: XCTestCase {
         XCTAssertFalse(result)
     }
 
-    func testNotifyProcessingStateChanged_WhenDelegateIsNil_ReturnsFalse() {
+    func testNotifyProcessingStateChanged_WhenDelegateIsNil_ReturnsFalse() async throws {
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
@@ -1486,7 +1486,7 @@ final class PaymentElementTests: XCTestCase {
         mockMethodProvider.methods = [cardMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
-        let element = PaymentElement(
+        let element = try await PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController
         )
@@ -1499,7 +1499,7 @@ final class PaymentElementTests: XCTestCase {
         XCTAssertFalse(result)
     }
 
-    func testNotifyProcessingStateChanged_PassesCorrectIsProcessingValue() {
+    func testNotifyProcessingStateChanged_PassesCorrectIsProcessingValue() async throws {
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
@@ -1510,7 +1510,7 @@ final class PaymentElementTests: XCTestCase {
 
         let mockDelegateWithProcessing = MockProcessingStateDelegate()
 
-        let element = PaymentElement(
+        let element = try await PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockDelegateWithProcessing
         )
@@ -1522,7 +1522,7 @@ final class PaymentElementTests: XCTestCase {
         XCTAssertEqual(mockDelegateWithProcessing.processingStateIsProcessing, false)
     }
 
-    func testPaymentViewControllerDidComplete_NotifiesProcessingStateEnded() {
+    func testPaymentViewControllerDidComplete_NotifiesProcessingStateEnded() async throws {
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
@@ -1533,7 +1533,7 @@ final class PaymentElementTests: XCTestCase {
 
         let mockDelegateWithProcessing = MockProcessingStateDelegate()
 
-        let element = PaymentElement(
+        let element = try await PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockDelegateWithProcessing
         )
@@ -1548,7 +1548,7 @@ final class PaymentElementTests: XCTestCase {
 
     // MARK: - notifyValidationFailed Tests
 
-    func testNotifyValidationFailed_WhenDelegateImplementsMethod_CallsDelegate() {
+    func testNotifyValidationFailed_WhenDelegateImplementsMethod_CallsDelegate() async throws {
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
@@ -1559,7 +1559,7 @@ final class PaymentElementTests: XCTestCase {
 
         let mockValidationDelegate = MockValidationFailureDelegate()
 
-        let element = PaymentElement(
+        let element = try await PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockValidationDelegate
         )
@@ -1575,7 +1575,7 @@ final class PaymentElementTests: XCTestCase {
         XCTAssertIdentical(mockValidationDelegate.validationFailedView, testView)
     }
 
-    func testNotifyValidationFailed_WhenDelegateDoesNotImplementMethod_DoesNotCrash() {
+    func testNotifyValidationFailed_WhenDelegateDoesNotImplementMethod_DoesNotCrash() async throws {
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
@@ -1585,7 +1585,7 @@ final class PaymentElementTests: XCTestCase {
         mockMethodProvider.selectedMethod = cardMethod
 
         // mockViewController does NOT implement validationFailedFor
-        let element = PaymentElement(
+        let element = try await PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController
         )
@@ -1598,7 +1598,7 @@ final class PaymentElementTests: XCTestCase {
         )
     }
 
-    func testNotifyValidationFailed_WhenDelegateIsNil_DoesNotCrash() {
+    func testNotifyValidationFailed_WhenDelegateIsNil_DoesNotCrash() async throws {
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
@@ -1607,7 +1607,7 @@ final class PaymentElementTests: XCTestCase {
         mockMethodProvider.methods = [cardMethod]
         mockMethodProvider.selectedMethod = cardMethod
 
-        let element = PaymentElement(
+        let element = try await PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockViewController
         )
@@ -1622,7 +1622,7 @@ final class PaymentElementTests: XCTestCase {
         )
     }
 
-    func testNotifyValidationFailed_PassesCorrectPaymentMethod() {
+    func testNotifyValidationFailed_PassesCorrectPaymentMethod() async throws {
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
@@ -1633,7 +1633,7 @@ final class PaymentElementTests: XCTestCase {
 
         let mockValidationDelegate = MockValidationFailureDelegate()
 
-        let element = PaymentElement(
+        let element = try await PaymentElement(
             methodProvider: mockMethodProvider,
             delegate: mockValidationDelegate
         )

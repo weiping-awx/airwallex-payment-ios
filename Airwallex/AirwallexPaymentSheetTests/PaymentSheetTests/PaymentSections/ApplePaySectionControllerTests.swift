@@ -67,9 +67,9 @@ import XCTest
         }
     }
 
-    func testAccordionLayout_Items() {
+    func testAccordionLayout_Items() async {
         mockSectionProvider.layout = .accordion
-        mockSectionProvider.simulateEmbeddedMode()
+        await mockSectionProvider.simulateEmbeddedMode()
         mockSectionProvider.uiContext.applePayButtonConfiguration.showsAsPrimaryButton = false  // Apple Pay integrated in accordion
         mockMethodProvider.selectedMethod = mockMethodProvider.methods.first
         mockManager.performUpdates()
@@ -83,9 +83,9 @@ import XCTest
         XCTAssertEqual(controller.items, [.accordionKey, .applePayReminder, .applePayButton])
     }
 
-    func testAccordionLayout_Cells() {
+    func testAccordionLayout_Cells() async {
         mockSectionProvider.layout = .accordion
-        mockSectionProvider.simulateEmbeddedMode()
+        await mockSectionProvider.simulateEmbeddedMode()
         mockSectionProvider.uiContext.applePayButtonConfiguration.showsAsPrimaryButton = false  // Apple Pay integrated in accordion
         mockMethodProvider.selectedMethod = mockMethodProvider.methods.first
         mockManager.performUpdates()
@@ -124,10 +124,10 @@ import XCTest
         XCTAssertEqual(controller.items, [.applePayButton])
     }
 
-    func testTabLayout_WhenEmbedded_UsesTabLayout() {
+    func testTabLayout_WhenEmbedded_UsesTabLayout() async {
         // When layout is .tab, it should use tab layout regardless of isEmbedded
         mockSectionProvider.layout = .tab
-        mockSectionProvider.simulateEmbeddedMode()
+        await mockSectionProvider.simulateEmbeddedMode()
         mockManager.performUpdates()
         mockViewController.view.layoutIfNeeded()
 
@@ -155,11 +155,11 @@ import XCTest
         XCTAssertEqual(controller.items, [.applePayButton])
     }
 
-    func testTabLayout_WhenShowsApplePayAsPrimaryButtonFalse_ShowsReminderAndButton() {
+    func testTabLayout_WhenShowsApplePayAsPrimaryButtonFalse_ShowsReminderAndButton() async {
         // When showsApplePayAsPrimaryButton is false and layout is tab,
         // Apple Pay is selected from the tab list and should show reminder + button
         mockSectionProvider.layout = .tab
-        mockSectionProvider.simulateEmbeddedMode()
+        await mockSectionProvider.simulateEmbeddedMode()
         mockSectionProvider.uiContext.applePayButtonConfiguration.showsAsPrimaryButton = false
         mockMethodProvider.selectedMethod = mockMethodProvider.methods.first
         mockManager.performUpdates()
@@ -253,7 +253,7 @@ import XCTest
 
     func testCheckout_Embedded_CallsConfirmApplePayWithCancelOnDismissTrue() async {
         let mockProviders = mockSectionProvider.configureMockCheckoutProviders()
-        mockSectionProvider.simulateEmbeddedMode()
+        await mockSectionProvider.simulateEmbeddedMode()
         mockManager.performUpdates()
         mockViewController.view.layoutIfNeeded()
 
