@@ -112,9 +112,9 @@ public enum PaymentMethodFlow {
 }
 
 /// Transaction modes sent as `transaction_mode`.
-public enum TransactionMode {
-    public static let oneOff = "oneoff"
-    public static let recurring = "recurring"
+public enum TransactionMode: String, Encodable, Sendable {
+    case oneOff = "oneoff"
+    case recurring = "recurring"
 }
 
 /// Payment method names used by the API.
@@ -140,7 +140,7 @@ public struct RequiredBillingContactFields: OptionSet {
 }
 
 /// Card scheme brand. A value this SDK does not recognize is preserved.
-public enum CardBrand: Codable, Equatable, Hashable, Sendable, RawRepresentable {
+public enum CardBrand: Codable, Hashable, Sendable, RawRepresentable {
     case visa
     case amex
     case mastercard

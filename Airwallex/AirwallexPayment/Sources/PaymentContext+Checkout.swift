@@ -24,7 +24,7 @@ extension PaymentContext {
 
 /// Whether this payment method can be offered for the session.
 package func canHandle(methodType: PaymentMethodTypeConfig, session: Session) -> Bool {
-    guard session.transactionMode == methodType.transactionMode,
+    guard session.transactionMode.rawValue == methodType.transactionMode,
           !methodType.displayName.isEmpty,
           !methodType.name.isEmpty else {
         return false
@@ -75,7 +75,7 @@ public extension PaymentContext {
 
     /// Initiates a schema-based payment transaction.
     /// The caller owns any loading UI around this await. The result is returned here, including `.inProgress` after a redirect is opened and a consent ID when one was created.
-    func startRedirectPayment(with name: String, additionalInfo: [String: String]?) async -> PaymentResult {
+    func startRedirectPayment(with name: String, additionalInfo: [String: String]? = nil) async -> PaymentResult {
         logPaymentLaunched(name)
         return await confirmRedirectPayment(with: name, additionalInfo: additionalInfo)
     }

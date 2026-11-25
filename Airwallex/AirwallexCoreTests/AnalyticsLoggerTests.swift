@@ -25,12 +25,12 @@ struct AnalyticsLoggerTests {
         logger.recordsWhileTesting = true
         self.tracker = tracker
         self.logger = logger
-        PaymentContext.isAnalyticsEnabled = true
+        PaymentContext.resetConfigurationForTesting()
     }
 
-    @Test func recordSkipsEventsWhenAnalyticsIsDisabled() {
-        defer { PaymentContext.isAnalyticsEnabled = true }
-        PaymentContext.isAnalyticsEnabled = false
+    @Test func recordSkipsEventsWhenAnalyticsIsDisabled() throws {
+        defer { PaymentContext.resetConfigurationForTesting() }
+        try PaymentContext.configure(mode: .production, isAnalyticsEnabled: false)
         AnalyticsSession.log(pageView: .paymentMethodList)
         #expect(tracker.infoEvents.isEmpty)
         #expect(tracker.errorEvents.isEmpty)

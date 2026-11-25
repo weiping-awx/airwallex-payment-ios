@@ -15,13 +15,13 @@ public class GetPaymentMethodSchemaRequest: APIRequest, Encodable {
     /// This SDK always requests the mobile app schema.
     public let flow = PaymentMethodFlow.app
     /// `oneoff` or `recurring`.
-    public let transactionMode: String?
+    public let transactionMode: TransactionMode?
     /// Language for display names.
     public let lang: String?
 
     public init(
         name: String,
-        transactionMode: String? = nil,
+        transactionMode: TransactionMode? = nil,
         lang: String? = nil
     ) {
         self.name = name

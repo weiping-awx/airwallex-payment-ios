@@ -37,7 +37,7 @@ extension PaymentSheet {
     }
 
     /// The type of payment flow to display.
-    public enum ElementType: Equatable, Hashable, Sendable {
+    public enum ElementType: Hashable, Sendable {
         /// Display all available payment methods (default).
         case paymentSheet
         /// Display the card payment element only (for adding new cards).

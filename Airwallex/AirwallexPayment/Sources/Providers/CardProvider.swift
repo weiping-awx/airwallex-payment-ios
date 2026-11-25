@@ -223,7 +223,7 @@ extension CardProvider {
 
     static func validateSubsequentPayment(consentId: String, session: Session) throws(AirwallexError) {
         try validateMethodTypeAndSession(paymentMethodType: nil, session: session)
-        guard session.transactionMode == TransactionMode.oneOff else {
+        guard session.transactionMode == .oneOff else {
             throw AirwallexError(
                 code: .invalidConsent,
                 message: "transaction mode should be oneoff for subsequent payment with consent Id"

@@ -53,7 +53,7 @@ class SinglePaymentMethodProvider: PaymentMethodProvider {
             method = PaymentMethodTypeConfig(
                 name: name,
                 displayName: NSLocalizedString("Apple Pay", bundle: .paymentSheet.language(language), comment: ""),
-                transactionMode: session.transactionMode,
+                transactionMode: session.transactionMode.rawValue,
                 resources: .init()
             )
         case PaymentMethodKeys.card:
@@ -61,7 +61,7 @@ class SinglePaymentMethodProvider: PaymentMethodProvider {
             method = PaymentMethodTypeConfig(
                 name: name,
                 displayName: NSLocalizedString("Card", bundle: .paymentSheet.language(language), comment: ""),
-                transactionMode: session.transactionMode,
+                transactionMode: session.transactionMode.rawValue,
                 cardSchemes: brands,
                 resources: .init()
             )
@@ -77,7 +77,7 @@ class SinglePaymentMethodProvider: PaymentMethodProvider {
             method = PaymentMethodTypeConfig(
                 name: name,
                 displayName: response.displayName,
-                transactionMode: session.transactionMode,
+                transactionMode: session.transactionMode.rawValue,
                 resources: .init(hasSchema: response.hasSchema, logoURL: response.logoURL)
             )
         }

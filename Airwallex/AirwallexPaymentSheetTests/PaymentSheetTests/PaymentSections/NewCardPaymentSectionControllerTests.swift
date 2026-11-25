@@ -590,7 +590,7 @@ class NewCardPaymentSectionControllerTests: BasePaymentSectionControllerTests {
                 PaymentMethodTypeConfig(
                     name: PaymentMethodKeys.card,
                     displayName: "Card",
-                    transactionMode: TransactionMode.oneOff,
+                    transactionMode: TransactionMode.oneOff.rawValue,
                     cardSchemes: CardBrand.allAvailable,
                     resources: .init()
                 )

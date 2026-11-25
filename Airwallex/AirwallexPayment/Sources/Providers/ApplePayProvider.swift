@@ -341,7 +341,7 @@ extension ApplePayProvider {
             )
         }
 
-        if session.transactionMode == TransactionMode.recurring {
+        if session.transactionMode == .recurring {
             guard session.paymentConsentOptions?.nextTriggeredBy != .customer else {
                 throw AirwallexError(
                     code: .applePayNotSupported,

@@ -332,9 +332,9 @@ public extension Session {
     }
 
     /// The transaction mode, based on the presence of recurring options.
-    /// `"recurring"` for recurring payments, `"oneoff"` for one-time payments.
-    var transactionMode: String {
-        paymentConsentOptions == nil ? TransactionMode.oneOff : TransactionMode.recurring
+    /// `.recurring` for recurring payments, `.oneOff` for one-time payments.
+    var transactionMode: TransactionMode {
+        paymentConsentOptions == nil ? .oneOff : .recurring
     }
 
     /// Next trigger by. Used for recurring payments.

@@ -163,9 +163,11 @@ pod install
 在创建结账前配置一次 API 域名。`mode` 选择域名，设置 `baseURL` 时会覆盖该域名。创建第一个 `PaymentContext` 之后，再次调用 `configure` 会抛出错误。
 
 ```swift
-try PaymentContext.configure(mode: .demo) // .demo, .preview, .staging, .production
-PaymentContext.isAnalyticsEnabled = true
-PaymentContext.isLocalLogFileEnabled = false
+try PaymentContext.configure(
+    mode: .demo, // .demo, .preview, .staging, .production
+    isAnalyticsEnabled: true,
+    isLocalLogFileEnabled: false
+)
 ```
 
 #### Customer ID

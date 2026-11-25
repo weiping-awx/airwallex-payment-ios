@@ -116,7 +116,7 @@ class GetPaymentMethodsViewController: UITableViewController {
         let context = try await contextForRequest()
         let request = GetPaymentMethodTypesRequest()
         request.transactionCurrency = ExamplesKeys.currency
-        request.transactionMode = (ExamplesKeys.checkoutMode == .oneOff) ? TransactionMode.oneOff : TransactionMode.recurring
+        request.transactionMode = (ExamplesKeys.checkoutMode == .oneOff) ? .oneOff : .recurring
         request.countryCode = ExamplesKeys.countryCode
         request.pageNum = 0
         request.pageSize = 1000

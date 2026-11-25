@@ -14,9 +14,9 @@ public class GetPaymentConsentsRequest: APIRequest, Encodable {
     /// Consent status filter, for example `VERIFIED`.
     public var status: String?
     /// `customer` or `merchant`.
-    public var nextTriggeredBy: String?
+    public var nextTriggeredBy: NextTriggerBy?
     /// Merchant trigger reason. One of `scheduled`, `unscheduled`, or `installments`.
-    public var merchantTriggerReason: String?
+    public var merchantTriggerReason: MerchantTriggerReason?
     /// Page number starting from 0.
     public var pageNum = 0
     /// Number of consents per page. Defaults to 20.
@@ -36,6 +36,27 @@ public class GetPaymentConsentsRequest: APIRequest, Encodable {
     package override var keyDecodingStrategy: JSONDecoder.KeyDecodingStrategy { .convertFromSnakeCase }
 
     package override var payload: (any Encodable)? { self }
+
+    private enum CodingKeys: String, CodingKey {
+        case customerId
+        case status
+        case nextTriggeredBy
+        case merchantTriggerReason
+        case pageNum
+        case pageSize
+    }
+
+    public func encode(to encoder: any Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(customerId, forKey: .customerId)
+        try container.encodeIfPresent(status, forKey: .status)
+        try container.encodeIfPresent(nextTriggeredBy, forKey: .nextTriggeredBy)
+        if let merchantTriggerReason, merchantTriggerReason != .undefined {
+            try container.encode(merchantTriggerReason, forKey: .merchantTriggerReason)
+        }
+        try container.encode(pageNum, forKey: .pageNum)
+        try container.encode(pageSize, forKey: .pageSize)
+    }
 }
 
 /// `POST /api/v1/pa/payment_consents/{id}/disable`.

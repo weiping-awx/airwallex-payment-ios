@@ -15,7 +15,7 @@ struct PaymentMethodSchemaAPITests {
         let client = makeClient()
         let request = GetPaymentMethodSchemaRequest(
             name: "ideal",
-            transactionMode: "oneoff",
+            transactionMode: .oneOff,
             lang: "en"
         )
 
@@ -146,8 +146,8 @@ struct PaymentConsentsAPITests {
     @Test func listRequestUsesClientSecretAndSnakeCaseQuery() throws {
         let request = GetPaymentConsentsRequest(customerId: "cus_1")
         request.status = "VERIFIED"
-        request.nextTriggeredBy = "customer"
-        request.merchantTriggerReason = "scheduled"
+        request.nextTriggeredBy = .customer
+        request.merchantTriggerReason = .scheduled
         request.pageNum = 0
         request.pageSize = 1000
 
@@ -175,6 +175,16 @@ struct PaymentConsentsAPITests {
         #expect(query["page_size"] == "20")
         #expect(query["status"] == nil)
         #expect(query["next_triggered_by"] == nil)
+        #expect(query["merchant_trigger_reason"] == nil)
+    }
+
+    @Test func listRequestOmitsUndefinedMerchantTriggerReason() throws {
+        let request = GetPaymentConsentsRequest(customerId: "cus_1")
+        request.nextTriggeredBy = .merchant
+        request.merchantTriggerReason = .undefined
+        let query = queryItems(in: try makeClient().makeURLRequest(for: request).url)
+
+        #expect(query["next_triggered_by"] == "merchant")
         #expect(query["merchant_trigger_reason"] == nil)
     }
 
@@ -214,7 +224,7 @@ struct PaymentMethodTypesAPITests {
     @Test func listRequestUsesSnakeCaseQueryAndBooleanTrue() throws {
         let request = GetPaymentMethodTypesRequest()
         request.transactionCurrency = "AUD"
-        request.transactionMode = "oneoff"
+        request.transactionMode = .oneOff
         request.countryCode = "AU"
         request.lang = "en"
 

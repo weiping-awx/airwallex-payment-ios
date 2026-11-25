@@ -58,10 +58,11 @@ struct SDKLoggerTests {
         let isolation = LoggingTestIsolation()
         defer {
             _ = isolation
-            PaymentContext.isAnalyticsEnabled = true
+            PaymentContext.resetConfigurationForTesting()
             cleanup()
         }
-        PaymentContext.isAnalyticsEnabled = false
+        PaymentContext.resetConfigurationForTesting()
+        try PaymentContext.configure(mode: .production, isAnalyticsEnabled: false)
         state.isLocalLogFileEnabled = true
 
         logger.info("logged while analytics off")

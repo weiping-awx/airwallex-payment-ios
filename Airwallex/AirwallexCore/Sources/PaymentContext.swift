@@ -10,10 +10,12 @@ import UIKit
 
 public final class PaymentContext {
     /// Analytics collection. Defaults to `true`. Turning this off skips tracker events.
-    public static var isAnalyticsEnabled = true
+    /// Set with `configure(mode:baseURL:isAnalyticsEnabled:isLocalLogFileEnabled:)`.
+    public private(set) static var isAnalyticsEnabled = true
 
     /// Writes SDK logs to Documents/AirwallexSDK.log. Defaults to `false`.
-    public static var isLocalLogFileEnabled = false
+    /// Set with `configure(mode:baseURL:isAnalyticsEnabled:isLocalLogFileEnabled:)`.
+    public private(set) static var isLocalLogFileEnabled = false
 
     /// Airwallex environment used to resolve the API host. Defaults to production.
     /// Set with `configure(mode:baseURL:)`.
@@ -61,6 +63,8 @@ public final class PaymentContext {
     package static func resetConfigurationForTesting() {
         mode = .production
         baseURL = nil
+        isAnalyticsEnabled = true
+        isLocalLogFileEnabled = false
         didInitialize = false
     }
 

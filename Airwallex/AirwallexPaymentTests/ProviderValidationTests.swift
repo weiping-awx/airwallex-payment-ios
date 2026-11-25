@@ -314,7 +314,7 @@ class ProviderValidationTests: XCTestCase {
     func testApplePayValidateCITNotSupported() {
         mockMethodType = mockMethodType.with(name: PaymentMethodKeys.applePay)
         mockMethodType = mockMethodType.with(displayName: "Apple Pay")
-        mockMethodType = mockMethodType.with(transactionMode: TransactionMode.recurring)
+        mockMethodType = mockMethodType.with(transactionMode: TransactionMode.recurring.rawValue)
 
         mockApplePayOptions.supportedNetworks = [.visa, .masterCard]
         let recurringSession = TestSessionFactory.recurringSession(
@@ -333,7 +333,7 @@ class ProviderValidationTests: XCTestCase {
     func testApplePayValidateWithSessionTypeConversion() {
         mockMethodType = mockMethodType.with(name: PaymentMethodKeys.applePay)
         mockMethodType = mockMethodType.with(displayName: "Apple Pay")
-        mockMethodType = mockMethodType.with(transactionMode: TransactionMode.recurring)
+        mockMethodType = mockMethodType.with(transactionMode: TransactionMode.recurring.rawValue)
 
         mockPaymentIntent = mockPaymentIntent.with(customerId: "mock_customer_id")
         mockApplePayOptions.supportedNetworks = [.visa, .masterCard]

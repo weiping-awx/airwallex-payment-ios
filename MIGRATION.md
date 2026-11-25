@@ -14,9 +14,12 @@ This is a **source-breaking** change. Public payment APIs now take a concrete `S
 - Recurring payments use `PaymentConsentOptions` on `Session` (amount `0` creates a consent only; amount `> 0` confirms the intent as well).
 
 ```swift
-try PaymentContext.configure(mode: .demo, baseURL: nil)
-PaymentContext.isAnalyticsEnabled = true
-PaymentContext.isLocalLogFileEnabled = false
+try PaymentContext.configure(
+    mode: .demo,
+    baseURL: nil,
+    isAnalyticsEnabled: true,
+    isLocalLogFileEnabled: false
+)
 
 // UI integration
 let sheet = try PaymentSheet(session: session, configuration: configuration) { paymentMethod, result in }
@@ -36,7 +39,7 @@ let methods = try await context.apiClient.getPaymentMethodTypes(request)
 ### Logging
 
 - Removed: the public `NSObject` `log:` / `logMesage:` category. SDK modules use `SDKLogger`.
-- Removed: `Airwallex` analytics and local-log methods. Set `PaymentContext.isAnalyticsEnabled` and `PaymentContext.isLocalLogFileEnabled`.
+- Removed: `Airwallex` analytics and local-log methods. Pass `isAnalyticsEnabled` and `isLocalLogFileEnabled` to `PaymentContext.configure(...)`.
 
 ### Providers
 

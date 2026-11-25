@@ -284,7 +284,7 @@ private extension NewCardPaymentSectionController {
     }
 
     var canOfferCardSaving: Bool {
-        guard session.transactionMode == TransactionMode.oneOff,
+        guard session.transactionMode == .oneOff,
               let customerId = session.customerId,
               !customerId.isEmpty else {
             return false

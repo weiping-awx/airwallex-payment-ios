@@ -18,7 +18,7 @@ public class GetPaymentMethodTypesRequest: APIRequest {
     /// Currency the shopper pays in.
     public var transactionCurrency: String?
     /// `oneoff` or `recurring`.
-    public var transactionMode: String?
+    public var transactionMode: TransactionMode?
     /// Shopper country code.
     public var countryCode: String?
     /// Ask the API to include logos and the schema flag. Defaults to `true`.
@@ -56,7 +56,7 @@ public class GetPaymentMethodTypesRequest: APIRequest {
         let pageSize: Int
         let flow: String
         let transactionCurrency: String?
-        let transactionMode: String?
+        let transactionMode: TransactionMode?
         let countryCode: String?
         let resources: Bool?
         let lang: String?
