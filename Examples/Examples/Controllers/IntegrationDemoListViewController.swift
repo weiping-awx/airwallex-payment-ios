@@ -152,28 +152,11 @@ extension IntegrationDemoListViewController {
     }
 }
 
-extension IntegrationDemoListViewController: PaymentIntentProvider {
-    func createPaymentIntent() async throws -> PaymentIntent {
-        try await Airwallex.apiClient.createPaymentIntent(
-            amount: amount
-        )
-    }
-
-    var currency: String {
-        ExamplesKeys.currency
-    }
-
-    var amount: Decimal {
+extension IntegrationDemoListViewController {
+    private var amount: Decimal {
         ExamplesKeys.checkoutMode == .recurring ? 0 : (Decimal(string: ExamplesKeys.amount) ?? 0)
     }
 
-    var customerId: String? {
-        ExamplesKeys.customerId
-    }
-}
-
-extension IntegrationDemoListViewController {
-    
     func createPaymentSession(force3DS: Bool = ExamplesKeys.force3DS) async throws -> Session {
         let session: Session
         if ExamplesKeys.expressCheckout {
@@ -205,9 +188,19 @@ extension IntegrationDemoListViewController {
     }
     
     func createUnifiedSessionWithProvider(force3DS: Bool = ExamplesKeys.force3DS) throws -> Session {
-        // Merchant trigger reason
+        let amount = self.amount
+        let provider = PaymentIntentProvider(
+            amount: amount,
+            currency: ExamplesKeys.currency,
+            customerId: ExamplesKeys.customerId
+        ) {
+            try await Airwallex.apiClient.createPaymentIntent(
+                amount: amount,
+                force3DS: force3DS
+            )
+        }
         let session = Session(
-            paymentIntentProvider: self,
+            paymentIntentProvider: provider,
             countryCode: ExamplesKeys.countryCode,
             applePayOptions: DemoDataSource.applePayOptions,
             autoCapture: ExamplesKeys.autoCapture,

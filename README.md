@@ -224,25 +224,26 @@ let session = Session(
 A `PaymentIntentProvider` lets the SDK delay payment intent creation until just before confirmation, or until a `clientSecret` is needed for an Airwallex API call.
 
 ```swift
-// 1. Implement PaymentIntentProvider
-class MyPaymentIntentProvider: PaymentIntentProvider {
-    let amount: Decimal = Decimal(string: "99.99")!
-    let currency: String = "USD"
-    let customerId: String? = "customer_123"
+// 1. Create a PaymentIntentProvider
+let amount = Decimal(string: "99.99")!
+let currency = "USD"
+let customerId = "customer_123"
 
-    func createPaymentIntent() async throws -> PaymentIntent {
-        // Call your backend to create the payment intent
-        let response = try await MyBackendAPI.createPaymentIntent(
-            amount: amount,
-            currency: currency,
-            customerId: customerId
-        )
-        return response.paymentIntent
-    }
+let provider = PaymentIntentProvider(
+    amount: amount,
+    currency: currency,
+    customerId: customerId
+) {
+    // Call your backend to create the payment intent
+    let response = try await MyBackendAPI.createPaymentIntent(
+        amount: amount,
+        currency: currency,
+        customerId: customerId
+    )
+    return response.paymentIntent
 }
 
 // 2. Create session with the provider
-let provider = MyPaymentIntentProvider()
 let session = Session(
     paymentIntentProvider: provider, // payment intent is created when needed
     countryCode: "US"

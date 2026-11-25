@@ -22,7 +22,7 @@ public final class Session {
 
     /// Provider for delayed payment intent creation.
     /// When set, the payment intent will be created just before confirmation.
-    public weak private(set) var paymentIntentProvider: (any PaymentIntentProvider)?
+    public private(set) var paymentIntentProvider: PaymentIntentProvider?
 
     /// Required for recurring payment.
     public private(set) var paymentConsentOptions: PaymentConsentOptions?
@@ -124,9 +124,8 @@ public final class Session {
     /// payment confirmation or when it is required.
     ///
     /// - Parameters:
-    ///   - paymentIntentProvider: An object conforming to `PaymentIntentProvider` protocol that will create
-    ///                           the payment intent when needed. The provider must supply currency,
-    ///                           and customerId properties immediately, and create the actual intent asynchronously.
+    ///   - paymentIntentProvider: A `PaymentIntentProvider` that supplies `amount`, `currency`, and `customerId`,
+    ///                           and creates the payment intent asynchronously when needed.
     ///   - countryCode: The ISO 3166-1 alpha-2 country code (e.g., "US", "AU", "GB").
     ///   - applePayOptions: Configuration for Apple Pay integration. Default: nil.
     ///   - autoCapture: Whether to automatically capture the payment after successful authorization. Default: true.
@@ -135,7 +134,7 @@ public final class Session {
     ///   - paymentConsentOptions: Configuration for recurring payments. Default: nil.
     ///   - returnURL: The URL to redirect users after payment completion for redirect payments.
     public init(
-        paymentIntentProvider: any PaymentIntentProvider,
+        paymentIntentProvider: PaymentIntentProvider,
         countryCode: String = currentCountryCode,
         applePayOptions: ApplePayOptions? = nil,
         autoCapture: Bool = true,

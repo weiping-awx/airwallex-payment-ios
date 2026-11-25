@@ -325,7 +325,7 @@ struct SessionTests {
     }
 
     @Test func initWithPaymentIntentProviderDefaultParameters() {
-        let provider = MockPaymentIntentProvider(
+        let provider = PaymentIntentProvider.mock(
             customerId: customerId,
             currency: "AUD",
             amount: 100
@@ -349,7 +349,7 @@ struct SessionTests {
     }
 
     @Test func initWithPaymentIntentProviderCustomParameters() {
-        let provider = MockPaymentIntentProvider(
+        let provider = PaymentIntentProvider.mock(
             customerId: customerId,
             currency: "AUD",
             amount: 100
@@ -465,7 +465,7 @@ struct SessionTests {
     }
 
     @Test func customerIdWithProvider() {
-        let provider = MockPaymentIntentProvider(
+        let provider = PaymentIntentProvider.mock(
             customerId: customerId,
             currency: "AUD",
             amount: 100
@@ -479,7 +479,7 @@ struct SessionTests {
 
         #expect(session.customerId == customerId)
 
-        let providerWithoutCustomer = MockPaymentIntentProvider(
+        let providerWithoutCustomer = PaymentIntentProvider.mock(
             customerId: nil,
             currency: "AUD",
             amount: 100
@@ -495,7 +495,7 @@ struct SessionTests {
     }
 
     @Test func currencyWithProvider() {
-        let provider = MockPaymentIntentProvider(
+        let provider = PaymentIntentProvider.mock(
             customerId: customerId,
             currency: "USD",
             amount: 100
@@ -511,7 +511,7 @@ struct SessionTests {
     }
 
     @Test func paymentIntentIdWithProvider() {
-        let provider = MockPaymentIntentProvider(
+        let provider = PaymentIntentProvider.mock(
             customerId: customerId,
             currency: "AUD",
             amount: 100
@@ -549,7 +549,7 @@ struct SessionTests {
     }
 
     @Test func transactionModeWithProviderOneOff() {
-        let provider = MockPaymentIntentProvider(
+        let provider = PaymentIntentProvider.mock(
             customerId: customerId,
             currency: "AUD",
             amount: 100
@@ -565,7 +565,7 @@ struct SessionTests {
     }
 
     @Test func transactionModeWithProviderRecurring() {
-        let provider = MockPaymentIntentProvider(
+        let provider = PaymentIntentProvider.mock(
             customerId: customerId,
             currency: "AUD",
             amount: 100

@@ -12,39 +12,39 @@ import Foundation
 
 // MARK: - Mock Payment Intent Provider
 
-class MockPaymentIntentProvider: PaymentIntentProvider {
-    let customerId: String?
-    let currency: String
-    let amount: Decimal
-
-    init(customerId: String?, currency: String, amount: Decimal) {
-        self.customerId = customerId
-        self.currency = currency
-        self.amount = amount
-    }
-
-    func createPaymentIntent() async throws -> PaymentIntent {
-        PaymentIntent(
-            id: "test_intent_from_provider_\(UUID().uuidString)",
-            status: .requiresPaymentMethod,
+extension PaymentIntentProvider {
+    static func mock(
+        customerId: String?,
+        currency: String,
+        amount: Decimal
+    ) -> PaymentIntentProvider {
+        PaymentIntentProvider(
             amount: amount,
             currency: currency,
-            customerId: customerId,
-            clientSecret: "test_client_secret_\(UUID().uuidString)"
-        )
+            customerId: customerId
+        ) {
+            PaymentIntent(
+                id: "test_intent_from_provider_\(UUID().uuidString)",
+                status: .requiresPaymentMethod,
+                amount: amount,
+                currency: currency,
+                customerId: customerId,
+                clientSecret: "test_client_secret_\(UUID().uuidString)"
+            )
+        }
     }
-}
 
-class MockPaymentIntentProviderWithError: PaymentIntentProvider {
-    var customerId: String? { "error_customer" }
-    var currency: String { "USD" }
-    var amount: Decimal { 100 }
-
-    func createPaymentIntent() async throws -> PaymentIntent {
-        throw NSError(
-            domain: "TestErrorDomain",
-            code: -1,
-            userInfo: [NSLocalizedDescriptionKey: "Mock provider error"]
-        )
+    static func mockWithError() -> PaymentIntentProvider {
+        PaymentIntentProvider(
+            amount: 100,
+            currency: "USD",
+            customerId: "error_customer"
+        ) {
+            throw NSError(
+                domain: "TestErrorDomain",
+                code: -1,
+                userInfo: [NSLocalizedDescriptionKey: "Mock provider error"]
+            )
+        }
     }
 }

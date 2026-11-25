@@ -223,25 +223,26 @@ let session = Session(
 使用 `PaymentIntentProvider` 可将 payment intent 的创建延迟到支付确认前，或延迟到需要 `clientSecret` 调用 Airwallex 接口时。
 
 ```swift
-// 1. 实现 PaymentIntentProvider
-class MyPaymentIntentProvider: PaymentIntentProvider {
-    let amount: Decimal = Decimal(string: "99.99")!
-    let currency: String = "USD"
-    let customerId: String? = "customer_123"
+// 1. 创建 PaymentIntentProvider
+let amount = Decimal(string: "99.99")!
+let currency = "USD"
+let customerId = "customer_123"
 
-    func createPaymentIntent() async throws -> PaymentIntent {
-        // 调用后端创建 payment intent
-        let response = try await MyBackendAPI.createPaymentIntent(
-            amount: amount,
-            currency: currency,
-            customerId: customerId
-        )
-        return response.paymentIntent
-    }
+let provider = PaymentIntentProvider(
+    amount: amount,
+    currency: currency,
+    customerId: customerId
+) {
+    // 调用后端创建 payment intent
+    let response = try await MyBackendAPI.createPaymentIntent(
+        amount: amount,
+        currency: currency,
+        customerId: customerId
+    )
+    return response.paymentIntent
 }
 
 // 2. 使用 provider 创建 session
-let provider = MyPaymentIntentProvider()
 let session = Session(
     paymentIntentProvider: provider, // payment intent 将在需要时创建
     countryCode: "US"

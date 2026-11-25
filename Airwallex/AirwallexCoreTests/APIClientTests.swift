@@ -120,7 +120,20 @@ final class APIClientTests: XCTestCase {
     }
 
     func testEnsurePaymentIntentUpdatesOnlyClientSecret() async throws {
-        let provider = FixedSecretIntentProvider(clientSecret: "replaced-intent-secret")
+        let provider = PaymentIntentProvider(
+            amount: 1,
+            currency: "AUD",
+            customerId: "customer"
+        ) {
+            PaymentIntent(
+                id: "intent_id",
+                status: .requiresPaymentMethod,
+                amount: 1,
+                currency: "AUD",
+                customerId: "customer",
+                clientSecret: "replaced-intent-secret"
+            )
+        }
         let session = Session(paymentIntentProvider: provider, countryCode: "AU")
         let client = makeClient { kind in
             switch kind {
@@ -377,28 +390,6 @@ final class APIClientTests: XCTestCase {
             baseURL: baseURL,
             checkoutBaseURL: checkoutBaseURL,
             credential: credential
-        )
-    }
-}
-
-private final class FixedSecretIntentProvider: PaymentIntentProvider {
-    let customerId: String? = "customer"
-    let currency = "AUD"
-    let amount: Decimal = 1
-    let clientSecret: String
-
-    init(clientSecret: String) {
-        self.clientSecret = clientSecret
-    }
-
-    func createPaymentIntent() async throws -> PaymentIntent {
-        PaymentIntent(
-            id: "intent_id",
-            status: .requiresPaymentMethod,
-            amount: amount,
-            currency: currency,
-            customerId: customerId,
-            clientSecret: clientSecret
         )
     }
 }

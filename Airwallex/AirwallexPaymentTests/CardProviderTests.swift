@@ -175,7 +175,7 @@ class CardProviderTests: XCTestCase {
     
     func testConfirmIntentWithCardThrowsErrorInCreateRequest() async {
         
-        let intentProvider = MockPaymentIntentProviderWithError()
+        let intentProvider = PaymentIntentProvider.mockWithError()
         let session = Session(
             paymentIntentProvider: intentProvider,
             countryCode: "AU"

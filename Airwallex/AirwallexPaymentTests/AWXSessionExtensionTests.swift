@@ -161,7 +161,7 @@ class AWXSessionExtensionTests: XCTestCase {
 
     func testIsExpressCheckout() {
         // Test with payment intent provider - should be express checkout
-        let provider = MockPaymentIntentProvider(
+        let provider = PaymentIntentProvider.mock(
             customerId: mockCustomerId,
             currency: "AUD",
             amount: 100
@@ -210,7 +210,7 @@ class AWXSessionExtensionTests: XCTestCase {
     }
 
     func testShouldShowPayAsCta_SessionWithProviderPositiveAmount() {
-        let provider = MockPaymentIntentProvider(
+        let provider = PaymentIntentProvider.mock(
             customerId: mockCustomerId,
             currency: "AUD",
             amount: 100
@@ -226,7 +226,7 @@ class AWXSessionExtensionTests: XCTestCase {
     }
 
     func testShouldShowPayAsCta_SessionWithProviderZeroAmount() {
-        let provider = MockPaymentIntentProvider(
+        let provider = PaymentIntentProvider.mock(
             customerId: mockCustomerId,
             currency: "AUD",
             amount: 0
