@@ -381,10 +381,10 @@ final class APIClientTests: XCTestCase {
     }
 }
 
-private final class FixedSecretIntentProvider: NSObject, PaymentIntentProvider {
+private final class FixedSecretIntentProvider: PaymentIntentProvider {
     let customerId: String? = "customer"
     let currency = "AUD"
-    let amount = NSDecimalNumber(value: 1)
+    let amount: Decimal = 1
     let clientSecret: String
 
     init(clientSecret: String) {
@@ -395,7 +395,7 @@ private final class FixedSecretIntentProvider: NSObject, PaymentIntentProvider {
         PaymentIntent(
             id: "intent_id",
             status: .requiresPaymentMethod,
-            amount: amount.decimalValue,
+            amount: amount,
             currency: currency,
             customerId: customerId,
             clientSecret: clientSecret

@@ -224,8 +224,8 @@ let session = Session(
 
 ```swift
 // 1. 实现 PaymentIntentProvider
-class MyPaymentIntentProvider: NSObject, PaymentIntentProvider {
-    let amount = NSDecimalNumber(string: "99.99")
+class MyPaymentIntentProvider: PaymentIntentProvider {
+    let amount: Decimal = Decimal(string: "99.99")!
     let currency: String = "USD"
     let customerId: String? = "customer_123"
 

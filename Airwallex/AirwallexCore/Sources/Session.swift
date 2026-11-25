@@ -22,7 +22,7 @@ public final class Session {
 
     /// Provider for delayed payment intent creation.
     /// When set, the payment intent will be created just before confirmation.
-    public weak private(set) var paymentIntentProvider: PaymentIntentProvider?
+    public weak private(set) var paymentIntentProvider: (any PaymentIntentProvider)?
 
     /// Required for recurring payment.
     public private(set) var paymentConsentOptions: PaymentConsentOptions?
@@ -134,14 +134,16 @@ public final class Session {
     ///   - lang: Preferred BCP-47 language identifier for SDK UI.
     ///   - paymentConsentOptions: Configuration for recurring payments. Default: nil.
     ///   - returnURL: The URL to redirect users after payment completion for redirect payments.
-    public init(paymentIntentProvider: PaymentIntentProvider,
-                countryCode: String = currentCountryCode,
-                applePayOptions: ApplePayOptions? = nil,
-                autoCapture: Bool = true,
-                billing: ContactInfo? = nil,
-                lang: String? = nil,
-                paymentConsentOptions: PaymentConsentOptions? = nil,
-                returnURL: String? = nil) {
+    public init(
+        paymentIntentProvider: any PaymentIntentProvider,
+        countryCode: String = currentCountryCode,
+        applePayOptions: ApplePayOptions? = nil,
+        autoCapture: Bool = true,
+        billing: ContactInfo? = nil,
+        lang: String? = nil,
+        paymentConsentOptions: PaymentConsentOptions? = nil,
+        returnURL: String? = nil
+    ) {
         self.paymentIntent = nil
         self.paymentIntentProvider = paymentIntentProvider
         self.paymentConsentOptions = paymentConsentOptions
@@ -304,7 +306,7 @@ public extension Session {
             return intentAmount
         }
         if let providerAmount = paymentIntentProvider?.amount {
-            return providerAmount.decimalValue
+            return providerAmount
         }
         return .zero
     }

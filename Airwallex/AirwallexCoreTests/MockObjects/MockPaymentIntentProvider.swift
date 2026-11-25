@@ -11,12 +11,12 @@ import Foundation
 
 // MARK: - Mock Payment Intent Provider
 
-class MockPaymentIntentProvider: NSObject, PaymentIntentProvider {
+class MockPaymentIntentProvider: PaymentIntentProvider {
     let customerId: String?
     let currency: String
-    let amount: NSDecimalNumber
+    let amount: Decimal
 
-    init(customerId: String?, currency: String, amount: NSDecimalNumber) {
+    init(customerId: String?, currency: String, amount: Decimal) {
         self.customerId = customerId
         self.currency = currency
         self.amount = amount
@@ -26,7 +26,7 @@ class MockPaymentIntentProvider: NSObject, PaymentIntentProvider {
         PaymentIntent(
             id: "test_intent_from_provider_\(UUID().uuidString)",
             status: .requiresPaymentMethod,
-            amount: amount.decimalValue,
+            amount: amount,
             currency: currency,
             customerId: customerId,
             clientSecret: "test_client_secret_\(UUID().uuidString)"
@@ -34,10 +34,10 @@ class MockPaymentIntentProvider: NSObject, PaymentIntentProvider {
     }
 }
 
-class MockPaymentIntentProviderWithError: NSObject, PaymentIntentProvider {
+class MockPaymentIntentProviderWithError: PaymentIntentProvider {
     var customerId: String? { "error_customer" }
     var currency: String { "USD" }
-    var amount: NSDecimalNumber { NSDecimalNumber(value: 100) }
+    var amount: Decimal { 100 }
 
     func createPaymentIntent() async throws -> PaymentIntent {
         throw NSError(

@@ -1,6 +1,6 @@
 //
 //  PaymentIntentProvider.swift
-//  AirwallexPayment
+//  AirwallexCore
 //
 //  Created by Weiping Li on 6/11/25.
 //  Copyright © 2025 Airwallex. All rights reserved.
@@ -22,15 +22,15 @@ import Foundation
 /// ## Usage Example
 ///
 /// ```swift
-/// class MyPaymentIntentProvider: NSObject, PaymentIntentProvider {
-///     let amount: NSDecimalNumber = NSDecimalNumber(string: "99.99")
+/// class MyPaymentIntentProvider: PaymentIntentProvider {
+///     let amount: Decimal = Decimal(string: "99.99")!
 ///     let currency: String = "USD"
 ///     let customerId: String? = "customer_123"
 ///
 ///     func createPaymentIntent() async throws -> PaymentIntent {
 ///         // Call your backend to create the payment intent
 ///         let response = try await MyBackendAPI.createPaymentIntent(
-///             amount: amount.decimalValue,
+///             amount: amount,
 ///             currency: currency,
 ///             customerId: customerId
 ///         )
@@ -79,14 +79,14 @@ public protocol PaymentIntentProvider: AnyObject {
     ///          API errors). The error will be propagated to the payment flow.
     func createPaymentIntent() async throws -> PaymentIntent
 
-    /// The payment amount as an NSDecimalNumber value.
+    /// The payment amount.
     ///
     /// This value must be available immediately and should match the amount
     /// of the payment intent that will be created by `createPaymentIntent()`.
     ///
     /// - Important: Should be zero for recurring-only payments (no immediate charge).
     ///             Must match the amount in the created payment intent.
-    var amount: NSDecimalNumber { get }
+    var amount: Decimal { get }
 
     /// The three-letter ISO currency code (e.g., "USD", "AUD", "GBP").
     ///

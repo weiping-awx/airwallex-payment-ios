@@ -155,19 +155,18 @@ extension IntegrationDemoListViewController {
 extension IntegrationDemoListViewController: PaymentIntentProvider {
     func createPaymentIntent() async throws -> PaymentIntent {
         try await Airwallex.apiClient.createPaymentIntent(
-            amount: amount.decimalValue
+            amount: amount
         )
     }
-    
+
     var currency: String {
         ExamplesKeys.currency
     }
-    
-    var amount: NSDecimalNumber {
-        let amount = ExamplesKeys.checkoutMode == .recurring ? 0 : (Decimal(string: ExamplesKeys.amount) ?? 0)
-        return NSDecimalNumber(decimal: amount)
+
+    var amount: Decimal {
+        ExamplesKeys.checkoutMode == .recurring ? 0 : (Decimal(string: ExamplesKeys.amount) ?? 0)
     }
-    
+
     var customerId: String? {
         ExamplesKeys.customerId
     }
@@ -189,7 +188,7 @@ extension IntegrationDemoListViewController {
     func createUnifiedSessionWithIntent(force3DS: Bool = ExamplesKeys.force3DS) async throws -> Session {
         // Create payment intent
         let paymentIntent = try await Airwallex.apiClient.createPaymentIntent(
-            amount: amount.decimalValue,
+            amount: amount,
             force3DS: force3DS
         )
         let session = Session(

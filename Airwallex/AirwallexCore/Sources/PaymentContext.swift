@@ -164,12 +164,31 @@ public final class PaymentContext {
             )
         }
 
-        assert(intent.customerId == provider.customerId)
-        assert(intent.currency == provider.currency)
-        assert(intent.amount == provider.amount.decimalValue)
+        guard intent.customerId == provider.customerId else {
+            throw AirwallexError(
+                code: .invalidPaymentIntent,
+                message: "PaymentIntent customerId does not match PaymentIntentProvider.customerId"
+            )
+        }
+        guard intent.currency == provider.currency else {
+            throw AirwallexError(
+                code: .invalidPaymentIntent,
+                message: "PaymentIntent currency does not match PaymentIntentProvider.currency"
+            )
+        }
+        guard intent.amount == provider.amount else {
+            throw AirwallexError(
+                code: .invalidPaymentIntent,
+                message: "PaymentIntent amount does not match PaymentIntentProvider.amount"
+            )
+        }
 
-        if let currency = session.paymentConsentOptions?.termsOfUse?.paymentCurrency {
-            assert(currency == intent.currency)
+        if let currency = session.paymentConsentOptions?.termsOfUse?.paymentCurrency,
+           currency != intent.currency {
+            throw AirwallexError(
+                code: .invalidSession,
+                message: "There is a currency mismatch between the payment intent and the terms of use"
+            )
         }
 
         session.paymentIntent = intent

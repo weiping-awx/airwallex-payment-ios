@@ -328,7 +328,7 @@ struct SessionTests {
         let provider = MockPaymentIntentProvider(
             customerId: customerId,
             currency: "AUD",
-            amount: NSDecimalNumber(value: 100)
+            amount: 100
         )
 
         let session = Session(
@@ -352,7 +352,7 @@ struct SessionTests {
         let provider = MockPaymentIntentProvider(
             customerId: customerId,
             currency: "AUD",
-            amount: NSDecimalNumber(value: 100)
+            amount: 100
         )
 
         let consentOptions = PaymentConsentOptions(nextTriggeredBy: .merchant, merchantTriggerReason: .scheduled)
@@ -468,7 +468,7 @@ struct SessionTests {
         let provider = MockPaymentIntentProvider(
             customerId: customerId,
             currency: "AUD",
-            amount: NSDecimalNumber(value: 100)
+            amount: 100
         )
 
         let session = Session(
@@ -482,7 +482,7 @@ struct SessionTests {
         let providerWithoutCustomer = MockPaymentIntentProvider(
             customerId: nil,
             currency: "AUD",
-            amount: NSDecimalNumber(value: 100)
+            amount: 100
         )
 
         let sessionWithoutCustomer = Session(
@@ -498,7 +498,7 @@ struct SessionTests {
         let provider = MockPaymentIntentProvider(
             customerId: customerId,
             currency: "USD",
-            amount: NSDecimalNumber(value: 100)
+            amount: 100
         )
 
         let session = Session(
@@ -514,7 +514,7 @@ struct SessionTests {
         let provider = MockPaymentIntentProvider(
             customerId: customerId,
             currency: "AUD",
-            amount: NSDecimalNumber(value: 100)
+            amount: 100
         )
 
         let session = Session(
@@ -552,7 +552,7 @@ struct SessionTests {
         let provider = MockPaymentIntentProvider(
             customerId: customerId,
             currency: "AUD",
-            amount: NSDecimalNumber(value: 100)
+            amount: 100
         )
 
         let session = Session(
@@ -568,7 +568,7 @@ struct SessionTests {
         let provider = MockPaymentIntentProvider(
             customerId: customerId,
             currency: "AUD",
-            amount: NSDecimalNumber(value: 100)
+            amount: 100
         )
 
         let consentOptions = PaymentConsentOptions(nextTriggeredBy: .merchant)

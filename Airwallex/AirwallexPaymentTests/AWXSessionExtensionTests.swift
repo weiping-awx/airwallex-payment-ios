@@ -164,7 +164,7 @@ class AWXSessionExtensionTests: XCTestCase {
         let provider = MockPaymentIntentProvider(
             customerId: mockCustomerId,
             currency: "AUD",
-            amount: NSDecimalNumber(value: 100)
+            amount: 100
         )
 
         let sessionWithProvider = Session(
@@ -213,7 +213,7 @@ class AWXSessionExtensionTests: XCTestCase {
         let provider = MockPaymentIntentProvider(
             customerId: mockCustomerId,
             currency: "AUD",
-            amount: NSDecimalNumber(value: 100)
+            amount: 100
         )
 
         let session = Session(
@@ -229,7 +229,7 @@ class AWXSessionExtensionTests: XCTestCase {
         let provider = MockPaymentIntentProvider(
             customerId: mockCustomerId,
             currency: "AUD",
-            amount: NSDecimalNumber(value: 0)
+            amount: 0
         )
 
         let session = Session(

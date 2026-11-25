@@ -129,7 +129,7 @@ struct PaymentContextTests {
         let provider = MockPaymentIntentProvider(
             customerId: "customer",
             currency: "AUD",
-            amount: NSDecimalNumber(value: 100)
+            amount: 100
         )
         let session = Session(paymentIntentProvider: provider, countryCode: "AU")
         try PaymentContext.configure(mode: .preview)
@@ -202,6 +202,101 @@ struct PaymentContextTests {
         withExtendedLifetime(provider) {}
         #expect(error?.code == .intentCreationFailed)
         #expect(error?.underlyingError != nil)
+    }
+
+    @Test func ensurePaymentIntentThrowsOnCustomerIdMismatch() async {
+        let provider = MismatchedPaymentIntentProvider(
+            customerId: "expected_customer",
+            currency: "AUD",
+            amount: 100,
+            returnedIntent: PaymentIntent(
+                id: "int_1",
+                status: .requiresPaymentMethod,
+                amount: 100,
+                currency: "AUD",
+                customerId: "other_customer",
+                clientSecret: "secret"
+            )
+        )
+        let session = Session(paymentIntentProvider: provider, countryCode: "AU")
+        let context = PaymentContext(session: session)
+        let error = await #expect(throws: AirwallexError.self) {
+            _ = try await context.ensurePaymentIntent()
+        }
+        withExtendedLifetime(provider) {}
+        #expect(error?.code == .invalidPaymentIntent)
+        #expect(session.paymentIntent == nil)
+    }
+
+    @Test func ensurePaymentIntentThrowsOnCurrencyMismatch() async {
+        let provider = MismatchedPaymentIntentProvider(
+            customerId: "customer",
+            currency: "AUD",
+            amount: 100,
+            returnedIntent: PaymentIntent(
+                id: "int_1",
+                status: .requiresPaymentMethod,
+                amount: 100,
+                currency: "USD",
+                customerId: "customer",
+                clientSecret: "secret"
+            )
+        )
+        let session = Session(paymentIntentProvider: provider, countryCode: "AU")
+        let context = PaymentContext(session: session)
+        let error = await #expect(throws: AirwallexError.self) {
+            _ = try await context.ensurePaymentIntent()
+        }
+        withExtendedLifetime(provider) {}
+        #expect(error?.code == .invalidPaymentIntent)
+        #expect(session.paymentIntent == nil)
+    }
+
+    @Test func ensurePaymentIntentThrowsOnAmountMismatch() async {
+        let provider = MismatchedPaymentIntentProvider(
+            customerId: "customer",
+            currency: "AUD",
+            amount: 100,
+            returnedIntent: PaymentIntent(
+                id: "int_1",
+                status: .requiresPaymentMethod,
+                amount: 50,
+                currency: "AUD",
+                customerId: "customer",
+                clientSecret: "secret"
+            )
+        )
+        let session = Session(paymentIntentProvider: provider, countryCode: "AU")
+        let context = PaymentContext(session: session)
+        let error = await #expect(throws: AirwallexError.self) {
+            _ = try await context.ensurePaymentIntent()
+        }
+        withExtendedLifetime(provider) {}
+        #expect(error?.code == .invalidPaymentIntent)
+        #expect(session.paymentIntent == nil)
+    }
+
+    @Test func ensurePaymentIntentThrowsOnTermsOfUseCurrencyMismatch() async {
+        let provider = MockPaymentIntentProvider(
+            customerId: "customer",
+            currency: "AUD",
+            amount: 100
+        )
+        let session = Session(
+            paymentIntentProvider: provider,
+            countryCode: "AU",
+            paymentConsentOptions: PaymentConsentOptions(
+                nextTriggeredBy: .merchant,
+                termsOfUse: TermsOfUse(paymentAmountType: .fixed, paymentCurrency: "USD")
+            )
+        )
+        let context = PaymentContext(session: session)
+        let error = await #expect(throws: AirwallexError.self) {
+            _ = try await context.ensurePaymentIntent()
+        }
+        withExtendedLifetime(provider) {}
+        #expect(error?.code == .invalidSession)
+        #expect(session.paymentIntent == nil)
     }
 
     @Test func ensurePaymentIntentRequiresIntentOrProvider() async throws {
@@ -349,5 +444,23 @@ private final class ContextFakeTracker: AnalyticsTracking {
 
     func error(eventName: String, extraInfo: [String: Any]) {
         errorEvents.append((eventName, extraInfo))
+    }
+}
+
+private final class MismatchedPaymentIntentProvider: PaymentIntentProvider {
+    let customerId: String?
+    let currency: String
+    let amount: Decimal
+    let returnedIntent: PaymentIntent
+
+    init(customerId: String?, currency: String, amount: Decimal, returnedIntent: PaymentIntent) {
+        self.customerId = customerId
+        self.currency = currency
+        self.amount = amount
+        self.returnedIntent = returnedIntent
+    }
+
+    func createPaymentIntent() async throws -> PaymentIntent {
+        returnedIntent
     }
 }
