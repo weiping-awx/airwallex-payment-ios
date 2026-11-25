@@ -56,13 +56,13 @@ package class LoadingSpinnerView: UIView {
     private let animationKey = "rotation"
     private let shapeLayer = CAShapeLayer()
 
-    public init(size: Style) {
+    package init(size: Style) {
         self.style = size
         super.init(frame: CGRect(x: 0, y: 0, width: size.width, height: size.height))
         commonInit()
     }
-    
-    public override var intrinsicContentSize: CGSize {
+
+    package override var intrinsicContentSize: CGSize {
         .init(width: style.width, height: style.height)
     }
 
@@ -90,7 +90,7 @@ package class LoadingSpinnerView: UIView {
         setupShadow()
     }
     
-    public override func layoutSubviews() {
+    package override func layoutSubviews() {
         super.layoutSubviews()
         if shapeLayer.frame != bounds {
             shapeLayer.frame = bounds
@@ -105,13 +105,13 @@ package class LoadingSpinnerView: UIView {
         }
     }
 
-    public override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+    package override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
         super.traitCollectionDidChange(previousTraitCollection)
         if traitCollection.hasDifferentColorAppearance(comparedTo: previousTraitCollection) {
             setupShadow()
         }
     }
-    
+
     /// Add shadow for visibility on same-colored backgrounds
     private func setupShadow() {
         layer.shadowColor = Palette.SemanticColor.backgroundPrimary.cgColor
@@ -120,7 +120,7 @@ package class LoadingSpinnerView: UIView {
         layer.shadowRadius = 8
     }
 
-    public func startAnimating() {
+    package func startAnimating() {
         guard shapeLayer.animation(forKey: animationKey) == nil else {
             return
         }
@@ -133,7 +133,7 @@ package class LoadingSpinnerView: UIView {
         isHidden = false
     }
 
-    public func stopAnimating() {
+    package func stopAnimating() {
         self.isHidden = true
         self.shapeLayer.removeAnimation(forKey: self.animationKey)
     }

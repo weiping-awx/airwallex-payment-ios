@@ -41,6 +41,10 @@ package extension Session {
             countryCode: countryCode
         )
     }
+
+    var shouldShowPayAsCta: Bool {
+        amount > 0
+    }
 }
 
 package extension Decimal {
@@ -72,11 +76,5 @@ private extension Locale {
             return Locale(identifier: "\(parts[0])_\(countryCode)")
         }
         return Locale(identifier: "\(base)_\(countryCode)")
-    }
-}
-
-public extension Session {
-    var shouldShowPayAsCta: Bool {
-        amount > 0
     }
 }

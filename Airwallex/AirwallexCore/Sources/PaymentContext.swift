@@ -28,7 +28,7 @@ public final class PaymentContext {
     /// Stores the process-wide environment.
     ///
     /// Calling this again before any `PaymentContext` is created replaces `mode` and `baseURL`.
-    /// Calling it after `initializeIfNeeded()` has run throws `AirwallexError` with `.alreadyInitialized`.
+    /// Calling it after the SDK has been initialized throws `AirwallexError` with `.alreadyInitialized`.
     public static func configure(
         mode: SDKMode,
         baseURL: URL? = nil,
@@ -50,7 +50,7 @@ public final class PaymentContext {
     }
 
     /// Starts the analytics tracker and Risk SDK once, using `mode`.
-    public static func initializeIfNeeded() {
+    package static func initializeIfNeeded() {
         guard !didInitialize else { return }
         didInitialize = true
         AnalyticsLogger.shared.updateTracker(mode: mode)

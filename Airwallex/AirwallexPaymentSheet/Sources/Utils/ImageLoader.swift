@@ -109,28 +109,27 @@ actor ImageFetcher {
     }
 }
 
-public class ImageLoader {
-    
+package class ImageLoader {
     private let cache = NSCache<NSURL, UIImage>()
     private let fetcher: ImageFetcher
-    
-    public init(session: URLSession = URLSession.shared) {
+
+    package init(session: URLSession = URLSession.shared) {
         self.fetcher = ImageFetcher(session: session)
     }
-    
-    public func cachedImage(_ imageURL: URL) -> UIImage? {
+
+    package func cachedImage(_ imageURL: URL) -> UIImage? {
         cache.object(forKey: imageURL as NSURL)
     }
-    
-    public func updateCache(_ image: UIImage?, imageURL: URL) {
+
+    package func updateCache(_ image: UIImage?, imageURL: URL) {
         if let image {
             cache.setObject(image, forKey: imageURL as NSURL)
         } else {
             cache.removeObject(forKey: imageURL as NSURL)
         }
     }
-    
-    public func loadImage(_ imageURL: URL, for view: UIView) async throws -> UIImage {
+
+    package func loadImage(_ imageURL: URL, for view: UIView) async throws -> UIImage {
         let key = imageURL as NSURL
         if let image = cache.object(forKey: key) {
             return image
@@ -142,7 +141,7 @@ public class ImageLoader {
     }
 }
 
-public extension UIImageView {
+package extension UIImageView {
     func loadImage(_ imageURL: URL, imageLoader: ImageLoader, placeholder: UIImage? = nil) {
         if let image = imageLoader.cachedImage(imageURL) {
             self.image = image

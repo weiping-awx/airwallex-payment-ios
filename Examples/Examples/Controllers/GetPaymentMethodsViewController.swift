@@ -10,8 +10,6 @@ import Airwallex
 import UIKit
 
 class GetPaymentMethodsViewController: UITableViewController {
-    
-    private let imageLoader = ImageLoader()
     private let sectionIdentifier = "section"
     private lazy var dataSource: UITableViewDiffableDataSource = UITableViewDiffableDataSource<String, String>(tableView: tableView) { [weak self] tableView, indexPath, _ in
         guard let self else { return UITableViewCell() }
@@ -24,7 +22,7 @@ class GetPaymentMethodsViewController: UITableViewController {
         configCell(cell, methodType: methodType)
         return cell
     }
-    
+
     private func configCell(_ cell: UITableViewCell, methodType: PaymentMethodTypeConfig) {
         cell.textLabel?.textColor = .awxColor(.textPrimary)
         cell.textLabel?.text = methodType.displayName
@@ -35,9 +33,10 @@ class GetPaymentMethodsViewController: UITableViewController {
             cell.setNeedsLayout()
             return
         }
-        
+
         Task {
-            if let image = try? await imageLoader.loadImage(logoURL, for: imageView) {
+            if let (data, _) = try? await URLSession.shared.data(from: logoURL),
+               let image = UIImage(data: data) {
                 imageView.image = image
                 cell.setNeedsLayout()
             } else {
