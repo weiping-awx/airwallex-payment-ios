@@ -54,7 +54,7 @@ extension PaymentMethodProvider {
 
     var session: Session { context.session }
 
-    var apiClient: any APIClientProtocol { context.apiClient }
+    var apiClient: any InternalAPIClientProtocol { context.internalAPIClient }
 
     var language: AWXPaymentLanguage { session.resolvedPaymentLanguage }
 

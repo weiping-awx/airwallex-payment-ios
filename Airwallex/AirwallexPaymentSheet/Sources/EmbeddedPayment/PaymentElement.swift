@@ -112,7 +112,7 @@ public final class PaymentElement {
         session: Session,
         configuration: PaymentSheet.Configuration = PaymentSheet.Configuration(),
         delegate: PaymentElementDelegate,
-        apiClient: (any APIClientProtocol)?
+        apiClient: (any InternalAPIClientProtocol)?
     ) async throws(AirwallexError) {
         let context = PaymentContext(session: session, apiClient: apiClient)
         do throws(AirwallexError) {

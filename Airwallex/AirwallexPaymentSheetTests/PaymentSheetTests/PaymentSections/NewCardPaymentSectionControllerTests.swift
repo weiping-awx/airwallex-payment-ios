@@ -574,7 +574,6 @@ class NewCardPaymentSectionControllerTests: BasePaymentSectionControllerTests {
     ) -> Session {
         let response = CheckoutSessionResponse(
             sellerId: "seller",
-            uiMode: "HOSTED",
             mode: checkoutMode,
             status: .requested,
             expiresAt: "2026-10-26T00:00:00Z",

@@ -13,7 +13,7 @@ public final class GetPaymentMethodSchemaRequest: APIRequest, Encodable {
     /// Payment method type, for example `ideal` or `online_banking`.
     public let name: String
     /// This SDK always requests the mobile app schema.
-    public let flow = PaymentMethodFlow.app
+    private let flow = PaymentMethodFlow.app
     /// `oneoff` or `recurring`.
     public let transactionMode: TransactionMode?
     /// Language for display names.

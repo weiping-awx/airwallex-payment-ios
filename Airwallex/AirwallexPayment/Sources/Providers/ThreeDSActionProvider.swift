@@ -96,7 +96,7 @@ final class ThreeDSActionProvider: ActionProvider {
         }
         do {
             if context.session.isCheckoutSession {
-                let response = try await context.apiClient.retrieveCheckoutSession()
+                let response = try await context.internalAPIClient.retrieveCheckoutSession()
                 return .success(consentId: response.consentId)
             }
             let request = RetrievePaymentIntentRequest(intentId: context.session.paymentIntentId ?? "")

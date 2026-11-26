@@ -10,7 +10,7 @@ import Foundation
 /// `GET /api/v1/pa/config/banks` or `GET /api/v1/payer/checkout_sessions/banks`.
 public final class GetAvailableBanksRequest: APIRequest {
     /// Selects the checkout-session path, bearer token, and camelCase query names.
-    public let isCheckoutSession: Bool
+    package let isCheckoutSession: Bool
     /// Payment method type whose banks should be listed.
     public let paymentMethodType: String
     /// Shopper country code.
@@ -18,9 +18,22 @@ public final class GetAvailableBanksRequest: APIRequest {
     /// Language for display names.
     public let lang: String?
 
-    public init(
+    public convenience init(
         paymentMethodType: String,
-        isCheckoutSession: Bool = false,
+        countryCode: String? = nil,
+        lang: String? = nil
+    ) {
+        self.init(
+            paymentMethodType: paymentMethodType,
+            isCheckoutSession: false,
+            countryCode: countryCode,
+            lang: lang
+        )
+    }
+
+    package init(
+        paymentMethodType: String,
+        isCheckoutSession: Bool,
         countryCode: String? = nil,
         lang: String? = nil
     ) {

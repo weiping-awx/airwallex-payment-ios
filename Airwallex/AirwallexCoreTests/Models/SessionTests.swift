@@ -536,7 +536,6 @@ struct SessionTests {
 
         response = CheckoutSessionResponse(
             sellerId: "seller",
-            uiMode: "HOSTED",
             mode: .payment,
             status: .requested,
             expiresAt: "2026-10-26T00:00:00Z",
@@ -598,7 +597,6 @@ struct SessionTests {
     ) -> CheckoutSessionResponse {
         CheckoutSessionResponse(
             sellerId: "seller",
-            uiMode: "HOSTED",
             mode: mode,
             status: status,
             expiresAt: "2026-10-26T00:00:00Z",

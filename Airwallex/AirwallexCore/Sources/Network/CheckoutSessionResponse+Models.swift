@@ -40,14 +40,10 @@ extension CheckoutSessionResponse {
         }
     }
 
-    /// First non-empty customer id from the payer payload.
+    /// Non-empty customer id from the payer payload.
     var customerIdentifier: String? {
-        let candidates = [
-            customerId,
-            paymentModeDetails?.paymentCustomerId,
-            subscriptionModeDetails?.billingCustomerExternalId
-        ]
-        return candidates.compactMap { $0 }.first { !$0.isEmpty }
+        guard let customerId, !customerId.isEmpty else { return nil }
+        return customerId
     }
 
     var preferredLocale: String? {
@@ -69,7 +65,7 @@ extension CheckoutSessionResponse {
     /// Card schemes the checkout form should offer.
     ///
     /// Prefers merchant `supportedCardNetworks`. Falls back to the `card` method's schemes.
-    public var supportedCardSchemes: [CardBrand] {
+    package var supportedCardSchemes: [CardBrand] {
         if let merchantNetworks = configuration.paymentOptions?.supportedCardNetworks, !merchantNetworks.isEmpty {
             return merchantNetworks
         }

@@ -17,7 +17,7 @@ protocol PaymentProvider: AnyObject {
 extension PaymentProvider {
 
     var session: Session { context.session }
-    var apiClient: any APIClientProtocol { context.apiClient }
+    var apiClient: any InternalAPIClientProtocol { context.internalAPIClient }
 
     /// Creates a request to confirm a payment intent or checkout session with the provided payment method and consent information.
     /// - Parameters:

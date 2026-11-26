@@ -177,7 +177,6 @@ class ThreeDSActionProviderTests: XCTestCase {
         apiClient.checkoutSessionRetrieve.handler = { _ in
             CheckoutSessionResponse(
                 sellerId: "seller",
-                uiMode: "HOSTED",
                 mode: .payment,
                 status: .completed,
                 expiresAt: "2026-10-26T00:00:00Z",

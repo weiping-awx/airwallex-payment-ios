@@ -33,7 +33,7 @@ final class MockRequestHandler<Request, Response> {
     }
 }
 
-package final class MockAPIClient: APIClientProtocol {
+package final class MockAPIClient: InternalAPIClientProtocol {
     package static func unexpectedRequest(_ name: String) -> AirwallexError {
         AirwallexError(
             code: .internalError,
@@ -81,15 +81,15 @@ package final class MockAPIClient: APIClientProtocol {
         try await getAvailableBanks.call(request)
     }
 
-    public func requestCheckoutSession() async throws(AirwallexError) -> CheckoutSessionResponse {
+    package func requestCheckoutSession() async throws(AirwallexError) -> CheckoutSessionResponse {
         try await checkoutSessionRequest.call("")
     }
 
-    public func retrieveCheckoutSession() async throws(AirwallexError) -> CheckoutSessionResponse {
+    package func retrieveCheckoutSession() async throws(AirwallexError) -> CheckoutSessionResponse {
         try await checkoutSessionRetrieve.call("")
     }
 
-    public func confirmCheckoutSession(_ request: ConfirmPaymentRequest) async throws(AirwallexError) -> ConfirmCheckoutResponse {
+    package func confirmCheckoutSession(_ request: ConfirmPaymentRequest) async throws(AirwallexError) -> ConfirmCheckoutResponse {
         try await confirmCheckoutSession.call(request)
     }
 }

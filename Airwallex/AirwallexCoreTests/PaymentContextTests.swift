@@ -408,7 +408,6 @@ struct PaymentContextTests {
     ) -> CheckoutSessionResponse {
         CheckoutSessionResponse(
             sellerId: "seller",
-            uiMode: "HOSTED",
             mode: mode,
             status: .requested,
             expiresAt: "2026-10-26T00:00:00Z",

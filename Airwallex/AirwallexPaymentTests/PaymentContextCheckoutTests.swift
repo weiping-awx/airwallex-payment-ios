@@ -161,7 +161,6 @@ class PaymentContextCheckoutTests: XCTestCase {
         session.apply(
             CheckoutSessionResponse(
                 sellerId: "seller",
-                uiMode: "HOSTED",
                 mode: .payment,
                 status: .requested,
                 expiresAt: "2026-10-26T00:00:00Z",
@@ -421,7 +420,6 @@ class PaymentContextCheckoutTests: XCTestCase {
         let apiClient = MockAPIClient()
         let response = CheckoutSessionResponse(
             sellerId: "seller",
-            uiMode: "HOSTED",
             mode: .payment,
             status: .requested,
             expiresAt: "2026-10-26T00:00:00Z",

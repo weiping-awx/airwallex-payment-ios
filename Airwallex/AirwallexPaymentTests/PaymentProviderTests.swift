@@ -250,7 +250,6 @@ class PaymentProviderTests: XCTestCase {
         checkoutSession.apply(
             CheckoutSessionResponse(
                 sellerId: "seller",
-                uiMode: "HOSTED",
                 mode: .payment,
                 status: .requested,
                 expiresAt: "2026-10-26T00:00:00Z",
@@ -289,7 +288,6 @@ class PaymentProviderTests: XCTestCase {
         checkoutSession.apply(
             CheckoutSessionResponse(
                 sellerId: "seller",
-                uiMode: "HOSTED",
                 mode: .subscription,
                 status: .requested,
                 expiresAt: "2026-10-26T00:00:00Z",

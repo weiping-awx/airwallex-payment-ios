@@ -46,19 +46,23 @@ package enum APIBaseURL: Sendable {
     case checkout
 }
 
-/// Payment API used by `PaymentContext`. Each method sends one `APIRequest` type.
+/// Public `/api/v1/pa/*` payment APIs exposed via `PaymentContext.apiClient`.
 public protocol APIClientProtocol: AnyObject {
-    func confirmPaymentIntent(_ request: ConfirmPaymentRequest) async throws(AirwallexError) -> PaymentIntent
-    func confirmCheckoutSession(_ request: ConfirmPaymentRequest) async throws(AirwallexError) -> ConfirmCheckoutResponse
     func retrievePaymentIntent(_ request: RetrievePaymentIntentRequest) async throws(AirwallexError) -> PaymentIntent
     func getPaymentMethodTypes(_ request: GetPaymentMethodTypesRequest) async throws(AirwallexError) -> PagedResponse<PaymentMethodTypeConfig>
     func getPaymentMethodSchema(_ request: GetPaymentMethodSchemaRequest) async throws(AirwallexError) -> GetPaymentMethodSchemaResponse
+    func getAvailableBanks(_ request: GetAvailableBanksRequest) async throws(AirwallexError) -> PagedResponse<Bank>
     func getPaymentConsents(_ request: GetPaymentConsentsRequest) async throws(AirwallexError) -> PagedResponse<PaymentConsent>
     @discardableResult
     func disablePaymentConsent(_ request: DisablePaymentConsentRequest) async throws(AirwallexError) -> PaymentConsent
-    func getAvailableBanks(_ request: GetAvailableBanksRequest) async throws(AirwallexError) -> PagedResponse<Bank>
+    func confirmPaymentIntent(_ request: ConfirmPaymentRequest) async throws(AirwallexError) -> PaymentIntent
+}
+
+/// Internal `/api/v1/payer/checkout_sessions/*` APIs used only by SDK modules.
+package protocol InternalAPIClientProtocol: APIClientProtocol {
     func requestCheckoutSession() async throws(AirwallexError) -> CheckoutSessionResponse
     func retrieveCheckoutSession() async throws(AirwallexError) -> CheckoutSessionResponse
+    func confirmCheckoutSession(_ request: ConfirmPaymentRequest) async throws(AirwallexError) -> ConfirmCheckoutResponse
 }
 
 /// Sends `APIRequest` values. `PaymentContext` creates this for a session.
@@ -205,16 +209,13 @@ package final class APIClient {
     }
 }
 
-extension APIClient: APIClientProtocol {
-    public func confirmPaymentIntent(_ request: ConfirmPaymentRequest) async throws(AirwallexError) -> PaymentIntent {
-        try await send(request)
-    }
-
-    public func confirmCheckoutSession(_ request: ConfirmPaymentRequest) async throws(AirwallexError) -> ConfirmCheckoutResponse {
-        try await send(request)
-    }
+extension APIClient: InternalAPIClientProtocol {
 
     public func retrievePaymentIntent(_ request: RetrievePaymentIntentRequest) async throws(AirwallexError) -> PaymentIntent {
+        try await send(request)
+    }
+
+    public func getPaymentConsents(_ request: GetPaymentConsentsRequest) async throws(AirwallexError) -> PagedResponse<PaymentConsent> {
         try await send(request)
     }
 
@@ -226,7 +227,7 @@ extension APIClient: APIClientProtocol {
         try await send(request)
     }
 
-    public func getPaymentConsents(_ request: GetPaymentConsentsRequest) async throws(AirwallexError) -> PagedResponse<PaymentConsent> {
+    public func getAvailableBanks(_ request: GetAvailableBanksRequest) async throws(AirwallexError) -> PagedResponse<Bank> {
         try await send(request)
     }
 
@@ -235,15 +236,20 @@ extension APIClient: APIClientProtocol {
         try await send(request)
     }
 
-    public func getAvailableBanks(_ request: GetAvailableBanksRequest) async throws(AirwallexError) -> PagedResponse<Bank> {
+    public func confirmPaymentIntent(_ request: ConfirmPaymentRequest) async throws(AirwallexError) -> PaymentIntent {
         try await send(request)
     }
 
-    public func requestCheckoutSession() async throws(AirwallexError) -> CheckoutSessionResponse {
+    // Checkout Session payer APIs
+    package func requestCheckoutSession() async throws(AirwallexError) -> CheckoutSessionResponse {
         try await send(RequestCheckoutSessionRequest())
     }
 
-    public func retrieveCheckoutSession() async throws(AirwallexError) -> CheckoutSessionResponse {
+    package func retrieveCheckoutSession() async throws(AirwallexError) -> CheckoutSessionResponse {
         try await send(RetrieveCheckoutSessionRequest())
+    }
+
+    package func confirmCheckoutSession(_ request: ConfirmPaymentRequest) async throws(AirwallexError) -> ConfirmCheckoutResponse {
+        try await send(request)
     }
 }

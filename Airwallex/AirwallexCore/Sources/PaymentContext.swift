@@ -81,7 +81,8 @@ public final class PaymentContext {
         set { storedHostViewController = newValue }
     }
 
-    public let apiClient: any APIClientProtocol
+    package let internalAPIClient: any InternalAPIClientProtocol
+    public var apiClient: any APIClientProtocol { internalAPIClient }
 
     /// Creates a payment context for an intent session.
     public convenience init(session: Session, hostViewController: UIViewController? = nil) {
@@ -106,7 +107,7 @@ public final class PaymentContext {
     package init(
         session: Session,
         hostViewController: UIViewController? = nil,
-        apiClient: (any APIClientProtocol)? = nil
+        apiClient: (any InternalAPIClientProtocol)? = nil
     ) {
         self.session = session
         self.storedHostViewController = hostViewController
@@ -114,7 +115,7 @@ public final class PaymentContext {
         if let secret = session.clientSecret {
             ClientSecret.update(secret)
         }
-        self.apiClient = apiClient ?? APIClient(
+        self.internalAPIClient = apiClient ?? APIClient(
             baseURL: Self.resolveHost(Self.mode.defaultBaseURL, override: Self.baseURL),
             checkoutBaseURL: Self.resolveHost(Self.mode.checkoutBaseURL, override: Self.baseURL),
             credential: { [session] kind in
@@ -216,7 +217,7 @@ public final class PaymentContext {
         if let checkoutSession = session.checkoutSession {
             return checkoutSession
         }
-        let response = try await apiClient.requestCheckoutSession()
+        let response = try await internalAPIClient.requestCheckoutSession()
         try response.validateSupportedCheckout()
         session.apply(response)
         ClientSecret.update(response.clientSecret)

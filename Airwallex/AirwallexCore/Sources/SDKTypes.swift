@@ -123,10 +123,10 @@ package enum URLStrings {
 
 /// Payment flow values sent as `flow`.
 /// API version 2024-02-22 renamed `inapp`, `mweb`, and `webqr` to these values.
-public enum PaymentMethodFlow {
-    public static let app = "mobile_app"
-    public static let web = "mobile_web"
-    public static let qrcode = "qrcode"
+package enum PaymentMethodFlow {
+    package static let app = "mobile_app"
+    package static let web = "mobile_web"
+    package static let qrcode = "qrcode"
 }
 
 /// Transaction modes sent as `transaction_mode`. A value this SDK does not recognize is preserved.

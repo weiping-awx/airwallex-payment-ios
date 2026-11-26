@@ -11,14 +11,14 @@ import Foundation
 ///
 /// This is the payment result. It does not include the session fields required by `CheckoutSessionResponse`.
 /// Wire keys are camelCase. Unknown keys are ignored.
-public struct ConfirmCheckoutResponse: Decodable, Equatable, Sendable {
+package struct ConfirmCheckoutResponse: Decodable, Equatable, Sendable {
     /// Whether the checkout has been paid. A value this SDK does not recognize is preserved.
-    public enum PaymentStatus: Decodable, Equatable, Sendable, RawRepresentable {
+    package enum PaymentStatus: Decodable, Equatable, Sendable, RawRepresentable {
         case unpaid
         case paid
         case unknown(String)
 
-        public var rawValue: String {
+        package var rawValue: String {
             switch self {
             case .unpaid: "UNPAID"
             case .paid: "PAID"
@@ -26,7 +26,7 @@ public struct ConfirmCheckoutResponse: Decodable, Equatable, Sendable {
             }
         }
 
-        public init?(rawValue: String) {
+        package init?(rawValue: String) {
             switch rawValue {
             case "UNPAID": self = .unpaid
             case "PAID": self = .paid
@@ -36,21 +36,21 @@ public struct ConfirmCheckoutResponse: Decodable, Equatable, Sendable {
     }
 
     /// Current shopper payable amount.
-    public let amount: Decimal
+    package let amount: Decimal
     /// Current shopper payment currency.
-    public let currency: String
+    package let currency: String
     /// `OPEN`, `REQUESTED`, `PENDING`, `COMPLETED`, `CANCELLED`, or `EXPIRED`.
-    public let status: CheckoutSessionResponse.Status
+    package let status: CheckoutSessionResponse.Status
     /// Whether the shopper has paid.
-    public let paymentStatus: PaymentStatus
+    package let paymentStatus: PaymentStatus
     /// Payment Intent state after confirmation. Optional.
-    public let paymentIntent: PaymentIntent?
+    package let paymentIntent: PaymentIntent?
     /// Associated Payment Consent state after confirmation. Optional.
-    public let paymentConsent: PaymentConsent?
+    package let paymentConsent: PaymentConsent?
     /// Unique identifier of the Payment Consent related to this confirmation. Optional.
-    public let paymentConsentId: String?
+    package let paymentConsentId: String?
 
-    public init(
+    package init(
         amount: Decimal,
         currency: String,
         status: CheckoutSessionResponse.Status,
