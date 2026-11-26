@@ -8,13 +8,13 @@
 
 import UIKit
 
-public extension UIColor {
+package extension UIColor {
     static func awxColor(_ color: Palette.SemanticColor) -> UIColor {
         color.color
     }
 }
 
-public extension CGColor {
+package extension CGColor {
     static func awxCGColor(_ cgColor: Palette.SemanticColor) -> CGColor {
         cgColor.cgColor
     }

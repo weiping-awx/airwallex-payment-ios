@@ -8,13 +8,13 @@
 
 import UIKit
 
-public struct Palette {
+package struct Palette {
 
     /// Primary brand color used to generate the theme scale.
     /// `nil` restores the SDK default (purple 70 / 40).
     package static var tintColor: UIColor?
 
-    public enum SemanticColor: Sendable {
+    package enum SemanticColor: Sendable {
         case theme
         // Background colors
         case backgroundPrimary
