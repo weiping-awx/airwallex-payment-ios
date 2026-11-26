@@ -100,7 +100,7 @@ class InfoCollectorTextFieldViewModel: NSObject, InfoCollectorTextFieldConfiguri
          returnActionHandler: ReturnActionHandler? = nil,
          customInputFormatter: UserInputFormatter? = nil,
          customInputValidator: UserInputValidator? = nil,
-         language: AWXPaymentLanguage = .english,
+         language: PaymentLanguage = .english,
          editingEventObserver: EditingEventObserver? = nil,
          reconfigureHandler: @escaping ReconfigureHandler) {
         self.fieldName = fieldName
@@ -229,7 +229,7 @@ extension InfoCollectorTextFieldViewModel: UITextFieldDelegate {
 extension InfoCollectorTextFieldViewModel {
     convenience init(returnActionHandler: ReturnActionHandler? = nil,
                      cvcValidator: CardCVCValidator,
-                     language: AWXPaymentLanguage = .english,
+                     language: PaymentLanguage = .english,
                      editingEventObserver: EditingEventObserver,
                      reconfigureHandler: @escaping ReconfigureHandler) {
         self.init(

@@ -11,7 +11,7 @@ import Foundation
 import AirwallexCore
 #endif
 
-package func resolvePaymentLanguage(_ lang: String?) -> AWXPaymentLanguage {
+package func resolvePaymentLanguage(_ lang: String?) -> PaymentLanguage {
     let trimmedLanguage = lang?.trimmingCharacters(in: .whitespacesAndNewlines)
 
     var preferences = Bundle.main.preferredLocalizations
@@ -24,12 +24,12 @@ package func resolvePaymentLanguage(_ lang: String?) -> AWXPaymentLanguage {
         forPreferences: preferences
     ).first
 
-    return localization.flatMap(AWXPaymentLanguage.init(rawValue:)) ?? .english
+    return localization.flatMap(PaymentLanguage.init(rawValue:)) ?? .english
 }
 
 package extension Session {
     /// Resolves the raw preference without changing `lang`.
-    var resolvedPaymentLanguage: AWXPaymentLanguage {
+    var resolvedPaymentLanguage: PaymentLanguage {
         resolvePaymentLanguage(lang)
     }
 
@@ -52,7 +52,7 @@ package extension Decimal {
     /// and `code` for the currency.
     func formattedCurrency(
         code: String,
-        language: AWXPaymentLanguage = .english,
+        language: PaymentLanguage = .english,
         countryCode: String? = nil
     ) -> String {
         let formatter = NumberFormatter()
@@ -65,7 +65,7 @@ package extension Decimal {
 }
 
 private extension Locale {
-    static func locale(language: AWXPaymentLanguage, countryCode: String?) -> Locale {
+    static func locale(language: PaymentLanguage, countryCode: String?) -> Locale {
         let base = language.rawValue
         guard let countryCode, !countryCode.isEmpty else {
             return Locale(identifier: base)

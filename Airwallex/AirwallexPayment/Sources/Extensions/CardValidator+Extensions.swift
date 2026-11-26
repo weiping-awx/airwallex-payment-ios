@@ -16,7 +16,7 @@ package extension CardValidator {
         card: Card,
         nameRequired: Bool,
         supportedSchemes: [CardBrand] = [],
-        language: AWXPaymentLanguage = .english
+        language: PaymentLanguage = .english
     ) throws(AirwallexError) {
         do {
             try Self.validate(number: card.number, supportedSchemes: supportedSchemes, language: language)
@@ -66,7 +66,7 @@ package extension CardValidator {
     static func validate(
         number: String?,
         supportedSchemes: [CardBrand],
-        language: AWXPaymentLanguage = .english
+        language: PaymentLanguage = .english
     ) throws(AirwallexError) {
         guard let number, !number.isEmpty else {
             throw cardError(NSLocalizedString("Card number is required", bundle: .payment.language(language), comment: "card validator error message"))
@@ -100,7 +100,7 @@ package extension CardValidator {
     static func validate(
         expiryMonth: String?,
         expiryYear: String?,
-        language: AWXPaymentLanguage = .english
+        language: PaymentLanguage = .english
     ) throws(AirwallexError) {
         guard let expiryMonth,
               !expiryMonth.isEmpty,
@@ -128,7 +128,7 @@ package extension CardValidator {
     static func validate(
         cvc: String?,
         requiredLength: Int,
-        language: AWXPaymentLanguage = .english
+        language: PaymentLanguage = .english
     ) throws(AirwallexError) {
         guard let cvc, !cvc.isEmpty else {
             throw cardError(NSLocalizedString("Security code is required", bundle: .payment.language(language), comment: "card validator error message"))
@@ -143,7 +143,7 @@ package extension CardValidator {
         }
     }
 
-    static func validate(nameOnCard: String?, language: AWXPaymentLanguage = .english) throws(AirwallexError) {
+    static func validate(nameOnCard: String?, language: PaymentLanguage = .english) throws(AirwallexError) {
         guard let nameOnCard, !nameOnCard.isEmpty else {
             throw cardError(NSLocalizedString("Please enter your card name", bundle: .payment.language(language), comment: "card validator error message"))
         }

@@ -16,9 +16,9 @@ struct SchemaFieldValidator: UserInputValidator {
 
     let validation: SchemaField.Validation
     let displayName: String?
-    let language: AWXPaymentLanguage
+    let language: PaymentLanguage
 
-    init?(field: SchemaField, language: AWXPaymentLanguage = .english) {
+    init?(field: SchemaField, language: PaymentLanguage = .english) {
         guard let validation = field.validations,
               validation.regex != nil || (validation.max ?? -1) > 0 else {
             return nil

@@ -39,7 +39,7 @@ class CountrySelectionViewModel: InfoCollectorTextFieldViewModel, OptionSelectio
          title: String? = nil,
          isEnabled: Bool = true,
          hideErrorHintLabel: Bool = true,
-         language: AWXPaymentLanguage = .english,
+         language: PaymentLanguage = .english,
          handleUserInteraction: @escaping () -> Void,
          reconfigureHandler: @escaping ReconfigureHandler) {
         self.country = country
@@ -80,7 +80,7 @@ class CountrySelectionCellViewModel: CountrySelectionViewModel, CellViewModelIde
          fieldName: String = "country",
          title: String? = nil,
          isEnabled: Bool = true,
-         language: AWXPaymentLanguage = .english,
+         language: PaymentLanguage = .english,
          handleUserInteraction: @escaping () -> Void,
          cellReconfigureHandler: @escaping CellReconfigureHandler) {
         self.itemIdentifier = itemIdentifier

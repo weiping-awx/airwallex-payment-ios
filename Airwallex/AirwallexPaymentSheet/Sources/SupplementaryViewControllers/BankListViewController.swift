@@ -92,7 +92,7 @@ class BankListViewController: UIViewController {
     private let banks: [Bank]
     private let imageLoader: ImageLoader
     private let onBankSelected: (Bank) -> Void
-    private let language: AWXPaymentLanguage
+    private let language: PaymentLanguage
 
     // Retained to keep the transitioning delegate alive during presentation
     private var bottomSheetTransitioningDelegate: BottomSheetTransitioningDelegate?
@@ -112,7 +112,7 @@ class BankListViewController: UIViewController {
 
     init(banks: [Bank],
          imageLoader: ImageLoader,
-         language: AWXPaymentLanguage = .english,
+         language: PaymentLanguage = .english,
          onBankSelected: @escaping (Bank) -> Void) {
         self.banks = banks
         self.imageLoader = imageLoader

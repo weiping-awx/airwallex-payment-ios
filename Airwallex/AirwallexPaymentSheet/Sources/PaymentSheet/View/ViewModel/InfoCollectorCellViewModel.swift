@@ -20,7 +20,7 @@ class InfoCollectorCellViewModel<T: Hashable & Sendable>: InfoCollectorTextField
          fieldName: String = "",
          textFieldType: TextFieldType = .default,
          title: String? = nil,
-         language: AWXPaymentLanguage = .english,
+         language: PaymentLanguage = .english,
          text: String? = nil,
          attributedText: NSAttributedString? = nil,
          placeholder: String? = nil,

@@ -13,7 +13,7 @@ import XCTest
 final class AWXPaymentLanguageTests: XCTestCase {
 
     func testPaymentLanguageRawValues() {
-        let identifiers: [(AWXPaymentLanguage, String)] = [
+        let identifiers: [(PaymentLanguage, String)] = [
             (.german, "de"),
             (.english, "en"),
             (.spanish, "es"),
@@ -31,7 +31,7 @@ final class AWXPaymentLanguageTests: XCTestCase {
         for (language, identifier) in identifiers {
             XCTAssertEqual(language.rawValue, identifier)
         }
-        XCTAssertEqual(Set(AWXPaymentLanguage.allCases.map(\.rawValue)), Set(identifiers.map(\.1)))
+        XCTAssertEqual(Set(PaymentLanguage.allCases.map(\.rawValue)), Set(identifiers.map(\.1)))
     }
 
     func testPaymentSheetLocalizationTablesHaveConsistentKeysAndFormats() throws {
@@ -52,7 +52,7 @@ final class AWXPaymentLanguageTests: XCTestCase {
     }
 
     func testSDKModulesShipMatchingLocalizationIdentifiers() {
-        let expected = Set(AWXPaymentLanguage.allCases.map(\.rawValue))
+        let expected = Set(PaymentLanguage.allCases.map(\.rawValue))
 
         XCTAssertEqual(Set(Bundle.payment.localizations), expected)
         XCTAssertEqual(Set(Bundle.paymentSheet.localizations), expected)

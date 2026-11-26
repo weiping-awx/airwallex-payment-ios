@@ -17,7 +17,7 @@ final class CardCVCViewController: UIViewController {
 
     private let card: Card?
     private let totalAmountText: String
-    private let language: AWXPaymentLanguage
+    private let language: PaymentLanguage
     private let analytics: AnalyticsSession
     private let requiredCVCLength: Int
 
@@ -92,7 +92,7 @@ final class CardCVCViewController: UIViewController {
     init(
         card: Card?,
         totalAmountText: String,
-        language: AWXPaymentLanguage = .english,
+        language: PaymentLanguage = .english,
         analytics: AnalyticsSession = AnalyticsSession(),
         onComplete: @escaping (Result<String, AirwallexError>) -> Void
     ) {

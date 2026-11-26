@@ -15,9 +15,9 @@ import AirwallexPayment
 struct PrefixPhoneNumberValidator: UserInputValidator {
 
     let prefix: String?
-    let language: AWXPaymentLanguage
+    let language: PaymentLanguage
 
-    init(prefix: String?, language: AWXPaymentLanguage = .english) {
+    init(prefix: String?, language: PaymentLanguage = .english) {
         self.prefix = prefix
         self.language = language
     }

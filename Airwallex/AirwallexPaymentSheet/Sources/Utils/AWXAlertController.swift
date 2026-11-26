@@ -28,7 +28,7 @@ extension UIViewController {
     func showAlert(
         title: String? = nil,
         message: String? = nil,
-        language: AWXPaymentLanguage = .english,
+        language: PaymentLanguage = .english,
         action: ((UIAlertAction) -> Void)? = nil
     ) {
         let alert = AWXAlertController(title: title, message: message, preferredStyle: .alert)

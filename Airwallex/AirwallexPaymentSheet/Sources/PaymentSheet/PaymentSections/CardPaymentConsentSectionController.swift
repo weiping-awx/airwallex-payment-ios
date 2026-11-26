@@ -40,7 +40,7 @@ class CardPaymentConsentSectionController: PaymentSectionController {
 
     let methodProvider: PaymentMethodProvider
     let uiContext: PaymentSheetUIContext
-    private var language: AWXPaymentLanguage {
+    private var language: PaymentLanguage {
         uiContext.language
     }
 

@@ -24,7 +24,7 @@ extension SearchableListItem {
 
 class SearchableListViewController<Item: SearchableListItem>: UITableViewController, UISearchResultsUpdating {
 
-    var language: AWXPaymentLanguage = .english
+    var language: PaymentLanguage = .english
 
     var items: [Item] = [] {
         didSet {

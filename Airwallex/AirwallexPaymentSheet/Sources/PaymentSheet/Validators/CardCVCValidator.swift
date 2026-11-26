@@ -21,17 +21,17 @@ struct CardCVCValidator: UserInputValidator, UserInputFormatter {
     
     private let fixedLength: Int?
     private let lengthGetter: (() -> Int)?
-    private let language: AWXPaymentLanguage
+    private let language: PaymentLanguage
     
     init(maxLength: Int,
-         language: AWXPaymentLanguage = .english) {
+         language: PaymentLanguage = .english) {
         self.fixedLength = maxLength
         self.lengthGetter = nil
         self.language = language
     }
     
     init(maxLengthGetter: @escaping (() -> Int),
-         language: AWXPaymentLanguage = .english) {
+         language: PaymentLanguage = .english) {
         self.fixedLength = nil
         self.lengthGetter = maxLengthGetter
         self.language = language
@@ -59,7 +59,7 @@ struct CardCVCValidator: UserInputValidator, UserInputFormatter {
 
 extension CardCVCValidator {
     init(brand: CardBrand?,
-         language: AWXPaymentLanguage = .english) {
+         language: PaymentLanguage = .english) {
         let cvcLength = CardValidator.cvcLength(for: brand ?? CardBrand(rawValue: ""))
         self.init(maxLength: cvcLength, language: language)
     }

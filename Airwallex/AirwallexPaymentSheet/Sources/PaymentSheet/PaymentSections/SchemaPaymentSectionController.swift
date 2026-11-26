@@ -24,7 +24,7 @@ class SchemaPaymentSectionController: NSObject, PaymentSectionController {
     typealias SectionItem = CompoundItem<PaymentSectionType, String>
     let methodProvider: PaymentMethodProvider
     let uiContext: PaymentSheetUIContext
-    private var language: AWXPaymentLanguage {
+    private var language: PaymentLanguage {
         uiContext.language
     }
 

@@ -13,9 +13,9 @@ import AirwallexPayment
 #endif
 
 struct CardExpiryValidator: UserInputValidator {
-    let language: AWXPaymentLanguage
+    let language: PaymentLanguage
 
-    init(language: AWXPaymentLanguage = .english) {
+    init(language: PaymentLanguage = .english) {
         self.language = language
     }
 

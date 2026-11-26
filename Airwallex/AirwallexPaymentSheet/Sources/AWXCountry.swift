@@ -19,7 +19,7 @@ final class AWXCountry: NSObject {
         super.init()
     }
 
-    convenience init?(code: String, language: AWXPaymentLanguage = .english) {
+    convenience init?(code: String, language: PaymentLanguage = .english) {
         let locale = Self.locale(for: language)
         guard let countryName = locale.localizedString(forRegionCode: code) else {
             return nil
@@ -29,7 +29,7 @@ final class AWXCountry: NSObject {
         self.countryName = countryName
     }
 
-    static func allCountries(language: AWXPaymentLanguage = .english) -> [AWXCountry] {
+    static func allCountries(language: PaymentLanguage = .english) -> [AWXCountry] {
         let locale = locale(for: language)
         return Locale.isoRegionCodes.compactMap { code in
             guard let countryName = locale.localizedString(forRegionCode: code) else {
@@ -49,7 +49,7 @@ final class AWXCountry: NSObject {
         }
     }
 
-    private static func locale(for language: AWXPaymentLanguage) -> Locale {
+    private static func locale(for language: PaymentLanguage) -> Locale {
         Locale(identifier: language.rawValue)
     }
 }

@@ -63,7 +63,7 @@ class PaymentReminderCell: UICollectionViewCell, ViewReusable, ViewConfigurable 
         setup(viewModel, language: .english)
     }
 
-    func setup(_ viewModel: Style, language: AWXPaymentLanguage) {
+    func setup(_ viewModel: Style, language: PaymentLanguage) {
         self.viewModel = viewModel
         switch viewModel {
         case .applePay:

@@ -45,7 +45,7 @@ final class SessionLanguageTests: XCTestCase {
         let expected = Bundle.preferredLocalizations(
             from: Bundle.payment.localizations,
             forPreferences: Bundle.main.preferredLocalizations
-        ).first.flatMap(AWXPaymentLanguage.init(rawValue:)) ?? .english
+        ).first.flatMap(PaymentLanguage.init(rawValue:)) ?? .english
 
         XCTAssertEqual(resolvePaymentLanguage(nil), expected)
         XCTAssertEqual(resolvePaymentLanguage(""), expected)

@@ -17,13 +17,13 @@ struct InfoCollectorDefaultValidator: UserInputValidator {
     let fieldType: TextFieldType
     let isRequired: Bool
     let title: String?
-    let language: AWXPaymentLanguage
+    let language: PaymentLanguage
 
     init(
         fieldType: TextFieldType,
         isRequired: Bool,
         title: String? = nil,
-        language: AWXPaymentLanguage = .english
+        language: PaymentLanguage = .english
     ) {
         self.fieldType = fieldType
         self.isRequired = isRequired

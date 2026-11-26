@@ -56,7 +56,7 @@ extension PaymentMethodProvider {
 
     var apiClient: any InternalAPIClientProtocol { context.internalAPIClient }
 
-    var language: AWXPaymentLanguage { session.resolvedPaymentLanguage }
+    var language: PaymentLanguage { session.resolvedPaymentLanguage }
 
     var isApplePayAvailable: Bool {
         return methods.contains { $0.name == PaymentMethodKeys.applePay }

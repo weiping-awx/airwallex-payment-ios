@@ -37,7 +37,7 @@ class NewCardPaymentSectionController: NSObject, PaymentSectionController {
 
     let methodProvider: PaymentMethodProvider
     let uiContext: PaymentSheetUIContext
-    private var language: AWXPaymentLanguage {
+    private var language: PaymentLanguage {
         uiContext.language
     }
     private let switchToConsentPaymentAction: () -> Void

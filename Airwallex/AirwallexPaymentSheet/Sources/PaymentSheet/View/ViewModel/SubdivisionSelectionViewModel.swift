@@ -49,7 +49,7 @@ class SubdivisionSelectionViewModel: InfoCollectorTextFieldViewModel, OptionSele
          fieldName: String = "state",
          isEnabled: Bool = true,
          hideErrorHintLabel: Bool = true,
-         language: AWXPaymentLanguage = .english,
+         language: PaymentLanguage = .english,
          handleUserInteraction: @escaping () -> Void,
          reconfigureHandler: @escaping ReconfigureHandler) {
         self.options = options

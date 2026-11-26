@@ -15,7 +15,7 @@ import AirwallexPayment
 class CardInfoCollectorCellViewModel: CellViewModelIdentifiable {
     
     var itemIdentifier: String
-    let language: AWXPaymentLanguage
+    let language: PaymentLanguage
     
     var cardNumberConfigurer: CardNumberTextFieldViewModel!
     var expireDataConfigurer: InfoCollectorTextFieldViewModel!
@@ -35,7 +35,7 @@ class CardInfoCollectorCellViewModel: CellViewModelIdentifiable {
     // MARK: -
     init(itemIdentifier: String,
          cardSchemes: [CardBrand],
-         language: AWXPaymentLanguage = .english,
+         language: PaymentLanguage = .english,
          returnActionHandler: CellReturnActionHandler?,
          reconfigureHandler: @escaping CellReconfigureHandler,
          cardNumberDidEndEditing: @escaping () -> Void) {

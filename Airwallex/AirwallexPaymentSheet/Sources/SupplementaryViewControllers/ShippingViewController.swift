@@ -23,7 +23,7 @@ public final class ShippingViewController: UIViewController {
     public var shipping: ContactInfo?
 
     /// Language resolved when this standalone shipping UI is created.
-    let language: AWXPaymentLanguage
+    let language: PaymentLanguage
 
     public convenience init(
         shipping: ContactInfo? = nil,

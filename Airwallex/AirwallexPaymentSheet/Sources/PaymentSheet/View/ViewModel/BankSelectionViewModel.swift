@@ -37,7 +37,7 @@ class BankSelectionViewModel: InfoCollectorTextFieldViewModel, OptionSelectionVi
     
     init(fieldName: String,
          bank: Bank? = nil,
-         language: AWXPaymentLanguage = .english,
+         language: PaymentLanguage = .english,
          handleUserInteraction: @escaping () -> Void,
          reconfigureHandler: @escaping ReconfigureHandler) {
         self.bank = bank
@@ -70,7 +70,7 @@ class BankSelectionCellViewModel: BankSelectionViewModel, CellViewModelIdentifia
     init(fieldName: String,
          bank: Bank? = nil,
          itemIdentifier: String,
-         language: AWXPaymentLanguage = .english,
+         language: PaymentLanguage = .english,
          handleUserInteraction: @escaping () -> Void,
          cellReconfigureHandler: @escaping CellReconfigureHandler) {
         self.itemIdentifier = itemIdentifier

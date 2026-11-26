@@ -54,7 +54,7 @@ class PaymentMethodListSeparator: UICollectionReusableView, ViewReusable {
         fatalError("init(coder:) has not been implemented")
     }
 
-    func setup(language: AWXPaymentLanguage) {
+    func setup(language: PaymentLanguage) {
         (label as? UILabel)?.text = NSLocalizedString("Or pay with", bundle: .paymentSheet.language(language), comment: "payment section separator")
     }
 }

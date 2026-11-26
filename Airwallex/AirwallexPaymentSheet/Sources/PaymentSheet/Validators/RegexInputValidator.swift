@@ -21,7 +21,7 @@ struct RegexInputValidator: UserInputValidator {
     init(
         regex: NSRegularExpression?,
         isRequired: Bool,
-        language: AWXPaymentLanguage = .english
+        language: PaymentLanguage = .english
     ) {
         self.regex = regex
         self.isRequired = isRequired

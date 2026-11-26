@@ -16,7 +16,7 @@ extension AddressFieldSpec {
     /// The extension lives in AirwallexPaymentSheet (not on the type's home module) because
     /// the strings table it reads from is owned by AirwallexPaymentSheet — `AirwallexPayment` is kept
     /// free of UI strings by design.
-    func localizedLabel(language: AWXPaymentLanguage) -> String {
+    func localizedLabel(language: PaymentLanguage) -> String {
         let key: String
         switch kind {
         case .street:

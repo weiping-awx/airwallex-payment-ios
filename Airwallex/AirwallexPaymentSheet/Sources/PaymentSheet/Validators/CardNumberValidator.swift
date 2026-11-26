@@ -15,10 +15,10 @@ import AirwallexPayment
 struct CardNumberValidator: UserInputValidator {
     
     let supportedCardSchemes: [CardBrand]
-    let language: AWXPaymentLanguage
+    let language: PaymentLanguage
 
     init(supportedCardSchemes: [CardBrand],
-         language: AWXPaymentLanguage = .english) {
+         language: PaymentLanguage = .english) {
         self.supportedCardSchemes = supportedCardSchemes
         self.language = language
     }

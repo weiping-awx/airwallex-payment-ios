@@ -52,7 +52,7 @@ class CardNumberTextFieldViewModel: InfoCollectorTextFieldViewModel, CardBrandVi
     private let formatter: CardNumberFormatter
     
     init(supportedCardSchemes: [CardBrand],
-         language: AWXPaymentLanguage = .english,
+         language: PaymentLanguage = .english,
          editingEventObserver: EditingEventObserver?,
          reconfigureHandler: @escaping ReconfigureHandler) {
         supportedBrands = supportedCardSchemes.filter { CardBrand.allAvailable.contains($0) }

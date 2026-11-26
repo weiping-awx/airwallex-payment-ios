@@ -53,7 +53,7 @@ class BillingInfoCellViewModel: CellViewModelIdentifiable {
     private let ruleProvider: AddressRuleProvider
     private let subdivisionSelectionHandler: () -> Void
     private let cellReconfigureHandler: CellReconfigureHandler
-    let language: AWXPaymentLanguage
+    let language: PaymentLanguage
 
     // MARK: -
 
@@ -62,7 +62,7 @@ class BillingInfoCellViewModel: CellViewModelIdentifiable {
          defaultCountryCode: String? = nil,
          reusePrefilledAddress: Bool = true,
          ruleProvider: AddressRuleProvider = AddressRuleProvider(),
-         language: AWXPaymentLanguage = .english,
+         language: PaymentLanguage = .english,
          countrySelectionHandler: @escaping () -> Void,
          subdivisionSelectionHandler: @escaping () -> Void = {},
          toggleReuseSelection: @escaping () -> Void,
