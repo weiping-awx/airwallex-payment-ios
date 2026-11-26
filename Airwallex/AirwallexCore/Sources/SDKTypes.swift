@@ -43,52 +43,48 @@ public enum SDKMode: String, Sendable {
 }
 
 /// Party that triggers the next payment on a consent. A value this SDK does not recognize is preserved.
-public enum NextTriggerBy: Codable, Equatable, Sendable, RawRepresentable {
-    case customer
-    case merchant
-    case unknown(String)
+public struct NextTriggerBy: Codable, Hashable, Sendable {
+    public let rawValue: String
 
-    public var rawValue: String {
-        switch self {
-        case .customer: "customer"
-        case .merchant: "merchant"
-        case .unknown(let value): value
-        }
+    package init(rawValue: String) {
+        self.rawValue = rawValue
     }
 
-    public init?(rawValue: String) {
-        switch rawValue {
-        case "customer": self = .customer
-        case "merchant": self = .merchant
-        default: self = .unknown(rawValue)
-        }
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.singleValueContainer()
+        self.rawValue = try container.decode(String.self)
     }
+
+    public func encode(to encoder: any Encoder) throws {
+        var container = encoder.singleValueContainer()
+        try container.encode(rawValue)
+    }
+
+    public static let customer = NextTriggerBy(rawValue: "customer")
+    public static let merchant = NextTriggerBy(rawValue: "merchant")
 }
 
 /// Why the merchant triggers the next payment. A value this SDK does not recognize is preserved.
-public enum MerchantTriggerReason: Codable, Hashable, Sendable, RawRepresentable {
-    case installments
-    case unscheduled
-    case scheduled
-    case unknown(String)
+public struct MerchantTriggerReason: Codable, Hashable, Sendable {
+    public let rawValue: String
 
-    public var rawValue: String {
-        switch self {
-        case .installments: "installments"
-        case .unscheduled: "unscheduled"
-        case .scheduled: "scheduled"
-        case .unknown(let value): value
-        }
+    package init(rawValue: String) {
+        self.rawValue = rawValue
     }
 
-    public init?(rawValue: String) {
-        switch rawValue {
-        case "installments": self = .installments
-        case "unscheduled": self = .unscheduled
-        case "scheduled": self = .scheduled
-        default: self = .unknown(rawValue)
-        }
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.singleValueContainer()
+        self.rawValue = try container.decode(String.self)
     }
+
+    public func encode(to encoder: any Encoder) throws {
+        var container = encoder.singleValueContainer()
+        try container.encode(rawValue)
+    }
+
+    public static let installments = MerchantTriggerReason(rawValue: "installments")
+    public static let unscheduled = MerchantTriggerReason(rawValue: "unscheduled")
+    public static let scheduled = MerchantTriggerReason(rawValue: "scheduled")
 }
 
 /// Kind of text collected by a payment form field.
@@ -123,33 +119,48 @@ package enum URLStrings {
 
 /// Payment flow values sent as `flow`.
 /// API version 2024-02-22 renamed `inapp`, `mweb`, and `webqr` to these values.
-package enum PaymentMethodFlow {
-    package static let app = "mobile_app"
-    package static let web = "mobile_web"
-    package static let qrcode = "qrcode"
+package struct PaymentMethodFlow: Codable, Hashable, Sendable {
+    package let rawValue: String
+
+    package init(rawValue: String) {
+        self.rawValue = rawValue
+    }
+
+    package init(from decoder: any Decoder) throws {
+        let container = try decoder.singleValueContainer()
+        self.rawValue = try container.decode(String.self)
+    }
+
+    package func encode(to encoder: any Encoder) throws {
+        var container = encoder.singleValueContainer()
+        try container.encode(rawValue)
+    }
+
+    package static let app = PaymentMethodFlow(rawValue: "mobile_app")
+    package static let web = PaymentMethodFlow(rawValue: "mobile_web")
+    package static let qrcode = PaymentMethodFlow(rawValue: "qrcode")
 }
 
 /// Transaction modes sent as `transaction_mode`. A value this SDK does not recognize is preserved.
-public enum TransactionMode: Codable, Hashable, Sendable, RawRepresentable {
-    case oneOff
-    case recurring
-    case unknown(String)
+public struct TransactionMode: Codable, Hashable, Sendable {
+    public let rawValue: String
 
-    public var rawValue: String {
-        switch self {
-        case .oneOff: "oneoff"
-        case .recurring: "recurring"
-        case .unknown(let value): value
-        }
+    package init(rawValue: String) {
+        self.rawValue = rawValue
     }
 
-    public init?(rawValue: String) {
-        switch rawValue {
-        case "oneoff": self = .oneOff
-        case "recurring": self = .recurring
-        default: self = .unknown(rawValue)
-        }
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.singleValueContainer()
+        self.rawValue = try container.decode(String.self)
     }
+
+    public func encode(to encoder: any Encoder) throws {
+        var container = encoder.singleValueContainer()
+        try container.encode(rawValue)
+    }
+
+    public static let oneOff = TransactionMode(rawValue: "oneoff")
+    public static let recurring = TransactionMode(rawValue: "recurring")
 }
 
 /// Payment method names used by the API.
@@ -175,16 +186,50 @@ public struct RequiredBillingContactFields: OptionSet, Sendable {
 }
 
 /// Card scheme brand. A value this SDK does not recognize is preserved.
-public enum CardBrand: Codable, Hashable, Sendable, RawRepresentable {
-    case visa
-    case amex
-    case mastercard
-    case discover
-    case JCB
-    case dinersClub
-    case unionPay
-    case maestro
-    case unknown(String)
+public struct CardBrand: Codable, Hashable, Sendable {
+    public let rawValue: String
+
+    package init(rawValue: String) {
+        switch rawValue.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() {
+        case "visa":
+            self.rawValue = "visa"
+        case "amex", "american express":
+            self.rawValue = "amex"
+        case "mastercard":
+            self.rawValue = "mastercard"
+        case "discover":
+            self.rawValue = "discover"
+        case "jcb":
+            self.rawValue = "jcb"
+        case "diners", "diner", "diners club", "diners club international":
+            self.rawValue = "diners"
+        case "unionpay", "union pay":
+            self.rawValue = "unionpay"
+        case "maestro":
+            self.rawValue = "maestro"
+        default:
+            self.rawValue = rawValue
+        }
+    }
+
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.singleValueContainer()
+        self.init(rawValue: try container.decode(String.self))
+    }
+
+    public func encode(to encoder: any Encoder) throws {
+        var container = encoder.singleValueContainer()
+        try container.encode(rawValue)
+    }
+
+    public static let visa = CardBrand(rawValue: "visa")
+    public static let amex = CardBrand(rawValue: "amex")
+    public static let mastercard = CardBrand(rawValue: "mastercard")
+    public static let discover = CardBrand(rawValue: "discover")
+    public static let JCB = CardBrand(rawValue: "jcb")
+    public static let dinersClub = CardBrand(rawValue: "diners")
+    public static let unionPay = CardBrand(rawValue: "unionpay")
+    public static let maestro = CardBrand(rawValue: "maestro")
 
     public static let allAvailable: [CardBrand] = [
         .visa,
@@ -196,41 +241,4 @@ public enum CardBrand: Codable, Hashable, Sendable, RawRepresentable {
         .unionPay,
         .maestro
     ]
-
-    public var rawValue: String {
-        switch self {
-        case .visa: "visa"
-        case .amex: "amex"
-        case .mastercard: "mastercard"
-        case .discover: "discover"
-        case .JCB: "jcb"
-        case .dinersClub: "diners"
-        case .unionPay: "unionpay"
-        case .maestro: "maestro"
-        case .unknown(let value): value
-        }
-    }
-
-    public init(rawValue: String) {
-        switch rawValue.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() {
-        case "visa":
-            self = .visa
-        case "amex", "american express":
-            self = .amex
-        case "mastercard":
-            self = .mastercard
-        case "discover":
-            self = .discover
-        case "jcb":
-            self = .JCB
-        case "diners", "diner", "diners club", "diners club international":
-            self = .dinersClub
-        case "unionpay", "union pay":
-            self = .unionPay
-        case "maestro":
-            self = .maestro
-        default:
-            self = .unknown(rawValue)
-        }
-    }
 }

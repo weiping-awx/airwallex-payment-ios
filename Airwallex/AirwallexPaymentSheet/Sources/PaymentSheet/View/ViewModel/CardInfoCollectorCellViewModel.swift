@@ -81,7 +81,7 @@ class CardInfoCollectorCellViewModel: CellViewModelIdentifiable {
             },
             cvcValidator: CardCVCValidator(
                 maxLengthGetter: { [weak self] in
-                    guard let self else { return CardValidator.cvcLength(for: .unknown("")) }
+                    guard let self else { return CardValidator.cvcLength(for: CardBrand(rawValue: "")) }
                     return CardValidator.cvcLength(for: self.cardNumberConfigurer.currentBrand)
                 },
                 language: language

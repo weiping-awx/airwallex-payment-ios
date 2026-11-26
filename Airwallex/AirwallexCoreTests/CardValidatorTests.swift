@@ -37,7 +37,7 @@ struct CardValidatorTests {
         #expect(CardBrand.dinersClub.rawValue == "diners")
         #expect(CardBrand.unionPay.rawValue == "unionpay")
         #expect(CardBrand.maestro.rawValue == "maestro")
-        #expect(CardBrand.unknown("cartes_bancaires").rawValue == "cartes_bancaires")
+        #expect(CardBrand(rawValue: "cartes_bancaires").rawValue == "cartes_bancaires")
 
         #expect(CardBrand(rawValue: "VISA") == .visa)
         #expect(CardBrand(rawValue: "amex") == .amex)
@@ -53,14 +53,14 @@ struct CardValidatorTests {
         #expect(CardBrand(rawValue: "unionpay") == .unionPay)
         #expect(CardBrand(rawValue: "Union Pay") == .unionPay)
         #expect(CardBrand(rawValue: "Maestro") == .maestro)
-        #expect(CardBrand(rawValue: "CustomScheme") == .unknown("CustomScheme"))
-        #expect(CardBrand(rawValue: "") == .unknown(""))
+        #expect(CardBrand(rawValue: "CustomScheme").rawValue == "CustomScheme")
+        #expect(CardBrand(rawValue: "").rawValue == "")
     }
 
     @Test func cardBrandCodableRoundTrip() throws {
         let json = Data(#"["visa","American Express","diners club international","union pay","future_brand"]"#.utf8)
         let decoded = try JSONDecoder().decode([CardBrand].self, from: json)
-        #expect(decoded == [.visa, .amex, .dinersClub, .unionPay, .unknown("future_brand")])
+        #expect(decoded == [.visa, .amex, .dinersClub, .unionPay, CardBrand(rawValue: "future_brand")])
 
         let encoded = try JSONEncoder().encode(decoded)
         let redecoded = try JSONDecoder().decode([String].self, from: encoded)
@@ -102,8 +102,8 @@ struct CardValidatorTests {
         #expect(CardValidator.brand(forCardNumber: "499") == .visa)
         #expect(CardValidator.brand(forCardNumber: "49") == .visa)
         #expect(CardValidator.brand(forCardNumber: "493698") == .maestro)
-        #expect(CardValidator.brand(forCardNumber: "") == .unknown(""))
-        #expect(CardValidator.brand(forCardNumber: "0000000000000000") == .unknown(""))
+        #expect(CardValidator.brand(forCardNumber: "") == CardBrand(rawValue: ""))
+        #expect(CardValidator.brand(forCardNumber: "0000000000000000") == CardBrand(rawValue: ""))
     }
 
     // MARK: - Card Length Validation
@@ -392,7 +392,7 @@ struct CardValidatorTests {
         #expect(CardValidator.cvcLength(for: .amex) == 4)
         #expect(CardValidator.cvcLength(for: .mastercard) == 3)
         #expect(CardValidator.cvcLength(for: .visa) == 3)
-        #expect(CardValidator.cvcLength(for: .unknown("")) == 3)
+        #expect(CardValidator.cvcLength(for: CardBrand(rawValue: "")) == 3)
     }
 
     @Test func cardNumberFormatForBrand() {
@@ -400,7 +400,7 @@ struct CardValidatorTests {
         #expect(CardValidator.cardNumberFormat(for: .dinersClub) == [4, 6, 9])
         #expect(CardValidator.cardNumberFormat(for: .visa) == [4, 4, 4])
         #expect(CardValidator.cardNumberFormat(for: .mastercard) == [4, 4, 4])
-        #expect(CardValidator.cardNumberFormat(for: .unknown("")) == [4, 4, 4])
+        #expect(CardValidator.cardNumberFormat(for: CardBrand(rawValue: "")) == [4, 4, 4])
     }
 
     @Test func possibleBrandsForCardNumber() {

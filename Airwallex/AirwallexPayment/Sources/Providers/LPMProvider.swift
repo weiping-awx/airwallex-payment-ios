@@ -97,7 +97,7 @@ extension LPMProvider {
 
     func applyingFlowMetadata(to method: PaymentMethod) -> PaymentMethod {
         method.appendingAdditionalParams([
-            "flow": PaymentMethodFlow.app,
+            "flow": PaymentMethodFlow.app.rawValue,
             "os_type": "ios"
         ])
     }

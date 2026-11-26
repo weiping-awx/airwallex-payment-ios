@@ -15,7 +15,7 @@ public struct PaymentMethodTypeConfig: Decodable, Equatable, Sendable {
     public let name: String
     /// Display name shown in the method list. Decoding uses a capitalized `name` when this is missing or blank.
     public let displayName: String
-    /// `oneoff` or `recurring`. `.unknown("")` means the payload omitted it.
+    /// `oneoff` or `recurring`. An empty `rawValue` means the payload omitted it.
     public let transactionMode: TransactionMode
     /// Whether the method is active. Missing values decode as `true`.
     public let active: Bool
@@ -59,7 +59,7 @@ public struct PaymentMethodTypeConfig: Decodable, Equatable, Sendable {
         self.init(
             name: name,
             displayName: displayName ?? name.capitalized,
-            transactionMode: transactionMode ?? .unknown(""),
+            transactionMode: transactionMode ?? TransactionMode(rawValue: ""),
             active: try container.decodeIfPresent(Bool.self, forKey: .active) ?? true,
             cardSchemes: try Self.cardSchemes(from: container),
             resources: try container.decodeIfPresent(Resources.self, forKey: .resources) ?? Resources()

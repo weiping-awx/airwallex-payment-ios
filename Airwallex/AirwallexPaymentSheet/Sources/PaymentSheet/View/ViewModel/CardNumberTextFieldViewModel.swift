@@ -20,7 +20,7 @@ class CardNumberTextFieldViewModel: InfoCollectorTextFieldViewModel, CardBrandVi
         if supportedBrands.contains(formatter.currentBrand) {
             return formatter.currentBrand
         } else {
-            return .unknown("")
+            return CardBrand(rawValue: "")
         }
     }
     
@@ -55,10 +55,7 @@ class CardNumberTextFieldViewModel: InfoCollectorTextFieldViewModel, CardBrandVi
          language: AWXPaymentLanguage = .english,
          editingEventObserver: EditingEventObserver?,
          reconfigureHandler: @escaping ReconfigureHandler) {
-        supportedBrands = supportedCardSchemes.filter { brand in
-            if case .unknown = brand { return false }
-            return true
-        }
+        supportedBrands = supportedCardSchemes.filter { CardBrand.allAvailable.contains($0) }
         formatter = CardNumberFormatter(candidates: supportedBrands)
         super.init(
             textFieldType: .cardNumber,

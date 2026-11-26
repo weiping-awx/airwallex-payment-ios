@@ -34,8 +34,8 @@ extension PaymentMethodSchema {
         var params = [String: Any]()
         // flow
         if let flowField = fields.first(where: { $0.name == SchemaField.Name.flow }) {
-            if flowField.candidates.contains(where: { $0.value == PaymentMethodFlow.app }) {
-                params[SchemaField.Name.flow] = PaymentMethodFlow.app
+            if flowField.candidates.contains(where: { $0.value == PaymentMethodFlow.app.rawValue }) {
+                params[SchemaField.Name.flow] = PaymentMethodFlow.app.rawValue
             } else {
                 params[SchemaField.Name.flow] = flowField.candidates.first?.value
             }

@@ -18,8 +18,13 @@ struct ExamplesKeys {
     @RawRepresentableStorage("checkoutMode", defaultValue: CheckoutMode.oneOff)
     static var checkoutMode: CheckoutMode
     
-    @RawRepresentableStorage("nextTriggerByType", defaultValue: NextTriggerBy.customer)
-    static var nextTriggerByType: NextTriggerBy
+    @Storage("nextTriggerByType", defaultValue: NextTriggerBy.customer.rawValue)
+    private static var nextTriggerByTypeRawValue: String
+
+    static var nextTriggerByType: NextTriggerBy {
+        get { nextTriggerByTypeRawValue == NextTriggerBy.merchant.rawValue ? .merchant : .customer }
+        set { nextTriggerByTypeRawValue = newValue.rawValue }
+    }
     
     @Storage("requiresName", defaultValue: false)
     static var requiresName: Bool

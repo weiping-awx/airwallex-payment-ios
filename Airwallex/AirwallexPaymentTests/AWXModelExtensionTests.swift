@@ -56,7 +56,7 @@ class AWXModelExtensionTests: XCTestCase {
         XCTAssertEqual(Card(brand: "american express").resolvedBrand, .amex)
         XCTAssertEqual(Card(brand: "union pay").resolvedBrand, .unionPay)
         XCTAssertEqual(Card(brand: "diners club international").resolvedBrand, .dinersClub)
-        XCTAssertEqual(Card().resolvedBrand, .unknown(""))
+        XCTAssertEqual(Card().resolvedBrand, CardBrand(rawValue: ""))
 
         XCTAssertEqual(Card(bin: "560000", brand: "mastercard").displayBrandName, "Maestro")
         XCTAssertEqual(Card(brand: "union pay").displayBrandName, "Union Pay")

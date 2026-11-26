@@ -57,7 +57,7 @@ final class PaymentConsentOptionsTests: XCTestCase {
     }
 
     func testEncoding_merchantUnknownReason() throws {
-        let model = PaymentConsentOptions(nextTriggeredBy: .merchant, merchantTriggerReason: .unknown("custom_reason"))
+        let model = PaymentConsentOptions(nextTriggeredBy: .merchant, merchantTriggerReason: MerchantTriggerReason(rawValue: "custom_reason"))
         let jsonObject = try encodeToSnakeCaseJSON(model)
         XCTAssertEqual(jsonObject["next_triggered_by"] as? String, "merchant")
         XCTAssertEqual(jsonObject["merchant_trigger_reason"] as? String, "custom_reason")
@@ -141,7 +141,7 @@ final class PaymentConsentOptionsTests: XCTestCase {
     // MARK: - Initializer Logic Tests
 
     func testInit_customerType_automaticallyForcesNilMerchantTriggerReason() {
-        let reasons: [MerchantTriggerReason?] = [.scheduled, .unscheduled, .installments, .unknown("custom"), nil]
+        let reasons: [MerchantTriggerReason?] = [.scheduled, .unscheduled, .installments, MerchantTriggerReason(rawValue: "custom"), nil]
 
         for reason in reasons {
             let model = PaymentConsentOptions(
@@ -158,7 +158,7 @@ final class PaymentConsentOptionsTests: XCTestCase {
     }
 
     func testInit_merchantType_preservesMerchantTriggerReason() {
-        let testCases: [MerchantTriggerReason?] = [.scheduled, .unscheduled, .installments, .unknown("custom"), nil]
+        let testCases: [MerchantTriggerReason?] = [.scheduled, .unscheduled, .installments, MerchantTriggerReason(rawValue: "custom"), nil]
 
         for reason in testCases {
             let model = PaymentConsentOptions(

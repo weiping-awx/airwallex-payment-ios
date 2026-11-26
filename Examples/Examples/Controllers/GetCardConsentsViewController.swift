@@ -68,7 +68,7 @@ class GetPaymentConsentsViewController: UITableViewController {
             imageName = "diners"
         case .discover:
             imageName = "discover"
-        case .maestro, .unknown:
+        default:
             imageName = nil
         }
         guard let imageName else { return nil }

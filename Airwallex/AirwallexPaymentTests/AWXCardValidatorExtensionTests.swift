@@ -237,7 +237,7 @@ class AWXCardValidatorExtensionTests: XCTestCase {
         // Test valid card numbers
         for cardNumber in validCardNumbers {
             let brand = CardValidator.brand(forCardNumber: cardNumber)
-            if case .unknown = brand { continue }
+            if !CardBrand.allAvailable.contains(brand) { continue }
             XCTAssertNoThrow(try CardValidator.validate(number: cardNumber, supportedSchemes: [brand]),
                             "Valid card number \(cardNumber) should pass Luhn validation")
         }

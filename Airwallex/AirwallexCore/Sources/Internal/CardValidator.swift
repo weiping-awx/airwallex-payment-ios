@@ -107,7 +107,7 @@ package enum CardValidator {
     }
 
     package static func brand(forCardNumber cardNumber: String) -> CardBrand {
-        matchedRule(forCardNumber: cardNumber)?.type ?? .unknown("")
+        matchedRule(forCardNumber: cardNumber)?.type ?? CardBrand(rawValue: "")
     }
 
     package static func maxLength(forCardNumber cardNumber: String) -> Int {

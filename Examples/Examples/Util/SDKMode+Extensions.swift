@@ -40,8 +40,8 @@ extension NextTriggerBy {
             return "Customer"
         case .merchant:
             return "Merchant"
-        case .unknown(let value):
-            return value.uppercased()
+        default:
+            return rawValue.uppercased()
         }
     }
 }

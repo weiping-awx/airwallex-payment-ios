@@ -22,7 +22,7 @@ class AWXPaymentConsentExtensionsTests: XCTestCase {
     }
 
     func testIsCITConsentWhenNextTriggeredByUnknown() {
-        let paymentConsent = PaymentConsent(id: "cst_1", nextTriggeredBy: .unknown(""))
+        let paymentConsent = PaymentConsent(id: "cst_1", nextTriggeredBy: NextTriggerBy(rawValue: ""))
         XCTAssertFalse(paymentConsent.isCITConsent)
     }
 
@@ -37,7 +37,7 @@ class AWXPaymentConsentExtensionsTests: XCTestCase {
     }
 
     func testIsMITConsentWhenNextTriggeredByUnknown() {
-        let paymentConsent = PaymentConsent(id: "cst_1", nextTriggeredBy: .unknown(""))
+        let paymentConsent = PaymentConsent(id: "cst_1", nextTriggeredBy: NextTriggerBy(rawValue: ""))
         XCTAssertFalse(paymentConsent.isMITConsent)
     }
 }

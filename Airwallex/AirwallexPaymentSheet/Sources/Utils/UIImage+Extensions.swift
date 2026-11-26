@@ -32,7 +32,7 @@ extension UIImage {
             imageName = "discover"
         case .maestro:
             imageName = "maestro"
-        case .unknown:
+        default:
             imageName = "unknown_card"
         }
         return UIImage(named: imageName, in: .paymentSheet, compatibleWith: nil)

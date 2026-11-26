@@ -88,7 +88,7 @@ struct CheckoutSessionResponseModelTests {
             PaymentConsent.self,
             from: Data(#"{"id":"cst_unknown","nextTriggeredBy":"platform","status":"SUSPENDED"}"#.utf8)
         )
-        #expect(unknown.nextTriggeredBy == .unknown("platform"))
+        #expect(unknown.nextTriggeredBy == NextTriggerBy(rawValue: "platform"))
         #expect(unknown.status == .unknown("SUSPENDED"))
         #expect(consent.paymentMethod?.id == "mtd_sgsttckrfhnw945ofb7")
         #expect(consent.paymentMethod?.type == "card")

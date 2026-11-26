@@ -43,16 +43,13 @@ public struct PaymentConsentOptions: Equatable, Sendable {
     }
     
     package func validate() throws(AirwallexError) {
-        switch nextTriggeredBy {
-        case .customer:
+        if nextTriggeredBy == .customer {
             guard merchantTriggerReason == nil else {
                 throw AirwallexError(
                     code: .invalidSession,
                     message: "merchant trigger reason should be nil for CIT recurring options"
                 )
             }
-        case .merchant, .unknown:
-            break
         }
     }
 }

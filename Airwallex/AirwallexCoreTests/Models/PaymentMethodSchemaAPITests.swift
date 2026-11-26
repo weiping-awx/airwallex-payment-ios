@@ -27,7 +27,7 @@ struct PaymentMethodSchemaAPITests {
         #expect(urlRequest.httpMethod == "GET")
         #expect(urlRequest.value(forHTTPHeaderField: "client-secret") == "pa-secret")
         #expect(urlRequest.value(forHTTPHeaderField: "Authorization") == nil)
-        #expect(query["flow"] == PaymentMethodFlow.app)
+        #expect(query["flow"] == PaymentMethodFlow.app.rawValue)
         #expect(query["transaction_mode"] == "oneoff")
         #expect(query["lang"] == "en")
     }
@@ -191,7 +191,7 @@ struct PaymentConsentsAPITests {
     @Test func listRequestEncodesUnknownMerchantTriggerReason() throws {
         let request = GetPaymentConsentsRequest(customerId: "cus_1")
         request.nextTriggeredBy = .merchant
-        request.merchantTriggerReason = .unknown("future_reason")
+        request.merchantTriggerReason = MerchantTriggerReason(rawValue: "future_reason")
         let query = queryItems(in: try makeClient().makeURLRequest(for: request).url)
 
         #expect(query["next_triggered_by"] == "merchant")

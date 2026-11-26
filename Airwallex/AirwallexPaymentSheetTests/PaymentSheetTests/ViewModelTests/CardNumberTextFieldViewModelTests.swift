@@ -21,7 +21,7 @@ class CardNumberTextFieldViewModelTests: XCTestCase {
         )
         XCTAssertEqual(viewModel.textFieldType, .cardNumber)
         XCTAssertEqual(viewModel.supportedBrands, CardBrand.allAvailable)
-        XCTAssertEqual(viewModel.currentBrand, .unknown(""))
+        XCTAssertEqual(viewModel.currentBrand, CardBrand(rawValue: ""))
     }
     
     func testSupportedBrandsAndCurrentBrand() {
@@ -33,13 +33,13 @@ class CardNumberTextFieldViewModelTests: XCTestCase {
         )
         let allPossibleBrands = Set([CardBrand.unionPay, CardBrand.discover, CardBrand.mastercard])
         
-        XCTAssertEqual(viewModel.currentBrand, .unknown(""))
+        XCTAssertEqual(viewModel.currentBrand, CardBrand(rawValue: ""))
         XCTAssertEqual(Set(viewModel.cardBrands), allPossibleBrands)// all possible candidates
         
         // brand not supported
         let textField = UITextField()
         _ = viewModel.textField(textField, shouldChangeCharactersIn: NSRange(location: 0, length: 0), replacementString: "4")
-        XCTAssertEqual(viewModel.currentBrand, .unknown(""))
+        XCTAssertEqual(viewModel.currentBrand, CardBrand(rawValue: ""))
         XCTAssertEqual(viewModel.cardBrands, [])
         
         // card number with multiple possible brands
@@ -49,7 +49,7 @@ class CardNumberTextFieldViewModelTests: XCTestCase {
         
         // empty card number
         _ = viewModel.textField(textField, shouldChangeCharactersIn: NSRange(location: 0, length: 1), replacementString: "")
-        XCTAssertEqual(viewModel.currentBrand, .unknown(""))
+        XCTAssertEqual(viewModel.currentBrand, CardBrand(rawValue: ""))
         XCTAssertEqual(Set(viewModel.cardBrands), allPossibleBrands)// all possible candidates
     }
 }

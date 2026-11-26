@@ -118,7 +118,7 @@ public struct Card: Codable, Equatable, Sendable {
 extension Card {
     /// Resolves `CardBrand` from `brand` and `bin`, correcting `.maestro` when the API reports it under `.mastercard`.
     public var resolvedBrand: CardBrand {
-        let current = brand.map(CardBrand.init(rawValue:)) ?? .unknown("")
+        let current = brand.map(CardBrand.init(rawValue:)) ?? CardBrand(rawValue: "")
         if current == .mastercard,
            let bin, !bin.isEmpty,
            CardValidator.brand(forCardNumber: bin) == .maestro {

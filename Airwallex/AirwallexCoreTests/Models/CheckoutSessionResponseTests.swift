@@ -90,7 +90,7 @@ struct CheckoutSessionResponseTests {
             try JSONDecoder().decode(CheckoutSessionResponse.self, from: data).availablePaymentMethods?.first
         )
         #expect(method.displayName == "  ")
-        #expect(method.transactionMode == .unknown(""))
+        #expect(method.transactionMode == TransactionMode(rawValue: ""))
         #expect(!method.resources.hasSchema)
         #expect(method.resources.logoURL == nil)
         #expect(method.cardSchemes == nil)

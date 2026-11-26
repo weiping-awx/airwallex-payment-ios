@@ -101,7 +101,7 @@ final class CardCVCViewController: UIViewController {
         self.language = language
         self.analytics = analytics
         self.onComplete = onComplete
-        self.requiredCVCLength = CardValidator.cvcLength(for: card?.resolvedBrand ?? .unknown(""))
+        self.requiredCVCLength = CardValidator.cvcLength(for: card?.resolvedBrand ?? CardBrand(rawValue: ""))
         super.init(nibName: nil, bundle: nil)
     }
 

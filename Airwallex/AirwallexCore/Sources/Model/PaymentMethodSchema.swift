@@ -10,7 +10,7 @@ import Foundation
 
 /// One transaction mode inside a payment method schema.
 public struct PaymentMethodSchema: Decodable, Equatable, Sendable {
-    /// `oneoff` or `recurring`. `.unknown("")` means the payload omitted it.
+    /// `oneoff` or `recurring`. An empty `rawValue` means the payload omitted it.
     public let transactionMode: TransactionMode
     /// Flow this schema applies to.
     public let flow: String?
@@ -18,7 +18,7 @@ public struct PaymentMethodSchema: Decodable, Equatable, Sendable {
     public let fields: [SchemaField]
 
     public init(
-        transactionMode: TransactionMode = .unknown(""),
+        transactionMode: TransactionMode,
         flow: String? = nil,
         fields: [SchemaField] = []
     ) {
@@ -36,7 +36,7 @@ public struct PaymentMethodSchema: Decodable, Equatable, Sendable {
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         self.init(
-            transactionMode: try container.decodeIfPresent(TransactionMode.self, forKey: .transactionMode) ?? .unknown(""),
+            transactionMode: try container.decodeIfPresent(TransactionMode.self, forKey: .transactionMode) ?? TransactionMode(rawValue: ""),
             flow: try container.decodeIfPresent(String.self, forKey: .flow),
             fields: try container.decodeIfPresent([SchemaField].self, forKey: .fields) ?? []
         )

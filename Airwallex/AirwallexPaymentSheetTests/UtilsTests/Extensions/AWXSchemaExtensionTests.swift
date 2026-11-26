@@ -77,7 +77,7 @@ class AWXSchemaExtensionTests: XCTestCase {
     }
 
     private func schema(hiddenFieldName: String) -> PaymentMethodSchema {
-        PaymentMethodSchema(fields: [SchemaField(name: hiddenFieldName, hidden: true)])
+        PaymentMethodSchema(transactionMode: .oneOff, fields: [SchemaField(name: hiddenFieldName, hidden: true)])
     }
 
     func testAWXFieldTextFieldType() {

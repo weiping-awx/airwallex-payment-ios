@@ -14,12 +14,12 @@ import AirwallexPayment
 
 class CardNumberFormatter: UserInputFormatter {
     
-    private(set) var currentBrand: CardBrand = .unknown("")
+    private(set) var currentBrand: CardBrand = CardBrand(rawValue: "")
     private(set) var candidates: [CardBrand]
     
     private(set) var maxLength: Int = CardValidator.maxLength(forCardNumber: "")
     
-    init(currentBrand: CardBrand = .unknown(""),
+    init(currentBrand: CardBrand = CardBrand(rawValue: ""),
          candidates: [CardBrand] = CardBrand.allAvailable) {
         self.currentBrand = currentBrand
         self.candidates = candidates

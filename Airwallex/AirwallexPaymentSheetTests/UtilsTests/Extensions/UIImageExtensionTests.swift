@@ -38,7 +38,7 @@ class UIImageExtensionTests: XCTestCase {
         let maestroImage = UIImage.image(for: .maestro)
         XCTAssertNotNil(maestroImage, "Maestro image should not be nil")
         
-        let unknownImage = UIImage.image(for: .unknown(""))
+        let unknownImage = UIImage.image(for: CardBrand(rawValue: ""))
         XCTAssertNotNil(unknownImage, "Unknown brand image should not be nil")
     }
 

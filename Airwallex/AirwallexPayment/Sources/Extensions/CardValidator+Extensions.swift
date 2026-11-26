@@ -79,7 +79,7 @@ package extension CardValidator {
 
         let brand = CardValidator.brand(forCardNumber: number)
 
-        if case .unknown = brand {
+        guard CardBrand.allAvailable.contains(brand) else {
             throw cardError(NSLocalizedString("Card not supported for payment", bundle: .payment.language(language), comment: "card validator error message"))
         }
 
