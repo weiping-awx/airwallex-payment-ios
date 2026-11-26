@@ -11,7 +11,7 @@ import Foundation
 ///
 /// This is the payment result. It does not include the session fields required by `CheckoutSessionResponse`.
 /// Wire keys are camelCase. Unknown keys are ignored.
-public struct ConfirmCheckoutResponse: Decodable, Equatable {
+public struct ConfirmCheckoutResponse: Decodable, Equatable, Sendable {
     /// Whether the checkout has been paid. A value this SDK does not recognize is preserved.
     public enum PaymentStatus: Decodable, Equatable, Sendable, RawRepresentable {
         case unpaid

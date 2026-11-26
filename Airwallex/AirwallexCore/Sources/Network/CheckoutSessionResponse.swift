@@ -10,7 +10,7 @@ import Foundation
 /// Payload from `POST /api/v1/payer/checkout_sessions/request`.
 ///
 /// Wire keys are camelCase. Unknown keys are ignored.
-public struct CheckoutSessionResponse: Decodable, Equatable {
+public struct CheckoutSessionResponse: Decodable, Equatable, Sendable {
     /// Seller id. Required.
     public let sellerId: String
     /// Hosted UI mode. Required.
@@ -61,7 +61,7 @@ public struct CheckoutSessionResponse: Decodable, Equatable {
     public let returnURL: URL?
 
     /// Checkout mode from the payer response. A value this SDK does not recognize is preserved.
-    public enum Mode: Decodable, Equatable, RawRepresentable {
+    public enum Mode: Decodable, Equatable, Sendable, RawRepresentable {
         case subscription
         case payment
         case setup
@@ -87,7 +87,7 @@ public struct CheckoutSessionResponse: Decodable, Equatable {
     }
 
     /// Checkout type from the payer response. A value this SDK does not recognize is preserved.
-    public enum CheckoutType: Decodable, Equatable, RawRepresentable {
+    public enum CheckoutType: Decodable, Equatable, Sendable, RawRepresentable {
         case payment
         case billing
         case unknown(String)
@@ -110,7 +110,7 @@ public struct CheckoutSessionResponse: Decodable, Equatable {
     }
 
     /// Checkout session status from the payer response. A value this SDK does not recognize is preserved.
-    public enum Status: Decodable, Equatable, RawRepresentable {
+    public enum Status: Decodable, Equatable, Sendable, RawRepresentable {
         case open
         case requested
         case pending
@@ -145,7 +145,7 @@ public struct CheckoutSessionResponse: Decodable, Equatable {
     }
 
     /// Hosted checkout options.
-    public struct UIOptions: Decodable, Equatable {
+    public struct UIOptions: Decodable, Equatable, Sendable {
         /// Checkout button intent. A value this SDK does not recognize is preserved.
         public let submitType: SubmitType?
         /// Method-list layout. Optional.
@@ -157,7 +157,7 @@ public struct CheckoutSessionResponse: Decodable, Equatable {
         }
 
         /// `pay`, `book`, `subscribe`, or `save`. A value this SDK does not recognize is preserved.
-        public enum SubmitType: Decodable, Equatable, RawRepresentable {
+        public enum SubmitType: Decodable, Equatable, Sendable, RawRepresentable {
             case pay
             case book
             case subscribe
@@ -186,7 +186,7 @@ public struct CheckoutSessionResponse: Decodable, Equatable {
         }
 
         /// Method-list layout from `uiOptions.layout`.
-        public struct Layout: Decodable, Equatable {
+        public struct Layout: Decodable, Equatable, Sendable {
             /// `tab` or `accordion`. A value this SDK does not recognize is preserved.
             public let type: Style?
 
@@ -195,7 +195,7 @@ public struct CheckoutSessionResponse: Decodable, Equatable {
             }
 
             /// Method list style. A value this SDK does not recognize is preserved.
-            public enum Style: Decodable, Equatable, RawRepresentable {
+            public enum Style: Decodable, Equatable, Sendable, RawRepresentable {
                 case tab
                 case accordion
                 case unknown(String)
@@ -220,7 +220,7 @@ public struct CheckoutSessionResponse: Decodable, Equatable {
     }
 
     /// Payment-method availability and payment options. Required on the response. Does not include `uiOptions`.
-    public struct Configuration: Decodable, Equatable {
+    public struct Configuration: Decodable, Equatable, Sendable {
         /// Card capture and 3DS options. Optional.
         public let paymentMethodOptions: PaymentMethodOptions?
         /// Save-card and authorization options. Optional.
@@ -236,7 +236,7 @@ public struct CheckoutSessionResponse: Decodable, Equatable {
     }
 
     /// Consent and authorization options nested under `configuration`.
-    public struct PaymentOptions: Decodable, Equatable {
+    public struct PaymentOptions: Decodable, Equatable, Sendable {
         /// `FINAL_AUTH` or `PRE_AUTH`. Optional.
         public let authorizationType: String?
         /// Card networks the shopper can pay with. Optional.
@@ -256,7 +256,7 @@ public struct CheckoutSessionResponse: Decodable, Equatable {
     }
 
     /// Saved-payment-method behavior. Optional.
-    public struct PaymentMethodSave: Decodable, Equatable {
+    public struct PaymentMethodSave: Decodable, Equatable, Sendable {
         /// `ENABLED`, `DISABLED`, or `COLLECT_CONSENT`. Optional.
         public let mode: Mode?
         /// `customer` or `merchant`. Optional.
@@ -281,7 +281,7 @@ public struct CheckoutSessionResponse: Decodable, Equatable {
         }
 
         /// Whether the shopper can save a payment method. A value this SDK does not recognize is preserved.
-        public enum Mode: Decodable, Equatable, RawRepresentable {
+        public enum Mode: Decodable, Equatable, Sendable, RawRepresentable {
             case enabled
             case disabled
             case collectConsent
@@ -308,7 +308,7 @@ public struct CheckoutSessionResponse: Decodable, Equatable {
     }
 
     /// Mode-specific ids. The object itself is optional.
-    public struct ModeDetails: Decodable, Equatable {
+    public struct ModeDetails: Decodable, Equatable, Sendable {
         /// PA customer id for this mode. Optional.
         public let paymentCustomerId: String?
         /// Billing customer id on a subscription. Optional.
@@ -316,7 +316,7 @@ public struct CheckoutSessionResponse: Decodable, Equatable {
     }
 
     /// Backend-resolved fields the payer must provide. The object is required.
-    public struct DataCollection: Decodable, Equatable {
+    public struct DataCollection: Decodable, Equatable, Sendable {
         /// Whether a billing address is required.
         public let billingAddress: Bool
         /// Whether a name is required.

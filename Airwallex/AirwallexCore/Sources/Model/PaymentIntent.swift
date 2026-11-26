@@ -8,7 +8,7 @@
 import Foundation
 
 /// PA Payment Intent state returned by payment-intent and checkout confirm responses.
-public struct PaymentIntent: Decodable, Equatable {
+public struct PaymentIntent: Decodable, Equatable, Sendable {
     /// Payment Intent status.
     ///
     /// This list is not exhaustive. A value this SDK does not recognize is preserved as `unknown`.

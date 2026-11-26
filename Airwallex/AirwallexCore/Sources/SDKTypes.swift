@@ -36,7 +36,7 @@ public enum PaymentResult: Sendable {
 }
 
 /// Airwallex environment used to resolve the API host.
-public enum SDKMode: String {
+public enum SDKMode: String, Sendable {
     case staging
     case preview
     case production
@@ -160,7 +160,7 @@ public enum PaymentMethodKeys {
 }
 
 /// Billing fields the card form collects.
-public struct RequiredBillingContactFields: OptionSet {
+public struct RequiredBillingContactFields: OptionSet, Sendable {
     public let rawValue: UInt
 
     public init(rawValue: UInt) {

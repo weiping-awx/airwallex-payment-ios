@@ -10,7 +10,7 @@ import Foundation
 /// One catalog payment method.
 ///
 /// `cardSchemes` accepts either scheme names or `{ "name": "visa" }` objects.
-public struct PaymentMethodTypeConfig: Decodable, Equatable {
+public struct PaymentMethodTypeConfig: Decodable, Equatable, Sendable {
     /// Payment method type, for example `card` or `ideal`. Required.
     public let name: String
     /// Display name shown in the method list. Decoding uses a capitalized `name` when this is missing or blank.
@@ -79,7 +79,7 @@ public struct PaymentMethodTypeConfig: Decodable, Equatable {
     }
 
     /// Logo and schema availability. `logoURL` is the PNG logo.
-    public struct Resources: Decodable, Equatable {
+    public struct Resources: Decodable, Equatable, Sendable {
         public let hasSchema: Bool
         public let logoURL: URL?
 

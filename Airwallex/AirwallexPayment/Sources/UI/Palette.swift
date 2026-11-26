@@ -14,7 +14,7 @@ public struct Palette {
     /// `nil` restores the SDK default (purple 70 / 40).
     package static var tintColor: UIColor?
 
-    public enum SemanticColor {
+    public enum SemanticColor: Sendable {
         case theme
         // Background colors
         case backgroundPrimary

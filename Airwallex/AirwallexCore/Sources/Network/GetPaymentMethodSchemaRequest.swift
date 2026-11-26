@@ -48,7 +48,7 @@ public class GetPaymentMethodSchemaRequest: APIRequest, Encodable {
 }
 
 /// Schema payload for one payment method type.
-public struct GetPaymentMethodSchemaResponse: Decodable, Equatable {
+public struct GetPaymentMethodSchemaResponse: Decodable, Equatable, Sendable {
     /// Payment method type.
     public let name: String
     /// Display name shown for the method.

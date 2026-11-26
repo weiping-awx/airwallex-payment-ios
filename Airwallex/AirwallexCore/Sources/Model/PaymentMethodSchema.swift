@@ -9,7 +9,7 @@
 import Foundation
 
 /// One transaction mode inside a payment method schema.
-public struct PaymentMethodSchema: Decodable, Equatable {
+public struct PaymentMethodSchema: Decodable, Equatable, Sendable {
     /// `oneoff` or `recurring`. `.unknown("")` means the payload omitted it.
     public let transactionMode: TransactionMode
     /// Flow this schema applies to.
@@ -44,7 +44,7 @@ public struct PaymentMethodSchema: Decodable, Equatable {
 }
 
 /// One input described by a payment method schema.
-public struct SchemaField: Decodable, Equatable {
+public struct SchemaField: Decodable, Equatable, Sendable {
     /// Field key submitted with the payment method.
     public let name: String
     /// Label shown to the shopper.
@@ -104,7 +104,7 @@ public struct SchemaField: Decodable, Equatable {
 
 extension SchemaField {
     /// UI control from the schema payload. A value this SDK does not recognize is preserved.
-    public enum UIType: Decodable, Equatable, RawRepresentable {
+    public enum UIType: Decodable, Equatable, Sendable, RawRepresentable {
         case text
         case email
         case phone
@@ -136,7 +136,7 @@ extension SchemaField {
     }
 
     /// Field type from the schema payload. A value this SDK does not recognize is preserved.
-    public enum FieldType: Decodable, Equatable, RawRepresentable {
+    public enum FieldType: Decodable, Equatable, Sendable, RawRepresentable {
         case string
         case enumeration
         case banks
@@ -170,7 +170,7 @@ extension SchemaField {
     }
 
     /// One option in a schema list field.
-    public struct Candidate: Decodable, Equatable {
+    public struct Candidate: Decodable, Equatable, Sendable {
         /// Label shown for the option.
         public let displayName: String
         /// Value submitted for the option.
@@ -196,7 +196,7 @@ extension SchemaField {
     }
 
     /// Regex and max-length rules for a schema field.
-    public struct Validation: Decodable, Equatable {
+    public struct Validation: Decodable, Equatable, Sendable {
         /// Pattern the whole value must match.
         public let regex: String?
         /// Maximum character count. Nil when the payload omits it.

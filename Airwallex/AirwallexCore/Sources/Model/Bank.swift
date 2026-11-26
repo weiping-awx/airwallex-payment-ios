@@ -9,7 +9,7 @@
 import Foundation
 
 /// One bank, normalized from the payment-intent and checkout-session payloads.
-public struct Bank: Decodable, Equatable {
+public struct Bank: Decodable, Equatable, Sendable {
     /// Value submitted for the schema bank field.
     public let name: String
     /// Label shown in the bank list. Nil when the payload omits it.

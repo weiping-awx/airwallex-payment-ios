@@ -14,13 +14,13 @@ import AirwallexPayment
 #endif
 
 extension PaymentSheet {
-    public enum LaunchStyle: Int {
+    public enum LaunchStyle: Int, Sendable {
         case push
         case present
     }
 
     /// Defines the layout style for payment method selection.
-    public enum Layout: Int, CaseIterable {
+    public enum Layout: Int, CaseIterable, Sendable {
         /// Display payment methods in an expandable accordion layout.
         case accordion
         /// Display payment methods in a tabbed layout.
@@ -47,9 +47,9 @@ extension PaymentSheet {
     }
 
     /// Configuration for `PaymentSheet` and `PaymentElement`.
-    public struct Configuration {
+    public struct Configuration: Sendable {
         /// Configuration for the Apple Pay button appearance and behavior.
-        public struct ApplePayButton {
+        public struct ApplePayButton: Sendable {
             public init() {}
 
             /// Whether to prioritize Apple Pay by showing it prominently at the top.
@@ -69,7 +69,7 @@ extension PaymentSheet {
         }
 
         /// Configuration for the checkout button title.
-        public struct CheckoutButton {
+        public struct CheckoutButton: Sendable {
             public init() {}
 
             /// Custom title for the checkout button.
@@ -78,7 +78,7 @@ extension PaymentSheet {
         }
 
         /// Appearance configuration for customizing the visual style.
-        public struct Appearance {
+        public struct Appearance: Sendable {
             public init() {}
 
             /// The primary brand color used throughout the payment UI.

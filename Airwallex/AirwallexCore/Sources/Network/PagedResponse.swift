@@ -32,3 +32,5 @@ public struct PagedResponse<Item: Decodable & Equatable>: Decodable, Equatable {
         )
     }
 }
+
+extension PagedResponse: Sendable where Item: Sendable {}
