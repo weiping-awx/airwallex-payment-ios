@@ -343,7 +343,7 @@ public extension Session {
     }
 
     /// Merchant trigger reason. Used for recurring payments.
-    var merchantTriggerReason: MerchantTriggerReason {
-        paymentConsentOptions?.merchantTriggerReason ?? .undefined
+    var merchantTriggerReason: MerchantTriggerReason? {
+        paymentConsentOptions?.merchantTriggerReason
     }
 }

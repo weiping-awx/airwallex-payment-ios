@@ -123,7 +123,7 @@ private extension PaymentSheetMethodProvider {
             }
         }
         let request = GetPaymentConsentsRequest(customerId: customerId)
-        request.status = "VERIFIED"
+        request.status = .verified
         request.pageNum = 0
         request.pageSize = 1000
         let response = try await apiClient.getPaymentConsents(request)

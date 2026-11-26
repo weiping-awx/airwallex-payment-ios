@@ -70,7 +70,7 @@ enum TestSessionFactory {
         countryCode: String = "AU",
         applePayOptions: ApplePayOptions? = nil,
         nextTriggeredBy: NextTriggerBy = .customer,
-        merchantTriggerReason: MerchantTriggerReason = .undefined
+        merchantTriggerReason: MerchantTriggerReason? = nil
     ) -> Session {
         session(
             paymentIntent: paymentIntent(amount: amount),

@@ -145,7 +145,7 @@ struct AvailableBanksAPITests {
 struct PaymentConsentsAPITests {
     @Test func listRequestUsesClientSecretAndSnakeCaseQuery() throws {
         let request = GetPaymentConsentsRequest(customerId: "cus_1")
-        request.status = "VERIFIED"
+        request.status = .verified
         request.nextTriggeredBy = .customer
         request.merchantTriggerReason = .scheduled
         request.pageNum = 0
@@ -178,14 +178,24 @@ struct PaymentConsentsAPITests {
         #expect(query["merchant_trigger_reason"] == nil)
     }
 
-    @Test func listRequestOmitsUndefinedMerchantTriggerReason() throws {
+    @Test func listRequestOmitsNilMerchantTriggerReason() throws {
         let request = GetPaymentConsentsRequest(customerId: "cus_1")
         request.nextTriggeredBy = .merchant
-        request.merchantTriggerReason = .undefined
+        request.merchantTriggerReason = nil
         let query = queryItems(in: try makeClient().makeURLRequest(for: request).url)
 
         #expect(query["next_triggered_by"] == "merchant")
         #expect(query["merchant_trigger_reason"] == nil)
+    }
+
+    @Test func listRequestEncodesUnknownMerchantTriggerReason() throws {
+        let request = GetPaymentConsentsRequest(customerId: "cus_1")
+        request.nextTriggeredBy = .merchant
+        request.merchantTriggerReason = .unknown("future_reason")
+        let query = queryItems(in: try makeClient().makeURLRequest(for: request).url)
+
+        #expect(query["next_triggered_by"] == "merchant")
+        #expect(query["merchant_trigger_reason"] == "future_reason")
     }
 
     @Test func decodesVerifiedCardConsent() throws {

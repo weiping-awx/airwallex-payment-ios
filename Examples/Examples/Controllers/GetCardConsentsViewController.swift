@@ -163,7 +163,7 @@ class GetPaymentConsentsViewController: UITableViewController {
         
         let context = try await contextForRequest()
         let request = GetPaymentConsentsRequest(customerId: customerId)
-        request.status = "VERIFIED"
+        request.status = .verified
         request.nextTriggeredBy = .customer
         request.pageNum = 0
         request.pageSize = 1000

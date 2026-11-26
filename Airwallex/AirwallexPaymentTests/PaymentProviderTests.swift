@@ -192,7 +192,7 @@ class PaymentProviderTests: XCTestCase {
         )
 
         XCTAssertEqual(request.paymentConsent?.nextTriggeredBy, .merchant)
-        XCTAssertEqual(request.paymentConsent?.merchantTriggerReason, .undefined)
+        XCTAssertNil(request.paymentConsent?.merchantTriggerReason)
     }
 
     func testCreateConfirmIntentRequestForLPMPreservesMerchantTriggerReason() async throws {

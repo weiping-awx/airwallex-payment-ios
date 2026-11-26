@@ -65,12 +65,30 @@ public enum NextTriggerBy: Codable, Equatable, Sendable, RawRepresentable {
     }
 }
 
-/// Why the merchant triggers the next payment. `.undefined` is omitted from the API payload.
-public enum MerchantTriggerReason: String, Codable, Sendable {
-    case undefined
+/// Why the merchant triggers the next payment. A value this SDK does not recognize is preserved.
+public enum MerchantTriggerReason: Codable, Hashable, Sendable, RawRepresentable {
     case installments
     case unscheduled
     case scheduled
+    case unknown(String)
+
+    public var rawValue: String {
+        switch self {
+        case .installments: "installments"
+        case .unscheduled: "unscheduled"
+        case .scheduled: "scheduled"
+        case .unknown(let value): value
+        }
+    }
+
+    public init?(rawValue: String) {
+        switch rawValue {
+        case "installments": self = .installments
+        case "unscheduled": self = .unscheduled
+        case "scheduled": self = .scheduled
+        default: self = .unknown(rawValue)
+        }
+    }
 }
 
 /// Kind of text collected by a payment form field.

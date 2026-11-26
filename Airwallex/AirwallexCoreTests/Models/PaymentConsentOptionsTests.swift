@@ -48,12 +48,20 @@ final class PaymentConsentOptionsTests: XCTestCase {
         XCTAssertEqual(jsonObject.count, 2)
     }
 
-    func testEncoding_merchantUndefined() throws {
-        let model = PaymentConsentOptions(nextTriggeredBy: .merchant, merchantTriggerReason: .undefined)
+    func testEncoding_merchantNilReason() throws {
+        let model = PaymentConsentOptions(nextTriggeredBy: .merchant, merchantTriggerReason: nil)
         let jsonObject = try encodeToSnakeCaseJSON(model)
         XCTAssertEqual(jsonObject["next_triggered_by"] as? String, "merchant")
         XCTAssertNil(jsonObject["merchant_trigger_reason"])
         XCTAssertEqual(jsonObject.count, 1)
+    }
+
+    func testEncoding_merchantUnknownReason() throws {
+        let model = PaymentConsentOptions(nextTriggeredBy: .merchant, merchantTriggerReason: .unknown("custom_reason"))
+        let jsonObject = try encodeToSnakeCaseJSON(model)
+        XCTAssertEqual(jsonObject["next_triggered_by"] as? String, "merchant")
+        XCTAssertEqual(jsonObject["merchant_trigger_reason"] as? String, "custom_reason")
+        XCTAssertEqual(jsonObject.count, 2)
     }
 
     func testEncoding_merchantInstallments() throws {
@@ -121,7 +129,7 @@ final class PaymentConsentOptionsTests: XCTestCase {
         for reason in arr {
             let model = PaymentConsentOptions(nextTriggeredBy: .customer, merchantTriggerReason: reason)
             XCTAssertNoThrow(try model.validate())
-            XCTAssertEqual(model.merchantTriggerReason, .undefined)
+            XCTAssertNil(model.merchantTriggerReason)
         }
         for reason in arr {
             let model = PaymentConsentOptions(nextTriggeredBy: .merchant, merchantTriggerReason: reason)
@@ -132,8 +140,8 @@ final class PaymentConsentOptionsTests: XCTestCase {
 
     // MARK: - Initializer Logic Tests
 
-    func testInit_customerType_automaticallyForcesUndefinedMerchantTriggerReason() {
-        let reasons: [MerchantTriggerReason] = [.scheduled, .unscheduled, .installments, .undefined]
+    func testInit_customerType_automaticallyForcesNilMerchantTriggerReason() {
+        let reasons: [MerchantTriggerReason?] = [.scheduled, .unscheduled, .installments, .unknown("custom"), nil]
 
         for reason in reasons {
             let model = PaymentConsentOptions(
@@ -142,16 +150,15 @@ final class PaymentConsentOptionsTests: XCTestCase {
             )
 
             XCTAssertEqual(model.nextTriggeredBy, .customer)
-            XCTAssertEqual(
+            XCTAssertNil(
                 model.merchantTriggerReason,
-                .undefined,
-                "merchantTriggerReason should be forced to .undefined when nextTriggeredBy is .customer, regardless of input value"
+                "merchantTriggerReason should be forced to nil when nextTriggeredBy is .customer, regardless of input value"
             )
         }
     }
 
     func testInit_merchantType_preservesMerchantTriggerReason() {
-        let testCases: [MerchantTriggerReason] = [.scheduled, .unscheduled, .installments, .undefined]
+        let testCases: [MerchantTriggerReason?] = [.scheduled, .unscheduled, .installments, .unknown("custom"), nil]
 
         for reason in testCases {
             let model = PaymentConsentOptions(

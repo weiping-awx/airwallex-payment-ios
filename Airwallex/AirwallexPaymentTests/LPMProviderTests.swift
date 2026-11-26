@@ -157,7 +157,7 @@ class LPMProviderTests: XCTestCase {
         let request = apiClient.confirmPaymentIntent.requests.last
         XCTAssertEqual(request?.path, "/api/v1/pa/payment_intents/test_intent_id/confirm")
         XCTAssertEqual(request?.paymentConsent?.nextTriggeredBy, .merchant)
-        XCTAssertEqual(request?.paymentConsent?.merchantTriggerReason, .undefined)
+        XCTAssertNil(request?.paymentConsent?.merchantTriggerReason)
     }
 
     // MARK: - Checkout Session confirm
