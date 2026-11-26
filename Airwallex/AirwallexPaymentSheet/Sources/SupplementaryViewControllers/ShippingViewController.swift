@@ -1,5 +1,5 @@
 //
-//  AWXShippingViewController.swift
+//  ShippingViewController.swift
 //  Airwallex
 //
 //  Created by Weiping Li on 2025/3/28.
@@ -11,14 +11,14 @@ import UIKit
 import AirwallexPayment
 #endif
 
-public protocol AWXShippingViewControllerDelegate: AnyObject {
-    func shippingViewController(_ controller: AWXShippingViewController,
+public protocol ShippingViewControllerDelegate: AnyObject {
+    func shippingViewController(_ controller: ShippingViewController,
                                 didEditShipping shipping: ContactInfo)
 }
 
-public final class AWXShippingViewController: UIViewController {
+public final class ShippingViewController: UIViewController {
 
-    public weak var delegate: (any AWXShippingViewControllerDelegate)?
+    public weak var delegate: (any ShippingViewControllerDelegate)?
 
     public var shipping: ContactInfo?
 
@@ -27,13 +27,13 @@ public final class AWXShippingViewController: UIViewController {
 
     public convenience init(
         shipping: ContactInfo? = nil,
-        delegate: (any AWXShippingViewControllerDelegate)? = nil
+        delegate: (any ShippingViewControllerDelegate)? = nil
     ) {
         self.init(shipping: shipping, delegate: delegate, lang: nil)
     }
 
     public init(shipping: ContactInfo? = nil,
-                delegate: (any AWXShippingViewControllerDelegate)? = nil,
+                delegate: (any ShippingViewControllerDelegate)? = nil,
                 lang: String?) {
         self.shipping = shipping
         self.delegate = delegate
@@ -203,7 +203,7 @@ public final class AWXShippingViewController: UIViewController {
 
 // MARK: - Setup
 
-private extension AWXShippingViewController {
+private extension ShippingViewController {
 
     func setupUI() {
         title = NSLocalizedString("Shipping", bundle: .paymentSheet.language(language), comment: "title of shipping view controller")
@@ -296,7 +296,7 @@ private extension AWXShippingViewController {
 
 // MARK: - Actions
 
-private extension AWXShippingViewController {
+private extension ShippingViewController {
 
     @objc func endEditingOnTap() {
         view.endEditing(true)
@@ -337,7 +337,7 @@ private extension AWXShippingViewController {
 
 // MARK: - Country Picker
 
-extension AWXShippingViewController: CountryListViewControllerDelegate {
+extension ShippingViewController: CountryListViewControllerDelegate {
 
     func presentCountryPicker() {
         let countryListVC = CountryListViewController()

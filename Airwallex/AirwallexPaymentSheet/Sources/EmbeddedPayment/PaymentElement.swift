@@ -221,7 +221,7 @@ public final class PaymentElement {
         return [
             .launchType: Self.launchType,
             .showsApplePayAsPrimaryButton: configuration.applePayButton.showsAsPrimaryButton,
-            .layout: configuration.layout.displayName
+            .layout: configuration.layout.rawValue
         ]
     }
 }

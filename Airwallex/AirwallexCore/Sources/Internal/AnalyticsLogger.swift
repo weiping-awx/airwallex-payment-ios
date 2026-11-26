@@ -57,8 +57,8 @@ package enum AnalyticEvent {
         package static let applePay = PaymentMethodView(rawValue: PaymentMethodKeys.applePay)
         package static let card = PaymentMethodView(rawValue: PaymentMethodKeys.card)
 
-        public let rawValue: String
-        public init(rawValue: String) {
+        package let rawValue: String
+        package init(rawValue: String) {
             self.rawValue = rawValue
         }
     }
@@ -232,7 +232,12 @@ package final class AnalyticsSession: @unchecked Sendable {
     }
 }
 
+/// SDK analytics logger.
+///
+/// Exposed publicly so cross-platform SDK wrappers (such as React Native and Flutter)
+/// can attach framework metadata via `AnalyticsLogger.shared.bindExtraCommonData(_:)`.
 public final class AnalyticsLogger {
+    /// Shared analytics logger instance.
     public static let shared = AnalyticsLogger()
 
     /// Defaults to `false`. Prints every event when set to `true`.
@@ -270,6 +275,9 @@ public final class AnalyticsLogger {
         bindExtraCommonData(["accountId": accountID])
     }
 
+    /// Merges additional common metadata into every subsequent analytics event.
+    ///
+    /// Intended for cross-platform SDK wrappers (e.g. `framework`, `pluginVersion`).
     public func bindExtraCommonData(_ extraCommonData: [String: Any]) {
         guard let tracker else { return }
         var info = tracker.extraCommonData

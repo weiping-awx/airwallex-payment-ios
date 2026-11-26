@@ -9,7 +9,7 @@
 
 import UIKit
 
-public extension UIFont {
+package extension UIFont {
     
     enum AWXFont {
         /// 34, Use for larger devices such as iPad

@@ -315,7 +315,7 @@ private extension PaymentSheet {
                 session: session,
                 extraInfo: [
                     .launchType: Self.launchType,
-                    .layout: configuration.layout.displayName
+                    .layout: configuration.layout.rawValue
                 ]
             )
             context.analytics.log(action: .paymentLaunched)

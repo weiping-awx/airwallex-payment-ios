@@ -155,7 +155,7 @@ private extension UIIntegrationDemoViewController {
     }
 
     func launchShippingAddressDialog() {
-        let controller = AWXShippingViewController(
+        let controller = ShippingViewController(
             shipping: shippingAddress,
             delegate: self
         )

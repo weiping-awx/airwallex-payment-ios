@@ -14,26 +14,17 @@ import AirwallexPayment
 #endif
 
 extension PaymentSheet {
-    public enum LaunchStyle: Int, Sendable {
+    public enum LaunchStyle: Sendable {
         case push
         case present
     }
 
     /// Defines the layout style for payment method selection.
-    public enum Layout: Int, CaseIterable, Sendable {
+    public enum Layout: String, CaseIterable, Sendable {
         /// Display payment methods in an expandable accordion layout.
         case accordion
         /// Display payment methods in a tabbed layout.
         case tab
-
-        public var displayName: String {
-            switch self {
-            case .accordion:
-                "accordion"
-            case .tab:
-                "tab"
-            }
-        }
     }
 
     /// The type of payment flow to display.

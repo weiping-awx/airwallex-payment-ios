@@ -380,15 +380,15 @@ private extension SettingsViewController {
         
         let viewModel = ConfigActionViewModel(
             configName: "Payment Layout",
-            configValue: option.displayName,
+            configValue: option.rawValue,
             primaryAction: { [weak self] optionView in
                 guard let self else { return }
-                self.showOptions(options.map { $0.displayName }, sender: optionView) { index, _ in
-                    guard let newValue = PaymentSheet.Layout(rawValue: index),
-                          option != newValue else {
+                self.showOptions(options.map(\.rawValue), sender: optionView) { index, _ in
+                    guard options.indices.contains(index),
+                          option != options[index] else {
                         return
                     }
-                    self.settings.paymentLayout = newValue
+                    self.settings.paymentLayout = options[index]
                     self.setupOptionForPaymentLayout()
                 }
             }

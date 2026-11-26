@@ -59,7 +59,7 @@ final class AWXCountryTests: XCTestCase {
     }
 
     func testShippingControllerResolvesRegionalLanguageOnce() {
-        let viewController = AWXShippingViewController(lang: "ja-JP")
+        let viewController = ShippingViewController(lang: "ja-JP")
 
         viewController.loadViewIfNeeded()
 
@@ -72,11 +72,11 @@ final class AWXCountryTests: XCTestCase {
 
     func testShippingControllerFallbacks() {
         XCTAssertEqual(
-            AWXShippingViewController(lang: nil).language,
+            ShippingViewController(lang: nil).language,
             resolvePaymentLanguage(nil)
         )
         XCTAssertEqual(
-            AWXShippingViewController(lang: "unsupported").language,
+            ShippingViewController(lang: "unsupported").language,
             .english
         )
     }
