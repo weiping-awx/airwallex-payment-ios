@@ -14,17 +14,17 @@ extension CheckoutSessionResponse {
             // if no customerId, it is a one-off guest checkout
             return nil
         }
-        let nextTriggeredBy = configuration.paymentOptions?.paymentMethodSave?.nextTriggeredBy ?? .customer
+        let nextTriggeredBy = configuration.paymentOptions?.paymentMethodSave?.nextTriggeredBy
         switch mode {
-        case .subscription, .setup:
-            return PaymentConsentOptions(nextTriggeredBy: nextTriggeredBy)
+        case .setup:
+            return PaymentConsentOptions(nextTriggeredBy: nextTriggeredBy ?? .merchant)
         case .payment:
             if configuration.paymentOptions?.paymentMethodSave?.mode == .enabled {
-                return PaymentConsentOptions(nextTriggeredBy: nextTriggeredBy)
+                return PaymentConsentOptions(nextTriggeredBy: nextTriggeredBy ?? .customer)
             } else {
                 return nil
             }
-        case .unknown:
+        case .subscription, .unknown:
             return nil
         }
     }
