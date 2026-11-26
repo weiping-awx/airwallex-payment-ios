@@ -1,0 +1,62 @@
+//
+//  InternalSDKTypes.swift
+//  AirwallexCore
+//
+//  Copyright © 2026 Airwallex. All rights reserved.
+//
+
+import Foundation
+
+/// Kind of text collected by a payment form field.
+package enum TextFieldType {
+    case `default`
+    case firstName
+    case lastName
+    case email
+    case phoneNumber
+    case country
+    case state
+    case city
+    case street
+    case zipcode
+    case cardNumber
+    case nameOnCard
+    case expires
+    case cvc
+}
+
+/// Hosts and return URLs used by the SDK.
+package enum URLStrings {
+    /// Return URL the hosted 3DS page redirects to.
+    package static let threeDSReturnURL = "https://www.airwallex.com"
+    package static let hostForStaging = "https://api-staging.airwallex.com/"
+    package static let hostForProduction = "https://api.airwallex.com/"
+    package static let hostForPreview = "https://api.sandbox.airwallex.com/"
+    package static let checkoutHostForStaging = "https://checkout-staging.airwallex.com/"
+    package static let checkoutHostForProduction = "https://checkout.airwallex.com/"
+    package static let checkoutHostForPreview = "https://checkout.sandbox.airwallex.com/"
+}
+
+/// Payment flow values sent as `flow`.
+/// API version 2024-02-22 renamed `inapp`, `mweb`, and `webqr` to these values.
+package struct PaymentMethodFlow: Codable, Hashable, Sendable {
+    package let rawValue: String
+
+    package init(rawValue: String) {
+        self.rawValue = rawValue
+    }
+
+    package init(from decoder: any Decoder) throws {
+        let container = try decoder.singleValueContainer()
+        self.rawValue = try container.decode(String.self)
+    }
+
+    package func encode(to encoder: any Encoder) throws {
+        var container = encoder.singleValueContainer()
+        try container.encode(rawValue)
+    }
+
+    package static let app = PaymentMethodFlow(rawValue: "mobile_app")
+    package static let web = PaymentMethodFlow(rawValue: "mobile_web")
+    package static let qrcode = PaymentMethodFlow(rawValue: "qrcode")
+}

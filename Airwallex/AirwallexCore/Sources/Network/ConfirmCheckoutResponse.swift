@@ -16,12 +16,14 @@ package struct ConfirmCheckoutResponse: Decodable, Equatable, Sendable {
     package enum PaymentStatus: Decodable, Equatable, Sendable, RawRepresentable {
         case unpaid
         case paid
+        case noPaymentRequired
         case unknown(String)
 
         package var rawValue: String {
             switch self {
             case .unpaid: "UNPAID"
             case .paid: "PAID"
+            case .noPaymentRequired: "NO_PAYMENT_REQUIRED"
             case .unknown(let value): value
             }
         }
@@ -30,6 +32,7 @@ package struct ConfirmCheckoutResponse: Decodable, Equatable, Sendable {
             switch rawValue {
             case "UNPAID": self = .unpaid
             case "PAID": self = .paid
+            case "NO_PAYMENT_REQUIRED": self = .noPaymentRequired
             default: self = .unknown(rawValue)
             }
         }

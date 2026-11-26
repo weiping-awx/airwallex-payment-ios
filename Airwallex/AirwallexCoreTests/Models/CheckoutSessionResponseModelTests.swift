@@ -39,6 +39,13 @@ struct CheckoutSessionResponseModelTests {
         #expect(response.currency == "USD")
         #expect(response.status == .completed)
         #expect(response.paymentStatus == .paid)
+        let noPaymentRequired = try JSONDecoder().decode(
+            ConfirmCheckoutResponse.self,
+            from: Data(#"{"amount":0,"currency":"USD","status":"COMPLETED","paymentStatus":"NO_PAYMENT_REQUIRED"}"#.utf8)
+        )
+        #expect(noPaymentRequired.status == .completed)
+        #expect(noPaymentRequired.paymentStatus == .noPaymentRequired)
+        #expect(noPaymentRequired.paymentStatus.rawValue == "NO_PAYMENT_REQUIRED")
         let unknown = try JSONDecoder().decode(
             ConfirmCheckoutResponse.self,
             from: Data(#"{"amount":1,"currency":"USD","status":"COMPLETED","paymentStatus":"PARTIALLY_PAID"}"#.utf8)
