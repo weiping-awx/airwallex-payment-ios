@@ -24,7 +24,7 @@ extension PaymentContext {
 
 /// Whether this payment method can be offered for the session.
 package func canHandle(methodType: PaymentMethodTypeConfig, session: Session) -> Bool {
-    guard session.transactionMode.rawValue == methodType.transactionMode,
+    guard session.transactionMode == methodType.transactionMode,
           !methodType.displayName.isEmpty,
           !methodType.name.isEmpty else {
         return false

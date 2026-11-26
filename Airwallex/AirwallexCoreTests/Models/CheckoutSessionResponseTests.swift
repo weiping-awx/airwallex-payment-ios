@@ -70,7 +70,7 @@ struct CheckoutSessionResponseTests {
             try JSONDecoder().decode(CheckoutSessionResponse.self, from: data).availablePaymentMethods?.first
         )
         #expect(method.displayName == "Card")
-        #expect(method.transactionMode == "oneoff")
+        #expect(method.transactionMode == .oneOff)
         #expect(method.cardSchemes == [.visa, .mastercard])
         #expect(method.resources.hasSchema == false)
         #expect(method.resources.logoURL == URL(string: "https://example.com/card.png"))
@@ -90,7 +90,7 @@ struct CheckoutSessionResponseTests {
             try JSONDecoder().decode(CheckoutSessionResponse.self, from: data).availablePaymentMethods?.first
         )
         #expect(method.displayName == "  ")
-        #expect(method.transactionMode == "")
+        #expect(method.transactionMode == .unknown(""))
         #expect(!method.resources.hasSchema)
         #expect(method.resources.logoURL == nil)
         #expect(method.cardSchemes == nil)
@@ -129,7 +129,7 @@ private func checkoutResponse(
             PaymentMethodTypeConfig(
                 name: "card",
                 displayName: "Card",
-                transactionMode: "oneoff",
+                transactionMode: .oneOff,
                 cardSchemes: schemes,
                 resources: .init()
             )

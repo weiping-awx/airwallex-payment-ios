@@ -21,6 +21,7 @@ class SchemaPaymentSectionControllerTests: BasePaymentSectionControllerTests {
         mockSchemaMethod = PaymentMethodTypeConfig(
             name: "online_banking",
             displayName: "Online Banking",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: true)
         )
         

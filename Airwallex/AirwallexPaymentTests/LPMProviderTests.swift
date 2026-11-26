@@ -39,6 +39,7 @@ class LPMProviderTests: XCTestCase {
         mockMethodType = PaymentMethodTypeConfig(
             name: "paypal",
             displayName: "PayPal",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: true)
         )
     }

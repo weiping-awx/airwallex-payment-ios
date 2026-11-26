@@ -118,8 +118,8 @@ import XCTest
         }
         
         XCTAssertTrue(provider.session === mockSession)
-        XCTAssertEqual(provider.selectedMethod?.transactionMode, mockSession.transactionMode.rawValue)
-        XCTAssertEqual(provider.selectedMethod?.transactionMode, provider.session.transactionMode.rawValue)
+        XCTAssertEqual(provider.selectedMethod?.transactionMode, mockSession.transactionMode)
+        XCTAssertEqual(provider.selectedMethod?.transactionMode, provider.session.transactionMode)
         XCTAssertFalse(provider.isApplePayAvailable)
         XCTAssertNil(provider.applePayMethodType)
         XCTAssertEqual(provider.method(named: PaymentMethodKeys.card), provider.selectedMethod)
@@ -168,7 +168,7 @@ import XCTest
         XCTAssertTrue(provider.session === mockSession)
         XCTAssertEqual(provider.language, .japanese)
         XCTAssertEqual(apiClient.getPaymentMethodSchema.requests.last?.lang, "ja")
-        XCTAssertEqual(provider.selectedMethod?.transactionMode, mockSession.transactionMode.rawValue)
+        XCTAssertEqual(provider.selectedMethod?.transactionMode, mockSession.transactionMode)
         XCTAssertFalse(provider.isApplePayAvailable)
         XCTAssertNil(provider.applePayMethodType)
         XCTAssertEqual(provider.method(named: "online_banking"), provider.selectedMethod)

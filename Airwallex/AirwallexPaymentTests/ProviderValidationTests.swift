@@ -30,6 +30,7 @@ class ProviderValidationTests: XCTestCase {
         mockMethodType = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
+            transactionMode: .oneOff,
             cardSchemes: CardBrand.allAvailable,
             resources: .init()
         )
@@ -314,7 +315,7 @@ class ProviderValidationTests: XCTestCase {
     func testApplePayValidateCITNotSupported() {
         mockMethodType = mockMethodType.with(name: PaymentMethodKeys.applePay)
         mockMethodType = mockMethodType.with(displayName: "Apple Pay")
-        mockMethodType = mockMethodType.with(transactionMode: TransactionMode.recurring.rawValue)
+        mockMethodType = mockMethodType.with(transactionMode: .recurring)
 
         mockApplePayOptions.supportedNetworks = [.visa, .masterCard]
         let recurringSession = TestSessionFactory.recurringSession(
@@ -333,7 +334,7 @@ class ProviderValidationTests: XCTestCase {
     func testApplePayValidateWithSessionTypeConversion() {
         mockMethodType = mockMethodType.with(name: PaymentMethodKeys.applePay)
         mockMethodType = mockMethodType.with(displayName: "Apple Pay")
-        mockMethodType = mockMethodType.with(transactionMode: TransactionMode.recurring.rawValue)
+        mockMethodType = mockMethodType.with(transactionMode: .recurring)
 
         mockPaymentIntent = mockPaymentIntent.with(customerId: "mock_customer_id")
         mockApplePayOptions.supportedNetworks = [.visa, .masterCard]
@@ -357,7 +358,7 @@ private extension PaymentMethodTypeConfig {
     func with(
         name: String? = nil,
         displayName: String? = nil,
-        transactionMode: String? = nil,
+        transactionMode: TransactionMode? = nil,
         cardSchemes: [CardBrand]? = nil
     ) -> PaymentMethodTypeConfig {
         PaymentMethodTypeConfig(

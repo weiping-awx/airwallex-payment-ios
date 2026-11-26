@@ -197,6 +197,7 @@ class PaymentSectionControllerProtocolTests: BasePaymentSectionControllerTests {
         let methodType = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
+            transactionMode: .oneOff,
             cardSchemes: CardBrand.allAvailable,
             resources: .init(hasSchema: false)
         )

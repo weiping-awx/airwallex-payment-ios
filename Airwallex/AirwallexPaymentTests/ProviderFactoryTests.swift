@@ -53,6 +53,7 @@ class ProviderFactoryTests: XCTestCase {
         mockMethodType = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "Card",
+            transactionMode: .oneOff,
             cardSchemes: CardBrand.allAvailable,
             resources: .init()
         )

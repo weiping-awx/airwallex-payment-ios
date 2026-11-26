@@ -26,7 +26,7 @@ class GetPaymentMethodsViewController: UITableViewController {
     private func configCell(_ cell: UITableViewCell, methodType: PaymentMethodTypeConfig) {
         cell.textLabel?.textColor = .awxColor(.textPrimary)
         cell.textLabel?.text = methodType.displayName
-        cell.detailTextLabel?.text = methodType.transactionMode
+        cell.detailTextLabel?.text = methodType.transactionMode.rawValue
         guard let logoURL = methodType.resources.logoURL,
               let imageView = cell.imageView else {
             cell.imageView?.image = nil
@@ -177,7 +177,7 @@ class GetPaymentMethodsViewController: UITableViewController {
         output += "Payment Method Type:\n"
         output += "- Name: \(methodType.name)\n"
         output += "- Display Name: \(methodType.displayName)\n"
-        output += "- Transaction Mode: \(methodType.transactionMode)\n"
+        output += "- Transaction Mode: \(methodType.transactionMode.rawValue)\n"
         output += "- Active: \(methodType.active)\n"
         output += "- Resources-logoURL: \(methodType.resources.logoURL?.absoluteString ?? "N/A")\n"
         output += "- Resources-hasSchema: \(methodType.resources.hasSchema)\n"

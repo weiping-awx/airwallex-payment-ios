@@ -41,7 +41,7 @@ struct PaymentMethodSchemaAPITests {
         #expect(response.displayName == "Online Banking")
         #expect(response.hasSchema)
         #expect(response.logoURL == URL(string: "https://checkout-demo.airwallex.com/static/media/online_banking.883438.png"))
-        #expect(schema.transactionMode == "oneoff")
+        #expect(schema.transactionMode == .oneOff)
         let bank = schema.fields.first { $0.name == "bank_name" }
         #expect(bank?.type == SchemaField.FieldType.banks)
         #expect(bank?.uiType == SchemaField.UIType.logoList)

@@ -99,7 +99,7 @@ final class ApplePayProvider: NSObject, PaymentProvider {
             .providerId: providerId,
             .duration: Date().timeIntervalSince(startTime),
             .status: paymentState.statusName,
-            .supportedNetworks: session.applePayOptions?.supportedNetworks ?? [],
+            .supportedNetworks: (session.applePayOptions?.supportedNetworks ?? []).map(\.rawValue),
         ]
     }
 

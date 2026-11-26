@@ -52,6 +52,7 @@ class ApplePayProviderTests: XCTestCase {
         let methodType = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.applePay,
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: false)
         )
 
@@ -62,6 +63,7 @@ class ApplePayProviderTests: XCTestCase {
         let methodType = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.applePay,
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: false)
         )
 

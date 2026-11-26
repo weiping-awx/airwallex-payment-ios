@@ -19,6 +19,7 @@ import XCTest
         let applePayMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.applePay,
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: false)
         )
         mockMethodProvider.methods = [applePayMethod]
@@ -43,6 +44,7 @@ import XCTest
         let mockCardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: false)
         )
         mockMethodProvider.methods.append(mockCardMethod)

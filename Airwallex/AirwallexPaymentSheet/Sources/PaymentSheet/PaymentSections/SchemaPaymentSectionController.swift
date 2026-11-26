@@ -171,7 +171,7 @@ class SchemaPaymentSectionController: NSObject, PaymentSectionController {
                 //  request method details from server
                 let response = try await methodProvider.getPaymentMethodTypeDetails(name: name)
                 //  check schema
-                let schema = response.fieldSchemas.first { $0.transactionMode == session.transactionMode.rawValue }
+                let schema = response.fieldSchemas.first { $0.transactionMode == session.transactionMode }
                 guard let schema, !schema.fields.isEmpty else {
                     throw AirwallexError(
                         code: .invalidPaymentMethod,

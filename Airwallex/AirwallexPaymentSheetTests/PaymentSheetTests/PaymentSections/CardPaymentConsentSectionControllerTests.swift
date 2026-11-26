@@ -22,6 +22,7 @@ class CardPaymentConsentSectionControllerTests: BasePaymentSectionControllerTest
         let methodType = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: false)
         )
         mockMethodProvider.methods = [methodType]

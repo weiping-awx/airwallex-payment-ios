@@ -198,7 +198,7 @@ package final class AnalyticsSession: @unchecked Sendable {
     ) -> [AnalyticEvent.Fields: Any] {
         var info: [AnalyticEvent.Fields: Any] = [
             .expressCheckout: session.isExpressCheckout,
-            .transactionMode: session.transactionMode
+            .transactionMode: session.transactionMode.rawValue
         ]
         if let extraInfo {
             info.merge(extraInfo, uniquingKeysWith: { _, new in new })

@@ -15,8 +15,8 @@ public struct PaymentMethodTypeConfig: Decodable, Equatable {
     public let name: String
     /// Display name shown in the method list. Decoding uses a capitalized `name` when this is missing or blank.
     public let displayName: String
-    /// `oneoff` or `recurring`. An empty string means the payload omitted it.
-    public let transactionMode: String
+    /// `oneoff` or `recurring`. `.unknown("")` means the payload omitted it.
+    public let transactionMode: TransactionMode
     /// Whether the method is active. Missing values decode as `true`.
     public let active: Bool
     /// Card schemes. Present for `card`. Optional.
@@ -29,7 +29,7 @@ public struct PaymentMethodTypeConfig: Decodable, Equatable {
     public init(
         name: String,
         displayName: String,
-        transactionMode: String = "",
+        transactionMode: TransactionMode,
         active: Bool = true,
         cardSchemes: [CardBrand]? = nil,
         resources: Resources
@@ -55,11 +55,11 @@ public struct PaymentMethodTypeConfig: Decodable, Equatable {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         let name = try container.decode(String.self, forKey: .name)
         let displayName = try container.decodeIfPresent(String.self, forKey: .displayName)
-        let transactionMode = try container.decodeIfPresent(String.self, forKey: .transactionMode)
+        let transactionMode = try container.decodeIfPresent(TransactionMode.self, forKey: .transactionMode)
         self.init(
             name: name,
             displayName: displayName ?? name.capitalized,
-            transactionMode: transactionMode ?? "",
+            transactionMode: transactionMode ?? .unknown(""),
             active: try container.decodeIfPresent(Bool.self, forKey: .active) ?? true,
             cardSchemes: try Self.cardSchemes(from: container),
             resources: try container.decodeIfPresent(Resources.self, forKey: .resources) ?? Resources()

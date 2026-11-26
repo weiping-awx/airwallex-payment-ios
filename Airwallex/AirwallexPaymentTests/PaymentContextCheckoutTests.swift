@@ -84,7 +84,7 @@ class PaymentContextCheckoutTests: XCTestCase {
         let methodType = PaymentMethodTypeConfig(
             name: "test_method",
             displayName: "Test Method",
-            transactionMode: TransactionMode.recurring.rawValue,
+            transactionMode: .recurring,
             resources: .init()
         )
         let session = Session(
@@ -99,7 +99,7 @@ class PaymentContextCheckoutTests: XCTestCase {
         let methodType = PaymentMethodTypeConfig(
             name: "test_method",
             displayName: "",
-            transactionMode: TransactionMode.oneOff.rawValue,
+            transactionMode: .oneOff,
             resources: .init()
         )
         let session = Session(
@@ -114,7 +114,7 @@ class PaymentContextCheckoutTests: XCTestCase {
         let methodType = PaymentMethodTypeConfig(
             name: "",
             displayName: "Test Method",
-            transactionMode: TransactionMode.oneOff.rawValue,
+            transactionMode: .oneOff,
             resources: .init()
         )
         let session = Session(
@@ -129,7 +129,7 @@ class PaymentContextCheckoutTests: XCTestCase {
         let methodType = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "Card",
-            transactionMode: TransactionMode.oneOff.rawValue,
+            transactionMode: .oneOff,
             cardSchemes: CardBrand.allAvailable,
             resources: .init()
         )
@@ -143,7 +143,7 @@ class PaymentContextCheckoutTests: XCTestCase {
         let withoutSchemes = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "Card",
-            transactionMode: TransactionMode.oneOff.rawValue,
+            transactionMode: .oneOff,
             cardSchemes: [],
             resources: .init()
         )
@@ -180,7 +180,7 @@ class PaymentContextCheckoutTests: XCTestCase {
         let methodType = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.applePay,
             displayName: "Apple Pay",
-            transactionMode: TransactionMode.oneOff.rawValue,
+            transactionMode: .oneOff,
             resources: .init()
         )
         var options = ApplePayOptions(merchantIdentifier: "merchant_id")
@@ -205,7 +205,7 @@ class PaymentContextCheckoutTests: XCTestCase {
         let methodType = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.wechatPay,
             displayName: "WeChat Pay",
-            transactionMode: TransactionMode.oneOff.rawValue,
+            transactionMode: .oneOff,
             resources: .init(hasSchema: true)
         )
         let session = Session(
@@ -220,7 +220,7 @@ class PaymentContextCheckoutTests: XCTestCase {
         let methodType = PaymentMethodTypeConfig(
             name: "some_other_method",
             displayName: "Other Payment Method",
-            transactionMode: TransactionMode.oneOff.rawValue,
+            transactionMode: .oneOff,
             resources: .init(hasSchema: true)
         )
         let session = Session(

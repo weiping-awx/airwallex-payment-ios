@@ -140,6 +140,7 @@ final class PaymentElementTests: XCTestCase {
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: false)
         )
         mockMethodProvider.methods = [cardMethod]
@@ -182,6 +183,7 @@ final class PaymentElementTests: XCTestCase {
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: false)
         )
         mockMethodProvider.methods = [cardMethod]
@@ -259,6 +261,7 @@ final class PaymentElementTests: XCTestCase {
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: false)
         )
         mockMethodProvider.methods = [cardMethod]
@@ -299,12 +302,14 @@ final class PaymentElementTests: XCTestCase {
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: false)
         )
 
         let alipayMethod = PaymentMethodTypeConfig(
             name: "alipayhk",
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: false)
         )
 
@@ -333,12 +338,14 @@ final class PaymentElementTests: XCTestCase {
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: false)
         )
 
         let alipayMethod = PaymentMethodTypeConfig(
             name: "alipayhk",
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: true)
         )
 
@@ -365,6 +372,7 @@ final class PaymentElementTests: XCTestCase {
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: false)
         )
         mockMethodProvider.methods = [cardMethod]
@@ -382,6 +390,7 @@ final class PaymentElementTests: XCTestCase {
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: false)
         )
         mockMethodProvider.methods = [cardMethod]
@@ -399,6 +408,7 @@ final class PaymentElementTests: XCTestCase {
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: false)
         )
         mockMethodProvider.methods = [cardMethod]
@@ -420,6 +430,7 @@ final class PaymentElementTests: XCTestCase {
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: false)
         )
         mockMethodProvider.methods = [cardMethod]
@@ -439,6 +450,7 @@ final class PaymentElementTests: XCTestCase {
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: false)
         )
         mockMethodProvider.methods = [cardMethod]
@@ -458,6 +470,7 @@ final class PaymentElementTests: XCTestCase {
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: false)
         )
         mockMethodProvider.methods = [cardMethod]
@@ -482,6 +495,7 @@ final class PaymentElementTests: XCTestCase {
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: false)
         )
         mockMethodProvider.methods = [cardMethod]
@@ -503,6 +517,7 @@ final class PaymentElementTests: XCTestCase {
         let applePayMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.applePay,
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: false)
         )
         mockMethodProvider.methods = [applePayMethod]
@@ -521,6 +536,7 @@ final class PaymentElementTests: XCTestCase {
         let mockAlipay = PaymentMethodTypeConfig(
             name: "alipayhk",
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: true)
         )
 
@@ -541,6 +557,7 @@ final class PaymentElementTests: XCTestCase {
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: false)
         )
         mockMethodProvider.methods = [cardMethod]
@@ -568,12 +585,14 @@ final class PaymentElementTests: XCTestCase {
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: false)
         )
 
         let alipayMethod = PaymentMethodTypeConfig(
             name: "alipayhk",
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: true)
         )
 
@@ -596,12 +615,14 @@ final class PaymentElementTests: XCTestCase {
         let applePayMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.applePay,
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: false)
         )
 
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: false)
         )
 
@@ -623,18 +644,21 @@ final class PaymentElementTests: XCTestCase {
         let applePayMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.applePay,
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: false)
         )
 
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: false)
         )
 
         let alipayMethod = PaymentMethodTypeConfig(
             name: "alipayhk",
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: true)
         )
 
@@ -657,12 +681,14 @@ final class PaymentElementTests: XCTestCase {
         let applePayMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.applePay,
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: false)
         )
 
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: false)
         )
 
@@ -692,12 +718,14 @@ final class PaymentElementTests: XCTestCase {
         let applePayMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.applePay,
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: false)
         )
 
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: false)
         )
 
@@ -730,18 +758,21 @@ final class PaymentElementTests: XCTestCase {
         let method1 = PaymentMethodTypeConfig(
             name: "method1",
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: false)
         )
 
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: false)
         )
 
         let method3 = PaymentMethodTypeConfig(
             name: "method3",
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: false)
         )
 
@@ -789,18 +820,21 @@ final class PaymentElementTests: XCTestCase {
         let applePayMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.applePay,
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: false)
         )
 
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: false)
         )
 
         let alipayMethod = PaymentMethodTypeConfig(
             name: "alipayhk",
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: false)
         )
 
@@ -829,18 +863,21 @@ final class PaymentElementTests: XCTestCase {
         let applePayMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.applePay,
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: false)
         )
 
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: false)
         )
 
         let alipayMethod = PaymentMethodTypeConfig(
             name: "alipayhk",
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: false)
         )
 
@@ -868,24 +905,28 @@ final class PaymentElementTests: XCTestCase {
         let applePayMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.applePay,
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: false)
         )
 
         let wechatMethod = PaymentMethodTypeConfig(
             name: "wechatpay",
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: false)
         )
 
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: false)
         )
 
         let alipayMethod = PaymentMethodTypeConfig(
             name: "alipayhk",
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: false)
         )
 
@@ -919,12 +960,14 @@ final class PaymentElementTests: XCTestCase {
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: false)
         )
 
         let alipayMethod = PaymentMethodTypeConfig(
             name: "alipayhk",
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: false)
         )
 
@@ -949,12 +992,14 @@ final class PaymentElementTests: XCTestCase {
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: false)
         )
 
         let alipayMethod = PaymentMethodTypeConfig(
             name: "alipayhk",
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: false)
         )
 
@@ -985,12 +1030,14 @@ final class PaymentElementTests: XCTestCase {
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: false)
         )
 
         let alipayMethod = PaymentMethodTypeConfig(
             name: "alipayhk",
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: true)
         )
 
@@ -1017,6 +1064,7 @@ final class PaymentElementTests: XCTestCase {
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: false)
         )
         mockMethodProvider.methods = [cardMethod]
@@ -1041,12 +1089,14 @@ final class PaymentElementTests: XCTestCase {
         let applePayMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.applePay,
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: false)
         )
 
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: false)
         )
 
@@ -1073,12 +1123,14 @@ final class PaymentElementTests: XCTestCase {
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: false)
         )
 
         let alipayMethod = PaymentMethodTypeConfig(
             name: "alipayhk",
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: false)
         )
 
@@ -1105,6 +1157,7 @@ final class PaymentElementTests: XCTestCase {
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: false)
         )
         mockMethodProvider.methods = [cardMethod]
@@ -1139,6 +1192,7 @@ final class PaymentElementTests: XCTestCase {
         let applePayMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.applePay,
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: false)
         )
         mockMethodProvider.methods = [applePayMethod]
@@ -1158,6 +1212,7 @@ final class PaymentElementTests: XCTestCase {
         let applePayMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.applePay,
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: false)
         )
         mockMethodProvider.methods = [applePayMethod]
@@ -1183,6 +1238,7 @@ final class PaymentElementTests: XCTestCase {
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: false)
         )
         mockMethodProvider.methods = [cardMethod]
@@ -1203,6 +1259,7 @@ final class PaymentElementTests: XCTestCase {
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: false)
         )
         mockMethodProvider.methods = [cardMethod]
@@ -1228,6 +1285,7 @@ final class PaymentElementTests: XCTestCase {
         let alipayMethod = PaymentMethodTypeConfig(
             name: "alipayhk",
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: true)
         )
         mockMethodProvider.methods = [alipayMethod]
@@ -1247,12 +1305,14 @@ final class PaymentElementTests: XCTestCase {
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: false)
         )
 
         let alipayMethod = PaymentMethodTypeConfig(
             name: "alipayhk",
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: true)
         )
 
@@ -1273,12 +1333,14 @@ final class PaymentElementTests: XCTestCase {
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: false)
         )
 
         let alipayMethod = PaymentMethodTypeConfig(
             name: "alipayhk",
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: true)
         )
 
@@ -1305,6 +1367,7 @@ final class PaymentElementTests: XCTestCase {
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: false)
         )
         mockMethodProvider.methods = [cardMethod]
@@ -1329,6 +1392,7 @@ final class PaymentElementTests: XCTestCase {
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: false)
         )
         mockMethodProvider.methods = [cardMethod]
@@ -1350,6 +1414,7 @@ final class PaymentElementTests: XCTestCase {
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: false)
         )
         mockMethodProvider.methods = [cardMethod]
@@ -1373,6 +1438,7 @@ final class PaymentElementTests: XCTestCase {
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: false)
         )
         mockMethodProvider.methods = [cardMethod]
@@ -1393,6 +1459,7 @@ final class PaymentElementTests: XCTestCase {
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: false)
         )
         mockMethodProvider.methods = [cardMethod]
@@ -1414,6 +1481,7 @@ final class PaymentElementTests: XCTestCase {
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: false)
         )
         mockMethodProvider.methods = [cardMethod]
@@ -1437,6 +1505,7 @@ final class PaymentElementTests: XCTestCase {
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: false)
         )
         mockMethodProvider.methods = [cardMethod]
@@ -1461,6 +1530,7 @@ final class PaymentElementTests: XCTestCase {
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: false)
         )
         mockMethodProvider.methods = [cardMethod]
@@ -1481,6 +1551,7 @@ final class PaymentElementTests: XCTestCase {
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: false)
         )
         mockMethodProvider.methods = [cardMethod]
@@ -1503,6 +1574,7 @@ final class PaymentElementTests: XCTestCase {
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: false)
         )
         mockMethodProvider.methods = [cardMethod]
@@ -1526,6 +1598,7 @@ final class PaymentElementTests: XCTestCase {
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: false)
         )
         mockMethodProvider.methods = [cardMethod]
@@ -1552,6 +1625,7 @@ final class PaymentElementTests: XCTestCase {
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: false)
         )
         mockMethodProvider.methods = [cardMethod]
@@ -1579,6 +1653,7 @@ final class PaymentElementTests: XCTestCase {
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: false)
         )
         mockMethodProvider.methods = [cardMethod]
@@ -1602,6 +1677,7 @@ final class PaymentElementTests: XCTestCase {
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: false)
         )
         mockMethodProvider.methods = [cardMethod]
@@ -1626,6 +1702,7 @@ final class PaymentElementTests: XCTestCase {
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: false)
         )
         mockMethodProvider.methods = [cardMethod]

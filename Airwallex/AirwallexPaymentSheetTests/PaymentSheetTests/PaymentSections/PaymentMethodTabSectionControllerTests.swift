@@ -19,12 +19,14 @@ class PaymentMethodTabSectionControllerTests: BasePaymentSectionControllerTests 
         let cardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: false)
         )
 
         let alipayMethod = PaymentMethodTypeConfig(
             name: "alipayhk",
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: true)
         )
 
@@ -184,6 +186,7 @@ class PaymentMethodTabSectionControllerTests: BasePaymentSectionControllerTests 
         let applePayMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.applePay,
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: false)
         )
 
@@ -210,6 +213,7 @@ class PaymentMethodTabSectionControllerTests: BasePaymentSectionControllerTests 
         let applePayMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.applePay,
             displayName: "",
+            transactionMode: .oneOff,
             resources: .init(hasSchema: false)
         )
 

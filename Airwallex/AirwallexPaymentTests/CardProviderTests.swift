@@ -48,6 +48,7 @@ class CardProviderTests: XCTestCase {
         mockMethodType = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "Card",
+            transactionMode: .oneOff,
             cardSchemes: [.visa, .mastercard],
             resources: .init()
         )
@@ -85,6 +86,7 @@ class CardProviderTests: XCTestCase {
         let methodType = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.applePay,
             displayName: "Apple Pay",
+            transactionMode: .oneOff,
             resources: .init()
         )
         

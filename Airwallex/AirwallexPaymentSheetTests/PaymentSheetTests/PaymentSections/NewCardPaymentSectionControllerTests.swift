@@ -21,6 +21,7 @@ class NewCardPaymentSectionControllerTests: BasePaymentSectionControllerTests {
         let methodType = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "",
+            transactionMode: .oneOff,
             cardSchemes: CardBrand.allAvailable,
             resources: .init(hasSchema: false)
         )
@@ -590,7 +591,7 @@ class NewCardPaymentSectionControllerTests: BasePaymentSectionControllerTests {
                 PaymentMethodTypeConfig(
                     name: PaymentMethodKeys.card,
                     displayName: "Card",
-                    transactionMode: TransactionMode.oneOff.rawValue,
+                    transactionMode: .oneOff,
                     cardSchemes: CardBrand.allAvailable,
                     resources: .init()
                 )
@@ -634,6 +635,7 @@ class NewCardPaymentSectionControllerTests: BasePaymentSectionControllerTests {
         let mastercardMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "Card",
+            transactionMode: .oneOff,
             cardSchemes: [.visa, .mastercard],
             resources: .init()
         )
@@ -654,6 +656,7 @@ class NewCardPaymentSectionControllerTests: BasePaymentSectionControllerTests {
         let visaAmexMethod = PaymentMethodTypeConfig(
             name: PaymentMethodKeys.card,
             displayName: "Card",
+            transactionMode: .oneOff,
             cardSchemes: [.visa, .amex],
             resources: .init()
         )

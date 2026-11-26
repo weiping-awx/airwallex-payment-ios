@@ -96,8 +96,8 @@ import XCTest
         XCTAssertEqual(provider.selectedMethod?.name, provider.methods.first { $0.name != PaymentMethodKeys.applePay }?.name)
         XCTAssertEqual(provider.consents.count, 0)// no paymentIntent
         XCTAssertTrue(provider.session === mockOneOffSession)
-        XCTAssertEqual(provider.selectedMethod?.transactionMode, mockOneOffSession.transactionMode.rawValue)
-        XCTAssertEqual(provider.selectedMethod?.transactionMode, provider.session.transactionMode.rawValue)
+        XCTAssertEqual(provider.selectedMethod?.transactionMode, mockOneOffSession.transactionMode)
+        XCTAssertEqual(provider.selectedMethod?.transactionMode, provider.session.transactionMode)
         XCTAssertFalse(provider.isApplePayAvailable)
         XCTAssertNil(provider.applePayMethodType)
 
@@ -214,8 +214,8 @@ import XCTest
         XCTAssertEqual(provider.selectedMethod?.name, provider.methods.first { $0.name != PaymentMethodKeys.applePay }?.name)
         XCTAssertEqual(provider.consents.count, 0)
         XCTAssertTrue(provider.session === mockOneOffSession)
-        XCTAssertEqual(provider.selectedMethod?.transactionMode, mockOneOffSession.transactionMode.rawValue)
-        XCTAssertEqual(provider.selectedMethod?.transactionMode, provider.session.transactionMode.rawValue)
+        XCTAssertEqual(provider.selectedMethod?.transactionMode, mockOneOffSession.transactionMode)
+        XCTAssertEqual(provider.selectedMethod?.transactionMode, provider.session.transactionMode)
         XCTAssertTrue(provider.isApplePayAvailable)
         XCTAssertNotNil(provider.applePayMethodType)
 
@@ -249,8 +249,8 @@ import XCTest
         XCTAssertEqual(provider.selectedMethod?.name, provider.methods.first { $0.name != PaymentMethodKeys.applePay }?.name)
         XCTAssertEqual(provider.consents.count, 2)
         XCTAssertTrue(provider.session === mockOneOffSession)
-        XCTAssertEqual(provider.selectedMethod?.transactionMode, mockOneOffSession.transactionMode.rawValue)
-        XCTAssertEqual(provider.selectedMethod?.transactionMode, provider.session.transactionMode.rawValue)
+        XCTAssertEqual(provider.selectedMethod?.transactionMode, mockOneOffSession.transactionMode)
+        XCTAssertEqual(provider.selectedMethod?.transactionMode, provider.session.transactionMode)
         XCTAssertTrue(provider.isApplePayAvailable)
         XCTAssertNotNil(provider.applePayMethodType)
 

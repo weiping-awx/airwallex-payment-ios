@@ -111,10 +111,27 @@ public enum PaymentMethodFlow {
     public static let qrcode = "qrcode"
 }
 
-/// Transaction modes sent as `transaction_mode`.
-public enum TransactionMode: String, Encodable, Sendable {
-    case oneOff = "oneoff"
-    case recurring = "recurring"
+/// Transaction modes sent as `transaction_mode`. A value this SDK does not recognize is preserved.
+public enum TransactionMode: Codable, Hashable, Sendable, RawRepresentable {
+    case oneOff
+    case recurring
+    case unknown(String)
+
+    public var rawValue: String {
+        switch self {
+        case .oneOff: "oneoff"
+        case .recurring: "recurring"
+        case .unknown(let value): value
+        }
+    }
+
+    public init?(rawValue: String) {
+        switch rawValue {
+        case "oneoff": self = .oneOff
+        case "recurring": self = .recurring
+        default: self = .unknown(rawValue)
+        }
+    }
 }
 
 /// Payment method names used by the API.
