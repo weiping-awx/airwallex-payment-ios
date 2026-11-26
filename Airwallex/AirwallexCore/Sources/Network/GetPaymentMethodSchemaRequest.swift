@@ -9,7 +9,7 @@ import Foundation
 
 /// `GET /api/v1/pa/config/payment_method_types/{name}`.
 /// Checkout sessions and payment intents use this same request.
-public class GetPaymentMethodSchemaRequest: APIRequest, Encodable {
+public final class GetPaymentMethodSchemaRequest: APIRequest, Encodable {
     /// Payment method type, for example `ideal` or `online_banking`.
     public let name: String
     /// This SDK always requests the mobile app schema.

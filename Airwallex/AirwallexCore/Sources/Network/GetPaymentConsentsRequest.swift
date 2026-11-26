@@ -8,7 +8,7 @@
 import Foundation
 
 /// `GET /api/v1/pa/payment_consents`.
-public class GetPaymentConsentsRequest: APIRequest, Encodable {
+public final class GetPaymentConsentsRequest: APIRequest, Encodable {
     /// Customer whose consents should be listed.
     public let customerId: String
     /// Consent status filter, for example `.verified`.

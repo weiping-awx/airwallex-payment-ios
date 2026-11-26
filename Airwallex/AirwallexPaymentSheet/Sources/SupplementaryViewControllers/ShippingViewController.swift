@@ -16,7 +16,7 @@ public protocol AWXShippingViewControllerDelegate: AnyObject {
                                 didEditShipping shipping: ContactInfo)
 }
 
-public class AWXShippingViewController: UIViewController {
+public final class AWXShippingViewController: UIViewController {
 
     public weak var delegate: (any AWXShippingViewControllerDelegate)?
 

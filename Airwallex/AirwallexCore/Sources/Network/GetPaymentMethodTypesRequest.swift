@@ -8,7 +8,7 @@
 import Foundation
 
 /// `GET /api/v1/pa/config/payment_method_types`.
-public class GetPaymentMethodTypesRequest: APIRequest {
+public final class GetPaymentMethodTypesRequest: APIRequest {
     /// Whether to return only active methods. Defaults to `true`.
     public var active = true
     /// Page number starting from 0.
