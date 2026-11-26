@@ -6,7 +6,7 @@
 //
 
 /// Languages supported internally by Airwallex's prebuilt payment UI.
-package enum AWXPaymentLanguage: String, CaseIterable {
+package enum PaymentLanguage: String, CaseIterable {
     case german = "de"
     case english = "en"
     case spanish = "es"
