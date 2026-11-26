@@ -205,7 +205,7 @@ public final class PaymentElement {
             guard let self else { return }
             let merged = baseConfiguration.mergingCheckoutResponse(response)
             self.configuration = merged
-            self.uiContext.apply(merged)
+            self.uiContext.apply(merged, language: provider.language)
         }
     }
 

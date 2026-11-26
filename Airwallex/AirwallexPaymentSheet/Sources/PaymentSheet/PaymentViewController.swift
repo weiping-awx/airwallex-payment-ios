@@ -57,9 +57,12 @@ class PaymentViewController: UIViewController {
         }
     }
 
-    func apply(_ configuration: PaymentSheet.Configuration) {
+    func apply(
+        _ configuration: PaymentSheet.Configuration,
+        language: PaymentLanguage? = nil
+    ) {
         layout = configuration.layout
-        uiContext.apply(configuration)
+        uiContext.apply(configuration, language: language)
     }
 
     required init?(coder: NSCoder) {

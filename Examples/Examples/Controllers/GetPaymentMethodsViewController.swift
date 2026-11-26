@@ -24,30 +24,39 @@ class GetPaymentMethodsViewController: UITableViewController {
     }
 
     private func configCell(_ cell: UITableViewCell, methodType: PaymentMethodTypeConfig) {
+        let cellID = ObjectIdentifier(cell)
+        imageTasks[cellID]?.cancel()
+        imageTasks[cellID] = nil
+
         cell.textLabel?.textColor = .awxColor(.textPrimary)
         cell.textLabel?.text = methodType.displayName
         cell.detailTextLabel?.text = methodType.transactionMode.rawValue
+        cell.imageView?.image = nil
+
         guard let logoURL = methodType.resources.logoURL,
               let imageView = cell.imageView else {
-            cell.imageView?.image = nil
             cell.setNeedsLayout()
             return
         }
 
-        Task {
-            if let (data, _) = try? await URLSession.shared.data(from: logoURL),
-               let image = UIImage(data: data) {
-                imageView.image = image
-                cell.setNeedsLayout()
+        imageTasks[cellID] = Task { [weak self, weak cell, weak imageView] in
+            let image: UIImage?
+            if let (data, _) = try? await URLSession.shared.data(from: logoURL) {
+                image = UIImage(data: data)
             } else {
-                imageView.image = nil
+                image = nil
             }
+            guard !Task.isCancelled else { return }
+            self?.imageTasks[cellID] = nil
+            imageView?.image = image
+            cell?.setNeedsLayout()
         }
     }
     
     private lazy var storeAPIClient = Airwallex.apiClient
     private var paymentContext: PaymentContext?
     private lazy var items = [PaymentMethodTypeConfig]()
+    private var imageTasks = [ObjectIdentifier: Task<Void, Never>]()
     
     private let reuseIdentifier = "reuseIdentifier"
     

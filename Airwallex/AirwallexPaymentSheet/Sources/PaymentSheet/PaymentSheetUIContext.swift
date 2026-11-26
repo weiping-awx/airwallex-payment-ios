@@ -25,7 +25,7 @@ class PaymentSheetUIContext {
     typealias DismissActionBlock = (@escaping () -> Void) -> Void
     var dismissAction: DismissActionBlock?
 
-    init(language: AWXPaymentLanguage = .english,
+    init(language: PaymentLanguage = .english,
          onPaymentResult: PaymentSheet.PaymentResultHandler? = nil) {
         self.language = language
         self.onPaymentResult = onPaymentResult
@@ -66,15 +66,21 @@ class PaymentSheetUIContext {
     var requiredBillingContactFields: RequiredBillingContactFields = .name
 
     /// Language scoped to this payment UI instance.
-    let language: AWXPaymentLanguage
+    private(set) var language: PaymentLanguage
 
-    func apply(_ configuration: PaymentSheet.Configuration) {
+    func apply(
+        _ configuration: PaymentSheet.Configuration,
+        language: PaymentLanguage? = nil
+    ) {
         Palette.tintColor = configuration.appearance.tintColor
         layout = configuration.layout
         applePayButtonConfiguration = configuration.applePayButton
         checkoutButtonConfiguration = configuration.checkoutButton
         autoSaveCardForFuturePayments = configuration.autoSaveCardForFuturePayments
         requiredBillingContactFields = configuration.requiredBillingContactFields
+        if let language {
+            self.language = language
+        }
     }
 
     /// Whether Apple Pay pinned at top.

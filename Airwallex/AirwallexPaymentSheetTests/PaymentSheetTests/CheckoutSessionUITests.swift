@@ -217,6 +217,54 @@ struct CheckoutSessionUITests {
         #expect(element.configuration.supportedCardBrands == [.mastercard])
     }
 
+    @Test func sheetAndElementUpdateLanguageFromCheckoutLocale() async throws {
+        let response = makeResponse(
+            methods: [
+                PaymentMethodTypeConfig(
+                    name: "card",
+                    displayName: "Card",
+                    transactionMode: .oneOff,
+                    cardSchemes: [.visa],
+                    resources: .init()
+                )
+            ],
+            locale: "fr"
+        )
+
+        // PaymentSheet: PaymentViewController is created before checkout loads
+        let sheetMock = MockAPIClient()
+        sheetMock.checkoutSessionRequest.handler = { _ in response }
+        let sheet = try PaymentSheet(checkoutToken: "checkout-token") { _, _ in }
+        let sheetContext = PaymentContext(
+            session: sheet.context.session,
+            hostViewController: host,
+            apiClient: sheetMock
+        )
+        let sheetProvider = try #require(
+            PaymentSheet.makeMethodProvider(
+                context: sheetContext,
+                configuration: sheet.configuration
+            ) as? CheckoutSessionMethodProvider
+        )
+        let paymentVC = PaymentViewController(
+            methodProvider: sheetProvider,
+            configuration: sheet.configuration
+        ) { _, _ in }
+        sheet.installCheckoutLoadHandler(on: sheetProvider, paymentViewController: paymentVC)
+        try await sheetProvider.getPaymentMethodTypes()
+        #expect(paymentVC.uiContext.language == .french)
+
+        // PaymentElement: UIContext is created before checkout loads
+        let elementMock = MockAPIClient()
+        elementMock.checkoutSessionRequest.handler = { _ in response }
+        let element = try await PaymentElement(
+            session: Session(checkoutToken: "checkout-token"),
+            delegate: host,
+            apiClient: elementMock
+        )
+        #expect(element.uiContext.language == .french)
+    }
+
     @Test func checkoutElementRejectsEmptyToken() async {
         let error = await #expect(throws: AirwallexError.self) {
             try await PaymentElement(checkoutToken: "", delegate: host)
@@ -278,7 +326,8 @@ struct CheckoutSessionUITests {
         methods: [PaymentMethodTypeConfig]? = nil,
         saveMode: CheckoutSessionResponse.PaymentMethodSave.Mode? = nil,
         dataCollection: CheckoutSessionResponse.DataCollection = CheckoutSessionResponse.DataCollection(),
-        uiOptions: CheckoutSessionResponse.UIOptions? = nil
+        uiOptions: CheckoutSessionResponse.UIOptions? = nil,
+        locale: String? = nil
     ) -> CheckoutSessionResponse {
         CheckoutSessionResponse(
             sellerId: "seller",
@@ -292,6 +341,7 @@ struct CheckoutSessionUITests {
                 )
             ),
             dataCollection: dataCollection,
+            locale: locale,
             currency: "AUD",
             ipCountryCode: "AU",
             clientSecret: "secret",

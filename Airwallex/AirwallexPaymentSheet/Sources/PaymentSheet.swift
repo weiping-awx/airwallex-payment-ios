@@ -161,7 +161,7 @@ extension PaymentSheet {
             guard let self else { return }
             let merged = checkoutConfiguration.makeSheetConfiguration(from: response)
             self.configuration = merged
-            paymentViewController?.apply(merged)
+            paymentViewController?.apply(merged, language: provider.language)
         }
     }
 
