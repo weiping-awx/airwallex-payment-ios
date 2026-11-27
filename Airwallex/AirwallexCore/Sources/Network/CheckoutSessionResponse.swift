@@ -150,35 +150,6 @@ package struct CheckoutSessionResponse: Decodable, Equatable, Sendable {
             self.layout = layout
         }
 
-        /// `pay`, `book`, `subscribe`, or `save`. A value this SDK does not recognize is preserved.
-        package enum SubmitType: Decodable, Equatable, Sendable, RawRepresentable {
-            case pay
-            case book
-            case subscribe
-            case save
-            case unknown(String)
-
-            package var rawValue: String {
-                switch self {
-                case .pay: "pay"
-                case .book: "book"
-                case .subscribe: "subscribe"
-                case .save: "save"
-                case .unknown(let value): value
-                }
-            }
-
-            package init?(rawValue: String) {
-                switch rawValue {
-                case "pay": self = .pay
-                case "book": self = .book
-                case "subscribe": self = .subscribe
-                case "save": self = .save
-                default: self = .unknown(rawValue)
-                }
-            }
-        }
-
         /// Method-list layout from `uiOptions.layout`.
         package struct Layout: Decodable, Equatable, Sendable {
             /// `tab` or `accordion`. A value this SDK does not recognize is preserved.

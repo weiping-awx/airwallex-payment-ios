@@ -214,6 +214,38 @@ import XCTest
         XCTAssertEqual(cell.viewModel?.buttonType, .plain)
     }
 
+    func testSubmitTypeSaveUsesSetUpButton() {
+        // The checkout response `submitType: save` is merged into `applePayButton.buttonType` as `.setUp`
+        var configuration = PaymentSheet.Configuration()
+        configuration.applePayButton.showsAsPrimaryButton = true
+        let response = CheckoutSessionResponse(
+            sellerId: "seller",
+            mode: .setup,
+            status: .requested,
+            expiresAt: "2026-10-26T00:00:00Z",
+            configuration: .init(),
+            dataCollection: .init(),
+            currency: "USD",
+            clientSecret: "secret",
+            customerId: "cus_1"
+        )
+        mockSectionProvider.uiContext.apply(configuration.mergingCheckoutResponse(response))
+        mockManager.performUpdates()
+        mockViewController.view.layoutIfNeeded()
+
+        guard let controller = mockManager.sectionControllers[PaymentSectionType.applePay] else {
+            XCTFail("apple pay section controller not initialized")
+            return
+        }
+        let sectionItem = controller.sectionItem(.applePayButton)
+        guard let indexPath = mockManager.diffableDataSource.indexPath(for: sectionItem),
+              let cell = mockManager.collectionView.cellForItem(at: indexPath) as? ApplePayCell else {
+            XCTFail("apple pay cell not found")
+            return
+        }
+        XCTAssertEqual(cell.viewModel?.buttonType, .setUp)
+    }
+
     func testDefaultButtonType_SubscribeForRecurring() {
         // Use a recurring session where shouldShowPayAsCta is false
         let recurringSession = TestSessionFactory.recurringSession()

@@ -185,6 +185,28 @@ struct CheckoutSessionResponseModelTests {
         #expect(response.paymentConsentOptions?.isOmittable == true)
     }
 
+    @Test func checkoutButtonTypeMirrorsCheckoutUIResolution() {
+        #expect(makeResponse(mode: .setup).checkoutButtonType == .save)
+        #expect(makeResponse(mode: .payment, uiOptions: .init(submitType: .book)).checkoutButtonType == .book)
+        #expect(makeResponse(mode: .subscription, uiOptions: .init(submitType: .save)).checkoutButtonType == .save)
+        #expect(makeResponse(mode: .subscription).checkoutButtonType == .subscribe)
+        #expect(makeResponse(mode: .payment).checkoutButtonType == nil)
+        #expect(
+            makeResponse(mode: .payment, uiOptions: .init(submitType: SubmitType(rawValue: "donate"))).checkoutButtonType == nil
+        )
+    }
+
+    @Test func applePayButtonTypeFollowsCheckoutButtonType() {
+        #expect(makeResponse(mode: .setup).applePayButtonType == .setUp)
+        #expect(makeResponse(mode: .payment, uiOptions: .init(submitType: .book)).applePayButtonType == .book)
+        #expect(makeResponse(mode: .subscription).applePayButtonType == .subscribe)
+        #expect(makeResponse(mode: .payment, uiOptions: .init(submitType: .pay)).applePayButtonType == .plain)
+        #expect(makeResponse(mode: .payment).applePayButtonType == nil)
+        #expect(
+            makeResponse(mode: .payment, uiOptions: .init(submitType: SubmitType(rawValue: "donate"))).applePayButtonType == nil
+        )
+    }
+
     @Test func decodePaymentMethodSaveNextTriggeredByCaseInsensitive() throws {
         let decoder = JSONDecoder()
         let merchant = try decoder.decode(
@@ -344,7 +366,8 @@ struct CheckoutSessionResponseModelTests {
         mode: CheckoutSessionResponse.Mode = .payment,
         customerId: String? = "cus_1",
         configuration: CheckoutSessionResponse.Configuration = .init(),
-        customer: ContactInfo? = nil
+        customer: ContactInfo? = nil,
+        uiOptions: CheckoutSessionResponse.UIOptions? = nil
     ) -> CheckoutSessionResponse {
         CheckoutSessionResponse(
             sellerId: "seller",
@@ -360,6 +383,7 @@ struct CheckoutSessionResponseModelTests {
                 taxId: false
             ),
             customerId: customerId,
+            uiOptions: uiOptions,
             customer: customer
         )
     }

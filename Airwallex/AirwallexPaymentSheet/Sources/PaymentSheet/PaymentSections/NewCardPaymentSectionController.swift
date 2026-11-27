@@ -160,11 +160,7 @@ class NewCardPaymentSectionController: NSObject, PaymentSectionController {
             return cell
         case .checkoutButton:
             let cell = context.dequeueReusableCell(CheckoutButtonCell.self, for: sectionItem, indexPath: indexPath)
-            let viewModel = CheckoutButtonCellViewModel(
-                title: checkoutButtonTitle,
-                checkoutAction: checkout
-            )
-            cell.setup(viewModel)
+            cell.setup(makeCheckoutButtonViewModel(checkoutAction: checkout))
             return cell
         case .saveCardToggle:
             let cell = context.dequeueReusableCell(CheckBoxCell.self, for: sectionItem, indexPath: indexPath)

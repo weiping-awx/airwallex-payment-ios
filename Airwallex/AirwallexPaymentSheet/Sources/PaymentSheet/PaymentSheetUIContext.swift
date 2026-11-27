@@ -117,13 +117,16 @@ extension PaymentSectionController {
         methodProvider.session
     }
 
-    /// The checkout button title, using the custom title from configuration if set,
-    /// or falling back to the session-based default ("Pay" or "Confirm").
-    var checkoutButtonTitle: String {
-        uiContext.checkoutButtonConfiguration.title
-            ?? (session.shouldShowPayAsCta
-                ? NSLocalizedString("Pay", bundle: .paymentSheet.language(uiContext.language), comment: "checkout button title for one-off payment")
-                : NSLocalizedString("Confirm", bundle: .paymentSheet.language(uiContext.language), comment: "checkout button title for recurring payment"))
+    /// Creates the checkout button view model, resolving the title from the merchant configuration,
+    /// then the submit type, and finally the session-based default ("Pay" or "Confirm").
+    func makeCheckoutButtonViewModel(checkoutAction: @escaping () -> Void) -> CheckoutButtonCellViewModel {
+        CheckoutButtonCellViewModel(
+            customTitle: uiContext.checkoutButtonConfiguration.title,
+            submitType: uiContext.checkoutButtonConfiguration.submitType,
+            showsPayAsCta: session.shouldShowPayAsCta,
+            language: uiContext.language,
+            checkoutAction: checkoutAction
+        )
     }
 
     func confirmPayment(method: String, _ payment: @escaping () async -> PaymentResult) {

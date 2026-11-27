@@ -122,11 +122,7 @@ class SchemaPaymentSectionController: NSObject, PaymentSectionController {
             return cell
         case .checkoutButton:
             let cell = context.dequeueReusableCell(CheckoutButtonCell.self, for: sectionItem, indexPath: indexPath)
-            let viewModel = CheckoutButtonCellViewModel(
-                title: checkoutButtonTitle,
-                checkoutAction: checkout
-            )
-            cell.setup(viewModel)
+            cell.setup(makeCheckoutButtonViewModel(checkoutAction: checkout))
             return cell
         case .redirectReminder:
             let cell = context.dequeueReusableCell(PaymentReminderCell.self, for: sectionItem, indexPath: indexPath)

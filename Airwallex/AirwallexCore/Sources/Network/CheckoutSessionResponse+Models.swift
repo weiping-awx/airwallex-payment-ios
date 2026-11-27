@@ -6,11 +6,43 @@
 //
 
 import Foundation
+import PassKit
 
 extension CheckoutSessionResponse {
     /// Party configured to trigger subsequent payments, if specified.
     package var nextTriggeredBy: NextTriggerBy? {
         configuration.paymentOptions?.paymentMethodSave?.nextTriggeredBy
+    }
+
+    /// Checkout button intent for the payer response, mirroring Checkout UI resolution.
+    ///
+    /// `SETUP` always saves, an explicit `uiOptions.submitType` wins otherwise, and
+    /// `SUBSCRIPTION` subscribes. Any other mode, or an unrecognized value, leaves it undetermined.
+    package var checkoutButtonType: SubmitType? {
+        if mode == .setup {
+            return .save
+        }
+        if let submitType = uiOptions?.submitType.known {
+            return submitType
+        }
+        return mode == .subscription ? .subscribe : nil
+    }
+
+    /// Apple Pay button type Checkout UI shows for this checkout. Nil when the intent is undetermined.
+    package var applePayButtonType: PKPaymentButtonType? {
+        guard let checkoutButtonType else {
+            return nil
+        }
+        if checkoutButtonType == .save {
+            return .setUp
+        }
+        if checkoutButtonType == .book {
+            return .book
+        }
+        if checkoutButtonType == .subscribe {
+            return .subscribe
+        }
+        return .plain
     }
 
     /// Consent options for `SETUP` and a `PAYMENT` checkout with `paymentMethodSave.mode == ENABLED`.

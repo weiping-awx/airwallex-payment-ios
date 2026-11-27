@@ -265,7 +265,7 @@ struct SessionTests {
         #expect(response.mode == .unknown("AWX_ACCOUNT_PAYMENT"))
         #expect(response.type == .payment)
         #expect(response.status == .unknown("PAUSED"))
-        #expect(response.uiOptions?.submitType == .unknown("donate"))
+        #expect(response.uiOptions?.submitType == SubmitType(rawValue: "donate"))
         #expect(response.uiOptions?.layout?.type == .unknown("list"))
         #expect(response.configuration.paymentOptions?.authorizationType == "INCREMENTAL")
         #expect(response.configuration.paymentOptions?.paymentMethodSave?.mode == .unknown("MERCHANT_ONLY"))

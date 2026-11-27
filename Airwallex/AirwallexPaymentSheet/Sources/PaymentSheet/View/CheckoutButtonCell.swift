@@ -12,8 +12,58 @@ import AirwallexPayment
 #endif
 
 struct CheckoutButtonCellViewModel {
-    let title: String
+    /// Merchant-supplied title. Wins over `submitType`.
+    let customTitle: String?
+    /// Merchant-supplied or response-derived intent.
+    let submitType: SubmitType?
+    /// Fallback when both above are nil: "Pay" for a one-off amount, "Confirm" for recurring.
+    let showsPayAsCta: Bool
+    let language: PaymentLanguage
     let checkoutAction: () -> Void
+
+    var title: String {
+        if let customTitle {
+            return customTitle
+        }
+        if let submitType {
+            return submitType.localizedTitle(language)
+        }
+        return showsPayAsCta
+            ? NSLocalizedString("Pay", bundle: .paymentSheet.language(language), comment: "checkout button title for one-off payment")
+            : NSLocalizedString("Confirm", bundle: .paymentSheet.language(language), comment: "checkout button title for recurring payment")
+    }
+
+    init(
+        customTitle: String? = nil,
+        submitType: SubmitType? = nil,
+        showsPayAsCta: Bool = true,
+        language: PaymentLanguage = .english,
+        checkoutAction: @escaping () -> Void
+    ) {
+        self.customTitle = customTitle
+        self.submitType = submitType
+        self.showsPayAsCta = showsPayAsCta
+        self.language = language
+        self.checkoutAction = checkoutAction
+    }
+}
+
+extension SubmitType {
+    /// Localized checkout button title for this intent.
+    func localizedTitle(_ language: PaymentLanguage) -> String {
+        switch rawValue {
+        case SubmitType.pay.rawValue:
+            return NSLocalizedString("Pay", bundle: .paymentSheet.language(language), comment: "checkout button title for pay intent")
+        case SubmitType.book.rawValue:
+            return NSLocalizedString("Book", bundle: .paymentSheet.language(language), comment: "checkout button title for book intent")
+        case SubmitType.subscribe.rawValue:
+            return NSLocalizedString("Subscribe", bundle: .paymentSheet.language(language), comment: "checkout button title for subscribe intent")
+        case SubmitType.save.rawValue:
+            return NSLocalizedString("Save", bundle: .paymentSheet.language(language), comment: "checkout button title for save intent")
+        default:
+            return NSLocalizedString("Pay", bundle: .paymentSheet.language(language), comment: "checkout button title for pay intent")
+        }
+    }
 }
 
 class CheckoutButtonCell: UICollectionViewCell, ViewReusable, ViewConfigurable {

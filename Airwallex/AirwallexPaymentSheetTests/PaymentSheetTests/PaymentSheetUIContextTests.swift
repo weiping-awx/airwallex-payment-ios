@@ -206,7 +206,7 @@ class PaymentSectionControllerProtocolTests: BasePaymentSectionControllerTests {
         mockSectionProvider.preferConsentPayment = false
     }
 
-    // MARK: - checkoutButtonTitle
+    // MARK: - checkout button title
 
     func testCheckoutButtonTitle_OneOffSession_DefaultsPay() {
         // Default mock session is one-off with amount > 0 (shouldShowPayAsCta == true)
@@ -220,7 +220,7 @@ class PaymentSectionControllerProtocolTests: BasePaymentSectionControllerTests {
             return
         }
 
-        XCTAssertEqual(sectionController.checkoutButtonTitle, "Pay")
+        XCTAssertEqual(sectionController.makeCheckoutButtonViewModel(checkoutAction: {}).title, "Pay")
     }
 
     func testCheckoutButtonTitle_RecurringSession_DefaultsConfirm() {
@@ -236,7 +236,7 @@ class PaymentSectionControllerProtocolTests: BasePaymentSectionControllerTests {
             return
         }
 
-        XCTAssertEqual(sectionController.checkoutButtonTitle, "Confirm")
+        XCTAssertEqual(sectionController.makeCheckoutButtonViewModel(checkoutAction: {}).title, "Confirm")
     }
 
     func testCheckoutButtonTitle_CustomTitle_OverridesDefault() {
@@ -251,7 +251,7 @@ class PaymentSectionControllerProtocolTests: BasePaymentSectionControllerTests {
             return
         }
 
-        XCTAssertEqual(sectionController.checkoutButtonTitle, "Subscribe")
+        XCTAssertEqual(sectionController.makeCheckoutButtonViewModel(checkoutAction: {}).title, "Subscribe")
     }
 
     func testCheckoutButtonTitle_CustomTitle_OverridesRecurringDefault() {
@@ -268,6 +268,37 @@ class PaymentSectionControllerProtocolTests: BasePaymentSectionControllerTests {
             return
         }
 
-        XCTAssertEqual(sectionController.checkoutButtonTitle, "Donate")
+        XCTAssertEqual(sectionController.makeCheckoutButtonViewModel(checkoutAction: {}).title, "Donate")
+    }
+
+    func testCheckoutButtonTitle_SubmitTypeOverridesSessionDefault() {
+        mockSectionProvider.uiContext.requiredBillingContactFields = []
+        mockSectionProvider.uiContext.checkoutButtonConfiguration.submitType = .book
+        mockManager.performUpdates()
+        mockViewController.view.layoutIfNeeded()
+
+        guard let anySectionController = mockManager.sectionControllers[.cardPaymentNew],
+              let sectionController = anySectionController.embededSectionController as? NewCardPaymentSectionController else {
+            XCTFail()
+            return
+        }
+
+        XCTAssertEqual(sectionController.makeCheckoutButtonViewModel(checkoutAction: {}).title, "Book")
+    }
+
+    func testCheckoutButtonTitle_CustomTitleOverridesSubmitType() {
+        mockSectionProvider.uiContext.requiredBillingContactFields = []
+        mockSectionProvider.uiContext.checkoutButtonConfiguration.title = "Pay now"
+        mockSectionProvider.uiContext.checkoutButtonConfiguration.submitType = .save
+        mockManager.performUpdates()
+        mockViewController.view.layoutIfNeeded()
+
+        guard let anySectionController = mockManager.sectionControllers[.cardPaymentNew],
+              let sectionController = anySectionController.embededSectionController as? NewCardPaymentSectionController else {
+            XCTFail()
+            return
+        }
+
+        XCTAssertEqual(sectionController.makeCheckoutButtonViewModel(checkoutAction: {}).title, "Pay now")
     }
 }

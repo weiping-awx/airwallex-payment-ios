@@ -87,6 +87,83 @@ struct CheckoutSessionUITests {
         #expect(sheet.context.session.applePayOptions?.supportedNetworks == [PKPaymentNetwork.visa])
     }
 
+    @Test func checkoutButtonAndApplePayDeriveSubmitTypeFromUIOptions() async throws {
+        let response = makeResponse(uiOptions: .init(submitType: .book))
+        let sheet = try await loadSheet(response: response)
+        #expect(sheet.configuration.checkoutButton.submitType == .book)
+        #expect(sheet.configuration.applePayButton.buttonType == .book)
+    }
+
+    @Test func checkoutButtonSubmitTypeFallsBackToMode() async throws {
+        let subscribe = try await loadSheet(response: makeResponse(mode: .subscription))
+        #expect(subscribe.configuration.checkoutButton.submitType == .subscribe)
+        #expect(subscribe.configuration.applePayButton.buttonType == .subscribe)
+
+        let setup = try await loadSheet(response: makeResponse(mode: .setup))
+        #expect(setup.configuration.checkoutButton.submitType == .save)
+        #expect(setup.configuration.applePayButton.buttonType == .setUp)
+
+        let payment = try await loadSheet(response: makeResponse())
+        #expect(payment.configuration.checkoutButton.submitType == nil)
+        #expect(payment.configuration.applePayButton.buttonType == nil)
+    }
+
+    @Test func merchantCheckoutButtonAndApplePaySettingsWinOverResponse() async throws {
+        var checkoutConfiguration = PaymentSheet.CheckoutConfiguration()
+        checkoutConfiguration.checkoutButton.submitType = .subscribe
+        checkoutConfiguration.applePayButton.buttonType = .donate
+        let response = makeResponse(uiOptions: .init(submitType: .save))
+
+        let sheet = try await loadSheet(response: response, configuration: checkoutConfiguration)
+        #expect(sheet.configuration.checkoutButton.submitType == .subscribe)
+        #expect(sheet.configuration.applePayButton.buttonType == .donate)
+    }
+
+    @Test func submitTypeIgnoredWhenTitleIsSet() async throws {
+        var configuration = PaymentSheet.Configuration()
+        configuration.checkoutButton.title = "Pay now"
+        configuration.checkoutButton.submitType = .book
+        let context = PaymentSheetUIContext()
+        context.apply(configuration)
+
+        let provider = CheckoutSessionMethodProvider(context: PaymentContext(session: TestSessionFactory.session()))
+        let controller = NewCardPaymentSectionController(
+            cardPaymentMethod: PaymentMethodTypeConfig(
+                name: "card",
+                displayName: "Card",
+                transactionMode: .oneOff,
+                cardSchemes: CardBrand.allAvailable,
+                resources: .init()
+            ),
+            methodProvider: provider,
+            uiContext: context,
+            switchToConsentPaymentAction: {}
+        )
+        #expect(controller.makeCheckoutButtonViewModel(checkoutAction: {}).title == "Pay now")
+    }
+
+    @Test func submitTypeDrivesCheckoutButtonTitle() {
+        var configuration = PaymentSheet.Configuration()
+        configuration.checkoutButton.submitType = .book
+        let context = PaymentSheetUIContext()
+        context.apply(configuration)
+
+        let provider = CheckoutSessionMethodProvider(context: PaymentContext(session: TestSessionFactory.session()))
+        let controller = NewCardPaymentSectionController(
+            cardPaymentMethod: PaymentMethodTypeConfig(
+                name: "card",
+                displayName: "Card",
+                transactionMode: .oneOff,
+                cardSchemes: CardBrand.allAvailable,
+                resources: .init()
+            ),
+            methodProvider: provider,
+            uiContext: context,
+            switchToConsentPaymentAction: {}
+        )
+        #expect(controller.makeCheckoutButtonViewModel(checkoutAction: {}).title == "Book")
+    }
+
     @Test func checkoutLayoutComesFromUIOptions() async throws {
         let response = makeResponse(
             uiOptions: .init(layout: .init(type: .accordion))
@@ -322,6 +399,7 @@ struct CheckoutSessionUITests {
     }
 
     private func makeResponse(
+        mode: CheckoutSessionResponse.Mode = .payment,
         networks: [CardBrand]? = nil,
         methods: [PaymentMethodTypeConfig]? = nil,
         saveMode: CheckoutSessionResponse.PaymentMethodSave.Mode? = nil,
@@ -331,7 +409,7 @@ struct CheckoutSessionUITests {
     ) -> CheckoutSessionResponse {
         CheckoutSessionResponse(
             sellerId: "seller",
-            mode: .payment,
+            mode: mode,
             status: .requested,
             expiresAt: "2026-10-26T00:00:00Z",
             configuration: .init(

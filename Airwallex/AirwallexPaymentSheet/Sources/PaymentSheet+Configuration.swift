@@ -66,6 +66,13 @@ extension PaymentSheet {
             /// Custom title for the checkout button.
             /// When `nil` (default), the SDK selects "Pay" for one-off payments and "Confirm" for recurring.
             public var title: String?
+
+            /// Intent used to label the checkout button. Ignored when `title` is set.
+            ///
+            /// When `nil` (default), the SDK derives it from the checkout session `uiOptions.submitType`.
+            /// For non-checkout sessions, the SDK falls back to "Pay" for one-off payments and
+            /// "Confirm" for recurring payments.
+            public var submitType: SubmitType?
         }
 
         /// Appearance configuration for customizing the visual style.
@@ -150,6 +157,14 @@ extension PaymentSheet {
             sheet.requiredBillingContactFields = CheckoutConfiguration.billingFields(from: response.dataCollection)
             sheet.paymentMethods = response.availablePaymentMethods?.map(\.name)
             sheet.elementType = .paymentSheet
+            if let checkoutButtonType = response.checkoutButtonType {
+                if sheet.checkoutButton.submitType == nil {
+                    sheet.checkoutButton.submitType = checkoutButtonType
+                }
+                if sheet.applePayButton.buttonType == nil {
+                    sheet.applePayButton.buttonType = response.applePayButtonType
+                }
+            }
             return sheet
         }
     }
