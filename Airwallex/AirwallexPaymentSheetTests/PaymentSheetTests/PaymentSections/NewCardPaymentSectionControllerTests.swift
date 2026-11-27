@@ -494,7 +494,7 @@ class NewCardPaymentSectionControllerTests: BasePaymentSectionControllerTests {
 
     func testCheckoutSession_EnabledRecurringDoesNotSave() async {
         await assertCheckoutSave(
-            checkoutMode: .subscription,
+            checkoutMode: .setup,
             mode: .enabled,
             autoSave: true,
             showsToggle: false,

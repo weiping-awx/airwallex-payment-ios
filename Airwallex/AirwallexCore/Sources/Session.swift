@@ -337,11 +337,6 @@ public extension Session {
         paymentConsentOptions == nil ? .oneOff : .recurring
     }
 
-    /// Next trigger by. Used for recurring payments.
-    var nextTriggerByType: NextTriggerBy {
-        paymentConsentOptions?.nextTriggeredBy ?? .customer
-    }
-
     /// Merchant trigger reason. Used for recurring payments.
     var merchantTriggerReason: MerchantTriggerReason? {
         paymentConsentOptions?.merchantTriggerReason

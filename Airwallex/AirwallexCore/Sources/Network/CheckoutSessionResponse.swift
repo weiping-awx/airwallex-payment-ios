@@ -268,9 +268,10 @@ package struct CheckoutSessionResponse: Decodable, Equatable, Sendable {
 
         package init(from decoder: any Decoder) throws {
             let container = try decoder.container(keyedBy: CodingKeys.self)
+            let rawNextTriggeredBy = try container.decodeIfPresent(String.self, forKey: .nextTriggeredBy)
             self.init(
                 mode: try container.decodeIfPresent(Mode.self, forKey: .mode),
-                nextTriggeredBy: try container.decodeIfPresent(NextTriggerBy.self, forKey: .nextTriggeredBy)
+                nextTriggeredBy: rawNextTriggeredBy.map { NextTriggerBy(rawValue: $0.lowercased()) }
             )
         }
 

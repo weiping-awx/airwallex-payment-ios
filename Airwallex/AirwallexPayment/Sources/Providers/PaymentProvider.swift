@@ -81,14 +81,16 @@ extension PaymentProvider {
         return PaymentMethodOptions(card: .init(autoCapture: session.autoCapture))
     }
 
-    /// Card and Apple Pay keep the caller-supplied trigger. LPM consents are always merchant-triggered,
-    /// matching Checkout UI and the Android SDK.
+    /// Card and Apple Pay keep the caller-supplied trigger. LPM consents are always merchant-triggered
+    /// and non-omittable, matching Checkout UI and the Android SDK.
     func resolvedConsentOptions(_ options: PaymentConsentOptions, for method: PaymentMethod) -> PaymentConsentOptions {
-        if [PaymentMethodKeys.card, PaymentMethodKeys.applePay].contains(method.type) || options.nextTriggeredBy == .merchant {
+        if [PaymentMethodKeys.card, PaymentMethodKeys.applePay].contains(method.type) {
             return options
         }
+        // We force nextTriggeredBy to .merchant for LPM, and we don’t want this consent option omitted during confirmation.
         return PaymentConsentOptions(
             nextTriggeredBy: .merchant,
+            isOmittable: false,
             merchantTriggerReason: options.merchantTriggerReason,
             termsOfUse: options.termsOfUse
         )

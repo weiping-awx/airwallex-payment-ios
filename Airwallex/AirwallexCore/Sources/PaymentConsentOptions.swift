@@ -22,6 +22,9 @@ public struct PaymentConsentOptions: Equatable, Sendable {
     /// Optional.
     public let termsOfUse: TermsOfUse?
 
+    /// When `true`, `ConfirmPaymentRequest` omits `paymentConsent` on the wire so BCS can enrich it.
+    package let isOmittable: Bool
+
     /// Creates a new payment consent options instance for recurring payments.
     ///
     /// - Parameters:
@@ -37,9 +40,24 @@ public struct PaymentConsentOptions: Equatable, Sendable {
         merchantTriggerReason: MerchantTriggerReason? = nil,
         termsOfUse: TermsOfUse? = nil
     ) {
+        self.init(
+            nextTriggeredBy: nextTriggeredBy,
+            isOmittable: false,
+            merchantTriggerReason: merchantTriggerReason,
+            termsOfUse: termsOfUse
+        )
+    }
+
+    package init(
+        nextTriggeredBy: NextTriggerBy,
+        isOmittable: Bool,
+        merchantTriggerReason: MerchantTriggerReason? = nil,
+        termsOfUse: TermsOfUse? = nil,
+    ) {
         self.nextTriggeredBy = nextTriggeredBy
         self.merchantTriggerReason = nextTriggeredBy == .customer ? nil : merchantTriggerReason
         self.termsOfUse = termsOfUse
+        self.isOmittable = isOmittable
     }
     
     package func validate() throws(AirwallexError) {

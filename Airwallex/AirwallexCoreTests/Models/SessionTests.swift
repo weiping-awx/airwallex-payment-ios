@@ -123,7 +123,7 @@ struct SessionTests {
         #expect(session.countryCode == Session.currentCountryCode)
     }
 
-    @Test func checkoutSubscriptionUsesMerchantTrigger() {
+    @Test func checkoutSubscriptionHasNoConsentOptions() {
         let response = makeCheckoutResponse(
             mode: .subscription,
             currency: "AUD",
@@ -135,8 +135,8 @@ struct SessionTests {
             )
         )
         let session = makeCheckoutSession(response: response)
-        #expect(session.transactionMode == TransactionMode.recurring)
-        #expect(session.paymentConsentOptions?.nextTriggeredBy == .merchant)
+        #expect(session.transactionMode == TransactionMode.oneOff)
+        #expect(session.paymentConsentOptions == nil)
     }
 
     @Test func checkoutPaymentEnabledBecomesRecurring() {
@@ -156,12 +156,14 @@ struct SessionTests {
         let session = makeCheckoutSession(response: response)
         #expect(session.transactionMode == TransactionMode.recurring)
         #expect(session.paymentConsentOptions?.nextTriggeredBy == .merchant)
+        #expect(session.paymentConsentOptions?.isOmittable == true)
     }
 
-    @Test func checkoutSetupDefaultsToCustomerTrigger() {
+    @Test func checkoutSetupDefaultsToMerchantTrigger() {
         let session = makeCheckoutSession(response: makeCheckoutResponse(mode: .setup, customerId: "cus_1"))
         #expect(session.transactionMode == TransactionMode.recurring)
-        #expect(session.paymentConsentOptions?.nextTriggeredBy == .customer)
+        #expect(session.paymentConsentOptions?.nextTriggeredBy == .merchant)
+        #expect(session.paymentConsentOptions?.isOmittable == true)
     }
 
     @Test func checkoutReturnURLUsesResponse() {

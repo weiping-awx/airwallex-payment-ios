@@ -164,7 +164,7 @@ class LPMProviderTests: XCTestCase {
 
     func testCheckoutSessionConfirmSucceeds() async {
         let checkoutSession = Session(checkoutToken: "checkout-token")
-        checkoutSession.apply(makeCheckoutResponse(mode: .subscription))
+        checkoutSession.apply(makeCheckoutResponse(mode: .setup))
         mockSession = checkoutSession
         let provider = makeProvider()
 

@@ -83,6 +83,21 @@ public final class ConfirmPaymentRequest: APIRequest, Encodable, IdentifiableReq
         case paymentConsent
     }
 
+    public func encode(to encoder: any Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(requestId, forKey: .requestId)
+        try container.encodeIfPresent(customerId, forKey: .customerId)
+        try container.encodeIfPresent(paymentConsentId, forKey: .paymentConsentId)
+        try container.encodeIfPresent(paymentMethod, forKey: .paymentMethod)
+        try container.encodeIfPresent(paymentMethodOptions, forKey: .paymentMethodOptions)
+        try container.encodeIfPresent(returnUrl, forKey: .returnUrl)
+        try container.encodeIfPresent(deviceData, forKey: .deviceData)
+        try container.encode(integrationData, forKey: .integrationData)
+        if let paymentConsent, !paymentConsent.isOmittable {
+            try container.encode(paymentConsent, forKey: .paymentConsent)
+        }
+    }
+
     private struct IntegrationData: Encodable {
         let type = "mobile_sdk"
         let version = "ios-release-\(SDKVersion.current)"

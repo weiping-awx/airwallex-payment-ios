@@ -8,19 +8,29 @@
 import Foundation
 
 extension CheckoutSessionResponse {
-    /// Consent options for `SUBSCRIPTION`, `SETUP`, and a `PAYMENT` checkout that saves the method.
+    /// Party configured to trigger subsequent payments, if specified.
+    package var nextTriggeredBy: NextTriggerBy? {
+        configuration.paymentOptions?.paymentMethodSave?.nextTriggeredBy
+    }
+
+    /// Consent options for `SETUP` and a `PAYMENT` checkout with `paymentMethodSave.mode == ENABLED`.
     package var paymentConsentOptions: PaymentConsentOptions? {
         guard customerId != nil else {
             // if no customerId, it is a one-off guest checkout
             return nil
         }
-        let nextTriggeredBy = configuration.paymentOptions?.paymentMethodSave?.nextTriggeredBy
         switch mode {
         case .setup:
-            return PaymentConsentOptions(nextTriggeredBy: nextTriggeredBy ?? .merchant)
+            return PaymentConsentOptions(
+                nextTriggeredBy: nextTriggeredBy ?? .merchant,
+                isOmittable: true
+            )
         case .payment:
             if configuration.paymentOptions?.paymentMethodSave?.mode == .enabled {
-                return PaymentConsentOptions(nextTriggeredBy: nextTriggeredBy ?? .customer)
+                return PaymentConsentOptions(
+                    nextTriggeredBy: nextTriggeredBy ?? .merchant,
+                    isOmittable: true
+                )
             } else {
                 return nil
             }

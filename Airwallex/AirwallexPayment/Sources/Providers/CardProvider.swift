@@ -41,10 +41,12 @@ final class CardProvider: PaymentProvider {
                 card: card.withBilling(card.billing?.populated)
             )
 
-            let consentOptions = if saveCard, let customerId = session.customerId, !customerId.isEmpty {
-                PaymentConsentOptions(nextTriggeredBy: .customer)
+            let consentOptions: PaymentConsentOptions?
+            if saveCard, let customerId = session.customerId, !customerId.isEmpty {
+                let nextTriggeredBy: NextTriggerBy = session.checkoutSession?.nextTriggeredBy == .merchant ? .merchant : .customer
+                consentOptions = PaymentConsentOptions(nextTriggeredBy: nextTriggeredBy)
             } else {
-                session.paymentConsentOptions
+                consentOptions = session.paymentConsentOptions
             }
 
             let request = try await createConfirmIntentRequest(
@@ -78,6 +80,13 @@ final class CardProvider: PaymentProvider {
                         methodId: methodId,
                         cvc: cvc,
                         consentOptions: options
+                    )
+                } else if CardProvider.isCheckoutCollectConsentMIT(session: session) {
+                    // Checkout PAYMENT + COLLECT_CONSENT + merchant: create MIT consent
+                    request = try await createPaymentRequestWithConsentCreation(
+                        methodId: methodId,
+                        cvc: cvc,
+                        consentOptions: PaymentConsentOptions(nextTriggeredBy: .merchant)
                     )
                 } else if consent.isMITConsent {
                     // one-off transaction with MIT consent
@@ -211,7 +220,7 @@ extension CardProvider {
                 message: "Consent ID required"
             )
         }
-        if session.paymentConsentOptions != nil {
+        if session.paymentConsentOptions != nil || isCheckoutCollectConsentMIT(session: session) {
             guard consent.paymentMethod?.id != nil else {
                 throw AirwallexError(
                     code: .invalidConsent,
@@ -219,6 +228,15 @@ extension CardProvider {
                 )
             }
         }
+    }
+
+    private static func isCheckoutCollectConsentMIT(session: Session) -> Bool {
+        guard let checkoutSession = session.checkoutSession,
+              checkoutSession.mode == .payment else {
+            return false
+        }
+        return checkoutSession.configuration.paymentOptions?.paymentMethodSave?.mode == .collectConsent
+            && checkoutSession.nextTriggeredBy == .merchant
     }
 
     static func validateSubsequentPayment(consentId: String, session: Session) throws(AirwallexError) {

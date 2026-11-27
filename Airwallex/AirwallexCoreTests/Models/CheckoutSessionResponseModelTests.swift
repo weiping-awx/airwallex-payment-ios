@@ -123,6 +123,20 @@ struct CheckoutSessionResponseModelTests {
             )
         )
         #expect(response.paymentConsentOptions?.nextTriggeredBy == .merchant)
+        #expect(response.paymentConsentOptions?.isOmittable == true)
+    }
+
+    @Test func paymentModeEnabledDefaultsToMerchantTrigger() {
+        let response = makeResponse(
+            mode: .payment,
+            configuration: .init(
+                paymentOptions: .init(
+                    paymentMethodSave: .init(mode: .enabled)
+                )
+            )
+        )
+        #expect(response.paymentConsentOptions?.nextTriggeredBy == .merchant)
+        #expect(response.paymentConsentOptions?.isOmittable == true)
     }
 
     @Test func paymentModeCollectConsentHasNoConsentOptions() {
@@ -155,19 +169,60 @@ struct CheckoutSessionResponseModelTests {
         #expect(response.paymentConsentOptions == nil)
     }
 
-    @Test func subscriptionUsesMerchantTrigger() {
+    @Test func subscriptionHasNoConsentOptions() {
         let response = makeResponse(
             mode: .subscription,
             configuration: .init(
                 paymentOptions: .init(paymentMethodSave: .init(nextTriggeredBy: .merchant))
             )
         )
-        #expect(response.paymentConsentOptions?.nextTriggeredBy == .merchant)
+        #expect(response.paymentConsentOptions == nil)
     }
 
-    @Test func setupDefaultsToCustomerTrigger() {
+    @Test func setupDefaultsToMerchantTrigger() {
         let response = makeResponse(mode: .setup)
-        #expect(response.paymentConsentOptions?.nextTriggeredBy == .customer)
+        #expect(response.paymentConsentOptions?.nextTriggeredBy == .merchant)
+        #expect(response.paymentConsentOptions?.isOmittable == true)
+    }
+
+    @Test func decodePaymentMethodSaveNextTriggeredByCaseInsensitive() throws {
+        let decoder = JSONDecoder()
+        let merchant = try decoder.decode(
+            CheckoutSessionResponse.PaymentMethodSave.self,
+            from: Data(#"{"mode":"COLLECT_CONSENT","nextTriggeredBy":"MERCHANT"}"#.utf8)
+        )
+        #expect(merchant.nextTriggeredBy == .merchant)
+
+        let customer = try decoder.decode(
+            CheckoutSessionResponse.PaymentMethodSave.self,
+            from: Data(#"{"mode":"ENABLED","nextTriggeredBy":"CUSTOMER"}"#.utf8)
+        )
+        #expect(customer.nextTriggeredBy == .customer)
+
+        let unknown = try decoder.decode(
+            CheckoutSessionResponse.PaymentMethodSave.self,
+            from: Data(#"{"mode":"ENABLED","nextTriggeredBy":"PLATFORM"}"#.utf8)
+        )
+        #expect(unknown.nextTriggeredBy == NextTriggerBy(rawValue: "platform"))
+    }
+
+    @Test func confirmPaymentRequestOmitsOmittablePaymentConsent() throws {
+        let request = ConfirmPaymentRequest()
+        request.paymentConsent = PaymentConsentOptions(nextTriggeredBy: .merchant, isOmittable: true)
+
+        let data = try JSONEncoder().encode(request)
+        let json = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        #expect(json["paymentConsent"] == nil)
+    }
+
+    @Test func confirmPaymentRequestEncodesNonOmittablePaymentConsent() throws {
+        let request = ConfirmPaymentRequest()
+        request.paymentConsent = PaymentConsentOptions(nextTriggeredBy: .merchant)
+
+        let data = try JSONEncoder().encode(request)
+        let json = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        let consent = try #require(json["paymentConsent"] as? [String: Any])
+        #expect(consent["nextTriggeredBy"] as? String == "merchant")
     }
 
     @Test func decodeConfirmResponseAndPaymentResultResponse() throws {
