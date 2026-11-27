@@ -117,7 +117,8 @@ final class CheckoutSessionMethodProvider: PaymentMethodProvider {
         var mitConsents = [String: PaymentConsent]()
         var filteredConsents = [PaymentConsent]()
         let cardConsents = consents.compactMap { consent -> (String, PaymentConsent)? in
-            guard let method = consent.paymentMethod,
+            guard consent.status == .verified,
+                  let method = consent.paymentMethod,
                   method.type == PaymentMethodKeys.card,
                   method.card != nil,
                   method.id != nil,
