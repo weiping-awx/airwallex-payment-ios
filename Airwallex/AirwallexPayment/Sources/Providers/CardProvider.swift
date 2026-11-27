@@ -269,23 +269,12 @@ extension CardProvider {
                 )
             }
             let schemes = cardSchemes(for: methodType, session: session)
-            guard !schemes.isEmpty else {
+            let allAvailable = Set(CardBrand.allAvailable)
+            guard schemes.contains(where: { allAvailable.contains($0) }) else {
                 throw AirwallexError(
                     code: .invalidPaymentMethod,
                     message: "No valid card schemes for payment"
                 )
-            }
-
-            let allAvailable = Set(CardBrand.allAvailable)
-            for scheme in schemes {
-                guard allAvailable.contains(scheme) else {
-                    let localizedString = "Card scheme %@ not support for payment"
-                    let message = String(format: localizedString, scheme.rawValue)
-                    throw AirwallexError(
-                        code: .invalidPaymentMethod,
-                        message: message
-                    )
-                }
             }
         }
         try session.validate()

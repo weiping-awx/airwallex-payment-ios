@@ -119,10 +119,18 @@ class ProviderValidationTests: XCTestCase {
             XCTAssertEqual((error as? AirwallexError)?.code, .invalidPaymentMethod)
         }
 
+        mockMethodType = mockMethodType.with(cardSchemes: [.visa, CardBrand(rawValue: "unknown")])
+        XCTAssertNoThrow(try CardProvider.validateMethodTypeAndSession(paymentMethodType: mockMethodType, session: mockSession))
+
         let checkoutMethod = mockMethodType.with(name: PaymentMethodKeys.card, cardSchemes: [])
         let checkoutWithNetworks = makeCheckoutSession(networks: [.visa])
         XCTAssertNoThrow(
             try CardProvider.validateMethodTypeAndSession(paymentMethodType: checkoutMethod, session: checkoutWithNetworks)
+        )
+
+        let checkoutWithMixedNetworks = makeCheckoutSession(networks: [.visa, CardBrand(rawValue: "unknown")])
+        XCTAssertNoThrow(
+            try CardProvider.validateMethodTypeAndSession(paymentMethodType: checkoutMethod, session: checkoutWithMixedNetworks)
         )
 
         let checkoutWithoutNetworks = makeCheckoutSession(networks: nil)
