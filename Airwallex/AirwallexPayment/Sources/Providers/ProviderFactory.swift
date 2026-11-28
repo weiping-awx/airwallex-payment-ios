@@ -46,7 +46,7 @@ extension ApplePayProvider: ApplePayProviderProtocol {}
 
 protocol CardProviderProtocol: AnyObject {
 
-    func confirmIntentWithCard(_ card: Card, saveCard: Bool) async -> PaymentResult
+    func confirmIntentWithCard(_ card: Card, saveCard: Bool?) async -> PaymentResult
 
     func confirmIntentWithConsent(_ consent: PaymentConsent) async -> PaymentResult
 

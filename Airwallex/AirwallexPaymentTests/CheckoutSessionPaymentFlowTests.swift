@@ -76,6 +76,36 @@ struct CheckoutSessionPaymentFlowTests {
         #expect(json["paymentConsent"] == nil)
     }
 
+    @Test func newCardPaymentEnabledIgnoresSaveCardTrueAndOmitsPaymentConsentOnWire() async throws {
+        let (provider, apiClient) = makeCardProvider(mode: .payment, saveMode: .enabled, nextTriggeredBy: .merchant)
+
+        let result = await provider.confirmIntentWithCard(testCard, saveCard: true)
+        #expect(result.isSuccess)
+
+        let json = try encodedBody(of: try #require(apiClient.confirmCheckoutSession.requests.last))
+        #expect(json["paymentConsent"] == nil)
+    }
+
+    @Test func newCardSetupIgnoresSaveCardTrueAndOmitsPaymentConsentOnWire() async throws {
+        let (provider, apiClient) = makeCardProvider(mode: .setup, saveMode: nil, nextTriggeredBy: .merchant)
+
+        let result = await provider.confirmIntentWithCard(testCard, saveCard: true)
+        #expect(result.isSuccess)
+
+        let json = try encodedBody(of: try #require(apiClient.confirmCheckoutSession.requests.last))
+        #expect(json["paymentConsent"] == nil)
+    }
+
+    @Test func newCardPaymentDisabledIgnoresSaveCardTrueAndOmitsPaymentConsent() async throws {
+        let (provider, apiClient) = makeCardProvider(mode: .payment, saveMode: .disabled, nextTriggeredBy: .merchant)
+
+        let result = await provider.confirmIntentWithCard(testCard, saveCard: true)
+        #expect(result.isSuccess)
+
+        let json = try encodedBody(of: try #require(apiClient.confirmCheckoutSession.requests.last))
+        #expect(json["paymentConsent"] == nil)
+    }
+
     // MARK: - Saved Card Consent Flow
 
     @Test func savedCardSetupSendsMethodIdAndOmitsPaymentConsent() async throws {

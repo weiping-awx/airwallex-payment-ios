@@ -442,7 +442,7 @@ class NewCardPaymentSectionControllerTests: BasePaymentSectionControllerTests {
             mode: .enabled,
             autoSave: false,
             showsToggle: false,
-            saveCard: false
+            saveCard: nil
         )
     }
 
@@ -451,7 +451,7 @@ class NewCardPaymentSectionControllerTests: BasePaymentSectionControllerTests {
             mode: .disabled,
             autoSave: true,
             showsToggle: false,
-            saveCard: false
+            saveCard: nil
         )
     }
 
@@ -488,7 +488,7 @@ class NewCardPaymentSectionControllerTests: BasePaymentSectionControllerTests {
             customerId: nil,
             autoSave: true,
             showsToggle: false,
-            saveCard: false
+            saveCard: nil
         )
     }
 
@@ -498,7 +498,7 @@ class NewCardPaymentSectionControllerTests: BasePaymentSectionControllerTests {
             mode: .enabled,
             autoSave: true,
             showsToggle: false,
-            saveCard: false
+            saveCard: nil
         )
     }
 
@@ -531,7 +531,7 @@ class NewCardPaymentSectionControllerTests: BasePaymentSectionControllerTests {
         customerId: String? = "cus_checkout",
         autoSave: Bool,
         showsToggle: Bool,
-        saveCard: Bool
+        saveCard: Bool?
     ) async {
         let mockProviders = mockSectionProvider.configureMockCheckoutProviders()
         mockSectionProvider.uiContext.autoSaveCardForFuturePayments = autoSave

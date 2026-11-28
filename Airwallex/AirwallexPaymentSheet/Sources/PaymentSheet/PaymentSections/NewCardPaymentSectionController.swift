@@ -278,45 +278,18 @@ class NewCardPaymentSectionController: NSObject, PaymentSectionController {
 private extension NewCardPaymentSectionController {
     
     var shouldShowSaveCardToggle: Bool {
-        guard canOfferCardSaving else { return false }
-        guard session.isCheckoutSession else { return true }
-        return checkoutPaymentMethodSaveMode == .collectConsent
-    }
-
-    var canOfferCardSaving: Bool {
-        guard session.transactionMode == .oneOff,
-              let customerId = session.customerId,
-              !customerId.isEmpty else {
-            return false
+        if case .collectConsent = session.cardSavePolicy {
+            return true
         }
-        return true
+        return false
     }
 
     var supportedCardSchemes: [CardBrand] {
-        let schemes = if session.isCheckoutSession {
-            session.checkoutSession?.supportedCardSchemes ?? []
-        } else {
-            methodType.cardSchemes ?? []
-        }
-        return schemes.includingMaestroIfNeeded
-    }
-
-    var checkoutPaymentMethodSaveMode: CheckoutSessionResponse.PaymentMethodSave.Mode {
-        session.checkoutSession?.configuration.paymentOptions?.paymentMethodSave?.mode ?? .collectConsent
+        methodProvider.supportedCardSchemes.includingMaestroIfNeeded
     }
 
     func resolvedShouldSaveCard() -> Bool {
-        guard session.isCheckoutSession else {
-            return canOfferCardSaving && uiContext.autoSaveCardForFuturePayments
-        }
-        switch checkoutPaymentMethodSaveMode {
-        case .enabled:
-            return canOfferCardSaving
-        case .disabled, .unknown:
-            return false
-        case .collectConsent:
-            return canOfferCardSaving && uiContext.autoSaveCardForFuturePayments
-        }
+        shouldShowSaveCardToggle && uiContext.autoSaveCardForFuturePayments
     }
     
     func checkout() {
@@ -429,10 +402,11 @@ private extension NewCardPaymentSectionController {
     }
 
     func confirmCardPayment(card: Card) {
+        let saveCard: Bool? = shouldShowSaveCardToggle ? shouldSaveCard : nil
         confirmPayment(method: PaymentMethodKeys.card) {
             await self.paymentContext.confirmCardPayment(
                 with: card,
-                saveCard: self.shouldSaveCard
+                saveCard: saveCard
             )
         }
     }

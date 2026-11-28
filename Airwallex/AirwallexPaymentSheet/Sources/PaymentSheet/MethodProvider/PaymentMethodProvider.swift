@@ -65,6 +65,10 @@ extension PaymentMethodProvider {
     var applePayMethodType: PaymentMethodTypeConfig? {
         methods.first { $0.name == PaymentMethodKeys.applePay }
     }
+
+    var supportedCardSchemes: [CardBrand] {
+        session.supportedCardSchemes ?? method(named: PaymentMethodKeys.card)?.cardSchemes ?? []
+    }
     
     func method(named name: String) -> PaymentMethodTypeConfig? {
         methods.first { $0.name.lowercased() == name.lowercased() }

@@ -54,9 +54,13 @@ public extension PaymentContext {
     }
 
     /// Initiates a card payment transaction.
+    ///
     /// The caller owns any loading UI around this await. The result is returned here, including a consent ID when one was created.
+    /// - Parameters:
+    ///   - card: Card details to confirm the payment with.
+    ///   - saveCard: Shopper's opt-in to save the card when saving is optional (one-off payments with a `customerId`, or checkout sessions with `COLLECT_CONSENT`). Pass `nil` (default) to follow the session policy without a shopper opt-in choice; has no effect when the session already requires or disables saving.
     func startCardPayment(with card: Card,
-                          saveCard: Bool = false) async -> PaymentResult {
+                          saveCard: Bool? = nil) async -> PaymentResult {
         logPaymentLaunched(PaymentMethodKeys.card)
         return await confirmCardPayment(with: card, saveCard: saveCard)
     }
@@ -95,7 +99,7 @@ package extension PaymentContext {
     }
 
     func confirmCardPayment(with card: Card,
-                            saveCard: Bool = false) async -> PaymentResult {
+                            saveCard: Bool? = nil) async -> PaymentResult {
         if let failure = await ensureCheckoutSessionIfNecessary() {
             logPaymentComplete(methodName: PaymentMethodKeys.card, result: failure)
             return failure

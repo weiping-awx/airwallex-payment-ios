@@ -31,7 +31,7 @@ final class CardProvider: PaymentProvider {
 
     func confirmIntentWithCard(
         _ card: Card,
-        saveCard: Bool
+        saveCard: Bool?
     ) async -> PaymentResult {
         do {
             try CardProvider.validate(card: card, session: session)
@@ -42,11 +42,21 @@ final class CardProvider: PaymentProvider {
             )
 
             let consentOptions: PaymentConsentOptions?
-            if saveCard, let customerId = session.customerId, !customerId.isEmpty {
-                let nextTriggeredBy: NextTriggerBy = session.checkoutSession?.nextTriggeredBy == .merchant ? .merchant : .customer
-                consentOptions = PaymentConsentOptions(nextTriggeredBy: nextTriggeredBy)
-            } else {
+            switch session.cardSavePolicy {
+            case .disabled:
+                if let saveCard {
+                    SDKLogger.info("Ignoring saveCard=\(saveCard) because card saving is disabled for this session")
+                }
+                consentOptions = nil
+            case .automatic:
+                if let saveCard {
+                    SDKLogger.info("Ignoring saveCard=\(saveCard) because this session saves cards automatically via paymentConsentOptions")
+                }
                 consentOptions = session.paymentConsentOptions
+            case .collectConsent(let nextTriggeredBy):
+                consentOptions = saveCard == true
+                    ? PaymentConsentOptions(nextTriggeredBy: nextTriggeredBy)
+                    : nil
             }
 
             let request = try await createConfirmIntentRequest(
@@ -81,7 +91,7 @@ final class CardProvider: PaymentProvider {
                         cvc: cvc,
                         consentOptions: options
                     )
-                } else if CardProvider.isCheckoutCollectConsentMIT(session: session) {
+                } else if session.cardSavePolicy == .collectConsent(nextTriggeredBy: .merchant) {
                     // Checkout PAYMENT + COLLECT_CONSENT + merchant: create MIT consent
                     request = try await createPaymentRequestWithConsentCreation(
                         methodId: methodId,
@@ -220,7 +230,7 @@ extension CardProvider {
                 message: "Consent ID required"
             )
         }
-        if session.paymentConsentOptions != nil || isCheckoutCollectConsentMIT(session: session) {
+        if session.paymentConsentOptions != nil || session.cardSavePolicy == .collectConsent(nextTriggeredBy: .merchant) {
             guard consent.paymentMethod?.id != nil else {
                 throw AirwallexError(
                     code: .invalidConsent,
@@ -228,15 +238,6 @@ extension CardProvider {
                 )
             }
         }
-    }
-
-    private static func isCheckoutCollectConsentMIT(session: Session) -> Bool {
-        guard let checkoutSession = session.checkoutSession,
-              checkoutSession.mode == .payment else {
-            return false
-        }
-        return checkoutSession.configuration.paymentOptions?.paymentMethodSave?.mode == .collectConsent
-            && checkoutSession.nextTriggeredBy == .merchant
     }
 
     static func validateSubsequentPayment(consentId: String, session: Session) throws(AirwallexError) {
@@ -268,7 +269,7 @@ extension CardProvider {
                     message: message
                 )
             }
-            let schemes = cardSchemes(for: methodType, session: session)
+            let schemes = session.supportedCardSchemes ?? methodType.cardSchemes ?? []
             let allAvailable = Set(CardBrand.allAvailable)
             guard schemes.contains(where: { allAvailable.contains($0) }) else {
                 throw AirwallexError(
@@ -278,12 +279,5 @@ extension CardProvider {
             }
         }
         try session.validate()
-    }
-
-    private static func cardSchemes(for methodType: PaymentMethodTypeConfig, session: Session) -> [CardBrand] {
-        if session.isCheckoutSession {
-            return session.checkoutSession?.supportedCardSchemes ?? []
-        }
-        return methodType.cardSchemes ?? []
     }
 }

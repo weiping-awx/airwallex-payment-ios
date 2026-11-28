@@ -46,7 +46,7 @@ class MockCheckoutProviders: ProviderFactoryProtocol, ApplePayProviderProtocol, 
         return applePayResult
     }
 
-    func confirmIntentWithCard(_ card: Card, saveCard: Bool) async -> PaymentResult {
+    func confirmIntentWithCard(_ card: Card, saveCard: Bool?) async -> PaymentResult {
         confirmCardPaymentCalled = true
         confirmCardPaymentCard = card
         confirmCardPaymentSaveCard = saveCard

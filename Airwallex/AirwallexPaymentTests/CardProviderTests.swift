@@ -626,6 +626,44 @@ class CardProviderTests: XCTestCase {
         XCTAssertEqual(checkoutSession.paymentIntentId, "int_checkout_3ds")
     }
 
+    func testConfirmRecurringSessionWithCardPreservesPaymentConsentOptionsWhenSaveCardIsTrue() async {
+        let consentOptions = PaymentConsentOptions(
+            nextTriggeredBy: .merchant,
+            merchantTriggerReason: .scheduled
+        )
+        let recurringSession = Session(
+            paymentIntent: PaymentIntent(
+                id: "int_recurring",
+                status: .requiresPaymentMethod,
+                amount: 100,
+                currency: "AUD",
+                customerId: "cus_recurring",
+                clientSecret: "secret_recurring"
+            ),
+            countryCode: "AU",
+            paymentConsentOptions: consentOptions
+        )
+        let provider = makeProvider(session: recurringSession)
+        apiClient.confirmPaymentIntent.handler = { _ in
+            PaymentIntent(id: "int_recurring", status: .succeeded)
+        }
+
+        let card = Card(
+            number: "4242424242424242",
+            expiryMonth: "12",
+            expiryYear: "2030",
+            cvc: "123"
+        )
+
+        let result = await provider.confirmIntentWithCard(card, saveCard: true)
+
+        XCTAssertTrue(result.isSuccess)
+        XCTAssertEqual(apiClient.confirmPaymentIntent.requests.count, 1)
+        let sentConsent = apiClient.confirmPaymentIntent.requests.first?.paymentConsent
+        XCTAssertEqual(sentConsent?.nextTriggeredBy, .merchant)
+        XCTAssertEqual(sentConsent?.merchantTriggerReason, .scheduled)
+    }
+
     private func makeCheckoutSession() -> Session {
         let session = Session(checkoutToken: "checkout-token")
         session.apply(makeCheckoutResponse())

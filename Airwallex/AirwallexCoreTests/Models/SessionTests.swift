@@ -583,6 +583,139 @@ struct SessionTests {
         #expect(session.transactionMode == TransactionMode.recurring)
     }
 
+    @Test func cardSavePolicyForLegacySessions() {
+        let oneOffWithCustomer = Session(paymentIntent: paymentIntent, countryCode: countryCode)
+        #expect(oneOffWithCustomer.cardSavePolicy == .collectConsent(nextTriggeredBy: .customer))
+        #expect(oneOffWithCustomer.supportedCardSchemes == nil)
+
+        let guestIntent = PaymentIntent(
+            id: "int_guest",
+            status: .requiresPaymentMethod,
+            amount: 100,
+            currency: "AUD",
+            customerId: nil,
+            clientSecret: "secret"
+        )
+        let guestOneOff = Session(paymentIntent: guestIntent, countryCode: countryCode)
+        #expect(guestOneOff.cardSavePolicy == .disabled)
+
+        let recurring = Session(
+            paymentIntent: paymentIntent,
+            countryCode: countryCode,
+            paymentConsentOptions: PaymentConsentOptions(nextTriggeredBy: .merchant)
+        )
+        #expect(recurring.cardSavePolicy == .automatic(nextTriggeredBy: .merchant))
+    }
+
+    @Test func cardSavePolicyAndSupportedSchemesForCheckoutSessions() {
+        let unloaded = Session(checkoutToken: "checkout-token")
+        #expect(unloaded.cardSavePolicy == .disabled)
+        #expect(unloaded.supportedCardSchemes == [])
+
+        let guest = makeCheckoutSession(
+            response: makeCheckoutResponse(
+                mode: .payment,
+                customerId: nil,
+                configuration: .init(
+                    paymentOptions: .init(
+                        supportedCardNetworks: [.visa, .mastercard],
+                        paymentMethodSave: .init(mode: .collectConsent, nextTriggeredBy: .merchant)
+                    )
+                )
+            )
+        )
+        #expect(guest.cardSavePolicy == .disabled)
+        #expect(guest.supportedCardSchemes == [.visa, .mastercard])
+
+        let collectMerchant = makeCheckoutSession(
+            response: makeCheckoutResponse(
+                mode: .payment,
+                customerId: "cus_1",
+                configuration: .init(
+                    paymentOptions: .init(
+                        paymentMethodSave: .init(mode: .collectConsent, nextTriggeredBy: .merchant)
+                    )
+                )
+            )
+        )
+        #expect(collectMerchant.cardSavePolicy == .collectConsent(nextTriggeredBy: .merchant))
+
+        let collectDefault = makeCheckoutSession(
+            response: makeCheckoutResponse(mode: .payment, customerId: "cus_1")
+        )
+        #expect(collectDefault.cardSavePolicy == .collectConsent(nextTriggeredBy: .customer))
+
+        let enabledMerchant = makeCheckoutSession(
+            response: makeCheckoutResponse(
+                mode: .payment,
+                customerId: "cus_1",
+                configuration: .init(
+                    paymentOptions: .init(
+                        paymentMethodSave: .init(mode: .enabled, nextTriggeredBy: .merchant)
+                    )
+                )
+            )
+        )
+        #expect(enabledMerchant.cardSavePolicy == .automatic(nextTriggeredBy: .merchant))
+
+        let enabledOmitted = makeCheckoutSession(
+            response: makeCheckoutResponse(
+                mode: .payment,
+                customerId: "cus_1",
+                configuration: .init(
+                    paymentOptions: .init(
+                        paymentMethodSave: .init(mode: .enabled, nextTriggeredBy: nil)
+                    )
+                )
+            )
+        )
+        #expect(enabledOmitted.cardSavePolicy == .automatic(nextTriggeredBy: .customer))
+
+        let disabled = makeCheckoutSession(
+            response: makeCheckoutResponse(
+                mode: .payment,
+                customerId: "cus_1",
+                configuration: .init(
+                    paymentOptions: .init(
+                        paymentMethodSave: .init(mode: .disabled, nextTriggeredBy: .merchant)
+                    )
+                )
+            )
+        )
+        #expect(disabled.cardSavePolicy == .disabled)
+
+        let setupMerchant = makeCheckoutSession(
+            response: makeCheckoutResponse(
+                mode: .setup,
+                customerId: "cus_1",
+                configuration: .init(
+                    paymentOptions: .init(
+                        paymentMethodSave: .init(mode: nil, nextTriggeredBy: .merchant)
+                    )
+                )
+            )
+        )
+        #expect(setupMerchant.cardSavePolicy == .automatic(nextTriggeredBy: .merchant))
+
+        let setupOmitted = makeCheckoutSession(
+            response: makeCheckoutResponse(mode: .setup, customerId: "cus_1")
+        )
+        #expect(setupOmitted.cardSavePolicy == .automatic(nextTriggeredBy: .merchant))
+
+        let setupCustomer = makeCheckoutSession(
+            response: makeCheckoutResponse(
+                mode: .setup,
+                customerId: "cus_1",
+                configuration: .init(
+                    paymentOptions: .init(
+                        paymentMethodSave: .init(mode: nil, nextTriggeredBy: .customer)
+                    )
+                )
+            )
+        )
+        #expect(setupCustomer.cardSavePolicy == .automatic(nextTriggeredBy: .customer))
+    }
+
     private func makeCheckoutResponse(
         mode: CheckoutSessionResponse.Mode = .payment,
         status: CheckoutSessionResponse.Status = .requested,

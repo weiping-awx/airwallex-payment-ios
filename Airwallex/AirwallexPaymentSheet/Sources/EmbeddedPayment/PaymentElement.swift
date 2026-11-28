@@ -143,10 +143,9 @@ public final class PaymentElement {
                 configuration: configuration
             )
         } catch {
-            let failureConfig = session.checkoutSession.map { configuration.mergingCheckoutResponse($0) } ?? configuration
             context.analytics.bindSession(
                 session: session,
-                extraInfo: Self.launchExtraInfo(for: failureConfig)
+                extraInfo: Self.launchExtraInfo(for: configuration)
             )
             PaymentSheet.logLaunchFailure(error, analytics: context.analytics)
             throw error

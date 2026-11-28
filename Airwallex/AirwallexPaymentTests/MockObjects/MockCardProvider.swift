@@ -16,7 +16,7 @@ class MockCardProvider: CardProviderProtocol {
     var result: PaymentResult
 
     var lastCardUsed: Card?
-    var lastSaveCardValue = false
+    var lastSaveCardValue: Bool?
     var lastConsentUsed: PaymentConsent?
     var lastConsentIdUsed: String?
     var lastRequiresCVC = false
@@ -38,7 +38,7 @@ class MockCardProvider: CardProviderProtocol {
         }
     }
 
-    func confirmIntentWithCard(_ card: Card, saveCard: Bool) async -> PaymentResult {
+    func confirmIntentWithCard(_ card: Card, saveCard: Bool?) async -> PaymentResult {
         startPaymentCalled = true
         lastCardUsed = card
         lastSaveCardValue = saveCard

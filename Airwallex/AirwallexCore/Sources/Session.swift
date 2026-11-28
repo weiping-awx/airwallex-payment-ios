@@ -67,7 +67,7 @@ public final class Session {
 
     /// Payer payload for a session created from `POST /checkout_sessions/request`.
     /// Nil until `apply(_:)` stores the response.
-    package private(set) var checkoutSession: CheckoutSessionResponse?
+    private(set) var checkoutSession: CheckoutSessionResponse?
 
     /// Creates a new unified Session for payment processing.
     ///
@@ -340,5 +340,53 @@ public extension Session {
     /// Merchant trigger reason. Used for recurring payments.
     var merchantTriggerReason: MerchantTriggerReason? {
         paymentConsentOptions?.merchantTriggerReason
+    }
+
+    /// Card-saving policy derived from the session configuration and checkout response.
+    package enum CardSavePolicy: Equatable, Sendable {
+        /// Card saving is not offered or enabled.
+        case disabled
+        /// Show a save-card opt-in; save only when the shopper chooses to.
+        case collectConsent(nextTriggeredBy: NextTriggerBy)
+        /// Card is saved automatically without a checkbox.
+        case automatic(nextTriggeredBy: NextTriggerBy)
+    }
+
+    /// Card-saving policy for this session.
+    package var cardSavePolicy: CardSavePolicy {
+        guard let customerId, !customerId.isEmpty else {
+            return .disabled
+        }
+        if isCheckoutSession {
+            guard let checkoutSession else {
+                return .disabled
+            }
+            switch checkoutSession.mode {
+            case .setup:
+                return .automatic(nextTriggeredBy: checkoutSession.nextTriggeredBy ?? .merchant)
+            case .payment:
+                let trigger = checkoutSession.nextTriggeredBy ?? .customer
+                switch checkoutSession.configuration.paymentOptions?.paymentMethodSave?.mode ?? .collectConsent {
+                case .enabled:
+                    return .automatic(nextTriggeredBy: trigger)
+                case .collectConsent:
+                    return .collectConsent(nextTriggeredBy: trigger)
+                case .disabled, .unknown:
+                    return .disabled
+                }
+            case .subscription, .unknown:
+                return .disabled
+            }
+        }
+        if let paymentConsentOptions {
+            return .automatic(nextTriggeredBy: paymentConsentOptions.nextTriggeredBy)
+        }
+        return .collectConsent(nextTriggeredBy: .customer)
+    }
+
+    /// Card schemes allowed by the checkout session, or `nil` for non-checkout sessions.
+    package var supportedCardSchemes: [CardBrand]? {
+        guard isCheckoutSession else { return nil }
+        return checkoutSession?.supportedCardSchemes ?? []
     }
 }
