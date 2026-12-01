@@ -184,7 +184,7 @@ struct CheckoutSessionPaymentFlowTests {
         }
 
         let paymentEnabledOmitted = makeCheckoutSession(mode: .payment, saveMode: .enabled, nextTriggeredBy: nil, includeApplePay: true)
-        #expect(throws: Never.self) {
+        #expect(throws: AirwallexError.self) {
             try ApplePayProvider.validate(paymentMethodType: methodType, session: paymentEnabledOmitted)
         }
     }

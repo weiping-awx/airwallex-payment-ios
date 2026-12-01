@@ -28,7 +28,7 @@ extension CheckoutSessionResponse {
         case .payment:
             if configuration.paymentOptions?.paymentMethodSave?.mode == .enabled {
                 return PaymentConsentOptions(
-                    nextTriggeredBy: nextTriggeredBy ?? .merchant,
+                    nextTriggeredBy: nextTriggeredBy ?? .customer,
                     isOmittable: true
                 )
             } else {

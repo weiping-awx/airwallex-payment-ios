@@ -126,7 +126,7 @@ struct CheckoutSessionResponseModelTests {
         #expect(response.paymentConsentOptions?.isOmittable == true)
     }
 
-    @Test func paymentModeEnabledDefaultsToMerchantTrigger() {
+    @Test func paymentModeEnabledDefaultsToCustomerTrigger() {
         let response = makeResponse(
             mode: .payment,
             configuration: .init(
@@ -135,7 +135,7 @@ struct CheckoutSessionResponseModelTests {
                 )
             )
         )
-        #expect(response.paymentConsentOptions?.nextTriggeredBy == .merchant)
+        #expect(response.paymentConsentOptions?.nextTriggeredBy == .customer)
         #expect(response.paymentConsentOptions?.isOmittable == true)
     }
 
