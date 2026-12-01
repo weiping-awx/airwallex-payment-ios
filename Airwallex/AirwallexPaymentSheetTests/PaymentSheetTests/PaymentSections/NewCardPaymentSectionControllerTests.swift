@@ -567,10 +567,53 @@ class NewCardPaymentSectionControllerTests: BasePaymentSectionControllerTests {
         XCTAssertEqual(mockProviders.confirmCardPaymentSaveCard, saveCard)
     }
 
+    func testCheckoutSession_CreateBillingInfoMergesPrefilledCustomer() async {
+        let mockProviders = mockSectionProvider.configureMockCheckoutProviders()
+        let prefilledAddress = Address(
+            countryCode: "US",
+            state: "CA",
+            city: "San Francisco",
+            street: "1 Market St",
+            postcode: "94105"
+        )
+        let prefilledCustomer = ContactInfo(
+            firstName: "Jane",
+            lastName: "Buyer",
+            email: "prefilled@example.com",
+            phoneNumber: "+14155550100",
+            address: prefilledAddress
+        )
+        mockSectionProvider.uiContext.requiredBillingContactFields = [.email]
+        mockMethodProvider.session = makeCheckoutSession(saveMode: .disabled, customer: prefilledCustomer)
+        mockManager.performUpdates()
+        mockViewController.view.layoutIfNeeded()
+
+        guard let sectionController = getCardSectionController(),
+              let cardInfoCell = sectionController.context.cellForItem(sectionController.sectionItem(.cardInfo)) as? CardInfoCollectorCell,
+              let checkoutButtonCell = sectionController.context.cellForItem(sectionController.sectionItem(.checkoutButton)) as? CheckoutButtonCell else {
+            XCTFail()
+            return
+        }
+        sectionController.viewModelForEmail?.text = "updated@example.com"
+        cardInfoCell.viewModel?.cardNumberConfigurer.text = mockCard.number
+        cardInfoCell.viewModel?.expireDataConfigurer.text = "\(mockCard.expiryMonth!)/\(mockCard.expiryYear!.suffix(2))"
+        cardInfoCell.viewModel?.cvcConfigurer.text = mockCard.cvc
+        checkoutButtonCell.viewModel?.checkoutAction()
+
+        await waitUntilTrue { mockProviders.confirmCardPaymentCalled }
+        let billing = mockProviders.confirmCardPaymentCard?.billing
+        XCTAssertEqual(billing?.firstName, "Jane")
+        XCTAssertEqual(billing?.lastName, "Buyer")
+        XCTAssertEqual(billing?.email, "updated@example.com")
+        XCTAssertEqual(billing?.phoneNumber, "+14155550100")
+        XCTAssertEqual(billing?.address, prefilledAddress)
+    }
+
     private func makeCheckoutSession(
         checkoutMode: CheckoutSessionResponse.Mode = .payment,
         customerId: String? = "cus_checkout",
-        saveMode: CheckoutSessionResponse.PaymentMethodSave.Mode?
+        saveMode: CheckoutSessionResponse.PaymentMethodSave.Mode?,
+        customer: ContactInfo? = nil
     ) -> Session {
         let response = CheckoutSessionResponse(
             sellerId: "seller",
@@ -586,6 +629,7 @@ class NewCardPaymentSectionControllerTests: BasePaymentSectionControllerTests {
             currency: "AUD",
             clientSecret: "secret",
             customerId: customerId,
+            customer: customer,
             availablePaymentMethods: [
                 PaymentMethodTypeConfig(
                     name: PaymentMethodKeys.card,

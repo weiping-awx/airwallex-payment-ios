@@ -34,3 +34,15 @@ public struct Address: Codable, Equatable, Sendable {
         self.postcode = postcode
     }
 }
+
+extension Address {
+    /// This address when at least one field is set. Nil when every field is missing or empty.
+    package var populated: Address? {
+        hasAddressData() ? self : nil
+    }
+
+    package func hasAddressData() -> Bool {
+        [countryCode, state, city, street, postcode]
+            .contains { $0.nilIfEmpty != nil }
+    }
+}

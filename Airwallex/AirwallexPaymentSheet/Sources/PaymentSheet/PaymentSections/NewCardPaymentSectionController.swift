@@ -421,13 +421,17 @@ private extension NewCardPaymentSectionController {
         } else {
             address = nil
         }
-        return ContactInfo(
+        let collected = ContactInfo(
             firstName: cardholder?.firstName,
             lastName: cardholder?.lastName,
             email: viewModelForEmail?.text?.trimmed,
             phoneNumber: viewModelForPhoneNumber?.text?.trimmed,
             address: address
         )
+        if session.isCheckoutSession {
+            return ContactInfo(merging: collected, with: session.billing)
+        }
+        return collected
     }
     
     func triggerCountrySelection() {

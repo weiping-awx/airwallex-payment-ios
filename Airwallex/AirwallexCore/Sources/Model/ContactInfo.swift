@@ -99,6 +99,18 @@ public struct ContactInfo: Codable, Equatable, Sendable {
 }
 
 extension ContactInfo {
+    /// Creates a contact by preferring non-empty fields from `primary` and falling back to `fallback`.
+    package init(merging primary: ContactInfo, with fallback: ContactInfo?) {
+        let hasPrimaryName = primary.firstName.nilIfEmpty != nil || primary.lastName.nilIfEmpty != nil
+        self.init(
+            firstName: hasPrimaryName ? primary.firstName.nilIfEmpty : fallback?.firstName.nilIfEmpty,
+            lastName: hasPrimaryName ? primary.lastName.nilIfEmpty : fallback?.lastName.nilIfEmpty,
+            email: primary.email.nilIfEmpty ?? fallback?.email.nilIfEmpty,
+            phoneNumber: primary.phoneNumber.nilIfEmpty ?? fallback?.phoneNumber.nilIfEmpty,
+            address: primary.address?.populated ?? fallback?.address?.populated
+        )
+    }
+
     /// Joined first and last name, with surrounding whitespace removed.
     public var fullName: String {
         ((firstName ?? "") + " " + (lastName ?? ""))
@@ -111,17 +123,7 @@ extension ContactInfo {
     }
 
     private var hasContactData: Bool {
-        let values = [
-            firstName,
-            lastName,
-            email,
-            phoneNumber,
-            address?.countryCode,
-            address?.state,
-            address?.city,
-            address?.street,
-            address?.postcode
-        ]
-        return values.contains { ($0 ?? "").isEmpty == false }
+        [firstName, lastName, email, phoneNumber].contains { $0.nilIfEmpty != nil }
+            || address?.hasAddressData() == true
     }
 }

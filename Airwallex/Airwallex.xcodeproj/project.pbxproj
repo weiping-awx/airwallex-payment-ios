@@ -51,6 +51,7 @@
 		A1FA77400500000000000002 /* AddressRule.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1FA77400300000000000001 /* AddressRule.swift */; };
 		A1FA77400600000000000002 /* AddressFieldSpec+Label.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1FA77400600000000000001 /* AddressFieldSpec+Label.swift */; };
 		A1ISDK010000000000000001 /* InternalSDKTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1ISDK020000000000000001 /* InternalSDKTypes.swift */; };
+		A1OPTS010000000000000001 /* Optional+String.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1OPTS020000000000000001 /* Optional+String.swift */; };
 		A1PGR0100000000000000002 /* PagedResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1PGR0100000000000000001 /* PagedResponse.swift */; };
 		A1PMT0100000000000000002 /* GetPaymentMethodTypesRequest.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1PMT0100000000000000001 /* GetPaymentMethodTypesRequest.swift */; };
 		A1RCQ0100000000000000001 /* RequestCheckoutSessionRequest.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1RCQ0100000000000000002 /* RequestCheckoutSessionRequest.swift */; };
@@ -339,6 +340,7 @@
 		A1FA77400300000000000005 /* RegexInputValidator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RegexInputValidator.swift; sourceTree = "<group>"; };
 		A1FA77400600000000000001 /* AddressFieldSpec+Label.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AddressFieldSpec+Label.swift"; sourceTree = "<group>"; };
 		A1ISDK020000000000000001 /* InternalSDKTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InternalSDKTypes.swift; sourceTree = "<group>"; };
+		A1OPTS020000000000000001 /* Optional+String.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Optional+String.swift"; sourceTree = "<group>"; };
 		A1PGR0100000000000000001 /* PagedResponse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PagedResponse.swift; sourceTree = "<group>"; };
 		A1PMT0100000000000000001 /* GetPaymentMethodTypesRequest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GetPaymentMethodTypesRequest.swift; sourceTree = "<group>"; };
 		A1RCQ0100000000000000002 /* RequestCheckoutSessionRequest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RequestCheckoutSessionRequest.swift; sourceTree = "<group>"; };
@@ -864,6 +866,7 @@
 				D86584E530A717B00028F4DC /* AnalyticsLogger.swift */,
 				A1CVL0200000000000000001 /* CardValidator.swift */,
 				A1ISDK020000000000000001 /* InternalSDKTypes.swift */,
+				A1OPTS020000000000000001 /* Optional+String.swift */,
 				D86584E730A717B00028F4DC /* RiskLogger.swift */,
 				D86584E830A717B00028F4DC /* SDKLogger.swift */,
 			);
@@ -1519,6 +1522,7 @@
 				A1AWXE010000000000000001 /* AirwallexError.swift in Sources */,
 				A1SDKT010000000000000001 /* SDKTypes.swift in Sources */,
 				A1ISDK010000000000000001 /* InternalSDKTypes.swift in Sources */,
+				A1OPTS010000000000000001 /* Optional+String.swift in Sources */,
 				D8C5003030594680001D8141 /* APIClient.swift in Sources */,
 				A1RCQ0100000000000000001 /* RequestCheckoutSessionRequest.swift in Sources */,
 				A1RTV0100000000000000001 /* RetrieveCheckoutSessionRequest.swift in Sources */,
