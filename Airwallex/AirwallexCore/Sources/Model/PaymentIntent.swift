@@ -79,6 +79,8 @@ public struct PaymentIntent: Decodable, Equatable, Sendable {
     public let clientSecret: String?
     /// Unique identifier of the Payment Consent related to this Payment Intent.
     public let paymentConsentId: String?
+    /// Descriptor that will display to the customer on their bank statement. Maximum length is 32.
+    public let descriptor: String?
 
     public init(
         id: String,
@@ -89,7 +91,8 @@ public struct PaymentIntent: Decodable, Equatable, Sendable {
         currency: String? = nil,
         customerId: String? = nil,
         clientSecret: String? = nil,
-        paymentConsentId: String? = nil
+        paymentConsentId: String? = nil,
+        descriptor: String? = nil
     ) {
         self.id = id
         self.status = status
@@ -100,5 +103,6 @@ public struct PaymentIntent: Decodable, Equatable, Sendable {
         self.customerId = customerId
         self.clientSecret = clientSecret
         self.paymentConsentId = paymentConsentId
+        self.descriptor = descriptor
     }
 }

@@ -118,6 +118,38 @@ struct CheckoutSessionResponseTests {
         let response = checkoutResponse()
         #expect(response.supportedCardSchemes.isEmpty)
     }
+
+    @Test func decodesPaymentIntentDataDescriptor() throws {
+        let withDescriptor = """
+        {
+          \(requiredCheckoutJSON),
+          "configuration": {},
+          "paymentIntentData": { "descriptor": "Acme Store" }
+        }
+        """
+        let decoded = try JSONDecoder().decode(CheckoutSessionResponse.self, from: Data(withDescriptor.utf8))
+        #expect(decoded.paymentIntentData?.descriptor == "Acme Store")
+
+        let withoutDescriptor = "{\(requiredCheckoutJSON), \"configuration\": {}}"
+        let omitted = try JSONDecoder().decode(CheckoutSessionResponse.self, from: Data(withoutDescriptor.utf8))
+        #expect(omitted.paymentIntentData == nil)
+    }
+
+    @Test func decodesLegalEntityName() throws {
+        let withLegalEntity = """
+        {
+          \(requiredCheckoutJSON),
+          "configuration": {},
+          "legalEntity": { "name": "Acme Pty Ltd" }
+        }
+        """
+        let decoded = try JSONDecoder().decode(CheckoutSessionResponse.self, from: Data(withLegalEntity.utf8))
+        #expect(decoded.legalEntity?.name == "Acme Pty Ltd")
+
+        let withoutLegalEntity = "{\(requiredCheckoutJSON), \"configuration\": {}}"
+        let omitted = try JSONDecoder().decode(CheckoutSessionResponse.self, from: Data(withoutLegalEntity.utf8))
+        #expect(omitted.legalEntity == nil)
+    }
 }
 
 private func checkoutResponse(

@@ -18,6 +18,7 @@ private extension String {
     static let consentToggle = "consentToggle"
     static let cardInfo = "cardInfo"
     static let checkoutButton = "checkoutButton"
+    static let mitConsentNotice = "mitConsentNotice"
     /// display this item only when session is one-off && has customerId
     static let saveCardToggle = "saveCardToggle"
     static let unionPayWarning = "unionPayWarning"
@@ -135,6 +136,9 @@ class NewCardPaymentSectionController: NSObject, PaymentSectionController {
         }
     
         items.append(.checkoutButton)
+        if shouldShowMitConsentNotice {
+            items.append(.mitConsentNotice)
+        }
         return items
     }
     
@@ -162,12 +166,15 @@ class NewCardPaymentSectionController: NSObject, PaymentSectionController {
             let cell = context.dequeueReusableCell(CheckoutButtonCell.self, for: sectionItem, indexPath: indexPath)
             cell.setup(makeCheckoutButtonViewModel(checkoutAction: checkout))
             return cell
+        case .mitConsentNotice:
+            let cell = context.dequeueReusableCell(ConsentNoticeCell.self, for: sectionItem, indexPath: indexPath)
+            cell.setup(mitConsentNoticeText)
+            return cell
         case .saveCardToggle:
             let cell = context.dequeueReusableCell(CheckBoxCell.self, for: sectionItem, indexPath: indexPath)
             let viewModel = CheckBoxCellViewModel(
                 isSelected: shouldSaveCard,
-                title: nil,
-                boxInfo: NSLocalizedString("Save my card for future payments", bundle: .paymentSheet.language(language), comment: "add card section - toggle for card saving"),
+                boxInfo: saveCardCheckboxInfo,
                 selectionDidChanged: toggleCardSaving
             )
             cell.setup(viewModel)
@@ -278,6 +285,35 @@ private extension NewCardPaymentSectionController {
             return true
         }
         return false
+    }
+
+    var shouldShowMitConsentNotice: Bool {
+        session.cardSavePolicy == .automatic(nextTriggeredBy: .merchant)
+    }
+
+    var saveCardCheckboxInfo: String {
+        if session.cardSavePolicy == .collectConsent(nextTriggeredBy: .merchant) {
+            let format = NSLocalizedString(
+                "By checking this box, you authorise %1$@ to charge this card for this and future payments in accordance with their terms.",
+                bundle: .paymentSheet.language(language),
+                comment: "add card section - MIT consent checkbox copy"
+            )
+            return String(format: format, session.businessName)
+        }
+        return NSLocalizedString(
+            "Save my card for future payments",
+            bundle: .paymentSheet.language(language),
+            comment: "add card section - toggle for card saving"
+        )
+    }
+
+    var mitConsentNoticeText: String {
+        let format = NSLocalizedString(
+            "By confirming, you authorise %1$@ to charge this card for this and future payments in accordance with their terms.",
+            bundle: .paymentSheet.language(language),
+            comment: "add card section - MIT consent notice under confirm button"
+        )
+        return String(format: format, session.businessName)
     }
 
     var supportedCardSchemes: [CardBrand] {

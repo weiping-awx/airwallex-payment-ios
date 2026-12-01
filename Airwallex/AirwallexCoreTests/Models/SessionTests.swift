@@ -716,6 +716,133 @@ struct SessionTests {
         #expect(setupCustomer.cardSavePolicy == .automatic(nextTriggeredBy: .customer))
     }
 
+    @Test func businessNameResolvesWithFallbackOrder() {
+        let jwtWithBusinessName = makeJWT(payload: ["business_name": "  JWT Business  "])
+        let jwtWithBlankBusinessName = makeJWT(payload: ["business_name": "   "])
+        let checkoutTokenWithBusinessName = makeJWT(payload: ["business_name": "  Token Business  "])
+
+        // Checkout Session: paymentIntentData.descriptor → legalEntity?.name → business_name in JWT → ""
+        let checkoutWithDescriptor = makeCheckoutSession(
+            response: makeCheckoutResponse(
+                clientSecret: jwtWithBusinessName,
+                legalEntity: .init(name: "Legal Entity Name"),
+                paymentIntentData: .init(descriptor: "  Demo Store  ")
+            )
+        )
+        #expect(checkoutWithDescriptor.businessName == "Demo Store")
+
+        let checkoutFallbackToLegalEntity = makeCheckoutSession(
+            response: makeCheckoutResponse(
+                clientSecret: jwtWithBusinessName,
+                legalEntity: .init(name: "  Legal Entity Name  "),
+                paymentIntentData: .init(descriptor: "   ")
+            )
+        )
+        #expect(checkoutFallbackToLegalEntity.businessName == "Legal Entity Name")
+
+        let checkoutOnlyLegalEntity = makeCheckoutSession(
+            response: makeCheckoutResponse(
+                clientSecret: jwtWithBusinessName,
+                legalEntity: .init(name: "Legal Entity Name")
+            )
+        )
+        #expect(checkoutOnlyLegalEntity.businessName == "Legal Entity Name")
+
+        let checkoutFallbackToClientSecretJWT = makeCheckoutSession(
+            response: makeCheckoutResponse(
+                clientSecret: jwtWithBusinessName,
+                legalEntity: .init(name: "  "),
+                paymentIntentData: .init(descriptor: "   ")
+            )
+        )
+        #expect(checkoutFallbackToClientSecretJWT.businessName == "JWT Business")
+
+        let checkoutDoesNotDecodeCheckoutToken = makeCheckoutSession(
+            checkoutToken: checkoutTokenWithBusinessName,
+            response: makeCheckoutResponse(
+                clientSecret: jwtWithBlankBusinessName,
+                legalEntity: .init(name: "  "),
+                paymentIntentData: .init(descriptor: "   ")
+            )
+        )
+        #expect(checkoutDoesNotDecodeCheckoutToken.businessName == "")
+
+        let checkoutBlank = makeCheckoutSession(
+            response: makeCheckoutResponse(
+                clientSecret: jwtWithBlankBusinessName,
+                legalEntity: .init(name: "  "),
+                paymentIntentData: .init(descriptor: "   ")
+            )
+        )
+        #expect(checkoutBlank.businessName == "")
+
+        let checkoutOmitted = makeCheckoutSession(response: makeCheckoutResponse())
+        #expect(checkoutOmitted.businessName == "")
+
+        // Payment Intent flow: paymentIntent.descriptor → business_name in JWT → ""
+        let intentWithDescriptor = Session(
+            paymentIntent: PaymentIntent(
+                id: "int_1",
+                status: .requiresPaymentMethod,
+                amount: 10,
+                currency: "AUD",
+                clientSecret: jwtWithBusinessName,
+                descriptor: "  Intent Merchant  "
+            )
+        )
+        #expect(intentWithDescriptor.businessName == "Intent Merchant")
+
+        let intentFallbackToJWT = Session(
+            paymentIntent: PaymentIntent(
+                id: "int_1",
+                status: .requiresPaymentMethod,
+                amount: 10,
+                currency: "AUD",
+                clientSecret: jwtWithBusinessName,
+                descriptor: " "
+            )
+        )
+        #expect(intentFallbackToJWT.businessName == "JWT Business")
+
+        let intentNilDescriptorUsesJWT = Session(
+            paymentIntent: PaymentIntent(
+                id: "int_1",
+                status: .requiresPaymentMethod,
+                amount: 10,
+                currency: "AUD",
+                clientSecret: jwtWithBusinessName
+            )
+        )
+        #expect(intentNilDescriptorUsesJWT.businessName == "JWT Business")
+
+        let intentBlank = Session(
+            paymentIntent: PaymentIntent(
+                id: "int_1",
+                status: .requiresPaymentMethod,
+                amount: 10,
+                currency: "AUD",
+                clientSecret: jwtWithBlankBusinessName,
+                descriptor: " "
+            )
+        )
+        #expect(intentBlank.businessName == "")
+
+        let intentNil = Session(
+            paymentIntent: PaymentIntent(id: "int_1", status: .requiresPaymentMethod, amount: 10, currency: "AUD")
+        )
+        #expect(intentNil.businessName == "")
+    }
+
+    private func makeJWT(payload: [String: Any]) -> String {
+        let data = try! JSONSerialization.data(withJSONObject: payload)
+        let encoded = data
+            .base64EncodedString()
+            .replacingOccurrences(of: "+", with: "-")
+            .replacingOccurrences(of: "/", with: "_")
+            .replacingOccurrences(of: "=", with: "")
+        return "eyJhbGciOiJIUzI1NiJ9.\(encoded).signature"
+    }
+
     private func makeCheckoutResponse(
         mode: CheckoutSessionResponse.Mode = .payment,
         status: CheckoutSessionResponse.Status = .requested,
@@ -728,6 +855,8 @@ struct SessionTests {
         uiOptions: CheckoutSessionResponse.UIOptions? = nil,
         configuration: CheckoutSessionResponse.Configuration = .init(),
         customer: ContactInfo? = nil,
+        legalEntity: CheckoutSessionResponse.LegalEntity? = nil,
+        paymentIntentData: CheckoutSessionResponse.PaymentIntentData? = nil,
         returnURL: URL? = nil
     ) -> CheckoutSessionResponse {
         CheckoutSessionResponse(
@@ -751,6 +880,8 @@ struct SessionTests {
             customerId: customerId,
             uiOptions: uiOptions,
             customer: customer,
+            legalEntity: legalEntity,
+            paymentIntentData: paymentIntentData,
             returnURL: returnURL
         )
     }

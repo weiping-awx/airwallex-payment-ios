@@ -43,6 +43,10 @@ package struct CheckoutSessionResponse: Decodable, Equatable, Sendable {
     package let dataCollection: DataCollection
     /// Prefilled and resolved customer information. Optional.
     package let customer: ContactInfo?
+    /// Merchant legal entity information. Optional.
+    package let legalEntity: LegalEntity?
+    /// Payment Intent data configured on the checkout session. Optional.
+    package let paymentIntentData: PaymentIntentData?
     /// Payment Intent state after confirmation. Optional.
     package let paymentIntent: PaymentIntent?
     /// Associated Payment Consent state after confirmation. Optional.
@@ -301,6 +305,26 @@ package struct CheckoutSessionResponse: Decodable, Equatable, Sendable {
         }
     }
 
+    /// Merchant legal entity information from `legalEntity`.
+    package struct LegalEntity: Decodable, Equatable, Sendable {
+        /// Legal entity name. Optional.
+        package let name: String?
+
+        package init(name: String? = nil) {
+            self.name = name
+        }
+    }
+
+    /// Payment Intent data from `paymentIntentData`.
+    package struct PaymentIntentData: Decodable, Equatable, Sendable {
+        /// Descriptor that will display to the customer on their bank statement. Maximum length is 32.
+        package let descriptor: String?
+
+        package init(descriptor: String? = nil) {
+            self.descriptor = descriptor
+        }
+    }
+
     package init(
         sellerId: String,
         mode: Mode,
@@ -318,6 +342,8 @@ package struct CheckoutSessionResponse: Decodable, Equatable, Sendable {
         paymentConsentId: String? = nil,
         uiOptions: UIOptions? = nil,
         customer: ContactInfo? = nil,
+        legalEntity: LegalEntity? = nil,
+        paymentIntentData: PaymentIntentData? = nil,
         paymentIntent: PaymentIntent? = nil,
         paymentConsent: PaymentConsent? = nil,
         availablePaymentMethods: [PaymentMethodTypeConfig]? = nil,
@@ -340,6 +366,8 @@ package struct CheckoutSessionResponse: Decodable, Equatable, Sendable {
         self.configuration = configuration
         self.dataCollection = dataCollection
         self.customer = customer
+        self.legalEntity = legalEntity
+        self.paymentIntentData = paymentIntentData
         self.paymentIntent = paymentIntent
         self.paymentConsent = paymentConsent
         self.availablePaymentMethods = availablePaymentMethods

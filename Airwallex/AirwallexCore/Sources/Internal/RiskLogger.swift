@@ -42,6 +42,14 @@ package enum RiskLauncher {
 
 package enum ClientSecret {
     static func accountID(from clientSecret: String?) -> String? {
+        payload(from: clientSecret)?["account_id"] as? String
+    }
+
+    static func businessName(from clientSecret: String?) -> String? {
+        payload(from: clientSecret)?["business_name"] as? String
+    }
+
+    private static func payload(from clientSecret: String?) -> [String: Any]? {
         guard let clientSecret else { return nil }
         let segments = clientSecret.components(separatedBy: ".")
         guard segments.count > 1 else { return nil }
@@ -49,7 +57,7 @@ package enum ClientSecret {
               let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
             return nil
         }
-        return json["account_id"] as? String
+        return json
     }
 
     static func update(_ clientSecret: String?) {
@@ -101,6 +109,8 @@ extension ProcessInfo {
 private extension Data {
     init?(base64NoPadding string: String) {
         var encoded = string
+            .replacingOccurrences(of: "-", with: "+")
+            .replacingOccurrences(of: "_", with: "/")
         let remainder = encoded.count % 4
         if remainder > 0 {
             encoded += String(repeating: "=", count: 4 - remainder)

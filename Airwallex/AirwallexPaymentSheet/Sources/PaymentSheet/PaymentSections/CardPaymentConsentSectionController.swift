@@ -444,35 +444,18 @@ private extension CardPaymentConsentSectionController {
     }
     
     func showAlertForDeleteMITConsent(_ consent: PaymentConsent) {
-        do throws(AirwallexError) {
-            guard let token = session.clientSecret else {
-                throw AirwallexError(
-                    code: .invalidPaymentIntent,
-                    message: "clientSecret not found"
-                )
-            }
-            let payload = try token.payloadOfJWT()
-            guard let merchantName = payload["business_name"] as? String else {
-                throw AirwallexError(
-                    code: .decodingError,
-                    message: "business name not found in client secret"
-                )
-            }
-            let message = String(format: NSLocalizedString("This card is used for other payments you've set up with %@. Please contact %@ to update the payment method for these payments before removing this card.", bundle: .paymentSheet.language(language), comment: "alert message for delete MIT consent"), merchantName, merchantName)
-            let alert = AWXAlertController(
-                title: nil,
-                message: message,
-                preferredStyle: .alert
-            )
-            let cancelAction = UIAlertAction(
-                title: NSLocalizedString("Cancel", bundle: .paymentSheet.language(language), comment: "consent section - alert cancel button to delete a consent"),
-                style: .cancel
-            )
-            alert.addAction(cancelAction)
-            UIViewController.topMost?.present(alert, animated: true)
-        } catch {
-            analytics.log(error: error)
-        }
+        let message = NSLocalizedString("This card is linked to other payments with the merchant. Contact them to update your payment method before removal.", bundle: .paymentSheet.language(language), comment: "alert message for delete MIT consent")
+        let alert = AWXAlertController(
+            title: nil,
+            message: message,
+            preferredStyle: .alert
+        )
+        let cancelAction = UIAlertAction(
+            title: NSLocalizedString("Cancel", bundle: .paymentSheet.language(language), comment: "consent section - alert cancel button to delete a consent"),
+            style: .cancel
+        )
+        alert.addAction(cancelAction)
+        UIViewController.topMost?.present(alert, animated: true)
     }
 
     func checkout(consent: PaymentConsent) {

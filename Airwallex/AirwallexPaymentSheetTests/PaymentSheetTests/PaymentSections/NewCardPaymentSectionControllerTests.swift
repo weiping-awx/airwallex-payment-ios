@@ -613,8 +613,15 @@ class NewCardPaymentSectionControllerTests: BasePaymentSectionControllerTests {
         checkoutMode: CheckoutSessionResponse.Mode = .payment,
         customerId: String? = "cus_checkout",
         saveMode: CheckoutSessionResponse.PaymentMethodSave.Mode?,
+        nextTriggeredBy: NextTriggerBy? = nil,
+        descriptor: String? = nil,
+        locale: String? = nil,
         customer: ContactInfo? = nil
     ) -> Session {
+        let paymentMethodSave: CheckoutSessionResponse.PaymentMethodSave? =
+            (saveMode != nil || nextTriggeredBy != nil)
+                ? CheckoutSessionResponse.PaymentMethodSave(mode: saveMode, nextTriggeredBy: nextTriggeredBy)
+                : nil
         let response = CheckoutSessionResponse(
             sellerId: "seller",
             mode: checkoutMode,
@@ -622,14 +629,16 @@ class NewCardPaymentSectionControllerTests: BasePaymentSectionControllerTests {
             expiresAt: "2026-10-26T00:00:00Z",
             configuration: .init(
                 paymentOptions: .init(
-                    paymentMethodSave: saveMode.map { CheckoutSessionResponse.PaymentMethodSave(mode: $0) }
+                    paymentMethodSave: paymentMethodSave
                 )
             ),
             dataCollection: .init(),
+            locale: locale,
             currency: "AUD",
             clientSecret: "secret",
             customerId: customerId,
             customer: customer,
+            paymentIntentData: descriptor.map { .init(descriptor: $0) },
             availablePaymentMethods: [
                 PaymentMethodTypeConfig(
                     name: PaymentMethodKeys.card,
@@ -643,6 +652,208 @@ class NewCardPaymentSectionControllerTests: BasePaymentSectionControllerTests {
         let session = Session(checkoutToken: "checkout-token")
         session.apply(response)
         return session
+    }
+
+    func testMITConsentCopy_CollectConsentCustomer_UsesDefaultSaveCopyAndNoNotice() {
+        for trigger: NextTriggerBy? in [.customer, nil] {
+            mockMethodProvider.session = makeCheckoutSession(
+                saveMode: .collectConsent,
+                nextTriggeredBy: trigger,
+                descriptor: "Acme Store"
+            )
+            mockManager.performUpdates()
+            mockViewController.view.layoutIfNeeded()
+
+            guard let sectionController = getCardSectionController(),
+                  let cell = sectionController.context.cellForItem(sectionController.sectionItem(.saveCardToggle)) as? CheckBoxCell else {
+                XCTFail()
+                return
+            }
+            XCTAssertEqual(cell.viewModel?.boxInfo, "Save my card for future payments")
+            XCTAssertFalse(sectionController.items.contains(.mitConsentNotice))
+        }
+    }
+
+    func testMITConsentCopy_CollectConsentMerchant_WithBusinessName() {
+        mockMethodProvider.session = makeCheckoutSession(
+            saveMode: .collectConsent,
+            nextTriggeredBy: .merchant,
+            descriptor: "Acme Store"
+        )
+        mockManager.performUpdates()
+        mockViewController.view.layoutIfNeeded()
+
+        guard let sectionController = getCardSectionController(),
+              let cell = sectionController.context.cellForItem(sectionController.sectionItem(.saveCardToggle)) as? CheckBoxCell else {
+            XCTFail()
+            return
+        }
+        XCTAssertEqual(
+            cell.viewModel?.boxInfo,
+            "By checking this box, you authorise Acme Store to charge this card for this and future payments in accordance with their terms."
+        )
+        XCTAssertFalse(sectionController.items.contains(.mitConsentNotice))
+    }
+
+    func testMITConsentCopy_CollectConsentMerchant_WithoutBusinessName_InterpolatesEmptyString() {
+        mockMethodProvider.session = makeCheckoutSession(
+            saveMode: .collectConsent,
+            nextTriggeredBy: .merchant
+        )
+        mockManager.performUpdates()
+        mockViewController.view.layoutIfNeeded()
+
+        guard let sectionController = getCardSectionController(),
+              let cell = sectionController.context.cellForItem(sectionController.sectionItem(.saveCardToggle)) as? CheckBoxCell else {
+            XCTFail()
+            return
+        }
+        XCTAssertEqual(
+            cell.viewModel?.boxInfo,
+            "By checking this box, you authorise  to charge this card for this and future payments in accordance with their terms."
+        )
+        XCTAssertFalse(sectionController.items.contains(.mitConsentNotice))
+    }
+
+    func testMITConsentNotice_EnabledMerchant_WithBusinessName() {
+        mockMethodProvider.session = makeCheckoutSession(
+            saveMode: .enabled,
+            nextTriggeredBy: .merchant,
+            descriptor: "Acme Store"
+        )
+        mockManager.performUpdates()
+        mockViewController.view.layoutIfNeeded()
+
+        guard let sectionController = getCardSectionController() else { XCTFail(); return }
+        XCTAssertFalse(sectionController.items.contains(.saveCardToggle))
+        XCTAssertEqual(sectionController.items.last, .mitConsentNotice)
+        guard let buttonIndex = sectionController.items.firstIndex(of: .checkoutButton),
+              let noticeIndex = sectionController.items.firstIndex(of: .mitConsentNotice),
+              let cell = sectionController.context.cellForItem(sectionController.sectionItem(.mitConsentNotice)) as? ConsentNoticeCell else {
+            XCTFail()
+            return
+        }
+        XCTAssertEqual(noticeIndex, buttonIndex + 1)
+        XCTAssertEqual(
+            cell.viewModel,
+            "By confirming, you authorise Acme Store to charge this card for this and future payments in accordance with their terms."
+        )
+    }
+
+    func testMITConsentNotice_EnabledMerchant_FallsBackToJWTBusinessName() {
+        let jwt = "eyJhbGciOiJIUzI1NiJ9.eyJidXNpbmVzc19uYW1lIjoiSldUIE1lcmNoYW50In0.sig"
+        let intent = PaymentIntent(
+            id: "int_1",
+            status: .requiresPaymentMethod,
+            amount: 10,
+            currency: "AUD",
+            customerId: "cus_1",
+            clientSecret: jwt
+        )
+        mockMethodProvider.session = Session(
+            paymentIntent: intent,
+            countryCode: "AU",
+            paymentConsentOptions: PaymentConsentOptions(nextTriggeredBy: .merchant)
+        )
+        mockManager.performUpdates()
+        mockViewController.view.layoutIfNeeded()
+
+        guard let sectionController = getCardSectionController(),
+              let cell = sectionController.context.cellForItem(sectionController.sectionItem(.mitConsentNotice)) as? ConsentNoticeCell else {
+            XCTFail()
+            return
+        }
+        XCTAssertEqual(
+            cell.viewModel,
+            "By confirming, you authorise JWT Merchant to charge this card for this and future payments in accordance with their terms."
+        )
+    }
+
+    func testMITConsentNotice_EnabledMerchant_WithoutBusinessName_InterpolatesEmptyString() {
+        mockMethodProvider.session = makeCheckoutSession(
+            saveMode: .enabled,
+            nextTriggeredBy: .merchant
+        )
+        mockManager.performUpdates()
+        mockViewController.view.layoutIfNeeded()
+
+        guard let sectionController = getCardSectionController(),
+              let cell = sectionController.context.cellForItem(sectionController.sectionItem(.mitConsentNotice)) as? ConsentNoticeCell else {
+            XCTFail()
+            return
+        }
+        XCTAssertFalse(sectionController.items.contains(.saveCardToggle))
+        XCTAssertEqual(sectionController.items.last, .mitConsentNotice)
+        XCTAssertEqual(
+            cell.viewModel,
+            "By confirming, you authorise  to charge this card for this and future payments in accordance with their terms."
+        )
+    }
+
+    func testMITConsentNotice_SetupMerchantAndDefault_ShowsNoticeAfterCheckoutButton() {
+        for trigger: NextTriggerBy? in [.merchant, nil] {
+            mockMethodProvider.session = makeCheckoutSession(
+                checkoutMode: .setup,
+                saveMode: nil,
+                nextTriggeredBy: trigger,
+                descriptor: "Acme Store"
+            )
+            mockManager.performUpdates()
+            mockViewController.view.layoutIfNeeded()
+
+            guard let sectionController = getCardSectionController(),
+                  let cell = sectionController.context.cellForItem(sectionController.sectionItem(.mitConsentNotice)) as? ConsentNoticeCell else {
+                XCTFail()
+                return
+            }
+            XCTAssertFalse(sectionController.items.contains(.saveCardToggle))
+            XCTAssertEqual(
+                cell.viewModel,
+                "By confirming, you authorise Acme Store to charge this card for this and future payments in accordance with their terms."
+            )
+        }
+    }
+
+    func testMITConsentNotice_HiddenForCustomerTriggerDisabledOrMissingCustomer() {
+        let cases: [Session] = [
+            makeCheckoutSession(saveMode: .enabled, nextTriggeredBy: .customer, descriptor: "Acme Store"),
+            makeCheckoutSession(saveMode: .enabled, nextTriggeredBy: nil, descriptor: "Acme Store"),
+            makeCheckoutSession(checkoutMode: .setup, saveMode: nil, nextTriggeredBy: .customer, descriptor: "Acme Store"),
+            makeCheckoutSession(customerId: nil, saveMode: .enabled, nextTriggeredBy: .merchant, descriptor: "Acme Store"),
+            makeCheckoutSession(saveMode: .disabled, nextTriggeredBy: .merchant, descriptor: "Acme Store"),
+        ]
+
+        for session in cases {
+            mockMethodProvider.session = session
+            mockManager.performUpdates()
+            mockViewController.view.layoutIfNeeded()
+
+            guard let sectionController = getCardSectionController() else { XCTFail(); return }
+            XCTAssertFalse(sectionController.items.contains(.saveCardToggle))
+            XCTAssertFalse(sectionController.items.contains(.mitConsentNotice))
+        }
+    }
+
+    func testMITConsentCopy_ThaiLocaleReplacesAllPlaceholders() {
+        mockMethodProvider.session = makeCheckoutSession(
+            saveMode: .enabled,
+            nextTriggeredBy: .merchant,
+            descriptor: "Acme",
+            locale: "th"
+        )
+        mockSectionProvider.uiContext.apply(.init(), language: .thai)
+        mockManager.performUpdates()
+        mockViewController.view.layoutIfNeeded()
+
+        guard let sectionController = getCardSectionController(),
+              let cell = sectionController.context.cellForItem(sectionController.sectionItem(.mitConsentNotice)) as? ConsentNoticeCell else {
+            XCTFail()
+            return
+        }
+        XCTAssertEqual(
+            cell.viewModel,
+            "การยืนยันถือว่าคุณอนุญาตให้ Acme เรียกเก็บเงินจากบัตรนี้สำหรับการชำระเงินนี้และการชำระเงินในอนาคตตามข้อกำหนดของ Acme"
+        )
     }
 
     func testCheckout_Embedded_InvalidCard_NotifiesDelegateOfValidationFailure() async {
@@ -734,6 +945,7 @@ private extension String {
     static let consentToggle = "consentToggle"
     static let cardInfo = "cardInfo"
     static let checkoutButton = "checkoutButton"
+    static let mitConsentNotice = "mitConsentNotice"
     static let saveCardToggle = "saveCardToggle"
     static let unionPayWarning = "unionPayWarning"
     static let cardholderName = "cardholderName"

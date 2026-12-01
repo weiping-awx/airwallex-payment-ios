@@ -52,6 +52,7 @@
 		A1FA77400600000000000002 /* AddressFieldSpec+Label.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1FA77400600000000000001 /* AddressFieldSpec+Label.swift */; };
 		A1ISDK010000000000000001 /* InternalSDKTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1ISDK020000000000000001 /* InternalSDKTypes.swift */; };
 		A1OPTS010000000000000001 /* Optional+String.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1OPTS020000000000000001 /* Optional+String.swift */; };
+		A1SESS010000000000000001 /* Session+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1SESS020000000000000001 /* Session+Extension.swift */; };
 		A1PGR0100000000000000002 /* PagedResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1PGR0100000000000000001 /* PagedResponse.swift */; };
 		A1PMT0100000000000000002 /* GetPaymentMethodTypesRequest.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1PMT0100000000000000001 /* GetPaymentMethodTypesRequest.swift */; };
 		A1RCQ0100000000000000001 /* RequestCheckoutSessionRequest.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1RCQ0100000000000000002 /* RequestCheckoutSessionRequest.swift */; };
@@ -184,6 +185,7 @@
 		D8D36F252E5C5CB0005618D4 /* CellSeparator.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8D36ED62E5C5CB0005618D4 /* CellSeparator.swift */; };
 		D8D36F262E5C5CB0005618D4 /* CheckBoxCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8D36ED72E5C5CB0005618D4 /* CheckBoxCell.swift */; };
 		D8D36F272E5C5CB0005618D4 /* CheckoutButtonCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8D36ED82E5C5CB0005618D4 /* CheckoutButtonCell.swift */; };
+		D8A1B2C32F600001005618D4 /* ConsentNoticeCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8A1B2C42F600001005618D4 /* ConsentNoticeCell.swift */; };
 		D8D36F282E5C5CB0005618D4 /* CountrySelectionCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8D36ED92E5C5CB0005618D4 /* CountrySelectionCell.swift */; };
 		D8D36F292E5C5CB0005618D4 /* InfoCollectorCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8D36EDA2E5C5CB0005618D4 /* InfoCollectorCell.swift */; };
 		D8D36F2A2E5C5CB0005618D4 /* OptionSelectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8D36EDB2E5C5CB0005618D4 /* OptionSelectionView.swift */; };
@@ -341,6 +343,7 @@
 		A1FA77400600000000000001 /* AddressFieldSpec+Label.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AddressFieldSpec+Label.swift"; sourceTree = "<group>"; };
 		A1ISDK020000000000000001 /* InternalSDKTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InternalSDKTypes.swift; sourceTree = "<group>"; };
 		A1OPTS020000000000000001 /* Optional+String.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Optional+String.swift"; sourceTree = "<group>"; };
+		A1SESS020000000000000001 /* Session+Extension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Session+Extension.swift"; sourceTree = "<group>"; };
 		A1PGR0100000000000000001 /* PagedResponse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PagedResponse.swift; sourceTree = "<group>"; };
 		A1PMT0100000000000000001 /* GetPaymentMethodTypesRequest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GetPaymentMethodTypesRequest.swift; sourceTree = "<group>"; };
 		A1RCQ0100000000000000002 /* RequestCheckoutSessionRequest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RequestCheckoutSessionRequest.swift; sourceTree = "<group>"; };
@@ -490,6 +493,7 @@
 		D8D36ED62E5C5CB0005618D4 /* CellSeparator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CellSeparator.swift; sourceTree = "<group>"; };
 		D8D36ED72E5C5CB0005618D4 /* CheckBoxCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CheckBoxCell.swift; sourceTree = "<group>"; };
 		D8D36ED82E5C5CB0005618D4 /* CheckoutButtonCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CheckoutButtonCell.swift; sourceTree = "<group>"; };
+		D8A1B2C42F600001005618D4 /* ConsentNoticeCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConsentNoticeCell.swift; sourceTree = "<group>"; };
 		D8D36ED92E5C5CB0005618D4 /* CountrySelectionCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CountrySelectionCell.swift; sourceTree = "<group>"; };
 		D8D36EDA2E5C5CB0005618D4 /* InfoCollectorCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InfoCollectorCell.swift; sourceTree = "<group>"; };
 		D8D36EDB2E5C5CB0005618D4 /* OptionSelectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OptionSelectionView.swift; sourceTree = "<group>"; };
@@ -867,6 +871,7 @@
 				A1CVL0200000000000000001 /* CardValidator.swift */,
 				A1ISDK020000000000000001 /* InternalSDKTypes.swift */,
 				A1OPTS020000000000000001 /* Optional+String.swift */,
+				A1SESS020000000000000001 /* Session+Extension.swift */,
 				D86584E730A717B00028F4DC /* RiskLogger.swift */,
 				D86584E830A717B00028F4DC /* SDKLogger.swift */,
 			);
@@ -1096,6 +1101,7 @@
 				D8D36ED62E5C5CB0005618D4 /* CellSeparator.swift */,
 				D8D36ED72E5C5CB0005618D4 /* CheckBoxCell.swift */,
 				D8D36ED82E5C5CB0005618D4 /* CheckoutButtonCell.swift */,
+				D8A1B2C42F600001005618D4 /* ConsentNoticeCell.swift */,
 				D87DC6BF2F304E0C007CE434 /* PaymentReminderCell.swift */,
 				D8D36ED92E5C5CB0005618D4 /* CountrySelectionCell.swift */,
 				D8D36EDA2E5C5CB0005618D4 /* InfoCollectorCell.swift */,
@@ -1523,6 +1529,7 @@
 				A1SDKT010000000000000001 /* SDKTypes.swift in Sources */,
 				A1ISDK010000000000000001 /* InternalSDKTypes.swift in Sources */,
 				A1OPTS010000000000000001 /* Optional+String.swift in Sources */,
+				A1SESS010000000000000001 /* Session+Extension.swift in Sources */,
 				D8C5003030594680001D8141 /* APIClient.swift in Sources */,
 				A1RCQ0100000000000000001 /* RequestCheckoutSessionRequest.swift in Sources */,
 				A1RTV0100000000000000001 /* RetrieveCheckoutSessionRequest.swift in Sources */,
@@ -1661,6 +1668,7 @@
 				D8D36F252E5C5CB0005618D4 /* CellSeparator.swift in Sources */,
 				D8D36F262E5C5CB0005618D4 /* CheckBoxCell.swift in Sources */,
 				D8D36F272E5C5CB0005618D4 /* CheckoutButtonCell.swift in Sources */,
+				D8A1B2C32F600001005618D4 /* ConsentNoticeCell.swift in Sources */,
 				D8D36F282E5C5CB0005618D4 /* CountrySelectionCell.swift in Sources */,
 				D8D36F292E5C5CB0005618D4 /* InfoCollectorCell.swift in Sources */,
 				D8D36F2A2E5C5CB0005618D4 /* OptionSelectionView.swift in Sources */,

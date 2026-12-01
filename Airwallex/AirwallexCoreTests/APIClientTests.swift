@@ -20,6 +20,23 @@ final class APIClientTests: XCTestCase {
         XCTAssertEqual(ClientSecret.accountID(from: secret), "5a1d6022-2fbb-4a5e-a428-d3ae8a26a123")
     }
 
+    func testBusinessNameFromClientSecret() {
+        XCTAssertNil(ClientSecret.businessName(from: nil))
+        XCTAssertNil(ClientSecret.businessName(from: ""))
+        XCTAssertNil(ClientSecret.businessName(from: "asdf.{\"business_name\":\"Demo\"}"))
+
+        let secret = "a.eyJ0eXBlIjoiY2xpZW50LXNlY3JldCIsInBhZGMiOiJISyIsImFjY291bnRfaWQiOiI1YTFkNjAyMi0yZmJiLTRhNWUtYTQyOC1kM2FlOGEyNmExMjMiLCJidXNpbmVzc19uYW1lIjoiRGVtbyBmb3IifQ"
+        XCTAssertEqual(ClientSecret.businessName(from: secret), "Demo for")
+
+        let base64URLPayload = Data(#"{"business_name":"Café >>> ???"}"#.utf8)
+            .base64EncodedString()
+            .replacingOccurrences(of: "+", with: "-")
+            .replacingOccurrences(of: "/", with: "_")
+            .replacingOccurrences(of: "=", with: "")
+        XCTAssertTrue(base64URLPayload.contains("-") || base64URLPayload.contains("_"))
+        XCTAssertEqual(ClientSecret.businessName(from: "header.\(base64URLPayload).sig"), "Café >>> ???")
+    }
+
     func testSendUsesBaseURLAndIntentSecret() throws {
         let intent = PaymentIntent(id: "int_test", status: .requiresPaymentMethod, clientSecret: "secret-value")
         let session = Session(paymentIntent: intent, countryCode: "AU")
