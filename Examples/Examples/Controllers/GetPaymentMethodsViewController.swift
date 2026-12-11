@@ -123,13 +123,14 @@ class GetPaymentMethodsViewController: UITableViewController {
     
     private func requestPaymentMethods() async throws -> PagedResponse<PaymentMethodTypeConfig> {
         let context = try await contextForRequest()
-        let request = GetPaymentMethodTypesRequest()
-        request.transactionCurrency = ExamplesKeys.currency
-        request.transactionMode = (ExamplesKeys.checkoutMode == .oneOff) ? .oneOff : .recurring
-        request.countryCode = ExamplesKeys.countryCode
-        request.pageNum = 0
-        request.pageSize = 1000
-        request.lang = ExamplesKeys.sdkLang
+        let request = GetPaymentMethodTypesRequest(
+            pageNum: 0,
+            pageSize: 1000,
+            transactionCurrency: ExamplesKeys.currency,
+            transactionMode: (ExamplesKeys.checkoutMode == .oneOff) ? .oneOff : .recurring,
+            countryCode: ExamplesKeys.countryCode,
+            lang: ExamplesKeys.sdkLang
+        )
         return try await context.apiClient.getPaymentMethodTypes(request)
     }
 

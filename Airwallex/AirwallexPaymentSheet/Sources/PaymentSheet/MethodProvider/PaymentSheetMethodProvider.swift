@@ -99,13 +99,14 @@ private extension PaymentSheetMethodProvider {
     
     func getAllMethodTypes() async throws(AirwallexError) -> [PaymentMethodTypeConfig] {
         try await context.ensurePaymentIntent()
-        let request = GetPaymentMethodTypesRequest()
-        request.transactionCurrency = session.currency
-        request.transactionMode = session.transactionMode
-        request.countryCode = session.countryCode
-        request.lang = language.rawValue
-        request.pageNum = 0
-        request.pageSize = 1000
+        let request = GetPaymentMethodTypesRequest(
+            pageNum: 0,
+            pageSize: 1000,
+            transactionCurrency: session.currency,
+            transactionMode: session.transactionMode,
+            countryCode: session.countryCode,
+            lang: language.rawValue
+        )
         let response = try await apiClient.getPaymentMethodTypes(request)
         return response.items
     }
@@ -122,10 +123,12 @@ private extension PaymentSheetMethodProvider {
                 return []
             }
         }
-        let request = GetPaymentConsentsRequest(customerId: customerId)
-        request.status = .verified
-        request.pageNum = 0
-        request.pageSize = 1000
+        let request = GetPaymentConsentsRequest(
+            customerId: customerId,
+            status: .verified,
+            pageNum: 0,
+            pageSize: 1000
+        )
         let response = try await apiClient.getPaymentConsents(request)
         return response.items
     }

@@ -229,8 +229,10 @@ struct CheckoutSessionResponseModelTests {
     }
 
     @Test func confirmPaymentRequestOmitsOmittablePaymentConsent() throws {
-        let request = ConfirmPaymentRequest()
-        request.paymentConsent = PaymentConsentOptions(nextTriggeredBy: .merchant, isOmittable: true)
+        let request = ConfirmPaymentRequest(
+            target: .checkoutSession,
+            paymentConsent: PaymentConsentOptions(nextTriggeredBy: .merchant, isOmittable: true)
+        )
 
         let data = try JSONEncoder().encode(request)
         let json = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
@@ -238,8 +240,10 @@ struct CheckoutSessionResponseModelTests {
     }
 
     @Test func confirmPaymentRequestEncodesNonOmittablePaymentConsent() throws {
-        let request = ConfirmPaymentRequest()
-        request.paymentConsent = PaymentConsentOptions(nextTriggeredBy: .merchant)
+        let request = ConfirmPaymentRequest(
+            target: .checkoutSession,
+            paymentConsent: PaymentConsentOptions(nextTriggeredBy: .merchant)
+        )
 
         let data = try JSONEncoder().encode(request)
         let json = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])

@@ -162,11 +162,13 @@ class GetPaymentConsentsViewController: UITableViewController {
         }
         
         let context = try await contextForRequest()
-        let request = GetPaymentConsentsRequest(customerId: customerId)
-        request.status = .verified
-        request.nextTriggeredBy = .customer
-        request.pageNum = 0
-        request.pageSize = 1000
+        let request = GetPaymentConsentsRequest(
+            customerId: customerId,
+            status: .verified,
+            nextTriggeredBy: .customer,
+            pageNum: 0,
+            pageSize: 1000
+        )
         return try await context.apiClient.getPaymentConsents(request)
     }
 

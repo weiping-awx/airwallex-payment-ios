@@ -199,40 +199,42 @@ final class APIClientTests: XCTestCase {
             kind == .checkoutToken ? "jwt.tok" : "should-not-be-sent"
         }
 
-        let request = ConfirmPaymentRequest()
-        request.requestId = "req_123"
-        request.customerId = "cus_456"
-        request.returnUrl = "https://www.airwallex.com"
-        request.paymentConsentId = "cst_789"
-        request.paymentMethod = PaymentMethod(
-            type: "card",
-            id: "mtd_111",
-            card: Card(
-                number: "4242424242424242",
-                expiryMonth: "12",
-                expiryYear: "2030",
-                cvc: "123",
-                name: "Jane Buyer",
-                billing: ContactInfo(
-                    firstName: "Jane",
-                    lastName: "Buyer",
-                    email: "buyer@example.com",
-                    phoneNumber: "+14155550100",
-                    address: Address(
-                        countryCode: "US",
-                        state: "CA",
-                        city: "San Francisco",
-                        street: "1 Market St",
-                        postcode: "94105"
+        let request = ConfirmPaymentRequest(
+            target: .checkoutSession,
+            requestId: "req_123",
+            customerId: "cus_456",
+            paymentConsentId: "cst_789",
+            paymentMethod: PaymentMethod(
+                type: "card",
+                id: "mtd_111",
+                card: Card(
+                    number: "4242424242424242",
+                    expiryMonth: "12",
+                    expiryYear: "2030",
+                    cvc: "123",
+                    name: "Jane Buyer",
+                    billing: ContactInfo(
+                        firstName: "Jane",
+                        lastName: "Buyer",
+                        email: "buyer@example.com",
+                        phoneNumber: "+14155550100",
+                        address: Address(
+                            countryCode: "US",
+                            state: "CA",
+                            city: "San Francisco",
+                            street: "1 Market St",
+                            postcode: "94105"
+                        )
                     )
                 )
+            ),
+            paymentMethodOptions: PaymentMethodOptions(card: .init(autoCapture: true)),
+            returnUrl: "https://www.airwallex.com",
+            deviceData: Device(deviceId: "dev_999"),
+            paymentConsent: PaymentConsentOptions(
+                nextTriggeredBy: .merchant,
+                merchantTriggerReason: .scheduled
             )
-        )
-        request.paymentMethodOptions = PaymentMethodOptions(card: .init(autoCapture: true))
-        request.deviceData = Device(deviceId: "dev_999")
-        request.paymentConsent = PaymentConsentOptions(
-            nextTriggeredBy: .merchant,
-            merchantTriggerReason: .scheduled
         )
 
         let urlRequest = try client.makeURLRequest(for: request)
@@ -304,32 +306,33 @@ final class APIClientTests: XCTestCase {
             kind == .clientSecret ? "pa-secret" : "should-not-be-sent"
         }
 
-        let request = ConfirmPaymentRequest()
-        request.paymentIntentId = "int_123"
-        request.requestId = "req_123"
-        request.customerId = "cus_456"
-        request.returnUrl = "https://www.airwallex.com"
-        request.paymentConsentId = "cst_789"
-        request.paymentMethod = PaymentMethod(
-            type: "card",
-            id: "mtd_111",
-            card: Card(
-                number: "4242424242424242",
-                expiryMonth: "12",
-                expiryYear: "2030",
-                cvc: "123",
-                name: "Jane Buyer",
-                billing: ContactInfo(
-                    firstName: "Jane",
-                    lastName: "Buyer",
-                    address: Address(countryCode: "")
+        let request = ConfirmPaymentRequest(
+            paymentIntentId: "int_123",
+            requestId: "req_123",
+            customerId: "cus_456",
+            paymentConsentId: "cst_789",
+            paymentMethod: PaymentMethod(
+                type: "card",
+                id: "mtd_111",
+                card: Card(
+                    number: "4242424242424242",
+                    expiryMonth: "12",
+                    expiryYear: "2030",
+                    cvc: "123",
+                    name: "Jane Buyer",
+                    billing: ContactInfo(
+                        firstName: "Jane",
+                        lastName: "Buyer",
+                        address: Address(countryCode: "")
+                    )
                 )
+            ),
+            paymentMethodOptions: PaymentMethodOptions(card: .init(autoCapture: false)),
+            returnUrl: "https://www.airwallex.com",
+            paymentConsent: PaymentConsentOptions(
+                nextTriggeredBy: .merchant,
+                merchantTriggerReason: .scheduled
             )
-        )
-        request.paymentMethodOptions = PaymentMethodOptions(card: .init(autoCapture: false))
-        request.paymentConsent = PaymentConsentOptions(
-            nextTriggeredBy: .merchant,
-            merchantTriggerReason: .scheduled
         )
 
         let urlRequest = try client.makeURLRequest(for: request)
@@ -368,17 +371,18 @@ final class APIClientTests: XCTestCase {
     }
 
     func testConfirmCheckoutSessionRequestEncodesAdditionalParamsInCamelCase() throws {
-        let request = ConfirmPaymentRequest()
-        request.customerId = ""
-        request.paymentConsentId = ""
-
-        request.paymentMethod = PaymentMethod(
-            type: "online_banking",
-            additionalParams: [
-                "bank_name": "INGBNL2A",
-                "shopper_name": "Jane Buyer",
-                "billing": ["first_name": "Jane", "address": ["country_code": "NL"]]
-            ]
+        let request = ConfirmPaymentRequest(
+            target: .checkoutSession,
+            customerId: "",
+            paymentConsentId: "",
+            paymentMethod: PaymentMethod(
+                type: "online_banking",
+                additionalParams: [
+                    "bank_name": "INGBNL2A",
+                    "shopper_name": "Jane Buyer",
+                    "billing": ["first_name": "Jane", "address": ["country_code": "NL"]]
+                ]
+            )
         )
 
         let urlRequest = try makeClient { _ in nil }.makeURLRequest(for: request)

@@ -12,18 +12,30 @@ public final class GetPaymentConsentsRequest: APIRequest, Encodable {
     /// Customer whose consents should be listed.
     public let customerId: String
     /// Consent status filter, for example `.verified`.
-    public var status: PaymentConsent.Status?
+    public let status: PaymentConsent.Status?
     /// `customer` or `merchant`.
-    public var nextTriggeredBy: NextTriggerBy?
+    public let nextTriggeredBy: NextTriggerBy?
     /// Merchant trigger reason. One of `scheduled`, `unscheduled`, or `installments`.
-    public var merchantTriggerReason: MerchantTriggerReason?
+    public let merchantTriggerReason: MerchantTriggerReason?
     /// Page number starting from 0.
-    public var pageNum = 0
+    public let pageNum: Int
     /// Number of consents per page. Defaults to 20.
-    public var pageSize = 20
+    public let pageSize: Int
 
-    public init(customerId: String) {
+    public init(
+        customerId: String,
+        status: PaymentConsent.Status? = nil,
+        nextTriggeredBy: NextTriggerBy? = nil,
+        merchantTriggerReason: MerchantTriggerReason? = nil,
+        pageNum: Int = 0,
+        pageSize: Int = 20
+    ) {
         self.customerId = customerId
+        self.status = status
+        self.nextTriggeredBy = nextTriggeredBy
+        self.merchantTriggerReason = merchantTriggerReason
+        self.pageNum = pageNum
+        self.pageSize = pageSize
         super.init()
     }
 
@@ -44,10 +56,14 @@ public final class DisablePaymentConsentRequest: APIRequest, Encodable, Identifi
     public let id: String
 
     /// Unique identifier for the request.
-    public var requestId = UUID().uuidString
+    public let requestId: String
 
-    public init(id: String) {
+    public init(
+        id: String,
+        requestId: String = UUID().uuidString
+    ) {
         self.id = id
+        self.requestId = requestId
         super.init()
     }
 

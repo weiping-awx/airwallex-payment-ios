@@ -144,12 +144,14 @@ struct AvailableBanksAPITests {
 @Suite
 struct PaymentConsentsAPITests {
     @Test func listRequestUsesClientSecretAndSnakeCaseQuery() throws {
-        let request = GetPaymentConsentsRequest(customerId: "cus_1")
-        request.status = .verified
-        request.nextTriggeredBy = .customer
-        request.merchantTriggerReason = .scheduled
-        request.pageNum = 0
-        request.pageSize = 1000
+        let request = GetPaymentConsentsRequest(
+            customerId: "cus_1",
+            status: .verified,
+            nextTriggeredBy: .customer,
+            merchantTriggerReason: .scheduled,
+            pageNum: 0,
+            pageSize: 1000
+        )
 
         let urlRequest = try makeClient().makeURLRequest(for: request)
         let query = queryItems(in: urlRequest.url)
@@ -179,9 +181,11 @@ struct PaymentConsentsAPITests {
     }
 
     @Test func listRequestOmitsNilMerchantTriggerReason() throws {
-        let request = GetPaymentConsentsRequest(customerId: "cus_1")
-        request.nextTriggeredBy = .merchant
-        request.merchantTriggerReason = nil
+        let request = GetPaymentConsentsRequest(
+            customerId: "cus_1",
+            nextTriggeredBy: .merchant,
+            merchantTriggerReason: nil
+        )
         let query = queryItems(in: try makeClient().makeURLRequest(for: request).url)
 
         #expect(query["next_triggered_by"] == "merchant")
@@ -189,9 +193,11 @@ struct PaymentConsentsAPITests {
     }
 
     @Test func listRequestEncodesUnknownMerchantTriggerReason() throws {
-        let request = GetPaymentConsentsRequest(customerId: "cus_1")
-        request.nextTriggeredBy = .merchant
-        request.merchantTriggerReason = MerchantTriggerReason(rawValue: "future_reason")
+        let request = GetPaymentConsentsRequest(
+            customerId: "cus_1",
+            nextTriggeredBy: .merchant,
+            merchantTriggerReason: MerchantTriggerReason(rawValue: "future_reason")
+        )
         let query = queryItems(in: try makeClient().makeURLRequest(for: request).url)
 
         #expect(query["next_triggered_by"] == "merchant")
@@ -232,11 +238,12 @@ struct PaymentConsentsAPITests {
 @Suite
 struct PaymentMethodTypesAPITests {
     @Test func listRequestUsesSnakeCaseQueryAndBooleanTrue() throws {
-        let request = GetPaymentMethodTypesRequest()
-        request.transactionCurrency = "AUD"
-        request.transactionMode = .oneOff
-        request.countryCode = "AU"
-        request.lang = "en"
+        let request = GetPaymentMethodTypesRequest(
+            transactionCurrency: "AUD",
+            transactionMode: .oneOff,
+            countryCode: "AU",
+            lang: "en"
+        )
 
         let query = queryItems(in: try makeClient().makeURLRequest(for: request).url)
 

@@ -10,23 +10,44 @@ import Foundation
 /// `GET /api/v1/pa/config/payment_method_types`.
 public final class GetPaymentMethodTypesRequest: APIRequest {
     /// Whether to return only active methods. Defaults to `true`.
-    public var active = true
+    public let active: Bool
     /// Page number starting from 0.
-    public var pageNum = 0
+    public let pageNum: Int
     /// Number of methods per page. Defaults to 20.
-    public var pageSize = 20
+    public let pageSize: Int
     /// Currency the shopper pays in.
-    public var transactionCurrency: String?
+    public let transactionCurrency: String?
     /// `oneoff` or `recurring`.
-    public var transactionMode: TransactionMode?
+    public let transactionMode: TransactionMode?
     /// Shopper country code.
-    public var countryCode: String?
+    public let countryCode: String?
     /// Ask the API to include logos and the schema flag. Defaults to `true`.
-    public var resources = true
+    public let resources: Bool
     /// Language for display names.
-    public var lang: String?
+    public let lang: String?
     /// This list API still expects the legacy `inapp` flow. `mobile_app` is rejected until the API accepts it.
     private let flow = "inapp"
+
+    public init(
+        active: Bool = true,
+        pageNum: Int = 0,
+        pageSize: Int = 20,
+        transactionCurrency: String? = nil,
+        transactionMode: TransactionMode? = nil,
+        countryCode: String? = nil,
+        resources: Bool = true,
+        lang: String? = nil
+    ) {
+        self.active = active
+        self.pageNum = pageNum
+        self.pageSize = pageSize
+        self.transactionCurrency = transactionCurrency
+        self.transactionMode = transactionMode
+        self.countryCode = countryCode
+        self.resources = resources
+        self.lang = lang
+        super.init()
+    }
 
     package override var path: String {
         "/api/v1/pa/config/payment_method_types"

@@ -31,27 +31,31 @@ extension PaymentProvider {
         consentId: String?,
         consentOptions: PaymentConsentOptions?
     ) async throws(AirwallexError) -> ConfirmPaymentRequest {
-        let request = ConfirmPaymentRequest()
+        let target: ConfirmPaymentRequest.Target
+        let customerId: String?
         if session.isCheckoutSession {
-            request.customerId = session.customerId
+            target = .checkoutSession
+            customerId = session.customerId
         } else {
             let intent = try await context.ensurePaymentIntent()
-            request.paymentIntentId = intent.id
-            request.customerId = intent.customerId
+            target = .paymentIntent(id: intent.id)
+            customerId = intent.customerId
         }
-        request.paymentMethod = method
-        request.paymentConsentId = consentId
-        request.deviceData = .withRiskSessionId()
-        request.paymentConsent = consentOptions.map {
-            resolvedConsentOptions($0, for: method)
-        }
-        if [PaymentMethodKeys.card, PaymentMethodKeys.applePay].contains(method.type) {
-            request.returnUrl = URLStrings.threeDSReturnURL
-        } else {
-            request.returnUrl = session.returnURL
-        }
-        request.paymentMethodOptions = createPaymentMethodOptions(method)
-        return request
+        let returnUrl = [PaymentMethodKeys.card, PaymentMethodKeys.applePay].contains(method.type)
+            ? URLStrings.threeDSReturnURL
+            : session.returnURL
+        return ConfirmPaymentRequest(
+            target: target,
+            customerId: customerId,
+            paymentConsentId: consentId,
+            paymentMethod: method,
+            paymentMethodOptions: createPaymentMethodOptions(method),
+            returnUrl: returnUrl,
+            deviceData: .withRiskSessionId(),
+            paymentConsent: consentOptions.map {
+                resolvedConsentOptions($0, for: method)
+            }
+        )
     }
 
     /// Resolves a confirm or verify response into a terminal result, including any next action.

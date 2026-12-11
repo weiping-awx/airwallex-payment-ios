@@ -264,15 +264,14 @@ struct AirwallexErrorTests {
             urlSessionConfiguration: config
         )
 
-        let confirmIntentRequest = ConfirmPaymentRequest()
-        confirmIntentRequest.paymentIntentId = "int_123"
+        let confirmIntentRequest = ConfirmPaymentRequest(paymentIntentId: "int_123")
         let confirmIntentError = await #expect(throws: AirwallexError.self) {
             _ = try await client.confirmPaymentIntent(confirmIntentRequest)
         }
         #expect(confirmIntentError?.code == .apiError)
         #expect(confirmIntentError?.apiDetails?.requestId == confirmIntentRequest.requestId)
 
-        let confirmCheckoutRequest = ConfirmPaymentRequest()
+        let confirmCheckoutRequest = ConfirmPaymentRequest(target: .checkoutSession)
         let confirmCheckoutError = await #expect(throws: AirwallexError.self) {
             _ = try await client.confirmCheckoutSession(confirmCheckoutRequest)
         }
