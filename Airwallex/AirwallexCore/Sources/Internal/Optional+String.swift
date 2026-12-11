@@ -15,4 +15,13 @@ package extension Optional where Wrapped == String {
         }
         return self
     }
+
+    /// Trims surrounding whitespace, uppercases, and returns the ISO 3166-1 alpha-2 country code
+    /// when recognized by `NSLocale.isoCountryCodes`, or `nil` otherwise.
+    var normalizedCountryCode: String? {
+        guard let self else { return nil }
+        let normalized = self.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+        guard NSLocale.isoCountryCodes.contains(normalized) else { return nil }
+        return normalized
+    }
 }

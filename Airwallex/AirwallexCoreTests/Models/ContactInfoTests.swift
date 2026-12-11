@@ -6,6 +6,7 @@
 //
 
 @testable import AirwallexCore
+import Foundation
 import Testing
 
 @Suite
@@ -94,5 +95,56 @@ struct ContactInfoTests {
         #expect(withoutFallback.email == "a@b.com")
         #expect(withoutFallback.firstName == nil)
         #expect(withoutFallback.address == nil)
+    }
+
+    @Test func addressNormalizesCountryCodeOnInit() {
+        #expect(Address(countryCode: " au ").countryCode == "AU")
+        #expect(Address(countryCode: "\tus\n").countryCode == "US")
+        #expect(Address(countryCode: "Gb").countryCode == "GB")
+        #expect(Address(countryCode: "AU").countryCode == "AU")
+
+        #expect(Address(countryCode: nil).countryCode == nil)
+        #expect(Address(countryCode: "").countryCode == nil)
+        #expect(Address(countryCode: "   ").countryCode == nil)
+        #expect(Address(countryCode: "ZZ").countryCode == nil)
+        #expect(Address(countryCode: "USA").countryCode == nil)
+
+        let invalidWithCity = Address(countryCode: "invalid", city: "Sydney")
+        #expect(invalidWithCity.countryCode == nil)
+        #expect(invalidWithCity.city == "Sydney")
+        #expect(invalidWithCity.populated == invalidWithCity)
+
+        let onlyInvalidCountry = Address(countryCode: "ZZ")
+        #expect(onlyInvalidCountry.populated == nil)
+    }
+
+    @Test func addressNormalizesCountryCodeOnDecode() throws {
+        let camelData = Data("""
+        {
+            "name": "Jane Doe",
+            "address": {
+                "countryCode": " au ",
+                "state": "NSW",
+                "city": "Sydney",
+                "street": "1 George St",
+                "postcode": "2000"
+            }
+        }
+        """.utf8)
+        let contact = try JSONDecoder().decode(ContactInfo.self, from: camelData)
+        #expect(contact.address?.countryCode == "AU")
+        #expect(contact.address?.city == "Sydney")
+
+        let invalidData = Data(#"{"countryCode": "zz", "city": "Sydney"}"#.utf8)
+        let invalidAddress = try JSONDecoder().decode(Address.self, from: invalidData)
+        #expect(invalidAddress.countryCode == nil)
+        #expect(invalidAddress.city == "Sydney")
+
+        let snakeDecoder = JSONDecoder()
+        snakeDecoder.keyDecodingStrategy = .convertFromSnakeCase
+        let snakeData = Data(#"{"country_code": " sg ", "city": "Singapore"}"#.utf8)
+        let snakeAddress = try snakeDecoder.decode(Address.self, from: snakeData)
+        #expect(snakeAddress.countryCode == "SG")
+        #expect(snakeAddress.city == "Singapore")
     }
 }

@@ -99,7 +99,7 @@ struct SessionTests {
         #expect(session.billing?.lastName == "Doe")
         #expect(session.billing?.email == "jane@example.com")
         #expect(session.billing?.phoneNumber == "+61 400")
-        #expect(session.billing?.address?.countryCode == "au")
+        #expect(session.billing?.address?.countryCode == "AU")
         #expect(session.billing?.address?.city == "Sydney")
         #expect(session.billing == response.customer)
     }
@@ -114,8 +114,19 @@ struct SessionTests {
     }
 
     @Test func checkoutCountryUsesShopperCountry() {
-        let session = makeCheckoutSession(response: makeCheckoutResponse(ipCountryCode: "CN"))
+        let session = makeCheckoutSession(response: makeCheckoutResponse(ipCountryCode: " cn "))
         #expect(session.countryCode == "CN")
+    }
+
+    @Test func checkoutCountryFallsBackToIPCountryWhenCustomerCountryIsInvalid() {
+        let session = makeCheckoutSession(
+            response: makeCheckoutResponse(
+                ipCountryCode: "sg",
+                customer: ContactInfo(address: Address(countryCode: "ZZ", city: "Unknown"))
+            )
+        )
+        #expect(session.countryCode == "SG")
+        #expect(session.billing?.address?.countryCode == nil)
     }
 
     @Test func checkoutCountryKeepsInitialValueWhenShopperCountryIsMissing() {

@@ -95,13 +95,7 @@ extension CheckoutSessionResponse {
     }
 
     var shopperCountryCode: String? {
-        if let code = Self.isoCountryCode(customer?.address?.countryCode) {
-            return code
-        }
-        if let code = Self.isoCountryCode(ipCountryCode) {
-            return code
-        }
-        return nil
+        customer?.address?.countryCode ?? ipCountryCode.normalizedCountryCode
     }
 
     /// Card schemes the checkout form should offer.
@@ -118,13 +112,6 @@ extension CheckoutSessionResponse {
             return cardSchemes
         }
         return []
-    }
-
-    private static func isoCountryCode(_ code: String?) -> String? {
-        guard let code else { return nil }
-        let normalized = code.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
-        guard NSLocale.isoCountryCodes.contains(normalized) else { return nil }
-        return normalized
     }
 }
 

@@ -27,11 +27,30 @@ public struct Address: Codable, Equatable, Sendable {
         street: String? = nil,
         postcode: String? = nil
     ) {
-        self.countryCode = countryCode
+        self.countryCode = countryCode.normalizedCountryCode
         self.state = state
         self.city = city
         self.street = street
         self.postcode = postcode
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case countryCode
+        case state
+        case city
+        case street
+        case postcode
+    }
+
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(
+            countryCode: try container.decodeIfPresent(String.self, forKey: .countryCode),
+            state: try container.decodeIfPresent(String.self, forKey: .state),
+            city: try container.decodeIfPresent(String.self, forKey: .city),
+            street: try container.decodeIfPresent(String.self, forKey: .street),
+            postcode: try container.decodeIfPresent(String.self, forKey: .postcode)
+        )
     }
 }
 
