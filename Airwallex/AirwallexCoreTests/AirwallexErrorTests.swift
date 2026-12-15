@@ -140,8 +140,7 @@ struct AirwallexErrorTests {
         }
 
         let client = APIClient(
-            baseURL: URL(string: "https://api-staging.airwallex.com/")!,
-            checkoutBaseURL: URL(string: "https://checkout-staging.airwallex.com/")!,
+            baseURL: URL(string: "https://checkout-staging.airwallex.com/")!,
             credential: { _ in "secret" },
             urlSessionConfiguration: config
         )
@@ -159,7 +158,7 @@ struct AirwallexErrorTests {
                 message: "Invalid card number",
                 requestId: nil,
                 traceId: "trace-abc",
-                url: URL(string: "https://api-staging.airwallex.com/api/v1/pa/payment_intents/int_123")
+                url: URL(string: "https://checkout-staging.airwallex.com/api/v1/pa/payment_intents/int_123")
             )
         )
     }
@@ -169,8 +168,7 @@ struct AirwallexErrorTests {
         config.protocolClasses = [ErrorStubURLProtocol.self]
 
         let client = APIClient(
-            baseURL: URL(string: "https://api-staging.airwallex.com/")!,
-            checkoutBaseURL: URL(string: "https://checkout-staging.airwallex.com/")!,
+            baseURL: URL(string: "https://checkout-staging.airwallex.com/")!,
             credential: { _ in "secret" },
             urlSessionConfiguration: config
         )
@@ -223,8 +221,7 @@ struct AirwallexErrorTests {
         let config = URLSessionConfiguration.ephemeral
         config.protocolClasses = [ErrorStubURLProtocol.self]
         let client = APIClient(
-            baseURL: URL(string: "https://api-staging.airwallex.com/")!,
-            checkoutBaseURL: URL(string: "https://checkout-staging.airwallex.com/")!,
+            baseURL: URL(string: "https://checkout-staging.airwallex.com/")!,
             credential: { _ in "secret" },
             urlSessionConfiguration: config
         )
@@ -258,8 +255,7 @@ struct AirwallexErrorTests {
             return (response, Data(#"{"code":"bad_request","message":"Bad request"}"#.utf8))
         }
         let client = APIClient(
-            baseURL: URL(string: "https://api-staging.airwallex.com/")!,
-            checkoutBaseURL: URL(string: "https://checkout-staging.airwallex.com/")!,
+            baseURL: URL(string: "https://checkout-staging.airwallex.com/")!,
             credential: { _ in "secret" },
             urlSessionConfiguration: config
         )

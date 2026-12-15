@@ -26,8 +26,7 @@ struct APIRequestTests {
 
     @Test func confirmPaymentRequestRoutesByTargetEvenWithEmptyPaymentIntentId() throws {
         let client = APIClient(
-            baseURL: URL(string: "https://api-staging.airwallex.com/")!,
-            checkoutBaseURL: URL(string: "https://checkout-staging.airwallex.com/")!,
+            baseURL: URL(string: "https://checkout-staging.airwallex.com/")!,
             credential: { kind in
                 switch kind {
                 case .clientSecret:
@@ -46,11 +45,10 @@ struct APIRequestTests {
         #expect(request.target == .paymentIntent(id: ""))
         #expect(request.paymentIntentId == "")
         #expect(request.requestId == "req_empty_intent")
-        #expect(request.baseURL == .payment)
         #expect(request.credential == .clientSecret)
 
         let urlRequest = try client.makeURLRequest(for: request)
-        #expect(urlRequest.url?.absoluteString == "https://api-staging.airwallex.com/api/v1/pa/payment_intents//confirm")
+        #expect(urlRequest.url?.absoluteString == "https://checkout-staging.airwallex.com/api/v1/pa/payment_intents//confirm")
         #expect(urlRequest.value(forHTTPHeaderField: "client-secret") == "pa-secret")
         #expect(urlRequest.value(forHTTPHeaderField: "Authorization") == nil)
 

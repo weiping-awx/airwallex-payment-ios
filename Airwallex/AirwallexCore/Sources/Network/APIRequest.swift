@@ -30,8 +30,6 @@ public class APIRequest {
 
     package var credential: APICredential { .clientSecret }
 
-    package var baseURL: APIBaseURL { .payment }
-
     package var headers: [String: String] {
         [
             "Content-Type": "application/json",

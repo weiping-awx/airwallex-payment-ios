@@ -9,7 +9,7 @@
 import Foundation
 
 extension SDKMode {
-    /// Payment API host for this environment.
+    /// Checkout API host for this environment.
     package var defaultBaseURL: URL {
         switch self {
         case .staging:
@@ -20,30 +20,12 @@ extension SDKMode {
             return URL(string: URLStrings.hostForPreview)!
         }
     }
-
-    /// Checkout payer host for this environment.
-    package var checkoutBaseURL: URL {
-        switch self {
-        case .staging:
-            return URL(string: URLStrings.checkoutHostForStaging)!
-        case .production:
-            return URL(string: URLStrings.checkoutHostForProduction)!
-        case .preview:
-            return URL(string: URLStrings.checkoutHostForPreview)!
-        }
-    }
 }
 
 /// Which session secret a request sends.
 package enum APICredential: Sendable {
     case clientSecret
     case checkoutToken
-}
-
-/// Host a request is resolved against.
-package enum APIBaseURL: Sendable {
-    case payment
-    case checkout
 }
 
 /// Public `/api/v1/pa/*` payment APIs exposed via `PaymentContext.apiClient`.
@@ -68,23 +50,19 @@ package protocol InternalAPIClientProtocol: APIClientProtocol {
 /// Sends `APIRequest` values. `PaymentContext` creates this for a session.
 package final class APIClient {
     private let baseURL: URL
-    private let checkoutBaseURL: URL
     private let credentialProvider: (APICredential) -> String?
     private let urlSession: URLSession
 
-    /// Creates a client that sends payment requests to `baseURL` and checkout payer requests to `checkoutBaseURL`.
-    /// `credential` is read at send time.
+    /// Creates a client that sends requests to `baseURL`. `credential` is read at send time.
     package init(
         baseURL: URL,
-        checkoutBaseURL: URL,
         credential: @escaping (APICredential) -> String?,
         urlSessionConfiguration: URLSessionConfiguration = .default
     ) {
         self.baseURL = baseURL
-        self.checkoutBaseURL = checkoutBaseURL
         self.credentialProvider = credential
         self.urlSession = URLSession(configuration: urlSessionConfiguration)
-        SDKLogger.info("Current connected domain:\(baseURL) checkout:\(checkoutBaseURL)")
+        SDKLogger.info("Current connected domain:\(baseURL)")
     }
 
     /// Sends `request` and decodes a success body with `JSONDecoder`.
@@ -137,8 +115,7 @@ package final class APIClient {
     }
 
     private func makeURL(for request: APIRequest) throws(AirwallexError) -> URL {
-        let root = request.baseURL == .checkout ? checkoutBaseURL : baseURL
-        guard let url = URL(string: request.path, relativeTo: root)?.absoluteURL else {
+        guard let url = URL(string: request.path, relativeTo: baseURL)?.absoluteURL else {
             throw invalidURLError(for: request)
         }
         guard request.method == .get,

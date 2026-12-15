@@ -117,7 +117,6 @@ public final class PaymentContext {
         }
         self.internalAPIClient = apiClient ?? APIClient(
             baseURL: Self.resolveHost(Self.mode.defaultBaseURL, override: Self.baseURL),
-            checkoutBaseURL: Self.resolveHost(Self.mode.checkoutBaseURL, override: Self.baseURL),
             credential: { [session] kind in
                 switch kind {
                 case .clientSecret:

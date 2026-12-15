@@ -21,14 +21,14 @@ struct PaymentContextTests {
 
     @Test func resolvedBaseURLUsesMode() throws {
         try PaymentContext.configure(mode: .staging)
-        #expect(checkoutHost() == "https://checkout-staging.airwallex.com/")
+        #expect(resolvedHost() == "https://checkout-staging.airwallex.com/")
         try PaymentContext.configure(mode: .production)
-        #expect(checkoutHost() == "https://checkout.airwallex.com/")
+        #expect(resolvedHost() == "https://checkout.airwallex.com/")
         try PaymentContext.configure(mode: .preview)
-        #expect(checkoutHost() == "https://checkout.sandbox.airwallex.com/")
+        #expect(resolvedHost() == "https://checkout.sandbox.airwallex.com/")
     }
 
-    @Test func contextRoutesCheckoutPayerCallsToTheCheckoutHost() throws {
+    @Test func contextRoutesAllCallsToTheCheckoutHost() throws {
         PaymentContext.resetConfigurationForTesting()
         try PaymentContext.configure(mode: .staging)
         let session = Session(checkoutToken: "jwt")
@@ -44,7 +44,7 @@ struct PaymentContextTests {
 
         let schema = GetPaymentMethodSchemaRequest(name: "card")
         let schemaRequest = try client.makeURLRequest(for: schema)
-        #expect(schemaRequest.url?.host == "api-staging.airwallex.com")
+        #expect(schemaRequest.url?.host == "checkout-staging.airwallex.com")
     }
 
     @MainActor
@@ -76,19 +76,19 @@ struct PaymentContextTests {
 
     @Test func resolvedCheckoutBaseURLUsesCustomHost() throws {
         try PaymentContext.configure(mode: .staging, baseURL: URL(string: "https://example.test"))
-        #expect(checkoutHost() == "https://example.test/")
+        #expect(resolvedHost() == "https://example.test/")
     }
 
     @Test func resolvedBaseURLPrefersCustomHost() throws {
         try PaymentContext.configure(mode: .production, baseURL: URL(string: "https://example.test"))
-        #expect(checkoutHost() == "https://example.test/")
+        #expect(resolvedHost() == "https://example.test/")
     }
 
     @Test func configureReplacesValuesBeforeInitialization() throws {
         try PaymentContext.configure(mode: .preview)
         try PaymentContext.configure(mode: .staging, baseURL: URL(string: "https://example.test"))
         #expect(PaymentContext.mode == .staging)
-        #expect(checkoutHost() == "https://example.test/")
+        #expect(resolvedHost() == "https://example.test/")
     }
 
     @Test func configureThrowsAfterInitialization() throws {
@@ -483,8 +483,8 @@ struct PaymentContextTests {
         #expect(mock.checkoutSessionRetrieve.requests.isEmpty)
     }
 
-    private func checkoutHost() -> String {
-        PaymentContext.resolveHost(PaymentContext.mode.checkoutBaseURL, override: PaymentContext.baseURL).absoluteString
+    private func resolvedHost() -> String {
+        PaymentContext.resolveHost(PaymentContext.mode.defaultBaseURL, override: PaymentContext.baseURL).absoluteString
     }
 
     private func makeCheckoutResponse(

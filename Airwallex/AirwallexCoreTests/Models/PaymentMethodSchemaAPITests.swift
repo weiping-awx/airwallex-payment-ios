@@ -22,7 +22,7 @@ struct PaymentMethodSchemaAPITests {
         let urlRequest = try client.makeURLRequest(for: request)
         let query = queryItems(in: urlRequest.url)
 
-        #expect(urlRequest.url?.host == "api-demo.airwallex.com")
+        #expect(urlRequest.url?.host == "checkout-demo.airwallex.com")
         #expect(urlRequest.url?.path == "/api/v1/pa/config/payment_method_types/ideal")
         #expect(urlRequest.httpMethod == "GET")
         #expect(urlRequest.value(forHTTPHeaderField: "client-secret") == "pa-secret")
@@ -62,7 +62,7 @@ struct AvailableBanksAPITests {
         let urlRequest = try makeClient().makeURLRequest(for: request)
         let query = queryItems(in: urlRequest.url)
 
-        #expect(urlRequest.url?.host == "api-demo.airwallex.com")
+        #expect(urlRequest.url?.host == "checkout-demo.airwallex.com")
         #expect(urlRequest.url?.path == "/api/v1/pa/config/banks")
         #expect(urlRequest.httpMethod == "GET")
         #expect(urlRequest.value(forHTTPHeaderField: "client-secret") == "pa-secret")
@@ -156,7 +156,7 @@ struct PaymentConsentsAPITests {
         let urlRequest = try makeClient().makeURLRequest(for: request)
         let query = queryItems(in: urlRequest.url)
 
-        #expect(urlRequest.url?.host == "api-demo.airwallex.com")
+        #expect(urlRequest.url?.host == "checkout-demo.airwallex.com")
         #expect(urlRequest.url?.path == "/api/v1/pa/payment_consents")
         #expect(urlRequest.httpMethod == "GET")
         #expect(urlRequest.value(forHTTPHeaderField: "client-secret") == "pa-secret")
@@ -270,8 +270,7 @@ private func bankRequest(isCheckoutSession: Bool) -> GetAvailableBanksRequest {
 
 private func makeClient() -> APIClient {
     APIClient(
-        baseURL: URL(string: "https://api-demo.airwallex.com/")!,
-        checkoutBaseURL: URL(string: "https://checkout-demo.airwallex.com/")!,
+        baseURL: URL(string: "https://checkout-demo.airwallex.com/")!,
         credential: { kind in
             switch kind {
             case .clientSecret:

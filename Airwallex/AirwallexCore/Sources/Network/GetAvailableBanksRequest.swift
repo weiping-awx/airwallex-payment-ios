@@ -48,10 +48,6 @@ public final class GetAvailableBanksRequest: APIRequest {
         isCheckoutSession ? .checkoutToken : .clientSecret
     }
 
-    package override var baseURL: APIBaseURL {
-        isCheckoutSession ? .checkout : .payment
-    }
-
     package override var path: String {
         if isCheckoutSession {
             return "/api/v1/payer/checkout_sessions/banks"

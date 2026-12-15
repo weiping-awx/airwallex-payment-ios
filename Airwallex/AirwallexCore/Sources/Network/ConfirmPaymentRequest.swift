@@ -105,10 +105,6 @@ public final class ConfirmPaymentRequest: APIRequest, Encodable, IdentifiableReq
         isCheckoutSession ? .checkoutToken : .clientSecret
     }
 
-    package override var baseURL: APIBaseURL {
-        isCheckoutSession ? .checkout : .payment
-    }
-
     package override var keyEncodingStrategy: JSONEncoder.KeyEncodingStrategy {
         isCheckoutSession ? .convertToCamelCase : .convertToSnakeCase
     }

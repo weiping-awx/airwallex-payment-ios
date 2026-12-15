@@ -29,12 +29,9 @@ package enum TextFieldType {
 package enum URLStrings {
     /// Return URL the hosted 3DS page redirects to.
     package static let threeDSReturnURL = "https://www.airwallex.com"
-    package static let hostForStaging = "https://api-staging.airwallex.com/"
-    package static let hostForProduction = "https://api.airwallex.com/"
-    package static let hostForPreview = "https://api.sandbox.airwallex.com/"
-    package static let checkoutHostForStaging = "https://checkout-staging.airwallex.com/"
-    package static let checkoutHostForProduction = "https://checkout.airwallex.com/"
-    package static let checkoutHostForPreview = "https://checkout.sandbox.airwallex.com/"
+    package static let hostForStaging = "https://checkout-staging.airwallex.com/"
+    package static let hostForProduction = "https://checkout.airwallex.com/"
+    package static let hostForPreview = "https://checkout.sandbox.airwallex.com/"
 }
 
 /// Payment flow values sent as `flow`.
