@@ -118,7 +118,7 @@ extension PaymentSectionController {
     }
 
     /// Creates the checkout button view model, resolving the title from the merchant configuration,
-    /// then the submit type, and finally the session-based default ("Pay" or "Confirm").
+    /// then the checkout session submit type, and finally the session-based default ("Pay" or "Confirm").
     func makeCheckoutButtonViewModel(checkoutAction: @escaping () -> Void) -> CheckoutButtonCellViewModel {
         CheckoutButtonCellViewModel(
             customTitle: uiContext.checkoutButtonConfiguration.title,

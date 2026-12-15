@@ -8,13 +8,14 @@
 
 import UIKit
 #if canImport(AirwallexPayment)
+import AirwallexCore
 import AirwallexPayment
 #endif
 
 struct CheckoutButtonCellViewModel {
     /// Merchant-supplied title. Wins over `submitType`.
     let customTitle: String?
-    /// Merchant-supplied or response-derived intent.
+    /// Checkout-session-derived intent.
     let submitType: SubmitType?
     /// Fallback when both above are nil: "Pay" for a one-off amount, "Confirm" for recurring.
     let showsPayAsCta: Bool

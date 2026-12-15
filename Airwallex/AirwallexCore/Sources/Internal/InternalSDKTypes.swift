@@ -76,3 +76,43 @@ package extension Array where Element == CardBrand {
         return result
     }
 }
+
+/// Checkout button intent sent as `uiOptions.submit_type`. A value this SDK does not recognize is preserved.
+package struct SubmitType: Codable, Hashable, Sendable {
+    package let rawValue: String
+
+    package init(rawValue: String) {
+        self.rawValue = rawValue
+    }
+
+    package init(from decoder: any Decoder) throws {
+        let container = try decoder.singleValueContainer()
+        self.rawValue = try container.decode(String.self)
+    }
+
+    package func encode(to encoder: any Encoder) throws {
+        var container = encoder.singleValueContainer()
+        try container.encode(rawValue)
+    }
+
+    package static let pay = SubmitType(rawValue: "pay")
+    package static let book = SubmitType(rawValue: "book")
+    package static let subscribe = SubmitType(rawValue: "subscribe")
+    package static let save = SubmitType(rawValue: "save")
+}
+
+package extension Optional where Wrapped == SubmitType {
+    /// This intent when the value is present and recognized, or `nil` when absent or unrecognized.
+    var known: SubmitType? {
+        guard let self else { return nil }
+        switch self.rawValue {
+        case SubmitType.pay.rawValue,
+             SubmitType.book.rawValue,
+             SubmitType.subscribe.rawValue,
+             SubmitType.save.rawValue:
+            return self
+        default:
+            return nil
+        }
+    }
+}

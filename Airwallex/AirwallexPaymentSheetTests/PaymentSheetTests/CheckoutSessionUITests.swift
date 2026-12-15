@@ -112,12 +112,13 @@ struct CheckoutSessionUITests {
 
     @Test func merchantCheckoutButtonAndApplePaySettingsWinOverResponse() async throws {
         var checkoutConfiguration = PaymentSheet.CheckoutConfiguration()
-        checkoutConfiguration.checkoutButton.submitType = .subscribe
+        checkoutConfiguration.checkoutButton.title = "Pay now"
         checkoutConfiguration.applePayButton.buttonType = .donate
         let response = makeResponse(uiOptions: .init(submitType: .save))
 
         let sheet = try await loadSheet(response: response, configuration: checkoutConfiguration)
-        #expect(sheet.configuration.checkoutButton.submitType == .subscribe)
+        #expect(sheet.configuration.checkoutButton.title == "Pay now")
+        #expect(sheet.configuration.checkoutButton.submitType == .save)
         #expect(sheet.configuration.applePayButton.buttonType == .donate)
     }
 
