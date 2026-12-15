@@ -60,3 +60,22 @@ package struct PaymentMethodFlow: Codable, Hashable, Sendable {
     package static let web = PaymentMethodFlow(rawValue: "mobile_web")
     package static let qrcode = PaymentMethodFlow(rawValue: "qrcode")
 }
+
+package extension Array where Element == CardBrand {
+    /// Filters to SDK-supported brands, deduplicates preserving order,
+    /// and appends `.maestro` when `.mastercard` is present.
+    var normalizedSupportedCardSchemes: [CardBrand] {
+        let knownBrands = Set(CardBrand.allAvailable)
+        var result = [CardBrand]()
+        var seen = Set<CardBrand>()
+        for brand in self where knownBrands.contains(brand) {
+            if seen.insert(brand).inserted {
+                result.append(brand)
+            }
+        }
+        if seen.contains(.mastercard), !seen.contains(.maestro) {
+            result.append(.maestro)
+        }
+        return result
+    }
+}

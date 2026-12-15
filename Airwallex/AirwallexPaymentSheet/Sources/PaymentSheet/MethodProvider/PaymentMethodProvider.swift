@@ -68,7 +68,7 @@ extension PaymentMethodProvider {
     }
 
     var supportedCardSchemes: [CardBrand] {
-        session.supportedCardSchemes ?? method(named: PaymentMethodKeys.card)?.cardSchemes ?? []
+        session.resolvedCardSchemes(fallback: method(named: PaymentMethodKeys.card)?.cardSchemes)
     }
     
     func method(named name: String) -> PaymentMethodTypeConfig? {

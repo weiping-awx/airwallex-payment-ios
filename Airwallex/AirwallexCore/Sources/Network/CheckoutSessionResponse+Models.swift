@@ -102,16 +102,18 @@ extension CheckoutSessionResponse {
     ///
     /// Prefers merchant `supportedCardNetworks`. Falls back to the `card` method's schemes.
     package var supportedCardSchemes: [CardBrand] {
+        let rawSchemes: [CardBrand]
         if let merchantNetworks = configuration.paymentOptions?.supportedCardNetworks, !merchantNetworks.isEmpty {
-            return merchantNetworks
-        }
-        if let cardSchemes = availablePaymentMethods?
+            rawSchemes = merchantNetworks
+        } else if let cardSchemes = availablePaymentMethods?
             .first(where: { $0.name.caseInsensitiveCompare(PaymentMethodKeys.card) == .orderedSame })?
             .cardSchemes,
            !cardSchemes.isEmpty {
-            return cardSchemes
+            rawSchemes = cardSchemes
+        } else {
+            rawSchemes = []
         }
-        return []
+        return rawSchemes.normalizedSupportedCardSchemes
     }
 }
 

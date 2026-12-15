@@ -272,7 +272,7 @@ class NewCardPaymentSectionController: NSObject, PaymentSectionController {
             paymentMethodView: .card,
             extraInfo: [
                 .subtype: Self.subType,
-                .supportedSchemes: supportedCardSchemes.map(\.rawValue)
+                .supportedSchemes: methodProvider.supportedCardSchemes.map(\.rawValue)
             ]
         )
     }
@@ -314,10 +314,6 @@ private extension NewCardPaymentSectionController {
             comment: "add card section - MIT consent notice under confirm button"
         )
         return String(format: format, session.businessName)
-    }
-
-    var supportedCardSchemes: [CardBrand] {
-        methodProvider.supportedCardSchemes.includingMaestroIfNeeded
     }
 
     func resolvedShouldSaveCard() -> Bool {
@@ -553,7 +549,7 @@ private extension NewCardPaymentSectionController {
     func createViewModelForRequiredFields() {
         viewModelForCardInfo = CardInfoCollectorCellViewModel(
             itemIdentifier: .cardInfo,
-            cardSchemes: supportedCardSchemes,
+            cardSchemes: methodProvider.supportedCardSchemes,
             language: language,
             returnActionHandler: { [weak self] identifier, _ in
                 guard let self else { return false }
@@ -675,14 +671,6 @@ extension NewCardPaymentSectionController: SubdivisionListViewControllerDelegate
     func subdivisionListViewController(_ controller: SubdivisionListViewController, didSelect option: SubdivisionOption) {
         controller.dismiss(animated: true)
         viewModelForBillingAddress?.stateDropdownConfigurer?.selection = option
-    }
-}
-
-extension Array where Element == CardBrand {
-    /// Appends `.maestro` when `.mastercard` is supported and `.maestro` is absent.
-    var includingMaestroIfNeeded: [CardBrand] {
-        guard contains(.mastercard) && !contains(.maestro) else { return self }
-        return self + [.maestro]
     }
 }
     

@@ -101,12 +101,27 @@ struct CheckoutSessionResponseTests {
             networks: [.visa, .mastercard],
             cardSchemes: [.amex]
         )
-        #expect(response.supportedCardSchemes == [.visa, .mastercard])
+        #expect(response.supportedCardSchemes == [.visa, .mastercard, .maestro])
     }
 
     @Test func supportedCardSchemesPreservesMaestroCaseInsensitively() {
-        let response = checkoutResponse(networks: [.mastercard, CardBrand(rawValue: "Maestro")])
-        #expect(response.supportedCardSchemes == [.mastercard, .maestro])
+        let response = checkoutResponse(networks: [CardBrand(rawValue: "Maestro")])
+        #expect(response.supportedCardSchemes == [.maestro])
+    }
+
+    @Test func supportedCardSchemesFiltersUnknownDeduplicatesAndAppendsMaestro() {
+        let response = checkoutResponse(
+            networks: [.visa, CardBrand(rawValue: "unknown"), .mastercard, CardBrand(rawValue: "VISA"), .mastercard]
+        )
+        #expect(response.supportedCardSchemes == [.visa, .mastercard, .maestro])
+    }
+
+    @Test func supportedCardSchemesDoesNotFallBackWhenNetworksOnlyContainUnknownBrands() {
+        let response = checkoutResponse(
+            networks: [CardBrand(rawValue: "unknown")],
+            cardSchemes: [.visa]
+        )
+        #expect(response.supportedCardSchemes.isEmpty)
     }
 
     @Test func supportedCardSchemesFallsBackToMethodSchemes() {

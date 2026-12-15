@@ -619,7 +619,13 @@ struct SessionTests {
     @Test func cardSavePolicyForLegacySessions() {
         let oneOffWithCustomer = Session(paymentIntent: paymentIntent, countryCode: countryCode)
         #expect(oneOffWithCustomer.cardSavePolicy == .collectConsent(nextTriggeredBy: .customer))
-        #expect(oneOffWithCustomer.supportedCardSchemes == nil)
+        #expect(
+            oneOffWithCustomer.resolvedCardSchemes(
+                fallback: [.visa, CardBrand(rawValue: "unknown"), .mastercard, .visa]
+            ) == [.visa, .mastercard, .maestro]
+        )
+        #expect(oneOffWithCustomer.resolvedCardSchemes(fallback: [.visa, .amex]) == [.visa, .amex])
+        #expect(oneOffWithCustomer.resolvedCardSchemes(fallback: nil).isEmpty)
 
         let guestIntent = PaymentIntent(
             id: "int_guest",
@@ -643,7 +649,7 @@ struct SessionTests {
     @Test func cardSavePolicyAndSupportedSchemesForCheckoutSessions() {
         let unloaded = Session(checkoutToken: "checkout-token")
         #expect(unloaded.cardSavePolicy == .disabled)
-        #expect(unloaded.supportedCardSchemes == [])
+        #expect(unloaded.resolvedCardSchemes(fallback: [.visa]).isEmpty)
 
         let guest = makeCheckoutSession(
             response: makeCheckoutResponse(
@@ -658,7 +664,7 @@ struct SessionTests {
             )
         )
         #expect(guest.cardSavePolicy == .disabled)
-        #expect(guest.supportedCardSchemes == [.visa, .mastercard])
+        #expect(guest.resolvedCardSchemes(fallback: [.amex]) == [.visa, .mastercard, .maestro])
 
         let collectMerchant = makeCheckoutSession(
             response: makeCheckoutResponse(

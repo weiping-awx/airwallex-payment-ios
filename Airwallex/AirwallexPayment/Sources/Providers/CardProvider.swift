@@ -269,9 +269,8 @@ extension CardProvider {
                     message: message
                 )
             }
-            let schemes = session.supportedCardSchemes ?? methodType.cardSchemes ?? []
-            let allAvailable = Set(CardBrand.allAvailable)
-            guard schemes.contains(where: { allAvailable.contains($0) }) else {
+            let schemes = session.resolvedCardSchemes(fallback: methodType.cardSchemes)
+            guard !schemes.isEmpty else {
                 throw AirwallexError(
                     code: .invalidPaymentMethod,
                     message: "No valid card schemes for payment"

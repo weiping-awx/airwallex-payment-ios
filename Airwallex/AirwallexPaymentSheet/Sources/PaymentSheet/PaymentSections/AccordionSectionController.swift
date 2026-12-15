@@ -136,7 +136,9 @@ class AccordionSectionController: SectionController {
                 imageURL: methodType.resources.logoURL,
                 isSelected: false,
                 imageLoader: uiContext.imageLoader,
-                cardBrands: (methodType.cardSchemes ?? []).includingMaestroIfNeeded
+                cardBrands: methodType.name == PaymentMethodKeys.card
+                    ? methodProvider.supportedCardSchemes
+                    : []
             )
         }
     }

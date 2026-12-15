@@ -153,7 +153,7 @@ extension PaymentSheet {
             } else {
                 sheet.layout = .tab
             }
-            sheet.supportedCardBrands = CheckoutConfiguration.cardBrands(from: response)
+            sheet.supportedCardBrands = response.supportedCardSchemes
             sheet.requiredBillingContactFields = CheckoutConfiguration.billingFields(from: response.dataCollection)
             sheet.paymentMethods = response.availablePaymentMethods?.map(\.name)
             sheet.elementType = .paymentSheet
@@ -209,17 +209,6 @@ extension PaymentSheet {
 
         func makeSheetConfiguration(from response: CheckoutSessionResponse) -> Configuration {
             makeShellConfiguration().mergingCheckoutResponse(response)
-        }
-
-        fileprivate static func cardBrands(from response: CheckoutSessionResponse) -> [CardBrand] {
-            let knownBrands = Set(CardBrand.allAvailable)
-            var brands = [CardBrand]()
-            var seen = Set<CardBrand>()
-            for brand in response.supportedCardSchemes {
-                guard knownBrands.contains(brand), seen.insert(brand).inserted else { continue }
-                brands.append(brand)
-            }
-            return brands
         }
 
         fileprivate static func billingFields(

@@ -205,7 +205,7 @@ struct CheckoutSessionMethodProviderTests {
         try await provider.getPaymentMethodTypes()
 
         #expect(session.clientSecret == "secret")
-        #expect(session.supportedCardSchemes == [.visa])
+        #expect(provider.supportedCardSchemes == [.visa])
         #expect(events == ["checkoutLoaded:secret", "secret", "updated"])
         #expect(apiClient.checkoutSessionRequest.requests.count == 1)
         #expect(apiClient.checkoutSessionRetrieve.requests.isEmpty)

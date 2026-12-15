@@ -125,10 +125,15 @@ package extension Session {
         return .collectConsent(nextTriggeredBy: .customer)
     }
 
-    /// Card schemes allowed by the checkout session, or `nil` for non-checkout sessions.
-    var supportedCardSchemes: [CardBrand]? {
-        guard isCheckoutSession else { return nil }
-        return checkoutSession?.supportedCardSchemes ?? []
+    /// Resolves normalized supported card schemes for this session.
+    ///
+    /// Checkout sessions use the checkout payload's schemes (ignoring `fallback`);
+    /// intent sessions normalize `fallback` (from `PaymentMethodTypeConfig.cardSchemes`).
+    func resolvedCardSchemes(fallback: [CardBrand]?) -> [CardBrand] {
+        if isCheckoutSession {
+            return checkoutSession?.supportedCardSchemes ?? []
+        }
+        return (fallback ?? []).normalizedSupportedCardSchemes
     }
 
     /// Merchant name displayed to the shopper in MIT consent copy.
