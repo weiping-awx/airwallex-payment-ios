@@ -69,6 +69,9 @@ public final class Session {
     /// Nil until `apply(_:)` stores the response.
     private(set) var checkoutSession: CheckoutSessionResponse?
 
+    /// Preserves the minted PA client secret across `GET /checkout_sessions` refreshes that omit `clientSecret`.
+    private var checkoutClientSecret: String?
+
     /// Creates a new unified Session for payment processing.
     ///
     /// This initializer supports both one-off and recurring payment scenarios through a single API.
@@ -182,6 +185,9 @@ public final class Session {
         if let shopperCountryCode = response.shopperCountryCode {
             countryCode = shopperCountryCode
         }
+        if let clientSecret = response.clientSecret, !clientSecret.isEmpty {
+            checkoutClientSecret = clientSecret
+        }
         lang = response.preferredLocale
         billing = response.customer?.populated
         returnURL = response.returnURL?.absoluteString
@@ -246,7 +252,7 @@ public extension Session {
     /// The PA client secret for this session.
     var clientSecret: String? {
         if isCheckoutSession {
-            return checkoutSession?.clientSecret
+            return checkoutClientSecret ?? checkoutSession?.clientSecret
         }
         return paymentIntent?.clientSecret
     }

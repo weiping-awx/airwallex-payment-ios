@@ -95,9 +95,11 @@ struct CheckoutSessionUITests {
     }
 
     @Test func checkoutButtonSubmitTypeFallsBackToMode() async throws {
-        let subscribe = try await loadSheet(response: makeResponse(mode: .subscription))
-        #expect(subscribe.configuration.checkoutButton.submitType == .subscribe)
-        #expect(subscribe.configuration.applePayButton.buttonType == .subscribe)
+        let subscribe = PaymentSheet.CheckoutConfiguration().makeSheetConfiguration(
+            from: makeResponse(mode: .subscription)
+        )
+        #expect(subscribe.checkoutButton.submitType == .subscribe)
+        #expect(subscribe.applePayButton.buttonType == .subscribe)
 
         let setup = try await loadSheet(response: makeResponse(mode: .setup))
         #expect(setup.configuration.checkoutButton.submitType == .save)
@@ -259,21 +261,7 @@ struct CheckoutSessionUITests {
             ],
             dataCollection: CheckoutSessionResponse.DataCollection(name: true)
         )
-        let mock = MockAPIClient()
-        mock.checkoutSessionRequest.handler = { _ in initialResponse }
-
-        let session = Session(checkoutToken: "checkout-token")
-        let element = try await PaymentElement(
-            session: session,
-            configuration: checkoutConfiguration.makeShellConfiguration(),
-            delegate: host,
-            apiClient: mock
-        )
-        #expect(element.uiContext.layout == .tab)
-        #expect(element.uiContext.requiredBillingContactFields == [.name])
-        #expect(element.configuration.supportedCardBrands == [.visa])
-
-        let updatedResponse = makeResponse(
+        let refreshedResponse = makeResponse(
             methods: [
                 PaymentMethodTypeConfig(
                     name: "card",
@@ -286,10 +274,28 @@ struct CheckoutSessionUITests {
             dataCollection: CheckoutSessionResponse.DataCollection(name: true, email: true, phoneNumber: true),
             uiOptions: .init(layout: .init(type: .accordion))
         )
-        session.apply(updatedResponse)
+        let mock = MockAPIClient()
+        mock.checkoutSessionRequest.handler = { _ in initialResponse }
+        mock.checkoutSessionRetrieve.handler = { _ in refreshedResponse }
+
+        let session = Session(checkoutToken: "checkout-token")
+        let element = try await PaymentElement(
+            session: session,
+            configuration: checkoutConfiguration.makeShellConfiguration(),
+            delegate: host,
+            apiClient: mock
+        )
+        #expect(element.uiContext.layout == .tab)
+        #expect(element.uiContext.requiredBillingContactFields == [.name])
+        #expect(element.configuration.supportedCardBrands == [.visa])
+        #expect(mock.checkoutSessionRequest.requests.count == 1)
+        #expect(mock.checkoutSessionRetrieve.requests.isEmpty)
+
         let provider = try #require(element.methodProvider as? PaymentSheetMethodProvider)
         try await provider.getPaymentMethodTypes()
 
+        #expect(mock.checkoutSessionRequest.requests.count == 1)
+        #expect(mock.checkoutSessionRetrieve.requests.count == 1)
         #expect(element.uiContext.layout == .tab)
         #expect(element.uiContext.requiredBillingContactFields == [.name])
         #expect(element.configuration.supportedCardBrands == [.visa])
@@ -312,6 +318,7 @@ struct CheckoutSessionUITests {
         // PaymentSheet: PaymentViewController is created before checkout loads
         let sheetMock = MockAPIClient()
         sheetMock.checkoutSessionRequest.handler = { _ in response }
+        sheetMock.checkoutSessionRetrieve.handler = { _ in response }
         let sheet = try PaymentSheet(checkoutToken: "checkout-token") { _, _ in }
         let sheetContext = PaymentContext(
             session: sheet.context.session,
@@ -367,6 +374,7 @@ struct CheckoutSessionUITests {
         )
         let mock = MockAPIClient()
         mock.checkoutSessionRequest.handler = { _ in response }
+        mock.checkoutSessionRetrieve.handler = { _ in response }
 
         let paymentVC: PaymentViewController
         let provider: PaymentMethodProvider
@@ -435,11 +443,12 @@ struct CheckoutSessionUITests {
         configuration: PaymentSheet.CheckoutConfiguration = PaymentSheet.CheckoutConfiguration()
     ) async throws -> PaymentSheet {
         let sheet = try PaymentSheet(checkoutToken: "checkout-token", configuration: configuration) { _, _ in }
-        sheet.context.session.apply(response)
+        let apiClient = MockAPIClient()
+        apiClient.checkoutSessionRequest.handler = { _ in response }
         let context = PaymentContext(
             session: sheet.context.session,
             hostViewController: host,
-            apiClient: MockAPIClient()
+            apiClient: apiClient
         )
         let provider = try #require(
             PaymentSheet.makeMethodProvider(context: context, configuration: sheet.configuration) as? PaymentSheetMethodProvider

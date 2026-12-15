@@ -167,18 +167,23 @@ struct CheckoutSessionMethodProviderTests {
 
     @Test func loadsCheckoutSessionBeforePublishingMethods() async throws {
         let apiClient = MockAPIClient()
-        let response = makeResponse(
-            methods: [
-                PaymentMethodTypeConfig(
-                    name: "card",
-                    displayName: "Card",
-                    transactionMode: .oneOff,
-                    cardSchemes: [.visa],
-                    resources: .init()
-                )
-            ]
+        let methods = [
+            PaymentMethodTypeConfig(
+                name: "card",
+                displayName: "Card",
+                transactionMode: .oneOff,
+                cardSchemes: [.visa],
+                resources: .init()
+            )
+        ]
+        let initialResponse = makeResponse(methods: methods)
+        let refreshedResponse = makeResponse(
+            methods: methods,
+            ipCountryCode: nil,
+            clientSecret: nil
         )
-        apiClient.checkoutSessionRequest.handler = { _ in response }
+        apiClient.checkoutSessionRequest.handler = { _ in initialResponse }
+        apiClient.checkoutSessionRetrieve.handler = { _ in refreshedResponse }
         let session = Session(checkoutToken: "checkout-token")
         let context = PaymentContext(session: session, hostViewController: nil, apiClient: apiClient)
         let provider = PaymentSheetMethodProvider(context: context)
@@ -203,10 +208,66 @@ struct CheckoutSessionMethodProviderTests {
         #expect(session.supportedCardSchemes == [.visa])
         #expect(events == ["checkoutLoaded:secret", "secret", "updated"])
         #expect(apiClient.checkoutSessionRequest.requests.count == 1)
+        #expect(apiClient.checkoutSessionRetrieve.requests.isEmpty)
+
         try await provider.getPaymentMethodTypes()
+
         #expect(apiClient.checkoutSessionRequest.requests.count == 1)
+        #expect(apiClient.checkoutSessionRetrieve.requests.count == 1)
+        #expect(session.clientSecret == "secret")
+        #expect(session.countryCode == "AU")
         #expect(events == ["checkoutLoaded:secret", "secret", "updated", "secret", "updated"])
         _ = cancellable
+    }
+
+    @Test func disableConsentAndRefreshUsesRetrieveCheckoutSessionWithoutRestoringCard() async throws {
+        let apiClient = MockAPIClient()
+        let methods = [
+            PaymentMethodTypeConfig(
+                name: "card",
+                displayName: "Card",
+                transactionMode: .oneOff,
+                cardSchemes: [.visa],
+                resources: .init()
+            )
+        ]
+        let consent = PaymentConsent(
+            id: "cst_1",
+            paymentMethod: PaymentMethod(
+                type: PaymentMethodKeys.card,
+                id: "mtd_1",
+                card: Card(last4: "1111", brand: "visa", fingerprint: "fp_1")
+            ),
+            status: .verified,
+            nextTriggeredBy: .customer
+        )
+        let initialResponse = makeResponse(methods: methods, consents: [consent])
+        let refreshedResponse = makeResponse(
+            methods: methods,
+            consents: [],
+            ipCountryCode: nil,
+            clientSecret: nil
+        )
+        apiClient.checkoutSessionRequest.handler = { _ in initialResponse }
+        apiClient.checkoutSessionRetrieve.handler = { _ in refreshedResponse }
+        apiClient.disablePaymentConsent.handler = { request in
+            PaymentConsent(id: request.id)
+        }
+        let provider = makeProvider(response: initialResponse, apiClient: apiClient)
+
+        try await provider.getPaymentMethodTypes()
+        #expect(provider.consents.map(\.id) == ["cst_1"])
+
+        try await provider.disable(consent: consent)
+        #expect(provider.consents.isEmpty)
+
+        // Pull-to-refresh retrieves the updated checkout session from server
+        try await provider.getPaymentMethodTypes()
+        #expect(apiClient.checkoutSessionRequest.requests.count == 1)
+        #expect(apiClient.checkoutSessionRetrieve.requests.count == 1)
+        #expect(provider.consents.isEmpty)
+        #expect(provider.session.clientSecret == "secret")
+        #expect(provider.session.countryCode == "AU")
     }
 
     @Test func makeMethodProviderSelectsSheetProviderForCheckoutSession() throws {
@@ -397,8 +458,8 @@ struct CheckoutSessionMethodProviderTests {
         isApplePayShownAsPrimaryButton: Bool = true,
         hidePaymentConsents: Bool = false
     ) -> PaymentSheetMethodProvider {
+        apiClient.checkoutSessionRequest.handler = { _ in response }
         let session = Session(checkoutToken: "checkout-token", applePayOptions: applePayOptions)
-        session.apply(response)
         let context = PaymentContext(session: session, hostViewController: nil, apiClient: apiClient)
         return PaymentSheetMethodProvider(
             context: context,
@@ -409,7 +470,9 @@ struct CheckoutSessionMethodProviderTests {
 
     private func makeResponse(
         methods: [PaymentMethodTypeConfig]? = nil,
-        consents: [PaymentConsent]? = nil
+        consents: [PaymentConsent]? = nil,
+        ipCountryCode: String? = "AU",
+        clientSecret: String? = "secret"
     ) -> CheckoutSessionResponse {
         CheckoutSessionResponse(
             sellerId: "seller",
@@ -419,8 +482,8 @@ struct CheckoutSessionMethodProviderTests {
             configuration: .init(),
             dataCollection: .init(),
             currency: "AUD",
-            ipCountryCode: "AU",
-            clientSecret: "secret",
+            ipCountryCode: ipCountryCode,
+            clientSecret: clientSecret,
             customerId: "cus_1",
             availablePaymentMethods: methods,
             paymentConsentList: consents

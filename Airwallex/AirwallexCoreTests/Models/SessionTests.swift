@@ -134,6 +134,28 @@ struct SessionTests {
         #expect(session.countryCode == Session.currentCountryCode)
     }
 
+    @Test func checkoutApplyPreservesClientSecretWhenRefreshedResponseOmitsIt() {
+        let session = Session(checkoutToken: "checkout-token")
+        let initial = makeCheckoutResponse(ipCountryCode: "AU", clientSecret: "pa-secret")
+        session.apply(initial)
+        #expect(session.clientSecret == "pa-secret")
+        #expect(session.countryCode == "AU")
+
+        let refreshedWithoutSecret = makeCheckoutResponse(ipCountryCode: nil, clientSecret: nil)
+        session.apply(refreshedWithoutSecret)
+        #expect(session.clientSecret == "pa-secret")
+        #expect(session.countryCode == "AU")
+
+        let refreshedWithBlankSecret = makeCheckoutResponse(ipCountryCode: nil, clientSecret: "")
+        session.apply(refreshedWithBlankSecret)
+        #expect(session.clientSecret == "pa-secret")
+
+        let refreshedWithNewSecret = makeCheckoutResponse(ipCountryCode: "SG", clientSecret: "pa-secret-2")
+        session.apply(refreshedWithNewSecret)
+        #expect(session.clientSecret == "pa-secret-2")
+        #expect(session.countryCode == "SG")
+    }
+
     @Test func checkoutSubscriptionHasNoConsentOptions() {
         let response = makeCheckoutResponse(
             mode: .subscription,

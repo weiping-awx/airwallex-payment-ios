@@ -57,7 +57,7 @@ final class PaymentSheetMethodProvider: PaymentMethodProvider {
         let fetchedConsents: [PaymentConsent]?
         let checkoutResponse: CheckoutSessionResponse?
         if session.isCheckoutSession {
-            let response = try await context.ensureCheckoutSession()
+            let response = try await context.refreshCheckoutSession()
             try session.validate()
             checkoutResponse = response
             fetchedMethods = response.availablePaymentMethods ?? []

@@ -393,6 +393,96 @@ struct PaymentContextTests {
         #expect(session.checkoutSession == nil)
     }
 
+    @Test func refreshCheckoutSessionRequestsFirstThenRetrievesAndPreservesSecretAndCountry() async throws {
+        let mock = MockAPIClient()
+        let initialResponse = makeCheckoutResponse(
+            mode: .payment,
+            amount: Decimal(string: "10"),
+            currency: "AUD",
+            ipCountryCode: "AU",
+            clientSecret: "pa-secret",
+            customerId: "cus_1"
+        )
+        let retrievedResponse = makeCheckoutResponse(
+            mode: .payment,
+            amount: Decimal(string: "20"),
+            currency: "AUD",
+            ipCountryCode: nil,
+            clientSecret: nil,
+            customerId: "cus_1"
+        )
+        mock.checkoutSessionRequest.handler = { _ in initialResponse }
+        mock.checkoutSessionRetrieve.handler = { _ in retrievedResponse }
+
+        let session = Session(checkoutToken: "checkout-token")
+        let context = PaymentContext(session: session, apiClient: mock)
+
+        let first = try await context.refreshCheckoutSession()
+        #expect(first == initialResponse)
+        #expect(mock.checkoutSessionRequest.requests.count == 1)
+        #expect(mock.checkoutSessionRetrieve.requests.isEmpty)
+        #expect(session.clientSecret == "pa-secret")
+        #expect(session.countryCode == "AU")
+
+        let second = try await context.refreshCheckoutSession()
+        #expect(second == retrievedResponse)
+        #expect(mock.checkoutSessionRequest.requests.count == 1)
+        #expect(mock.checkoutSessionRetrieve.requests.count == 1)
+        #expect(session.checkoutSession == retrievedResponse)
+        #expect(session.amount == Decimal(string: "20"))
+        #expect(session.clientSecret == "pa-secret")
+        #expect(session.countryCode == "AU")
+    }
+
+    @Test func refreshCheckoutSessionKeepsPreviousSessionWhenRetrieveFailsOrIsUnsupported() async throws {
+        let mock = MockAPIClient()
+        let initialResponse = makeCheckoutResponse(
+            mode: .payment,
+            amount: Decimal(string: "10"),
+            currency: "AUD",
+            ipCountryCode: "AU",
+            clientSecret: "pa-secret"
+        )
+        mock.checkoutSessionRequest.handler = { _ in initialResponse }
+        mock.checkoutSessionRetrieve.handler = { _ in
+            throw AirwallexError(code: .networkError, message: "Offline")
+        }
+
+        let session = Session(checkoutToken: "checkout-token")
+        let context = PaymentContext(session: session, apiClient: mock)
+        _ = try await context.refreshCheckoutSession()
+
+        let networkError = await #expect(throws: AirwallexError.self) {
+            try await context.refreshCheckoutSession()
+        }
+        #expect(networkError?.code == .networkError)
+        #expect(session.checkoutSession == initialResponse)
+
+        mock.checkoutSessionRetrieve.handler = { _ in
+            makeCheckoutResponse(mode: .subscription, type: .billing)
+        }
+        let unsupportedError = await #expect(throws: AirwallexError.self) {
+            try await context.refreshCheckoutSession()
+        }
+        #expect(unsupportedError?.code == .invalidCheckoutSession)
+        #expect(session.checkoutSession == initialResponse)
+    }
+
+    @Test func refreshCheckoutSessionRejectsIntentSession() async {
+        let mock = MockAPIClient()
+        let intent = PaymentIntent(id: "int_test", status: .requiresPaymentMethod, clientSecret: "secret")
+        let session = Session(paymentIntent: intent, countryCode: "AU")
+        let context = PaymentContext(session: session, apiClient: mock)
+
+        let error = await #expect(throws: AirwallexError.self) {
+            try await context.refreshCheckoutSession()
+        }
+        #expect(error?.code == .invalidCheckoutSession)
+        #expect(error?.message == "Checkout token required")
+        #expect(mock.checkoutSessionRequest.requests.isEmpty)
+        #expect(mock.checkoutSessionRetrieve.requests.isEmpty)
+    }
+
     private func checkoutHost() -> String {
         PaymentContext.resolveHost(PaymentContext.mode.checkoutBaseURL, override: PaymentContext.baseURL).absoluteString
     }

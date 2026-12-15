@@ -217,10 +217,33 @@ public final class PaymentContext {
         if let checkoutSession = session.checkoutSession {
             return checkoutSession
         }
-        let response = try await internalAPIClient.requestCheckoutSession()
+        return try await refreshCheckoutSession()
+    }
+
+    /// Loads the checkout session from the server and stores the response on `session`.
+    ///
+    /// Uses `POST /checkout_sessions/request` on initial load and `GET /checkout_sessions`
+    /// to refresh an already-loaded session. A failed request leaves any previously cached
+    /// `checkoutSession` intact.
+    @discardableResult
+    package func refreshCheckoutSession() async throws(AirwallexError) -> CheckoutSessionResponse {
+        guard session.isCheckoutSession else {
+            throw AirwallexError(
+                code: .invalidCheckoutSession,
+                message: "Checkout token required"
+            )
+        }
+        let response: CheckoutSessionResponse
+        if session.checkoutSession == nil {
+            response = try await internalAPIClient.requestCheckoutSession()
+        } else {
+            response = try await internalAPIClient.retrieveCheckoutSession()
+        }
         try response.validateSupportedCheckout()
         session.apply(response)
-        ClientSecret.update(response.clientSecret)
+        if let clientSecret = response.clientSecret, !clientSecret.isEmpty {
+            ClientSecret.update(clientSecret)
+        }
         return response
     }
 

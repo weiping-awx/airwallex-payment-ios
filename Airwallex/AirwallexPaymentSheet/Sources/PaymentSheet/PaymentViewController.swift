@@ -182,6 +182,8 @@ class PaymentViewController: UIViewController {
                     sender.endRefreshing()
                 }
             } catch {
+                stopLoading()
+                sender?.endRefreshing()
                 methodProvider.context.analytics.log(error: error)
                 showAlert(
                     message: error.localizedDescription,
