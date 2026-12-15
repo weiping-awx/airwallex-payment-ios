@@ -172,21 +172,20 @@ public final class PaymentElement {
         let collectionView = collectionViewManager.collectionView!
         collectionView.backgroundColor = .awxColor(.backgroundPrimary)
 
-        // 3. Set up onCheckoutLoaded on method provider
-        if let checkoutProvider = methodProvider as? CheckoutSessionMethodProvider {
-            installCheckoutLoadHandler(on: checkoutProvider, baseConfiguration: configuration)
+        // 3. Subscribe to updates & load payment methods
+        cancellable = methodProvider.updatePublisher.sink { [weak self] type in
+            guard let self else { return }
+            if case .checkoutLoaded(let response) = type {
+                let merged = configuration.mergingCheckoutResponse(response)
+                self.configuration = merged
+                uiContext.apply(merged, language: methodProvider.language)
+                return
+            }
+            collectionViewManager.performUpdates(animatingDifferences: true)
         }
-
-        // 4. Load payment methods (triggers onCheckoutLoaded for checkout sessions)
         try await methodProvider.getPaymentMethodTypes()
 
-        // 5. Render UI & subscribe to subsequent updates
-        collectionViewManager.performUpdates()
-        cancellable = methodProvider.updatePublisher.sink { [weak self] _ in
-            self?.collectionViewManager.performUpdates(animatingDifferences: true)
-        }
-
-        // 6. Log risk & launch analytics
+        // 4. Log risk & launch analytics
         RiskLogger.log(.transactionInitiated)
         let context = methodProvider.context
         context.analytics.bindSession(
@@ -194,18 +193,6 @@ public final class PaymentElement {
             extraInfo: Self.launchExtraInfo(for: self.configuration)
         )
         context.analytics.log(action: .paymentLaunched)
-    }
-
-    func installCheckoutLoadHandler(
-        on provider: CheckoutSessionMethodProvider,
-        baseConfiguration: PaymentSheet.Configuration
-    ) {
-        provider.onCheckoutLoaded = { [weak self] response in
-            guard let self else { return }
-            let merged = baseConfiguration.mergingCheckoutResponse(response)
-            self.configuration = merged
-            self.uiContext.apply(merged, language: provider.language)
-        }
     }
 
     private static func launchExtraInfo(

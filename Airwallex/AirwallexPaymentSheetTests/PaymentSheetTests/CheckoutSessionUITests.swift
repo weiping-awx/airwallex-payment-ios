@@ -126,7 +126,7 @@ struct CheckoutSessionUITests {
         let context = PaymentSheetUIContext()
         context.apply(configuration)
 
-        let provider = CheckoutSessionMethodProvider(context: PaymentContext(session: TestSessionFactory.session()))
+        let provider = PaymentSheetMethodProvider(context: PaymentContext(session: TestSessionFactory.session()))
         let controller = NewCardPaymentSectionController(
             cardPaymentMethod: PaymentMethodTypeConfig(
                 name: "card",
@@ -148,7 +148,7 @@ struct CheckoutSessionUITests {
         let context = PaymentSheetUIContext()
         context.apply(configuration)
 
-        let provider = CheckoutSessionMethodProvider(context: PaymentContext(session: TestSessionFactory.session()))
+        let provider = PaymentSheetMethodProvider(context: PaymentContext(session: TestSessionFactory.session()))
         let controller = NewCardPaymentSectionController(
             cardPaymentMethod: PaymentMethodTypeConfig(
                 name: "card",
@@ -213,7 +213,7 @@ struct CheckoutSessionUITests {
         )
         let sheet = try await loadSheet(response: response, configuration: checkoutConfiguration)
         let context = sheet.context
-        let provider = CheckoutSessionMethodProvider(
+        let provider = PaymentSheetMethodProvider(
             context: context,
             hidePaymentConsents: sheet.configuration.hidePaymentConsents
         )
@@ -243,7 +243,7 @@ struct CheckoutSessionUITests {
         #expect(Palette.tintColor == .systemGreen)
     }
 
-    @Test func elementUpdatesConfigurationWhenCheckoutReloads() async throws {
+    @Test func elementAppliesCheckoutConfigurationOnceOnInitialLoad() async throws {
         defer { Palette.tintColor = nil }
         var checkoutConfiguration = PaymentSheet.CheckoutConfiguration()
         checkoutConfiguration.appearance.tintColor = .systemBlue
@@ -271,6 +271,7 @@ struct CheckoutSessionUITests {
         )
         #expect(element.uiContext.layout == .tab)
         #expect(element.uiContext.requiredBillingContactFields == [.name])
+        #expect(element.configuration.supportedCardBrands == [.visa])
 
         let updatedResponse = makeResponse(
             methods: [
@@ -286,12 +287,12 @@ struct CheckoutSessionUITests {
             uiOptions: .init(layout: .init(type: .accordion))
         )
         session.apply(updatedResponse)
-        let provider = try #require(element.methodProvider as? CheckoutSessionMethodProvider)
+        let provider = try #require(element.methodProvider as? PaymentSheetMethodProvider)
         try await provider.getPaymentMethodTypes()
 
-        #expect(element.uiContext.layout == .accordion)
-        #expect(element.uiContext.requiredBillingContactFields == [.name, .email, .phone])
-        #expect(element.configuration.supportedCardBrands == [.mastercard])
+        #expect(element.uiContext.layout == .tab)
+        #expect(element.uiContext.requiredBillingContactFields == [.name])
+        #expect(element.configuration.supportedCardBrands == [.visa])
     }
 
     @Test func sheetAndElementUpdateLanguageFromCheckoutLocale() async throws {
@@ -321,13 +322,14 @@ struct CheckoutSessionUITests {
             PaymentSheet.makeMethodProvider(
                 context: sheetContext,
                 configuration: sheet.configuration
-            ) as? CheckoutSessionMethodProvider
+            ) as? PaymentSheetMethodProvider
         )
         let paymentVC = PaymentViewController(
             methodProvider: sheetProvider,
             configuration: sheet.configuration
         ) { _, _ in }
-        sheet.installCheckoutLoadHandler(on: sheetProvider, paymentViewController: paymentVC)
+        sheet.observeCheckoutSession(on: sheetProvider)
+        paymentVC.loadViewIfNeeded()
         try await sheetProvider.getPaymentMethodTypes()
         #expect(paymentVC.uiContext.language == .french)
 
@@ -340,6 +342,59 @@ struct CheckoutSessionUITests {
             apiClient: elementMock
         )
         #expect(element.uiContext.language == .french)
+    }
+
+    @Test func paymentViewControllerAppliesCheckoutConfigurationAfterSheetDeallocates() async throws {
+        let response = makeResponse(
+            methods: [
+                PaymentMethodTypeConfig(
+                    name: "card",
+                    displayName: "Card",
+                    transactionMode: .oneOff,
+                    cardSchemes: [.visa],
+                    resources: .init()
+                ),
+                PaymentMethodTypeConfig(
+                    name: "ideal",
+                    displayName: "iDEAL",
+                    transactionMode: .oneOff,
+                    resources: .init(hasSchema: true)
+                )
+            ],
+            dataCollection: CheckoutSessionResponse.DataCollection(name: true, email: true),
+            uiOptions: .init(layout: .init(type: .accordion)),
+            locale: "fr"
+        )
+        let mock = MockAPIClient()
+        mock.checkoutSessionRequest.handler = { _ in response }
+
+        let paymentVC: PaymentViewController
+        let provider: PaymentMethodProvider
+        do {
+            let sheet = try PaymentSheet(checkoutToken: "checkout-token") { _, _ in }
+            let context = PaymentContext(
+                session: sheet.context.session,
+                hostViewController: host,
+                apiClient: mock
+            )
+            provider = try PaymentSheet.makeMethodProvider(
+                context: context,
+                configuration: sheet.configuration
+            )
+            paymentVC = PaymentViewController(
+                methodProvider: provider,
+                configuration: sheet.configuration
+            ) { _, _ in }
+            sheet.observeCheckoutSession(on: provider)
+        }
+
+        paymentVC.loadViewIfNeeded()
+        try await provider.getPaymentMethodTypes()
+
+        #expect(paymentVC.layout == .accordion)
+        #expect(paymentVC.uiContext.layout == .accordion)
+        #expect(paymentVC.uiContext.requiredBillingContactFields == [.name, .email])
+        #expect(paymentVC.uiContext.language == .french)
     }
 
     @Test func checkoutElementRejectsEmptyToken() async {
@@ -387,9 +442,9 @@ struct CheckoutSessionUITests {
             apiClient: MockAPIClient()
         )
         let provider = try #require(
-            PaymentSheet.makeMethodProvider(context: context, configuration: sheet.configuration) as? CheckoutSessionMethodProvider
+            PaymentSheet.makeMethodProvider(context: context, configuration: sheet.configuration) as? PaymentSheetMethodProvider
         )
-        sheet.installCheckoutLoadHandler(on: provider)
+        sheet.observeCheckoutSession(on: provider)
         do {
             try await provider.getPaymentMethodTypes()
         } catch where error.code == .noPaymentMethodsAvailable {

@@ -6,6 +6,7 @@
 //  Copyright © 2025 Airwallex. All rights reserved.
 //
 
+import Combine
 import Foundation
 import UIKit
 #if canImport(AirwallexPayment)
@@ -32,6 +33,8 @@ public final class PaymentSheet {
     private let checkoutConfiguration: CheckoutConfiguration?
     private let onPaymentResult: PaymentResultHandler
     private var isPresented = false
+    private var cancellable: AnyCancellable?
+    private var didApplyCheckoutConfiguration = false
 
     /// Creates a payment sheet for an intent session.
     ///
@@ -114,8 +117,7 @@ public final class PaymentSheet {
                 )
             }
             Palette.tintColor = configuration.appearance.tintColor
-            let elementType = configuration.elementType
-            try Self.validateElementConfiguration(configuration, elementType: elementType)
+            try Self.validateElementConfiguration(configuration)
             if checkoutConfiguration == nil {
                 try context.session.validate()
             }
@@ -128,20 +130,17 @@ public final class PaymentSheet {
             }
             let methodProvider = try Self.makeMethodProvider(
                 context: context,
-                configuration: configuration,
-                elementType: elementType
+                configuration: configuration
             )
             let paymentVC = PaymentViewController(
                 methodProvider: methodProvider,
                 configuration: configuration,
                 onPaymentResult: wrappedResult
             )
-            if let checkoutProvider = methodProvider as? CheckoutSessionMethodProvider {
-                installCheckoutLoadHandler(on: checkoutProvider, paymentViewController: paymentVC)
-            }
+            observeCheckoutSession(on: methodProvider)
             try presentPaymentUI(paymentVC, from: host, style: style)
             RiskLogger.log(.transactionInitiated)
-            logLaunchAnalytics(session: context.session, elementType: elementType)
+            logLaunchAnalytics(session: context.session, elementType: configuration.elementType)
             context.hostViewController = paymentVC
             isPresented = true
         } catch {
@@ -152,40 +151,31 @@ public final class PaymentSheet {
 }
 
 extension PaymentSheet {
-    func installCheckoutLoadHandler(
-        on provider: CheckoutSessionMethodProvider,
-        paymentViewController: PaymentViewController? = nil
-    ) {
-        guard let checkoutConfiguration else { return }
-        provider.onCheckoutLoaded = { [weak self, weak paymentViewController] response in
-            guard let self else { return }
-            let merged = checkoutConfiguration.makeSheetConfiguration(from: response)
-            self.configuration = merged
-            paymentViewController?.apply(merged, language: provider.language)
+    func observeCheckoutSession(on provider: PaymentMethodProvider) {
+        guard let checkoutConfiguration, !didApplyCheckoutConfiguration else { return }
+        cancellable = provider.updatePublisher.sink { [weak self] type in
+            guard let self,
+                  case .checkoutLoaded(let response) = type else {
+                return
+            }
+            didApplyCheckoutConfiguration = true
+            configuration = checkoutConfiguration.makeSheetConfiguration(from: response)
+            cancellable = nil
         }
     }
 
     static func makeMethodProvider(
         context: PaymentContext,
         configuration: Configuration,
-        elementType: ElementType? = nil,
         isApplePayShownAsPrimaryButton: Bool = true
     ) throws(AirwallexError) -> PaymentMethodProvider {
-        if context.session.isCheckoutSession {
-            return CheckoutSessionMethodProvider(
-                context: context,
-                isApplePayShownAsPrimaryButton: isApplePayShownAsPrimaryButton,
-                hidePaymentConsents: configuration.hidePaymentConsents
-            )
-        }
-        let elementType = elementType ?? configuration.elementType
-        try validateElementConfiguration(configuration, elementType: elementType)
-        switch elementType {
+        try validateElementConfiguration(configuration)
+        switch configuration.elementType {
         case .paymentSheet:
             return PaymentSheetMethodProvider(
                 context: context,
                 isApplePayShownAsPrimaryButton: isApplePayShownAsPrimaryButton,
-                paymentMethods: configuration.paymentMethods,
+                orderedMethodsFilter: context.session.isCheckoutSession ? nil : configuration.paymentMethods,
                 hidePaymentConsents: configuration.hidePaymentConsents
             )
         case .addCard:
@@ -204,10 +194,9 @@ extension PaymentSheet {
     }
 
     static func validateElementConfiguration(
-        _ configuration: Configuration,
-        elementType: ElementType
+        _ configuration: Configuration
     ) throws(AirwallexError) {
-        switch elementType {
+        switch configuration.elementType {
         case .paymentSheet:
             break
         case .addCard:

@@ -16,68 +16,101 @@ final class PaymentSheetMethodProvider: PaymentMethodProvider {
 
     let context: PaymentContext
     let updatePublisher = PassthroughSubject<PaymentMethodProviderUpdateType, Never>()
+    private var _selectedMethod: PaymentMethodTypeConfig?
     var selectedMethod: PaymentMethodTypeConfig? {
-        didSet {
-            if let selectedMethod {
+        get { _selectedMethod }
+        set {
+            _selectedMethod = newValue
+            if let newValue {
                 if isApplePayShownAsPrimaryButton {
-                    assert(selectedMethod.name != PaymentMethodKeys.applePay)
+                    assert(newValue.name != PaymentMethodKeys.applePay)
                 }
-                updatePublisher.send(.methodSelected(selectedMethod))
+                updatePublisher.send(.methodSelected(newValue))
             }
         }
     }
-    
+
     var methods = [PaymentMethodTypeConfig]()
     var consents = [PaymentConsent]()
     let isApplePayShownAsPrimaryButton: Bool
-    var paymentMethods: [String]?
-    var hidePaymentConsents: Bool
+    var orderedMethodsFilter: [String]?
+    let hidePaymentConsents: Bool
 
     /// fingerprint -> MIT consent object
     private var mitConsents = [String: PaymentConsent]()
+    private var didPublishCheckoutSession = false
 
-    init(context: PaymentContext,
-         isApplePayShownAsPrimaryButton: Bool = true,
-         paymentMethods: [String]? = nil,
-         hidePaymentConsents: Bool = false) {
+    init(
+        context: PaymentContext,
+        isApplePayShownAsPrimaryButton: Bool = true,
+        orderedMethodsFilter: [String]? = nil,
+        hidePaymentConsents: Bool = false
+    ) {
         self.context = context
         self.isApplePayShownAsPrimaryButton = isApplePayShownAsPrimaryButton
-        self.paymentMethods = paymentMethods
+        self.orderedMethodsFilter = orderedMethodsFilter
         self.hidePaymentConsents = hidePaymentConsents
     }
-    
+
     func getPaymentMethodTypes() async throws(AirwallexError) {
-        let methodsResult = try await getAllMethodTypes()
-        methods = filterMethods(methodsResult)
-        
-        // Only fetch consents if PaymentMethodKeys.card in the filtered methods
-        if methods.contains(where: { $0.name.lowercased() == PaymentMethodKeys.card }) {
-            let consentsResult = try await getAllConsents()
+        let fetchedMethods: [PaymentMethodTypeConfig]
+        let fetchedConsents: [PaymentConsent]?
+        let checkoutResponse: CheckoutSessionResponse?
+        if session.isCheckoutSession {
+            let response = try await context.ensureCheckoutSession()
+            try session.validate()
+            checkoutResponse = response
+            fetchedMethods = response.availablePaymentMethods ?? []
+            fetchedConsents = response.paymentConsentList ?? []
+        } else {
+            checkoutResponse = nil
+            fetchedMethods = try await getAllMethodTypes()
+            fetchedConsents = nil
+        }
+
+        methods = filterMethods(fetchedMethods)
+
+        // Only fetch consents if PaymentMethodKeys.card is in the filtered methods
+        if !hidePaymentConsents,
+           methods.contains(where: { $0.name.lowercased() == PaymentMethodKeys.card }) {
+            let consentsResult: [PaymentConsent]
+            if let fetchedConsents {
+                consentsResult = fetchedConsents
+            } else {
+                consentsResult = try await getAllConsents()
+            }
             let (filteredConsents, mitConsents) = filterConsents(consentsResult)
             consents = filteredConsents
             self.mitConsents = mitConsents
         } else {
-            consents = [PaymentConsent]()
-            mitConsents = [String: PaymentConsent]()
+            consents = []
+            mitConsents = [:]
         }
-        if let old = selectedMethod, let new = methods.first(where: { $0.name == old.name }) {
-            selectedMethod = new
+
+        if let old = _selectedMethod, let new = methods.first(where: { $0.name == old.name }) {
+            _selectedMethod = new
+        } else if isApplePayShownAsPrimaryButton {
+            _selectedMethod = methods.first { $0.name != PaymentMethodKeys.applePay }
         } else {
-            if isApplePayShownAsPrimaryButton {
-                selectedMethod = methods.first { $0.name != PaymentMethodKeys.applePay }
-            } else {
-                selectedMethod = methods.first
-            }
+            _selectedMethod = methods.first
+        }
+        if let selected = _selectedMethod, isApplePayShownAsPrimaryButton {
+            assert(selected.name != PaymentMethodKeys.applePay)
+        }
+
+        if let checkoutResponse, !didPublishCheckoutSession {
+            didPublishCheckoutSession = true
+            updatePublisher.send(.checkoutLoaded(checkoutResponse))
         }
         updatePublisher.send(.listUpdated)
-        guard !self.methods.isEmpty else {
+        guard !methods.isEmpty else {
             throw AirwallexError(
                 code: .noPaymentMethodsAvailable,
                 message: "No payment methods available for this transaction."
             )
         }
     }
-    
+
     func getPaymentMethodTypeDetails(name: String) async throws(AirwallexError) -> GetPaymentMethodSchemaResponse {
         let request = GetPaymentMethodSchemaRequest(
             name: name,
@@ -86,7 +119,7 @@ final class PaymentSheetMethodProvider: PaymentMethodProvider {
         )
         return try await apiClient.getPaymentMethodSchema(request)
     }
-    
+
     func disable(consent: PaymentConsent) async throws(AirwallexError) {
         let request = DisablePaymentConsentRequest(id: consent.id)
         try await apiClient.disablePaymentConsent(request)
@@ -96,7 +129,7 @@ final class PaymentSheetMethodProvider: PaymentMethodProvider {
 }
 
 private extension PaymentSheetMethodProvider {
-    
+
     func getAllMethodTypes() async throws(AirwallexError) -> [PaymentMethodTypeConfig] {
         try await context.ensurePaymentIntent()
         let request = GetPaymentMethodTypesRequest(
@@ -110,18 +143,10 @@ private extension PaymentSheetMethodProvider {
         let response = try await apiClient.getPaymentMethodTypes(request)
         return response.items
     }
-    
+
     func getAllConsents() async throws(AirwallexError) -> [PaymentConsent] {
-        guard let customerId = session.customerId,
-              !customerId.isEmpty,
-              !hidePaymentConsents else {
+        guard let customerId = session.customerId, !customerId.isEmpty else {
             return []
-        }
-        
-        if let predefinedMethods = paymentMethods {
-            guard predefinedMethods.contains(where: { $0.lowercased() == PaymentMethodKeys.card }) else {
-                return []
-            }
         }
         let request = GetPaymentConsentsRequest(
             customerId: customerId,
@@ -132,55 +157,38 @@ private extension PaymentSheetMethodProvider {
         let response = try await apiClient.getPaymentConsents(request)
         return response.items
     }
-    
+
     func filterMethods(_ methods: [PaymentMethodTypeConfig]) -> [PaymentMethodTypeConfig] {
-        
+        var seen = Set<String>()
         let availableMethods = methods.filter { method in
             canHandle(methodType: method, session: session)
+                && seen.insert(method.name.lowercased()).inserted
         }
-        
-        // even if there is no paymmentMethods defined in session, we still need to
-        // make sure the payment methods and consents are unique
-        let methodDict = Dictionary(
-            uniqueKeysWithValues: zip(
-                availableMethods.map { $0.name.lowercased() },
-                availableMethods
-            )
+        guard let orderedMethodsFilter, !orderedMethodsFilter.isEmpty else {
+            return availableMethods
+        }
+        let methodByName = Dictionary(
+            uniqueKeysWithValues: availableMethods.map { ($0.name.lowercased(), $0) }
         )
-        // filter methods
-        var set = Set<String>()
-        var filteredMethods = [PaymentMethodTypeConfig]()
-        if let predefinedMethods = paymentMethods, !predefinedMethods.isEmpty {
-            for predefined in predefinedMethods.map({ $0.lowercased() }) {
-                if let method = methodDict[predefined], !set.contains(predefined) {
-                    filteredMethods.append(method)
-                    set.insert(predefined)
-                }
-            }
-        } else {
-            for method in availableMethods {
-                if set.contains(method.name) { continue }
-                set.insert(method.name)
-                filteredMethods.append(method)
-            }
+        var selected = Set<String>()
+        return orderedMethodsFilter.compactMap { name in
+            let normalized = name.lowercased()
+            guard selected.insert(normalized).inserted else { return nil }
+            return methodByName[normalized]
         }
-        return filteredMethods
     }
-    
-    /// filter consents
-    /// We will generally display consents in it's original order
-    /// 1. When multiple MIT consents exist with the same fingerprint
-    ///     keep the first one
-    /// 2. when CIT and MIT consent with the same fingerprint exist
-    /// display CIT cosent and keep MIT consent in mitConsents, when CIT consent removed, we should diplay MIT consent instead
-    /// - Parameter consents: consents needs to be filtered
-    /// - Returns: consents filtered and backup MIT consent
+
+    /// Filter consents in their original order:
+    /// 1. When multiple MIT consents exist with the same fingerprint, keep the first one.
+    /// 2. When CIT and MIT consents share a fingerprint, display the CIT consent and keep the MIT
+    ///    consent in `mitConsents` so removing the CIT consent falls back to the MIT consent.
     func filterConsents(_ consents: [PaymentConsent]) -> ([PaymentConsent], [String: PaymentConsent]) {
-        var set = Set<String>()
+        var displayedFingerprints = Set<String>()
         var mitConsents = [String: PaymentConsent]()
         var filteredConsents = [PaymentConsent]()
-        let foo: [(String, PaymentConsent)] = consents.compactMap { consent in
-            guard let method = consent.paymentMethod,
+        let cardConsents: [(String, PaymentConsent)] = consents.compactMap { consent in
+            guard consent.status == .verified,
+                  let method = consent.paymentMethod,
                   method.type == PaymentMethodKeys.card,
                   method.card != nil,
                   method.id != nil,
@@ -188,28 +196,25 @@ private extension PaymentSheetMethodProvider {
                 return nil
             }
             if consent.isCITConsent {
-                set.insert(fingerprint)
+                displayedFingerprints.insert(fingerprint)
             }
             return (fingerprint, consent)
         }
-        
-        for (fingerprint, consent) in foo {
+
+        for (fingerprint, consent) in cardConsents {
             if consent.isCITConsent {
                 filteredConsents.append(consent)
             }
-            if consent.isMITConsent {
-                if !mitConsents.keys.contains(fingerprint) {
-                    // no CIT or MIT with same fingerprint been displayed
-                    if !set.contains(fingerprint) {
-                        filteredConsents.append(consent)
-                    }
-                    mitConsents[fingerprint] = consent
+            if consent.isMITConsent, mitConsents[fingerprint] == nil {
+                if !displayedFingerprints.contains(fingerprint) {
+                    filteredConsents.append(consent)
                 }
+                mitConsents[fingerprint] = consent
             }
         }
         return (filteredConsents, mitConsents)
     }
-    
+
     func removeConsent(consentId: String) -> Bool {
         if let index = consents.firstIndex(where: { $0.id == consentId }) {
             let consent = consents.remove(at: index)
@@ -223,15 +228,14 @@ private extension PaymentSheetMethodProvider {
             if consent.isMITConsent {
                 // also remove MIT consent from mitConsents dictionary
                 // we have blocked removal of MIT consent from payment UI,
-                // so this will not actually happened
+                // so this will not actually happen
                 if let element = mitConsents.first(where: { $0.value.id == consentId }) {
                     mitConsents.removeValue(forKey: element.key)
                 }
             }
-            updatePublisher.send(PaymentMethodProviderUpdateType.consentDeleted(consent))
+            updatePublisher.send(.consentDeleted(consent))
             return true
         }
-        
         return false
     }
 }

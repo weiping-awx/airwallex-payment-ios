@@ -70,6 +70,7 @@ class MockMethodProvider: PaymentMethodProvider {
             throw error
         }
         // Mock implementation - methods are already set via init
+        updatePublisher.send(.listUpdated)
     }
     
     func getPaymentMethodTypeDetails(name: String) async throws(AirwallexError) -> GetPaymentMethodSchemaResponse {

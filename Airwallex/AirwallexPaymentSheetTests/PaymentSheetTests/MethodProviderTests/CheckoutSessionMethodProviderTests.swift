@@ -181,14 +181,19 @@ struct CheckoutSessionMethodProviderTests {
         apiClient.checkoutSessionRequest.handler = { _ in response }
         let session = Session(checkoutToken: "checkout-token")
         let context = PaymentContext(session: session, hostViewController: nil, apiClient: apiClient)
-        let provider = CheckoutSessionMethodProvider(context: context)
+        let provider = PaymentSheetMethodProvider(context: context)
         var events = [String]()
-        provider.onCheckoutLoaded = { loaded in
-            events.append(loaded.clientSecret ?? "")
-        }
         let cancellable = provider.updatePublisher.sink { update in
-            if case .listUpdated = update {
+            switch update {
+            case .checkoutLoaded(let loaded):
+                events.append("checkoutLoaded:\(loaded.clientSecret ?? "")")
+            case .listUpdated:
+                events.append(session.clientSecret ?? "")
                 events.append("updated")
+            case .methodSelected:
+                events.append("selected")
+            case .consentDeleted:
+                events.append("deleted")
             }
         }
 
@@ -196,39 +201,208 @@ struct CheckoutSessionMethodProviderTests {
 
         #expect(session.clientSecret == "secret")
         #expect(session.supportedCardSchemes == [.visa])
-        #expect(events == ["secret", "updated"])
+        #expect(events == ["checkoutLoaded:secret", "secret", "updated"])
         #expect(apiClient.checkoutSessionRequest.requests.count == 1)
         try await provider.getPaymentMethodTypes()
         #expect(apiClient.checkoutSessionRequest.requests.count == 1)
+        #expect(events == ["checkoutLoaded:secret", "secret", "updated", "secret", "updated"])
         _ = cancellable
     }
 
-    @Test func makeMethodProviderSelectsCheckoutProvider() throws {
+    @Test func makeMethodProviderSelectsSheetProviderForCheckoutSession() throws {
         let response = makeResponse()
         let apiClient = MockAPIClient()
         let session = Session(checkoutToken: "checkout-token")
         session.apply(response)
         let context = PaymentContext(session: session, hostViewController: nil, apiClient: apiClient)
-        var configuration = PaymentSheet.Configuration()
-        configuration.elementType = .component(PaymentMethodKeys.card)
-        configuration.hidePaymentConsents = true
+        var checkoutConfiguration = PaymentSheet.CheckoutConfiguration()
+        checkoutConfiguration.hidePaymentConsents = true
 
-        let provider = try PaymentSheet.makeMethodProvider(context: context, configuration: configuration)
+        let provider = try PaymentSheet.makeMethodProvider(
+            context: context,
+            configuration: checkoutConfiguration.makeShellConfiguration()
+        )
 
-        let checkoutProvider = try #require(provider as? CheckoutSessionMethodProvider)
-        #expect(checkoutProvider.hidePaymentConsents == true)
+        let sheetProvider = try #require(provider as? PaymentSheetMethodProvider)
+        #expect(sheetProvider.hidePaymentConsents == true)
+        #expect(sheetProvider.orderedMethodsFilter == nil)
+    }
+
+    @Test func filtersOutNonVerifiedConsents() async throws {
+        let verifiedConsent = PaymentConsent(
+            id: "cst_verified",
+            paymentMethod: PaymentMethod(
+                type: PaymentMethodKeys.card,
+                id: "mtd_verified",
+                card: Card(last4: "1111", brand: "visa", fingerprint: "fp_1")
+            ),
+            status: .verified,
+            nextTriggeredBy: .customer
+        )
+        let disabledConsent = PaymentConsent(
+            id: "cst_disabled",
+            paymentMethod: PaymentMethod(
+                type: PaymentMethodKeys.card,
+                id: "mtd_disabled",
+                card: Card(last4: "2222", brand: "visa", fingerprint: "fp_2")
+            ),
+            status: .disabled,
+            nextTriggeredBy: .customer
+        )
+        let pendingConsent = PaymentConsent(
+            id: "cst_pending",
+            paymentMethod: PaymentMethod(
+                type: PaymentMethodKeys.card,
+                id: "mtd_pending",
+                card: Card(last4: "3333", brand: "visa", fingerprint: "fp_3")
+            ),
+            status: .pending,
+            nextTriggeredBy: .customer
+        )
+        let response = makeResponse(
+            methods: [
+                PaymentMethodTypeConfig(
+                    name: "card",
+                    displayName: "Card",
+                    transactionMode: .oneOff,
+                    cardSchemes: [.visa],
+                    resources: .init()
+                )
+            ],
+            consents: [verifiedConsent, disabledConsent, pendingConsent]
+        )
+        let provider = makeProvider(response: response, apiClient: MockAPIClient())
+
+        try await provider.getPaymentMethodTypes()
+
+        #expect(provider.consents.map(\.id) == ["cst_verified"])
+    }
+
+    @Test func disableCITConsentFallsBackToMITConsent() async throws {
+        let apiClient = MockAPIClient()
+        apiClient.disablePaymentConsent.handler = { request in
+            PaymentConsent(id: request.id)
+        }
+        let citConsent = PaymentConsent(
+            id: "cst_cit",
+            paymentMethod: PaymentMethod(
+                type: PaymentMethodKeys.card,
+                id: "mtd_1",
+                card: Card(last4: "1111", brand: "visa", fingerprint: "fp_shared")
+            ),
+            status: .verified,
+            nextTriggeredBy: .customer
+        )
+        let mitConsent = PaymentConsent(
+            id: "cst_mit",
+            paymentMethod: PaymentMethod(
+                type: PaymentMethodKeys.card,
+                id: "mtd_2",
+                card: Card(last4: "1111", brand: "visa", fingerprint: "fp_shared")
+            ),
+            status: .verified,
+            nextTriggeredBy: .merchant
+        )
+        let response = makeResponse(
+            methods: [
+                PaymentMethodTypeConfig(
+                    name: "card",
+                    displayName: "Card",
+                    transactionMode: .oneOff,
+                    cardSchemes: [.visa],
+                    resources: .init()
+                )
+            ],
+            consents: [citConsent, mitConsent]
+        )
+        let provider = makeProvider(response: response, apiClient: apiClient)
+
+        try await provider.getPaymentMethodTypes()
+        #expect(provider.consents.map(\.id) == ["cst_cit"])
+
+        try await provider.disable(consent: citConsent)
+        #expect(provider.consents.map(\.id) == ["cst_mit"])
+
+        try await provider.disable(consent: mitConsent)
+        #expect(provider.consents.isEmpty)
+    }
+
+    @Test func deduplicatesMethodsCaseInsensitively() async throws {
+        let response = makeResponse(
+            methods: [
+                PaymentMethodTypeConfig(
+                    name: "IDEAL",
+                    displayName: "iDEAL",
+                    transactionMode: .oneOff,
+                    resources: .init(hasSchema: true)
+                ),
+                PaymentMethodTypeConfig(
+                    name: "ideal",
+                    displayName: "iDEAL Duplicate",
+                    transactionMode: .oneOff,
+                    resources: .init(hasSchema: true)
+                )
+            ]
+        )
+        let provider = makeProvider(response: response, apiClient: MockAPIClient())
+
+        try await provider.getPaymentMethodTypes()
+
+        #expect(provider.methods.map(\.name) == ["IDEAL"])
+        #expect(provider.methods.first?.displayName == "iDEAL")
+    }
+
+    @Test func selectsApplePayBasedOnPrimaryButtonConfiguration() async throws {
+        let response = makeResponse(
+            methods: [
+                PaymentMethodTypeConfig(
+                    name: PaymentMethodKeys.applePay,
+                    displayName: "Apple Pay",
+                    transactionMode: .oneOff,
+                    resources: .init()
+                ),
+                PaymentMethodTypeConfig(
+                    name: PaymentMethodKeys.card,
+                    displayName: "Card",
+                    transactionMode: .oneOff,
+                    cardSchemes: [.visa],
+                    resources: .init()
+                )
+            ]
+        )
+
+        let primaryProvider = makeProvider(
+            response: response,
+            apiClient: MockAPIClient(),
+            applePayOptions: ApplePayOptions(merchantIdentifier: "merchant.id"),
+            isApplePayShownAsPrimaryButton: true
+        )
+        try await primaryProvider.getPaymentMethodTypes()
+        #expect(primaryProvider.selectedMethod?.name == PaymentMethodKeys.card)
+
+        let inlineProvider = makeProvider(
+            response: response,
+            apiClient: MockAPIClient(),
+            applePayOptions: ApplePayOptions(merchantIdentifier: "merchant.id"),
+            isApplePayShownAsPrimaryButton: false
+        )
+        try await inlineProvider.getPaymentMethodTypes()
+        #expect(inlineProvider.selectedMethod?.name == PaymentMethodKeys.applePay)
     }
 
     private func makeProvider(
         response: CheckoutSessionResponse,
         apiClient: MockAPIClient,
+        applePayOptions: ApplePayOptions? = nil,
+        isApplePayShownAsPrimaryButton: Bool = true,
         hidePaymentConsents: Bool = false
-    ) -> CheckoutSessionMethodProvider {
-        let session = Session(checkoutToken: "checkout-token")
+    ) -> PaymentSheetMethodProvider {
+        let session = Session(checkoutToken: "checkout-token", applePayOptions: applePayOptions)
         session.apply(response)
         let context = PaymentContext(session: session, hostViewController: nil, apiClient: apiClient)
-        return CheckoutSessionMethodProvider(
+        return PaymentSheetMethodProvider(
             context: context,
+            isApplePayShownAsPrimaryButton: isApplePayShownAsPrimaryButton,
             hidePaymentConsents: hidePaymentConsents
         )
     }

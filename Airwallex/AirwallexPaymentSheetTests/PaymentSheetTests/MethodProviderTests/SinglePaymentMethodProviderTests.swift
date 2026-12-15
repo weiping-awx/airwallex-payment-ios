@@ -111,8 +111,8 @@ import XCTest
         XCTAssert(provider.methods.count == 1)
         XCTAssert(provider.selectedMethod?.name == "card")
         XCTAssertEqual(provider.methods.first?.name, "card")
-        guard case PaymentMethodProviderUpdateType.methodSelected(_) = updates.first!,
-              case PaymentMethodProviderUpdateType.listUpdated = updates.last! else {
+        XCTAssertEqual(updates.count, 1)
+        guard case PaymentMethodProviderUpdateType.listUpdated = updates.first! else {
             XCTFail()
             return
         }
@@ -159,9 +159,9 @@ import XCTest
         XCTAssertEqual(provider.methods.first?.name, "online_banking")
         XCTAssertTrue(provider.selectedMethod?.resources.hasSchema ?? false)
 
-        guard case PaymentMethodProviderUpdateType.methodSelected(_) = updates.first!,
-              case PaymentMethodProviderUpdateType.listUpdated = updates.last! else {
-            XCTFail("Expected methodSelected and listUpdated updates")
+        XCTAssertEqual(updates.count, 1)
+        guard case PaymentMethodProviderUpdateType.listUpdated = updates.first! else {
+            XCTFail("Expected listUpdated update")
             return
         }
 

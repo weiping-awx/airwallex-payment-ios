@@ -9,6 +9,7 @@
 import Combine
 import UIKit
 #if canImport(AirwallexPayment)
+import AirwallexCore
 import AirwallexPayment
 #endif
 
@@ -26,6 +27,8 @@ class PaymentViewController: UIViewController {
 
     /// The originally configured layout, before any fallback logic is applied.
     private(set) var layout: PaymentSheet.Layout
+
+    private let baseConfiguration: PaymentSheet.Configuration
 
     let uiContext: PaymentSheetUIContext
 
@@ -45,6 +48,7 @@ class PaymentViewController: UIViewController {
             onPaymentResult: onPaymentResult
         )
         uiContext.apply(configuration)
+        self.baseConfiguration = configuration
         self.methodProvider = methodProvider
         self.analytics = methodProvider.context.analytics
         self.uiContext = uiContext
@@ -108,15 +112,20 @@ class PaymentViewController: UIViewController {
         super.viewDidLoad()
         methodProvider.context.analytics.log(pageView: .paymentMethodList)
         setupUI()
-        getMethodList()
-        cancellable = methodProvider.updatePublisher.sink {[weak self] type in
+        cancellable = methodProvider.updatePublisher.sink { [weak self] type in
             guard let self else { return }
+            if case .checkoutLoaded(let response) = type {
+                let merged = baseConfiguration.mergingCheckoutResponse(response)
+                apply(merged, language: methodProvider.language)
+                return
+            }
             var animating = self.layout == .accordion
             if case PaymentMethodProviderUpdateType.consentDeleted(_) = type {
                 animating = true
             }
             self.collectionViewManager.performUpdates(animatingDifferences: animating)
         }
+        getMethodList()
     }
     
     private func setupUI() {

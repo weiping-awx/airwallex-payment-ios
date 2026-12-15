@@ -28,11 +28,13 @@ class SinglePaymentMethodProvider: PaymentMethodProvider {
     
     // MARK: - PaymentMethodProvider
     let updatePublisher = PassthroughSubject<PaymentMethodProviderUpdateType, Never>()
-    
+    private var _selectedMethod: PaymentMethodTypeConfig?
     var selectedMethod: PaymentMethodTypeConfig? {
-        didSet {
-            if let selectedMethod {
-                updatePublisher.send(.methodSelected(selectedMethod))
+        get { _selectedMethod }
+        set {
+            _selectedMethod = newValue
+            if let newValue {
+                updatePublisher.send(.methodSelected(newValue))
             }
         }
     }
@@ -82,7 +84,7 @@ class SinglePaymentMethodProvider: PaymentMethodProvider {
             )
         }
         methods = [method]
-        selectedMethod = method
+        _selectedMethod = method
         updatePublisher.send(.listUpdated)
     }
     

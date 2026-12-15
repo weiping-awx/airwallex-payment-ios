@@ -58,13 +58,13 @@ import XCTest
 
     private func makeProvider(
         isApplePayShownAsPrimaryButton: Bool = true,
-        paymentMethods: [String]? = nil,
+        orderedMethodsFilter: [String]? = nil,
         hidePaymentConsents: Bool = false
     ) -> PaymentSheetMethodProvider {
         PaymentSheetMethodProvider(
             context: PaymentContext(session: mockOneOffSession, hostViewController: nil, apiClient: apiClient),
             isApplePayShownAsPrimaryButton: isApplePayShownAsPrimaryButton,
-            paymentMethods: paymentMethods,
+            orderedMethodsFilter: orderedMethodsFilter,
             hidePaymentConsents: hidePaymentConsents
         )
     }
@@ -101,8 +101,8 @@ import XCTest
         XCTAssertFalse(provider.isApplePayAvailable)
         XCTAssertNil(provider.applePayMethodType)
 
-        guard case PaymentMethodProviderUpdateType.methodSelected(_) = updates.first!,
-              case PaymentMethodProviderUpdateType.listUpdated = updates.last! else {
+        XCTAssertEqual(updates.count, 1)
+        guard case PaymentMethodProviderUpdateType.listUpdated = updates.first! else {
             XCTFail()
             return
         }
@@ -166,7 +166,7 @@ import XCTest
     func testMethodFilterOnSession() async {
         mockPaymentIntent = mockPaymentIntent.with(customerId: "customer_id")
         mockOneOffSession.paymentIntent = mockPaymentIntent
-        provider.paymentMethods = ["alipaycn", "alipayhk", "card"]
+        provider.orderedMethodsFilter = ["alipaycn", "alipayhk", "card"]
         do {
             try await provider.getPaymentMethodTypes()
         } catch {
@@ -175,12 +175,12 @@ import XCTest
         
         XCTAssertEqual(provider.methods.count, 3)
         XCTAssertEqual(provider.consents.count, 2)
-        XCTAssertEqual(provider.selectedMethod?.name, provider.paymentMethods?.first)
-        XCTAssertEqual(provider.methods.map { $0.name.lowercased() }, provider.paymentMethods)
+        XCTAssertEqual(provider.selectedMethod?.name, provider.orderedMethodsFilter?.first)
+        XCTAssertEqual(provider.methods.map { $0.name.lowercased() }, provider.orderedMethodsFilter)
     }
     
     func testMethodFilterOnSession_withoutNoCard() async {
-        provider.paymentMethods = ["alipayhk", "atome", "alipaycn"]
+        provider.orderedMethodsFilter = ["alipayhk", "atome", "alipaycn"]
         do {
             try await provider.getPaymentMethodTypes()
         } catch {
@@ -189,8 +189,8 @@ import XCTest
         
         XCTAssertEqual(provider.methods.count, 3)
         XCTAssertEqual(provider.consents.count, 0)
-        XCTAssertEqual(provider.selectedMethod?.name, provider.paymentMethods?.first)
-        XCTAssertEqual(provider.methods.map { $0.name.lowercased() }, provider.paymentMethods)
+        XCTAssertEqual(provider.selectedMethod?.name, provider.orderedMethodsFilter?.first)
+        XCTAssertEqual(provider.methods.map { $0.name.lowercased() }, provider.orderedMethodsFilter)
     }
     
     func testFetchPaymentMethodWithApplePayOptions() async {
@@ -219,8 +219,8 @@ import XCTest
         XCTAssertTrue(provider.isApplePayAvailable)
         XCTAssertNotNil(provider.applePayMethodType)
 
-        guard case PaymentMethodProviderUpdateType.methodSelected(_) = updates.first!,
-              case PaymentMethodProviderUpdateType.listUpdated = updates.last! else {
+        XCTAssertEqual(updates.count, 1)
+        guard case PaymentMethodProviderUpdateType.listUpdated = updates.first! else {
             XCTFail()
             return
         }
@@ -254,8 +254,8 @@ import XCTest
         XCTAssertTrue(provider.isApplePayAvailable)
         XCTAssertNotNil(provider.applePayMethodType)
 
-        guard case PaymentMethodProviderUpdateType.methodSelected(_) = updates.first!,
-              case PaymentMethodProviderUpdateType.listUpdated = updates.last! else {
+        XCTAssertEqual(updates.count, 1)
+        guard case PaymentMethodProviderUpdateType.listUpdated = updates.first! else {
             XCTFail()
             return
         }
@@ -269,12 +269,11 @@ import XCTest
         }
 
         XCTAssertEqual(provider.selectedMethod?.name, provider.methods.first { $0.name != PaymentMethodKeys.applePay }?.name)
-        guard updates.count == 2 else {
+        guard updates.count == 1 else {
             XCTFail("incorrect udpate count")
             return
         }
-        guard case PaymentMethodProviderUpdateType.methodSelected(_) = updates.first!,
-              case PaymentMethodProviderUpdateType.listUpdated = updates.last! else {
+        guard case PaymentMethodProviderUpdateType.listUpdated = updates.first! else {
             XCTFail()
             return
         }
@@ -300,7 +299,7 @@ import XCTest
 
         let testProvider = makeProvider(
             isApplePayShownAsPrimaryButton: true,
-            paymentMethods: [PaymentMethodKeys.applePay, PaymentMethodKeys.card],
+            orderedMethodsFilter: [PaymentMethodKeys.applePay, PaymentMethodKeys.card],
             hidePaymentConsents: true
         )
         do {
@@ -322,7 +321,7 @@ import XCTest
 
         let testProvider = makeProvider(
             isApplePayShownAsPrimaryButton: false,
-            paymentMethods: [PaymentMethodKeys.applePay, PaymentMethodKeys.card],
+            orderedMethodsFilter: [PaymentMethodKeys.applePay, PaymentMethodKeys.card],
             hidePaymentConsents: true
         )
         do {

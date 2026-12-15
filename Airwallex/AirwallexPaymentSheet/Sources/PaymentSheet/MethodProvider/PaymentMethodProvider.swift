@@ -13,6 +13,7 @@ import AirwallexPayment
 #endif
 
 enum PaymentMethodProviderUpdateType {
+    case checkoutLoaded(CheckoutSessionResponse)
     case listUpdated
     case methodSelected(PaymentMethodTypeConfig)
     case consentDeleted(PaymentConsent)
