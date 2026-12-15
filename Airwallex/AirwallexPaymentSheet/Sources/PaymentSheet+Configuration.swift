@@ -47,7 +47,6 @@ extension PaymentSheet {
             ///
             /// When `true` (default), Apple Pay is displayed as a separate button at the top.
             /// When `false`, Apple Pay is grouped with other payment methods.
-            /// This applies to `PaymentElement`. `PaymentSheet.present` ignores it.
             public var showsAsPrimaryButton: Bool = true
 
             /// Custom button type for the Apple Pay button.

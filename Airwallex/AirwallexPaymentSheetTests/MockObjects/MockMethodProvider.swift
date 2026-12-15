@@ -20,7 +20,11 @@ class MockMethodProvider: PaymentMethodProvider {
     var apiClient: MockAPIClient
     var context: PaymentContext
 
-    init(methods: [PaymentMethodTypeConfig], consents: [PaymentConsent]) {
+    init(
+        methods: [PaymentMethodTypeConfig],
+        consents: [PaymentConsent],
+        isApplePayShownAsPrimaryButton: Bool = true
+    ) {
         let intent = PaymentIntent(
             id: "intent_id",
             status: .requiresPaymentMethod,
@@ -35,6 +39,7 @@ class MockMethodProvider: PaymentMethodProvider {
         self.context = PaymentContext(session: session, hostViewController: nil, apiClient: apiClient)
         self.methods = methods
         self.consents = consents
+        self.isApplePayShownAsPrimaryButton = isApplePayShownAsPrimaryButton
         self.selectedMethod = methods.first
     }
 

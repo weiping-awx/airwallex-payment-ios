@@ -87,15 +87,10 @@ final class PaymentSheetMethodProvider: PaymentMethodProvider {
             mitConsents = [:]
         }
 
-        if let old = _selectedMethod, let new = methods.first(where: { $0.name == old.name }) {
+        if let old = _selectedMethod, let new = selectableMethods.first(where: { $0.name == old.name }) {
             _selectedMethod = new
-        } else if isApplePayShownAsPrimaryButton {
-            _selectedMethod = methods.first { $0.name != PaymentMethodKeys.applePay }
         } else {
-            _selectedMethod = methods.first
-        }
-        if let selected = _selectedMethod, isApplePayShownAsPrimaryButton {
-            assert(selected.name != PaymentMethodKeys.applePay)
+            _selectedMethod = selectableMethods.first
         }
 
         if let checkoutResponse, !didPublishCheckoutSession {

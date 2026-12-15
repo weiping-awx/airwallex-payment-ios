@@ -26,22 +26,8 @@ class PaymentMethodTabSectionController: SectionController {
          uiContext: PaymentSheetUIContext) {
         self.methodProvider = methodProvider
         self.uiContext = uiContext
-        self.methodTypes = Self.filteredMethods(
-            from: methodProvider,
-            excludeApplePay: uiContext.showsApplePayAsPrimaryButton
-        )
+        self.methodTypes = methodProvider.selectableMethods
         self.selectedMethod = methodProvider.selectedMethod?.name ?? ""
-    }
-
-    /// Returns payment methods, filtering out Apple Pay when it's prioritized (shown at top)
-    private static func filteredMethods(
-        from provider: PaymentMethodProvider,
-        excludeApplePay: Bool
-    ) -> [PaymentMethodTypeConfig] {
-        if excludeApplePay {
-            return provider.methods.filter { $0.name != PaymentMethodKeys.applePay }
-        }
-        return provider.methods
     }
     
     // MARK: - SectionController
@@ -117,10 +103,7 @@ class PaymentMethodTabSectionController: SectionController {
     }
     
     func updateItemsIfNecessary() {
-        methodTypes = Self.filteredMethods(
-            from: methodProvider,
-            excludeApplePay: uiContext.showsApplePayAsPrimaryButton
-        )
+        methodTypes = methodProvider.selectableMethods
         selectedMethod = methodProvider.selectedMethod?.name ?? ""
     }
 }

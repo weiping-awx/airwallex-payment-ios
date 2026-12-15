@@ -126,10 +126,7 @@ class AccordionSectionController: SectionController {
             return
         }
         
-        viewModels = methodProvider.methodsForAccordionPosition(
-            position,
-            excludeApplePay: uiContext.showsApplePayAsPrimaryButton
-        ).map { methodType in
+        viewModels = methodProvider.methodsForAccordionPosition(position).map { methodType in
             PaymentMethodCellViewModel(
                 name: methodType.name,
                 displayName: methodType.displayName,
@@ -169,19 +166,18 @@ class AccordionSectionController: SectionController {
 
 extension PaymentMethodProvider {
     func methodsForAccordionPosition(
-        _ position: AccordionSectionController.Position,
-        excludeApplePay: Bool = true
+        _ position: AccordionSectionController.Position
     ) -> [PaymentMethodTypeConfig] {
+        let list = selectableMethods
         guard let selectedMethod,
-              let index = methods.firstIndex(where: { $0.name == selectedMethod.name }) else {
+              let index = list.firstIndex(where: { $0.name == selectedMethod.name }) else {
             switch position {
             case .top:
-                return methods.filter { !excludeApplePay || $0.name != PaymentMethodKeys.applePay }
+                return list
             case .bottom:
                 return []
             }
         }
-        let methodSlice = (position == .top) ? methods[..<index] : methods[(index+1)...]
-        return Array(methodSlice.filter { !excludeApplePay || $0.name != PaymentMethodKeys.applePay })
+        return Array(position == .top ? list[..<index] : list[(index + 1)...])
     }
 }

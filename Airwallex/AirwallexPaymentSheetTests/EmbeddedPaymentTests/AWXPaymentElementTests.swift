@@ -840,6 +840,7 @@ final class PaymentElementTests: XCTestCase {
 
         mockMethodProvider.methods = [applePayMethod, cardMethod, alipayMethod]
         mockMethodProvider.selectedMethod = cardMethod
+        mockMethodProvider.isApplePayShownAsPrimaryButton = false
 
         var configuration = PaymentSheet.Configuration()
         configuration.layout = .accordion
@@ -883,6 +884,7 @@ final class PaymentElementTests: XCTestCase {
 
         mockMethodProvider.methods = [applePayMethod, cardMethod, alipayMethod]
         mockMethodProvider.selectedMethod = applePayMethod
+        mockMethodProvider.isApplePayShownAsPrimaryButton = false
 
         var configuration = PaymentSheet.Configuration()
         configuration.layout = .accordion

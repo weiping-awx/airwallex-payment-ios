@@ -13,16 +13,6 @@ import AirwallexCore
 import AirwallexPayment
 #endif
 
-enum PaymentSectionType: Hashable {
-    case listTitle
-    case applePay
-    case methodList
-    case cardPaymentConsent
-    case cardPaymentNew
-    case schemaPayment(String)
-    case accordion(AccordionSectionController.Position)
-}
-
 class PaymentViewController: UIViewController {
 
     /// The originally configured layout, before any fallback logic is applied.
@@ -66,6 +56,7 @@ class PaymentViewController: UIViewController {
         language: PaymentLanguage? = nil
     ) {
         layout = configuration.layout
+        sectionProvider.configuration = configuration
         uiContext.apply(configuration, language: language)
     }
 
@@ -85,6 +76,18 @@ class PaymentViewController: UIViewController {
         }
     }
     
+    private(set) lazy var sectionProvider: PaymentSectionProvider = {
+        PaymentSectionProvider(
+            methodProvider: methodProvider,
+            uiContext: uiContext,
+            configuration: baseConfiguration,
+            showsListTitle: true,
+            fallsBackToTabLayoutForSingleMethod: true
+        ) { [weak self] in
+            self?.collectionViewManager.performUpdates()
+        }
+    }()
+
     private(set) lazy var collectionViewManager: CollectionViewManager = {
         let listConfiguration = UICollectionViewCompositionalLayoutConfiguration()
         listConfiguration.interSectionSpacing = 16
@@ -103,10 +106,6 @@ class PaymentViewController: UIViewController {
     }()
     
     private var cancellable: AnyCancellable?
-    
-    private var preferConsentPayment = true
-    
-    private lazy var imageLoader = ImageLoader()
     
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -216,190 +215,17 @@ extension PaymentViewController {
 }
 
 extension PaymentViewController: CollectionViewSectionProvider {
-    
-    private var listTitle: String {
-        let defaultTitle = NSLocalizedString("Payment Methods", bundle: .paymentSheet.language(uiContext.language), comment: "title for payment sheet")
-        if methodProvider is SinglePaymentMethodProvider {
-            // Single-method: use the selected method name instead of the generic list title.
-            return methodProvider.selectedMethod?.displayName ?? defaultTitle
-        }
-        // Payment sheet:
-        if methodProvider.methods.count == 1,
-              let selectedMethod = methodProvider.selectedMethod,
-              selectedMethod.name == PaymentMethodKeys.card,
-              methodProvider.consents.isEmpty {
-            // Use the display name only when Add New Card is the only option available.
-            return selectedMethod.displayName
-        }
-        return defaultTitle
-    }
 
-    private var displayMethodTab: Bool {
-        guard !(methodProvider is SinglePaymentMethodProvider) else {
-            // Never display method tab for SinglePaymentMethodProvider
-            return false
-        }
-
-        // Payment sheet:
-        guard useTabLayout, methodProvider.methods.count > 0 else {
-            return false
-        }
-
-        if methodProvider.methods.count == 1 {
-            // Single payment method available
-            let methodName = methodProvider.selectedMethod?.name ?? ""
-            // hide method tab when only apple pay or add card available
-            switch methodName {
-            case PaymentMethodKeys.applePay:
-                return false
-            case PaymentMethodKeys.card:
-                return !methodProvider.consents.isEmpty
-            default:
-                return true
-            }
-        } else {
-            // Display payment method tab when multiple payment methods are available
-            return true
-        }
-    }
-    
-    private var useTabLayout: Bool {
-        layout == .tab || (methodProvider.methods.count <= 1 + (methodProvider.isApplePayAvailable ? 1 : 0))
-    }
-    
     func sections() -> [PaymentSectionType] {
-        var sections = [PaymentSectionType]()
-        //  title of the list
-        sections.append(.listTitle)
-        
-        if methodProvider.isApplePayAvailable {
-            sections.append(.applePay)
-        }
-        
-        if useTabLayout {
-            if displayMethodTab {
-                // horizontal list
-                sections.append(.methodList)
-            }
-            //  display selected payment method
-            if let selectedMethodType = methodProvider.selectedMethod {
-                if selectedMethodType.name == PaymentMethodKeys.card {
-                    if preferConsentPayment && !methodProvider.consents.isEmpty {
-                        sections.append(.cardPaymentConsent)
-                    } else {
-                        sections.append(.cardPaymentNew)
-                    }
-                } else if selectedMethodType.hasSchema {
-                    sections.append(.schemaPayment(selectedMethodType.name))
-                }
-            }
-        } else {
-            if !methodProvider.methodsForAccordionPosition(.top).isEmpty {
-                sections.append(.accordion(.top))
-            }
-            
-            if let selectedMethodType = methodProvider.selectedMethod {
-                if selectedMethodType.name == PaymentMethodKeys.card {
-                    if preferConsentPayment && !methodProvider.consents.isEmpty {
-                        sections.append(.cardPaymentConsent)
-                    } else {
-                        sections.append(.cardPaymentNew)
-                    }
-                } else if selectedMethodType.hasSchema {
-                    sections.append(.schemaPayment(selectedMethodType.name))
-                }
-            }
-            
-            if !methodProvider.methodsForAccordionPosition(.bottom).isEmpty {
-                sections.append(.accordion(.bottom))
-            }
-        }
-        return sections
+        sectionProvider.sections()
     }
-    
-    func sectionController(for section: PaymentSectionType) -> AnySectionController<PaymentSectionType, String> {
-        // Update uiContext.layout to effective layout before creating section controllers
-        uiContext.layout = useTabLayout ? .tab : .accordion
 
-        switch section {
-        case .listTitle:
-            let layoutSize = NSCollectionLayoutSize(
-                widthDimension: .fractionalWidth(1),
-                heightDimension: .estimated(20)
-            )
-            let item = NSCollectionLayoutItem(layoutSize: layoutSize)
-            let group = NSCollectionLayoutGroup.horizontal(layoutSize: layoutSize, subitems: [item])
-            let section = NSCollectionLayoutSection(group: group)
-            section.contentInsets = .init(top: 32, leading: 16, bottom: 8, trailing: 16)
-            
-            let controller = SimpleSectionController(
-                section: PaymentSectionType.listTitle,
-                item: "list_title",
-                layout: section
-            ) { [weak self] context, item, indexPath in
-                guard let self else { return UICollectionViewCell() }
-                let cell = context.dequeueReusableCell(LabelCell.self, for: item, indexPath: indexPath)
-                cell.label.text = self.listTitle
-                return cell
-            }
-            return controller.anySectionController()
-        case .applePay:
-            let controller = ApplePaySectionController(
-                session: methodProvider.session,
-                methodType: methodProvider.applePayMethodType!,
-                methodProvider: methodProvider,
-                uiContext: uiContext
-            )
-            return controller.anySectionController()
-        case .methodList:
-            let controller = PaymentMethodTabSectionController(
-                methodProvider: methodProvider,
-                uiContext: uiContext
-            )
-            return controller.anySectionController()
-        case .cardPaymentConsent:
-            let controller = CardPaymentConsentSectionController(
-                methodType: methodProvider.method(named: PaymentMethodKeys.card)!,
-                methodProvider: methodProvider,
-                uiContext: uiContext,
-                addNewCardAction: { [weak self] in
-                    guard let self else { return }
-                    self.preferConsentPayment = false
-                    self.collectionViewManager.performUpdates()
-                }
-            )
-            return controller.anySectionController()
-        case .cardPaymentNew:
-            let controller = NewCardPaymentSectionController(
-                cardPaymentMethod: methodProvider.method(named: PaymentMethodKeys.card)!,
-                methodProvider: methodProvider,
-                uiContext: uiContext,
-                switchToConsentPaymentAction: { [weak self] in
-                    guard let self else { return }
-                    self.preferConsentPayment = true
-                    self.collectionViewManager.performUpdates()
-                }
-            )
-            return controller.anySectionController()
-        case .schemaPayment(let name):
-            let controller = SchemaPaymentSectionController(
-                methodType: methodProvider.method(named: name)!,
-                methodProvider: methodProvider,
-                uiContext: uiContext
-            )
-            return controller.anySectionController()
-        case .accordion(let position):
-            let controller = AccordionSectionController(
-                position: position,
-                methodProvider: methodProvider,
-                uiContext: uiContext
-            )
-            return controller.anySectionController()
-        }
+    func sectionController(for section: PaymentSectionType) -> AnySectionController<PaymentSectionType, String> {
+        sectionProvider.sectionController(for: section)
     }
-    
+
     func listBoundaryItemProviders() -> [BoundarySupplementaryItemProvider]? {
-        return nil
+        sectionProvider.listBoundaryItemProviders()
     }
 }
 

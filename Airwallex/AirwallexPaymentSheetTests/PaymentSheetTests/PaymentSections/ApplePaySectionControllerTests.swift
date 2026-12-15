@@ -72,6 +72,7 @@ import XCTest
     func testAccordionLayout_Items() async {
         mockSectionProvider.layout = .accordion
         await mockSectionProvider.simulateEmbeddedMode()
+        mockMethodProvider.isApplePayShownAsPrimaryButton = false
         mockSectionProvider.uiContext.applePayButtonConfiguration.showsAsPrimaryButton = false  // Apple Pay integrated in accordion
         mockMethodProvider.selectedMethod = mockMethodProvider.methods.first
         mockManager.performUpdates()
@@ -88,6 +89,7 @@ import XCTest
     func testAccordionLayout_Cells() async {
         mockSectionProvider.layout = .accordion
         await mockSectionProvider.simulateEmbeddedMode()
+        mockMethodProvider.isApplePayShownAsPrimaryButton = false
         mockSectionProvider.uiContext.applePayButtonConfiguration.showsAsPrimaryButton = false  // Apple Pay integrated in accordion
         mockMethodProvider.selectedMethod = mockMethodProvider.methods.first
         mockManager.performUpdates()
@@ -162,6 +164,7 @@ import XCTest
         // Apple Pay is selected from the tab list and should show reminder + button
         mockSectionProvider.layout = .tab
         await mockSectionProvider.simulateEmbeddedMode()
+        mockMethodProvider.isApplePayShownAsPrimaryButton = false
         mockSectionProvider.uiContext.applePayButtonConfiguration.showsAsPrimaryButton = false
         mockMethodProvider.selectedMethod = mockMethodProvider.methods.first
         mockManager.performUpdates()

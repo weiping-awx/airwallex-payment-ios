@@ -54,6 +54,17 @@ public final class PaymentElement {
 
     let methodProvider: PaymentMethodProvider
     let uiContext: PaymentSheetUIContext
+    private(set) lazy var sectionProvider: PaymentSectionProvider = {
+        PaymentSectionProvider(
+            methodProvider: methodProvider,
+            uiContext: uiContext,
+            configuration: configuration,
+            showsListTitle: false,
+            fallsBackToTabLayoutForSingleMethod: false
+        ) { [weak self] in
+            self?.collectionViewManager.performUpdates(animatingDifferences: true)
+        }
+    }()
     private lazy var collectionViewManager: CollectionViewManager = {
         let listConfiguration = UICollectionViewCompositionalLayoutConfiguration()
         listConfiguration.interSectionSpacing = 16
@@ -67,7 +78,6 @@ public final class PaymentElement {
         EmbeddedPaymentView(collectionView: collectionViewManager.collectionView)
     }()
     private var cancellable: AnyCancellable?
-    private var preferConsentPayment = true
     private(set) var configuration: PaymentSheet.Configuration
 
     // MARK: - Initialization
@@ -134,8 +144,7 @@ public final class PaymentElement {
             }
             let methodProvider = try PaymentSheet.makeMethodProvider(
                 context: context,
-                configuration: configuration,
-                isApplePayShownAsPrimaryButton: configuration.applePayButton.showsAsPrimaryButton
+                configuration: configuration
             )
             try await self.init(
                 methodProvider: methodProvider,
@@ -178,6 +187,7 @@ public final class PaymentElement {
             if case .checkoutLoaded(let response) = type {
                 let merged = configuration.mergingCheckoutResponse(response)
                 self.configuration = merged
+                self.sectionProvider.configuration = merged
                 uiContext.apply(merged, language: methodProvider.language)
                 return
             }
@@ -216,192 +226,16 @@ public final class PaymentElement {
 
 extension PaymentElement: CollectionViewSectionProvider {
 
-    private var displayMethodTab: Bool {
-        // Not needed for `addCard` element
-        if configuration.elementType == .addCard {
-            return false
-        }
-
-        // Not needed for accordion layout
-        if configuration.layout == .accordion {
-            return false
-        }
-
-        // `standard` element: tab layout with a single payment method.
-        if methodProvider.methods.count == 1 {
-            // Single payment method available
-            let methodName = methodProvider.selectedMethod?.name ?? ""
-            // hide method tab when only apple pay or add card available
-            switch methodName {
-            case PaymentMethodKeys.applePay:
-                return !uiContext.showsApplePayAsPrimaryButton
-            case PaymentMethodKeys.card:
-                return !methodProvider.consents.isEmpty
-            default:
-                return true
-            }
-        } else if methodProvider.methods.count == 0 {
-            // never expected, should have thrown an error during creation
-            return false
-        } else {
-            // Display payment method tab when multiple payment methods are available
-            return true
-        }
-    }
-
-    private func sectionsForTabLayout() -> [PaymentSectionType] {
-        var sections = [PaymentSectionType]()
-        if uiContext.showsApplePayAsPrimaryButton && methodProvider.isApplePayAvailable {
-            sections.append(.applePay)
-        }
-        if displayMethodTab {
-            // horizontal list
-            sections.append(.methodList)
-        }
-        //  display selected payment method
-        if let selectedMethodType = methodProvider.selectedMethod {
-            if selectedMethodType.name == PaymentMethodKeys.applePay && !uiContext.showsApplePayAsPrimaryButton {
-                // Apple Pay selected from tab list (only when not prioritized)
-                sections.append(.applePay)
-            } else if selectedMethodType.name == PaymentMethodKeys.card {
-                if preferConsentPayment && !methodProvider.consents.isEmpty {
-                    sections.append(.cardPaymentConsent)
-                } else {
-                    sections.append(.cardPaymentNew)
-                }
-            } else if selectedMethodType.hasSchema {
-                sections.append(.schemaPayment(selectedMethodType.name))
-            }
-        }
-        return sections
-    }
-    
-    private func sectionsForAccordionLayout() -> [PaymentSectionType] {
-        var sections = [PaymentSectionType]()
-
-        // When Apple Pay is prioritized, show it at top before accordion sections
-        if uiContext.showsApplePayAsPrimaryButton && methodProvider.isApplePayAvailable {
-            sections.append(.applePay)
-        }
-
-        // Exclude Apple Pay from accordion list when prioritized
-        let excludeApplePay = uiContext.showsApplePayAsPrimaryButton
-        if !methodProvider.methodsForAccordionPosition(.top, excludeApplePay: excludeApplePay).isEmpty {
-            sections.append(.accordion(.top))
-        }
-
-        if let selectedMethodType = methodProvider.selectedMethod {
-            if selectedMethodType.name == PaymentMethodKeys.applePay && !excludeApplePay {
-                // Apple Pay selected from accordion (only when not prioritized)
-                sections.append(.applePay)
-            } else if selectedMethodType.name == PaymentMethodKeys.card {
-                if preferConsentPayment && !methodProvider.consents.isEmpty {
-                    sections.append(.cardPaymentConsent)
-                } else {
-                    sections.append(.cardPaymentNew)
-                }
-            } else if selectedMethodType.hasSchema {
-                sections.append(.schemaPayment(selectedMethodType.name))
-            }
-        }
-
-        if !methodProvider.methodsForAccordionPosition(.bottom, excludeApplePay: excludeApplePay).isEmpty {
-            sections.append(.accordion(.bottom))
-        }
-        return sections
-    }
-    
     func sections() -> [PaymentSectionType] {
-        // For card element type, only show new card payment (no consents, no method list)
-        if configuration.elementType == .addCard {
-            return [.cardPaymentNew]
-        }
-
-        switch configuration.layout {
-        case .tab:
-            return sectionsForTabLayout()
-        case .accordion:
-            return sectionsForAccordionLayout()
-        }
+        sectionProvider.sections()
     }
 
     func sectionController(for section: PaymentSectionType) -> AnySectionController<PaymentSectionType, String> {
-        switch section {
-        case .methodList:
-            let controller = PaymentMethodTabSectionController(
-                methodProvider: methodProvider,
-                uiContext: uiContext
-            )
-            return controller.anySectionController()
-        case .applePay:
-            let controller = ApplePaySectionController(
-                session: methodProvider.session,
-                methodType: methodProvider.applePayMethodType!,
-                methodProvider: methodProvider,
-                uiContext: uiContext
-            )
-            return controller.anySectionController()
-        case .cardPaymentConsent:
-            let controller = CardPaymentConsentSectionController(
-                methodType: methodProvider.method(named: PaymentMethodKeys.card)!,
-                methodProvider: methodProvider,
-                uiContext: uiContext,
-                addNewCardAction: { [weak self] in
-                    guard let self else { return }
-                    self.preferConsentPayment = false
-                    self.collectionViewManager.performUpdates(animatingDifferences: true)
-                }
-            )
-            return controller.anySectionController()
-        case .cardPaymentNew:
-            let controller = NewCardPaymentSectionController(
-                cardPaymentMethod: methodProvider.method(named: PaymentMethodKeys.card)!,
-                methodProvider: methodProvider,
-                uiContext: uiContext,
-                switchToConsentPaymentAction: { [weak self] in
-                    guard let self else { return }
-                    self.preferConsentPayment = true
-                    self.collectionViewManager.performUpdates(animatingDifferences: true)
-                }
-            )
-            return controller.anySectionController()
-        case .schemaPayment(let name):
-            let controller = SchemaPaymentSectionController(
-                methodType: methodProvider.method(named: name)!,
-                methodProvider: methodProvider,
-                uiContext: uiContext
-            )
-            return controller.anySectionController()
-        case .accordion(let position):
-            let controller = AccordionSectionController(
-                position: position,
-                methodProvider: methodProvider,
-                uiContext: uiContext
-            )
-            return controller.anySectionController()
-        default:
-            SDKLogger.error("section not expected: \(section)")
-            let layoutSize = NSCollectionLayoutSize(
-                widthDimension: .fractionalWidth(1.0),
-                heightDimension: .absolute(1.0)
-            )
-            let item = NSCollectionLayoutItem(layoutSize: layoutSize)
-            let group = NSCollectionLayoutGroup.horizontal(layoutSize: layoutSize, subitems: [item])
-            let sectionLayout = NSCollectionLayoutSection(group: group)
-            
-            let controller = SimpleSectionController(
-                section: PaymentSectionType.listTitle,
-                item: UUID().uuidString,
-                layout: sectionLayout
-            ) { _, _, _ in
-                return UICollectionViewCell()
-            }
-            return controller.anySectionController()
-        }
+        sectionProvider.sectionController(for: section)
     }
 
     func listBoundaryItemProviders() -> [BoundarySupplementaryItemProvider]? {
-        return nil
+        sectionProvider.listBoundaryItemProviders()
     }
 }
 

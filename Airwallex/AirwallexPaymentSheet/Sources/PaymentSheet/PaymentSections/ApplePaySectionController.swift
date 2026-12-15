@@ -51,7 +51,7 @@ class ApplePaySectionController: PaymentSectionController {
     let section = PaymentSectionType.applePay
 
     private var layoutType: LayoutType {
-        if uiContext.showsApplePayAsPrimaryButton {
+        if methodProvider.isApplePayShownAsPrimaryButton {
             return .prioritized
         }
         switch uiContext.layout {
@@ -164,7 +164,7 @@ class ApplePaySectionController: PaymentSectionController {
         let group = NSCollectionLayoutGroup.vertical(layoutSize: groupSize, subitems: [item])
         let layoutSection = NSCollectionLayoutSection(group: group)
         var contentInsets = NSDirectionalEdgeInsets(horizontal: uiContext.isEmbedded ? 0 : 16)
-        if methodProvider.methods.contains(where: { $0.name != PaymentMethodKeys.applePay }) {
+        if !methodProvider.selectableMethods.isEmpty {
             contentInsets.bottom = 16
             let headerSize = NSCollectionLayoutSize(
                 widthDimension: .fractionalWidth(1),
@@ -190,7 +190,7 @@ class ApplePaySectionController: PaymentSectionController {
         let groupSize = NSCollectionLayoutSize(widthDimension: .fractionalWidth(1), heightDimension: .estimated(100))
         let paymentGroup = NSCollectionLayoutGroup.vertical(
             layoutSize: groupSize,
-            subitems: [buttonItem, reminderItem]
+            subitems: [reminderItem, buttonItem]
         )
         paymentGroup.interItemSpacing = .fixed(24)
         let layoutSection = NSCollectionLayoutSection(group: paymentGroup)

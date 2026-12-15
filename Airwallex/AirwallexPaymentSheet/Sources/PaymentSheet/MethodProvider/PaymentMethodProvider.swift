@@ -36,6 +36,9 @@ enum PaymentMethodProviderUpdateType {
     
     /// A list of available card payment consents.
     var consents: [PaymentConsent] { get }
+
+    /// Whether Apple Pay is displayed as a separate primary button outside the method list.
+    var isApplePayShownAsPrimaryButton: Bool { get }
     
     /// Fetches the available payment method types.
     /// - Throws: An error if the request fails.
@@ -59,12 +62,28 @@ extension PaymentMethodProvider {
 
     var language: PaymentLanguage { session.resolvedPaymentLanguage }
 
+    var isApplePayShownAsPrimaryButton: Bool { true }
+
     var isApplePayAvailable: Bool {
         return methods.contains { $0.name == PaymentMethodKeys.applePay }
     }
     
     var applePayMethodType: PaymentMethodTypeConfig? {
         methods.first { $0.name == PaymentMethodKeys.applePay }
+    }
+
+    /// The Apple Pay method when displayed as a pinned primary button, or `nil` when inline or unavailable.
+    var primaryApplePayMethod: PaymentMethodTypeConfig? {
+        isApplePayShownAsPrimaryButton ? applePayMethodType : nil
+    }
+
+    /// Payment methods shown in the selectable method list (tab bar / accordion).
+    /// Excludes Apple Pay when it is pinned as the primary button.
+    var selectableMethods: [PaymentMethodTypeConfig] {
+        guard isApplePayShownAsPrimaryButton else {
+            return methods
+        }
+        return methods.filter { $0.name != PaymentMethodKeys.applePay }
     }
 
     var supportedCardSchemes: [CardBrand] {

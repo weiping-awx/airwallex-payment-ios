@@ -15,7 +15,7 @@ import AirwallexPayment
 ///
 
 @MainActor
-class PaymentSheetUIContext {
+final class PaymentSheetUIContext {
 
     weak var viewController: UIViewController?
     var onPaymentResult: PaymentSheet.PaymentResultHandler?
@@ -81,11 +81,6 @@ class PaymentSheetUIContext {
         if let language {
             self.language = language
         }
-    }
-
-    /// Whether Apple Pay pinned at top.
-    var showsApplePayAsPrimaryButton: Bool {
-        applePayButtonConfiguration.showsAsPrimaryButton
     }
 
     /// Weak reference to the payment element for delegate callbacks (embedded only).

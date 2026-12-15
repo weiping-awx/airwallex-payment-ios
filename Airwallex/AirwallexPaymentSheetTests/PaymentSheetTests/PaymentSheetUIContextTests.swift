@@ -35,7 +35,7 @@ class PaymentSheetUIContextTests: XCTestCase {
         XCTAssertNil(sut.onPaymentResult)
         XCTAssertNil(sut.dismissAction)
         XCTAssertEqual(sut.layout, .tab)
-        XCTAssertTrue(sut.showsApplePayAsPrimaryButton)
+        XCTAssertTrue(sut.applePayButtonConfiguration.showsAsPrimaryButton)
         XCTAssertNil(sut.paymentElement)
         XCTAssertFalse(sut.isEmbedded)
     }
@@ -92,12 +92,6 @@ class PaymentSheetUIContextTests: XCTestCase {
         XCTAssertEqual(sut.layout, .tab)
         sut.layout = .accordion
         XCTAssertEqual(sut.layout, .accordion)
-    }
-
-    func testShowsApplePayAsPrimaryButton_CanBeChanged() {
-        XCTAssertTrue(sut.showsApplePayAsPrimaryButton)
-        sut.applePayButtonConfiguration.showsAsPrimaryButton = false
-        XCTAssertFalse(sut.showsApplePayAsPrimaryButton)
     }
 
     func testApplePayButtonConfiguration_DefaultButtonType_IsNil() {

@@ -161,15 +161,14 @@ extension PaymentSheet {
 
     static func makeMethodProvider(
         context: PaymentContext,
-        configuration: Configuration,
-        isApplePayShownAsPrimaryButton: Bool = true
+        configuration: Configuration
     ) throws(AirwallexError) -> PaymentMethodProvider {
         try validateElementConfiguration(configuration)
         switch configuration.elementType {
         case .paymentSheet:
             return PaymentSheetMethodProvider(
                 context: context,
-                isApplePayShownAsPrimaryButton: isApplePayShownAsPrimaryButton,
+                isApplePayShownAsPrimaryButton: configuration.applePayButton.showsAsPrimaryButton,
                 orderedMethodsFilter: context.session.isCheckoutSession ? nil : configuration.paymentMethods,
                 hidePaymentConsents: configuration.hidePaymentConsents
             )
@@ -299,6 +298,7 @@ private extension PaymentSheet {
                 session: session,
                 extraInfo: [
                     .launchType: Self.launchType,
+                    .showsApplePayAsPrimaryButton: configuration.applePayButton.showsAsPrimaryButton,
                     .layout: configuration.layout.rawValue
                 ]
             )
