@@ -113,8 +113,9 @@ public final class PaymentContext {
         self.storedHostViewController = hostViewController
         Self.initializeIfNeeded()
         if let secret = session.clientSecret {
-            ClientSecret.update(secret)
+            Self.updateAccountID(from: secret)
         }
+        analytics.bindSession(session: session)
         self.internalAPIClient = apiClient ?? APIClient(
             baseURL: Self.resolveHost(Self.mode.defaultBaseURL, override: Self.baseURL),
             credential: { [session] kind in
@@ -146,7 +147,7 @@ public final class PaymentContext {
             )
         }
         if let paymentIntent = session.paymentIntent {
-            ClientSecret.update(paymentIntent.clientSecret)
+            Self.updateAccountID(from: paymentIntent.clientSecret)
             return paymentIntent
         }
 
@@ -196,7 +197,7 @@ public final class PaymentContext {
         }
 
         session.paymentIntent = intent
-        ClientSecret.update(intent.clientSecret)
+        Self.updateAccountID(from: intent.clientSecret)
         analytics.bindSessionFields([.paymentIntentId: intent.id])
         return intent
     }
@@ -241,9 +242,33 @@ public final class PaymentContext {
         try response.validateSupportedCheckout()
         session.apply(response)
         if let clientSecret = response.clientSecret, !clientSecret.isEmpty {
-            ClientSecret.update(clientSecret)
+            Self.updateAccountID(from: clientSecret)
         }
+        analytics.bindSession(session: session)
         return response
+    }
+
+    private static func updateAccountID(from clientSecret: String?) {
+        let accountID = JWTDecoder.accountID(from: clientSecret)
+        RiskLauncher.setAccountID(accountID)
+        AnalyticsLogger.shared.setAccountID(accountID)
+    }
+
+    /// Confirms a checkout session, stores the result on `session`, and updates analytics session info.
+    package func confirmCheckoutSession(
+        _ request: ConfirmPaymentRequest
+    ) async throws(AirwallexError) -> ConfirmCheckoutResponse {
+        let response = try await internalAPIClient.confirmCheckoutSession(request)
+        session.apply(response)
+        bindPaymentIntentIdIfPresent()
+        return response
+    }
+
+    /// Merges `paymentIntentId` into analytics session info when non-empty.
+    package func bindPaymentIntentIdIfPresent(_ id: String? = nil) {
+        let resolvedId = id ?? session.paymentIntentId
+        guard let resolvedId, !resolvedId.isEmpty else { return }
+        analytics.bindSessionFields([.paymentIntentId: resolvedId])
     }
 
     package static func resolveHost(_ defaultURL: URL, override: URL?) -> URL {

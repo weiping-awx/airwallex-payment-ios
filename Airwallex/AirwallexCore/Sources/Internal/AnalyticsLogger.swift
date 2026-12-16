@@ -12,6 +12,7 @@ package enum AnalyticEvent {
     package enum Fields: String {
         case subtype
         case paymentIntentId
+        case checkoutSessionId
         case paymentMethod
         case consentId
         case supportedSchemes
@@ -196,15 +197,21 @@ package final class AnalyticsSession: @unchecked Sendable {
         session: Session,
         extraInfo: [AnalyticEvent.Fields: Any]?
     ) -> [AnalyticEvent.Fields: Any] {
-        var info: [AnalyticEvent.Fields: Any] = [
-            .expressCheckout: session.isExpressCheckout,
-            .transactionMode: session.transactionMode.rawValue
-        ]
+        var info: [AnalyticEvent.Fields: Any] = [:]
+        if !session.isCheckoutSession {
+            info[.expressCheckout] = session.isExpressCheckout
+            info[.transactionMode] = session.transactionMode.rawValue
+        } else if session.checkoutSession != nil {
+            info[.transactionMode] = session.transactionMode.rawValue
+        }
+        if let checkoutSessionId = session.checkoutSessionId {
+            info[.checkoutSessionId] = checkoutSessionId
+        }
+        if let paymentIntentId = session.paymentIntentId, !paymentIntentId.isEmpty {
+            info[.paymentIntentId] = paymentIntentId
+        }
         if let extraInfo {
             info.merge(extraInfo, uniquingKeysWith: { _, new in new })
-        }
-        if let paymentIntentId = session.paymentIntentId {
-            info[.paymentIntentId] = paymentIntentId
         }
         return info
     }

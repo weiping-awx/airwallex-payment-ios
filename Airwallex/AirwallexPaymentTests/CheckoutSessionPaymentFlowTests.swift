@@ -11,7 +11,7 @@ import Foundation
 import PassKit
 import Testing
 
-@Suite
+@Suite(.serialized)
 @MainActor
 struct CheckoutSessionPaymentFlowTests {
 
@@ -288,9 +288,54 @@ struct CheckoutSessionPaymentFlowTests {
         #expect(json["paymentConsent"] == nil)
     }
 
+    // MARK: - Analytics
+
+    @Test func checkoutConfirmPropagatesPaymentIntentIdToAnalytics() async throws {
+        PaymentContext.resetConfigurationForTesting()
+        try PaymentContext.configure(mode: .preview)
+        let tracker = CheckoutFlowFakeTracker()
+        let logger = AnalyticsLogger.shared
+        logger.updateTracker(mode: .preview, tracker: tracker)
+        logger.recordsWhileTesting = true
+        defer {
+            logger.recordsWhileTesting = false
+            PaymentContext.resetConfigurationForTesting()
+        }
+
+        let token = makeJWT(payload: ["resource_id": "seller_1:bco_flow"])
+        let session = makeCheckoutSession(
+            checkoutToken: token,
+            mode: .payment,
+            saveMode: .collectConsent,
+            nextTriggeredBy: .customer
+        )
+        let apiClient = MockAPIClient()
+        apiClient.confirmCheckoutSession.handler = { _ in
+            ConfirmCheckoutResponse(
+                amount: 50,
+                currency: "USD",
+                status: .completed,
+                paymentStatus: .paid,
+                paymentIntent: PaymentIntent(id: "int_card_confirmed", status: .succeeded)
+            )
+        }
+        let context = PaymentContext(session: session, apiClient: apiClient)
+        let provider = CardProvider(context: context)
+
+        let result = await provider.confirmIntentWithCard(testCard, saveCard: false)
+        #expect(result.isSuccess)
+
+        context.analytics.log(action: .paymentSuccess)
+        #expect(tracker.infoEvents.count == 1)
+        #expect(tracker.infoEvents[0].info["checkoutSessionId"] as? String == "bco_flow")
+        #expect(tracker.infoEvents[0].info["paymentIntentId"] as? String == "int_card_confirmed")
+        #expect(tracker.infoEvents[0].info["expressCheckout"] == nil)
+    }
+
     // MARK: - Helpers
 
     private func makeCheckoutSession(
+        checkoutToken: String = "checkout-token",
         mode: CheckoutSessionResponse.Mode,
         saveMode: CheckoutSessionResponse.PaymentMethodSave.Mode?,
         nextTriggeredBy: NextTriggerBy?,
@@ -298,7 +343,7 @@ struct CheckoutSessionPaymentFlowTests {
         includeApplePay: Bool = false
     ) -> Session {
         let applePayOptions = includeApplePay ? ApplePayOptions(merchantIdentifier: "merchant.com.test") : nil
-        let session = Session(checkoutToken: "checkout-token", applePayOptions: applePayOptions)
+        let session = Session(checkoutToken: checkoutToken, applePayOptions: applePayOptions)
         let paymentMethodSave: CheckoutSessionResponse.PaymentMethodSave? =
             (saveMode != nil || nextTriggeredBy != nil)
             ? CheckoutSessionResponse.PaymentMethodSave(mode: saveMode, nextTriggeredBy: nextTriggeredBy)
@@ -394,5 +439,29 @@ struct CheckoutSessionPaymentFlowTests {
     private func encodedBody(of request: ConfirmPaymentRequest) throws -> [String: Any] {
         let data = try JSONEncoder().encode(request)
         return try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
+    }
+
+    private func makeJWT(payload: [String: Any]) -> String {
+        let data = try! JSONSerialization.data(withJSONObject: payload)
+        let encoded = data
+            .base64EncodedString()
+            .replacingOccurrences(of: "+", with: "-")
+            .replacingOccurrences(of: "/", with: "_")
+            .replacingOccurrences(of: "=", with: "")
+        return "eyJhbGciOiJIUzI1NiJ9.\(encoded).signature"
+    }
+}
+
+private final class CheckoutFlowFakeTracker: AnalyticsTracking {
+    var extraCommonData: [String: Any] = [:]
+    var infoEvents: [(name: String, info: [String: Any])] = []
+    var errorEvents: [(name: String, info: [String: Any])] = []
+
+    func info(eventName: String, extraInfo: [String: Any]) {
+        infoEvents.append((eventName, extraInfo))
+    }
+
+    func error(eventName: String, extraInfo: [String: Any]) {
+        errorEvents.append((eventName, extraInfo))
     }
 }

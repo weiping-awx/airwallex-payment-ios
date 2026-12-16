@@ -34,9 +34,7 @@ public class APIRequest {
         [
             "Content-Type": "application/json",
             "x-api-version": Self.apiVersion,
-            "User-Agent": "Airwallex-iOS-SDK",
-            // wpdebug
-            "baggage": "ahoy=ace-1029"
+            "User-Agent": "Airwallex-iOS-SDK"
         ]
     }
 

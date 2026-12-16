@@ -193,9 +193,7 @@ final class ApplePayProvider: NSObject, PaymentProvider {
             )
             let response: any PaymentResultResponse
             if session.isCheckoutSession {
-                let checkoutResponse = try await apiClient.confirmCheckoutSession(request)
-                session.apply(checkoutResponse)
-                response = checkoutResponse
+                response = try await context.confirmCheckoutSession(request)
             } else {
                 response = try await apiClient.confirmPaymentIntent(request)
             }

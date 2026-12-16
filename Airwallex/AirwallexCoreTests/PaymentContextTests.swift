@@ -105,7 +105,7 @@ struct PaymentContextTests {
         #expect(PaymentContext.mode == .production)
     }
 
-    @Test func ensurePaymentIntentReturnsExistingIntentWithoutBindingIt() async throws {
+    @Test func initBindsSessionInfoAndEnsurePaymentIntentReturnsExistingIntent() async throws {
         let intent = PaymentIntent(
             id: "intent_existing",
             status: .requiresPaymentMethod,
@@ -122,7 +122,9 @@ struct PaymentContextTests {
         let ensured = try await context.ensurePaymentIntent()
         #expect(ensured == intent)
         context.analytics.log(action: .paymentLaunched)
-        #expect(tracker.infoEvents[0].info["paymentIntentId"] == nil)
+        #expect(tracker.infoEvents[0].info["paymentIntentId"] as? String == "intent_existing")
+        #expect(tracker.infoEvents[0].info["expressCheckout"] as? Bool == false)
+        #expect(tracker.infoEvents[0].info["transactionMode"] as? String == "oneoff")
     }
 
     @Test func ensurePaymentIntentCreatesAndBindsPaymentIntentId() async throws {
@@ -483,6 +485,101 @@ struct PaymentContextTests {
         #expect(mock.checkoutSessionRetrieve.requests.isEmpty)
     }
 
+    @Test func initBindsCheckoutSessionIdAndOmitsExpressCheckout() throws {
+        try PaymentContext.configure(mode: .preview)
+        let tracker = ContextFakeTracker()
+        let logger = AnalyticsLogger.shared
+        logger.updateTracker(mode: .preview, tracker: tracker)
+        logger.recordsWhileTesting = true
+
+        let session = Session(checkoutToken: makeJWT(payload: ["resource_id": "seller_1:bco_init"]))
+        let context = PaymentContext(session: session, apiClient: nil)
+        context.analytics.log(action: .paymentLaunched)
+
+        #expect(tracker.infoEvents.count == 1)
+        #expect(tracker.infoEvents[0].info["checkoutSessionId"] as? String == "bco_init")
+        #expect(tracker.infoEvents[0].info["transactionMode"] == nil)
+        #expect(tracker.infoEvents[0].info["expressCheckout"] == nil)
+        #expect(tracker.infoEvents[0].info["paymentIntentId"] == nil)
+    }
+
+    @Test func refreshCheckoutSessionUpdatesPaymentIntentIdAndTransactionModeInAnalytics() async throws {
+        try PaymentContext.configure(mode: .preview)
+        let tracker = ContextFakeTracker()
+        let logger = AnalyticsLogger.shared
+        logger.updateTracker(mode: .preview, tracker: tracker)
+        logger.recordsWhileTesting = true
+
+        let mock = MockAPIClient()
+        mock.checkoutSessionRequest.handler = { _ in
+            makeCheckoutResponse(
+                mode: .setup,
+                amount: Decimal(string: "10"),
+                currency: "AUD",
+                ipCountryCode: "AU",
+                clientSecret: "pa-secret",
+                customerId: "cus_1",
+                paymentIntent: PaymentIntent(id: "int_from_refresh", status: .requiresPaymentMethod)
+            )
+        }
+
+        let session = Session(checkoutToken: makeJWT(payload: ["resource_id": "seller_1:bco_refresh"]))
+        let context = PaymentContext(session: session, apiClient: mock)
+        context.analytics.bindSession(session: session, extraInfo: [.launchType: "hpp"])
+
+        _ = try await context.refreshCheckoutSession()
+        context.analytics.log(action: .paymentLaunched)
+
+        #expect(tracker.infoEvents.count == 1)
+        #expect(tracker.infoEvents[0].info["checkoutSessionId"] as? String == "bco_refresh")
+        #expect(tracker.infoEvents[0].info["paymentIntentId"] as? String == "int_from_refresh")
+        #expect(tracker.infoEvents[0].info["transactionMode"] as? String == "recurring")
+        #expect(tracker.infoEvents[0].info["launchType"] as? String == "hpp")
+        #expect(tracker.infoEvents[0].info["expressCheckout"] == nil)
+    }
+
+    @Test func confirmCheckoutSessionAppliesResponseAndUpdatesPaymentIntentIdInAnalytics() async throws {
+        try PaymentContext.configure(mode: .preview)
+        let tracker = ContextFakeTracker()
+        let logger = AnalyticsLogger.shared
+        logger.updateTracker(mode: .preview, tracker: tracker)
+        logger.recordsWhileTesting = true
+
+        let confirmResponse = ConfirmCheckoutResponse(
+            amount: 50,
+            currency: "AUD",
+            status: .completed,
+            paymentStatus: .paid,
+            paymentIntent: PaymentIntent(id: "int_from_confirm", status: .succeeded)
+        )
+        let mock = MockAPIClient()
+        mock.confirmCheckoutSession.handler = { _ in confirmResponse }
+
+        let session = Session(checkoutToken: makeJWT(payload: ["resource_id": "seller_1:bco_confirm"]))
+        let context = PaymentContext(session: session, apiClient: mock)
+
+        let returned = try await context.confirmCheckoutSession(ConfirmPaymentRequest(target: .checkoutSession))
+        #expect(returned == confirmResponse)
+        #expect(session.confirmedCheckout == confirmResponse)
+        #expect(session.paymentIntentId == "int_from_confirm")
+
+        context.analytics.log(action: .paymentSuccess)
+        #expect(tracker.infoEvents.count == 1)
+        #expect(tracker.infoEvents[0].info["checkoutSessionId"] as? String == "bco_confirm")
+        #expect(tracker.infoEvents[0].info["paymentIntentId"] as? String == "int_from_confirm")
+        #expect(tracker.infoEvents[0].info["expressCheckout"] == nil)
+    }
+
+    private func makeJWT(payload: [String: Any]) -> String {
+        let data = try! JSONSerialization.data(withJSONObject: payload)
+        let encoded = data
+            .base64EncodedString()
+            .replacingOccurrences(of: "+", with: "-")
+            .replacingOccurrences(of: "/", with: "_")
+            .replacingOccurrences(of: "=", with: "")
+        return "eyJhbGciOiJIUzI1NiJ9.\(encoded).signature"
+    }
+
     private func resolvedHost() -> String {
         PaymentContext.resolveHost(PaymentContext.mode.defaultBaseURL, override: PaymentContext.baseURL).absoluteString
     }
@@ -494,7 +591,8 @@ struct PaymentContextTests {
         currency: String? = nil,
         ipCountryCode: String? = nil,
         clientSecret: String? = nil,
-        customerId: String? = nil
+        customerId: String? = nil,
+        paymentIntent: PaymentIntent? = nil
     ) -> CheckoutSessionResponse {
         CheckoutSessionResponse(
             sellerId: "seller",
@@ -514,7 +612,8 @@ struct PaymentContextTests {
             currency: currency,
             ipCountryCode: ipCountryCode,
             clientSecret: clientSecret,
-            customerId: customerId
+            customerId: customerId,
+            paymentIntent: paymentIntent
         )
     }
 }

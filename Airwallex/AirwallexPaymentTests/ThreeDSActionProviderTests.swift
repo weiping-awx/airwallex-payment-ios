@@ -6,7 +6,7 @@
 //  Copyright © 2026 Airwallex. All rights reserved.
 //
 
-import AirwallexCore
+@testable import AirwallexCore
 @testable import AirwallexPayment
 import UIKit
 import WebKit
@@ -172,7 +172,18 @@ class ThreeDSActionProviderTests: XCTestCase {
         XCTAssertEqual(result.consentId, "cst_oneoff")
     }
 
-    func testHandleReturnURL_checkoutSessionRetrievesConsentId() async {
+    func testHandleReturnURL_checkoutSessionRetrievesConsentId() async throws {
+        PaymentContext.resetConfigurationForTesting()
+        try PaymentContext.configure(mode: .preview)
+        let tracker = ThreeDSFakeTracker()
+        let logger = AnalyticsLogger.shared
+        logger.updateTracker(mode: .preview, tracker: tracker)
+        logger.recordsWhileTesting = true
+        defer {
+            logger.recordsWhileTesting = false
+            PaymentContext.resetConfigurationForTesting()
+        }
+
         let apiClient = MockAPIClient()
         apiClient.checkoutSessionRetrieve.handler = { _ in
             CheckoutSessionResponse(
@@ -193,13 +204,12 @@ class ThreeDSActionProviderTests: XCTestCase {
                 )
             )
         }
-        provider = ThreeDSActionProvider(
-            context: PaymentContext(
-                session: Session(checkoutToken: "checkout-token"),
-                hostViewController: host,
-                apiClient: apiClient
-            )
+        let context = PaymentContext(
+            session: Session(checkoutToken: "checkout-token"),
+            hostViewController: host,
+            apiClient: apiClient
         )
+        provider = ThreeDSActionProvider(context: context)
 
         let result = await provider.handleReturnURL("https://www.airwallex.com/?payment_intent_id=int_checkout")
 
@@ -207,6 +217,10 @@ class ThreeDSActionProviderTests: XCTestCase {
         XCTAssertTrue(apiClient.retrievePaymentIntent.requests.isEmpty)
         XCTAssertTrue(result.isSuccess)
         XCTAssertEqual(result.consentId, "cst_checkout")
+
+        context.analytics.log(action: .paymentSuccess)
+        XCTAssertEqual(tracker.infoEvents.count, 1)
+        XCTAssertEqual(tracker.infoEvents[0].info["paymentIntentId"] as? String, "int_checkout")
     }
 
     func testHandleReturnURL_paymentIntentRetrievesConsentId() async {
@@ -272,5 +286,19 @@ class ThreeDSActionProviderTests: XCTestCase {
         XCTAssertEqual(retrieveIntentCount, 1)
         XCTAssertTrue(result.isSuccess)
         XCTAssertEqual(result.consentId, "cst_123")
+    }
+}
+
+private final class ThreeDSFakeTracker: AnalyticsTracking {
+    var extraCommonData: [String: Any] = [:]
+    var infoEvents: [(name: String, info: [String: Any])] = []
+    var errorEvents: [(name: String, info: [String: Any])] = []
+
+    func info(eventName: String, extraInfo: [String: Any]) {
+        infoEvents.append((eventName, extraInfo))
+    }
+
+    func error(eventName: String, extraInfo: [String: Any]) {
+        errorEvents.append((eventName, extraInfo))
     }
 }

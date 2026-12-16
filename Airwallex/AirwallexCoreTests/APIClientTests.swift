@@ -11,22 +11,22 @@ import XCTest
 
 final class APIClientTests: XCTestCase {
     func testAccountIDIsNilForInvalidPayload() {
-        XCTAssertNil(ClientSecret.accountID(from: ""))
-        XCTAssertNil(ClientSecret.accountID(from: "asdf.{\"account_id\":\"account_id\"}"))
+        XCTAssertNil(JWTDecoder.accountID(from: ""))
+        XCTAssertNil(JWTDecoder.accountID(from: "asdf.{\"account_id\":\"account_id\"}"))
     }
 
     func testAccountIDFromClientSecret() {
         let secret = "a.eyJ0eXBlIjoiY2xpZW50LXNlY3JldCIsInBhZGMiOiJISyIsImFjY291bnRfaWQiOiI1YTFkNjAyMi0yZmJiLTRhNWUtYTQyOC1kM2FlOGEyNmExMjMiLCJidXNpbmVzc19uYW1lIjoiRGVtbyBmb3IifQ"
-        XCTAssertEqual(ClientSecret.accountID(from: secret), "5a1d6022-2fbb-4a5e-a428-d3ae8a26a123")
+        XCTAssertEqual(JWTDecoder.accountID(from: secret), "5a1d6022-2fbb-4a5e-a428-d3ae8a26a123")
     }
 
     func testBusinessNameFromClientSecret() {
-        XCTAssertNil(ClientSecret.businessName(from: nil))
-        XCTAssertNil(ClientSecret.businessName(from: ""))
-        XCTAssertNil(ClientSecret.businessName(from: "asdf.{\"business_name\":\"Demo\"}"))
+        XCTAssertNil(JWTDecoder.businessName(from: nil))
+        XCTAssertNil(JWTDecoder.businessName(from: ""))
+        XCTAssertNil(JWTDecoder.businessName(from: "asdf.{\"business_name\":\"Demo\"}"))
 
         let secret = "a.eyJ0eXBlIjoiY2xpZW50LXNlY3JldCIsInBhZGMiOiJISyIsImFjY291bnRfaWQiOiI1YTFkNjAyMi0yZmJiLTRhNWUtYTQyOC1kM2FlOGEyNmExMjMiLCJidXNpbmVzc19uYW1lIjoiRGVtbyBmb3IifQ"
-        XCTAssertEqual(ClientSecret.businessName(from: secret), "Demo for")
+        XCTAssertEqual(JWTDecoder.businessName(from: secret), "Demo for")
 
         let base64URLPayload = Data(#"{"business_name":"Café >>> ???"}"#.utf8)
             .base64EncodedString()
@@ -34,7 +34,7 @@ final class APIClientTests: XCTestCase {
             .replacingOccurrences(of: "/", with: "_")
             .replacingOccurrences(of: "=", with: "")
         XCTAssertTrue(base64URLPayload.contains("-") || base64URLPayload.contains("_"))
-        XCTAssertEqual(ClientSecret.businessName(from: "header.\(base64URLPayload).sig"), "Café >>> ???")
+        XCTAssertEqual(JWTDecoder.businessName(from: "header.\(base64URLPayload).sig"), "Café >>> ???")
     }
 
     func testSendUsesBaseURLAndIntentSecret() throws {

@@ -136,6 +136,11 @@ package extension Session {
         return (fallback ?? []).normalizedSupportedCardSchemes
     }
 
+    /// Checkout session identifier decoded from `checkoutToken`'s `resource_id` claim.
+    var checkoutSessionId: String? {
+        JWTDecoder.checkoutSessionId(from: checkoutToken)
+    }
+
     /// Merchant name displayed to the shopper in MIT consent copy.
     var businessName: String {
         if isCheckoutSession {
@@ -148,7 +153,7 @@ package extension Session {
         } else if let name = Self.trimmedNonEmpty(paymentIntent?.descriptor) {
             return name
         }
-        return Self.trimmedNonEmpty(ClientSecret.businessName(from: clientSecret)) ?? ""
+        return Self.trimmedNonEmpty(JWTDecoder.businessName(from: clientSecret)) ?? ""
     }
 
     private static func trimmedNonEmpty(_ value: String?) -> String? {

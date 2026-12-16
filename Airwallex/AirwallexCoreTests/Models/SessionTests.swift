@@ -872,6 +872,51 @@ struct SessionTests {
         #expect(intentNil.businessName == "")
     }
 
+    @Test func checkoutSessionIdDecodesResourceIdFromCheckoutToken() throws {
+        let standardToken = makeJWT(payload: ["resource_id": "seller_123:bco_456"])
+        #expect(Session(checkoutToken: standardToken).checkoutSessionId == "bco_456")
+
+        // Ensure unpadded Base64URL payload containing '-' and '_' decodes cleanly.
+        let rawPayload = Data(#"{"resource_id":"seller_123:bco_url_safe","pad":"?>?>?>"}"#.utf8)
+        let payloadSegment = rawPayload
+            .base64EncodedString()
+            .replacingOccurrences(of: "+", with: "-")
+            .replacingOccurrences(of: "/", with: "_")
+            .replacingOccurrences(of: "=", with: "")
+        let urlSafeToken = "eyJhbGciOiJIUzI1NiJ9.\(payloadSegment).signature"
+        #expect(payloadSegment.contains("-"))
+        #expect(payloadSegment.contains("_"))
+        #expect(!payloadSegment.contains("="))
+        #expect(payloadSegment.count % 4 == 3)
+        #expect(Session(checkoutToken: urlSafeToken).checkoutSessionId == "bco_url_safe")
+
+        let multipleColons = makeJWT(payload: ["resource_id": "org_1:seller_123:bco_789"])
+        #expect(Session(checkoutToken: multipleColons).checkoutSessionId == "bco_789")
+
+        let noColon = makeJWT(payload: ["resource_id": "bco_only"])
+        #expect(Session(checkoutToken: noColon).checkoutSessionId == "bco_only")
+
+        let trailingColon = makeJWT(payload: ["resource_id": "seller_123:"])
+        #expect(Session(checkoutToken: trailingColon).checkoutSessionId == nil)
+
+        let blankAfterColon = makeJWT(payload: ["resource_id": "seller_123:   "])
+        #expect(Session(checkoutToken: blankAfterColon).checkoutSessionId == nil)
+
+        let missingClaim = makeJWT(payload: ["org_id": "org_1"])
+        #expect(Session(checkoutToken: missingClaim).checkoutSessionId == nil)
+
+        let nonStringClaim = makeJWT(payload: ["resource_id": 12345])
+        #expect(Session(checkoutToken: nonStringClaim).checkoutSessionId == nil)
+
+        #expect(Session(checkoutToken: "not-a-jwt").checkoutSessionId == nil)
+        #expect(Session(checkoutToken: "").checkoutSessionId == nil)
+
+        let intentSession = Session(
+            paymentIntent: PaymentIntent(id: "int_1", status: .requiresPaymentMethod, amount: 10, currency: "AUD")
+        )
+        #expect(intentSession.checkoutSessionId == nil)
+    }
+
     private func makeJWT(payload: [String: Any]) -> String {
         let data = try! JSONSerialization.data(withJSONObject: payload)
         let encoded = data

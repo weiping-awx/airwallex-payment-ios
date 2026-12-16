@@ -30,7 +30,7 @@ package enum RiskLauncher {
         guard !didStart else { return }
         didStart = true
         Risk.start(
-            accountID: ClientSecret.accountID(from: clientSecret),
+            accountID: JWTDecoder.accountID(from: clientSecret),
             with: AirwallexRiskConfiguration(
                 environment: mode.riskEnvironment,
                 tenant: .pa,
@@ -38,35 +38,39 @@ package enum RiskLauncher {
             )
         )
     }
+
+    static func setAccountID(_ accountID: String?) {
+        Risk.set(accountID: accountID)
+    }
 }
 
-package enum ClientSecret {
-    static func accountID(from clientSecret: String?) -> String? {
-        payload(from: clientSecret)?["account_id"] as? String
+package enum JWTDecoder {
+    static func accountID(from token: String?) -> String? {
+        payload(from: token)?["account_id"] as? String
     }
 
-    static func businessName(from clientSecret: String?) -> String? {
-        payload(from: clientSecret)?["business_name"] as? String
+    static func businessName(from token: String?) -> String? {
+        payload(from: token)?["business_name"] as? String
     }
 
-    private static func payload(from clientSecret: String?) -> [String: Any]? {
-        guard let clientSecret else { return nil }
-        let segments = clientSecret.components(separatedBy: ".")
+    static func checkoutSessionId(from token: String?) -> String? {
+        guard let resourceId = payload(from: token)?["resource_id"] as? String else {
+            return nil
+        }
+        let raw = resourceId.split(separator: ":", omittingEmptySubsequences: false).last.map(String.init) ?? resourceId
+        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? nil : trimmed
+    }
+
+    private static func payload(from token: String?) -> [String: Any]? {
+        guard let token else { return nil }
+        let segments = token.components(separatedBy: ".")
         guard segments.count > 1 else { return nil }
         guard let data = Data(base64NoPadding: segments[1]),
               let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
             return nil
         }
         return json
-    }
-
-    static func update(_ clientSecret: String?) {
-        // TODO: Checkout sessions are org-level. The checkout token payload has org_id,
-        // not account_id. AirwallexRisk and AirTracker still take an account id, so do
-        // not bind them from checkoutToken until those SDKs support org-level identity.
-        let accountID = accountID(from: clientSecret)
-        Risk.set(accountID: accountID)
-        AnalyticsLogger.shared.setAccountID(accountID)
     }
 }
 

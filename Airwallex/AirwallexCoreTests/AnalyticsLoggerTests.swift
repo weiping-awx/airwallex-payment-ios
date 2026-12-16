@@ -467,6 +467,95 @@ struct AnalyticsLoggerTests {
         )
     }
 
+    @Test func buildSessionLevelInfoWithCheckoutSessionIncludesCheckoutSessionIdAndOmitsExpressCheckout() {
+        let token = makeJWT(payload: ["resource_id": "seller_1:bco_123"])
+        let session = Session(checkoutToken: token)
+
+        let initialInfo = AnalyticsSession.buildSessionLevelInfo(session: session, extraInfo: nil)
+        expectFields(
+            initialInfo,
+            equals: [
+                .checkoutSessionId: "bco_123"
+            ]
+        )
+        #expect(initialInfo[.expressCheckout] == nil)
+        #expect(initialInfo[.transactionMode] == nil)
+
+        session.apply(
+            CheckoutSessionResponse(
+                sellerId: "seller_1",
+                mode: .setup,
+                status: .requested,
+                expiresAt: "2026-12-31T23:59:59Z",
+                configuration: .init(),
+                dataCollection: .init(),
+                customerId: "cus_1",
+                paymentIntent: PaymentIntent(id: "int_cs", status: .requiresPaymentMethod)
+            )
+        )
+        let loadedInfo = AnalyticsSession.buildSessionLevelInfo(session: session, extraInfo: [.launchType: "hpp"])
+        expectFields(
+            loadedInfo,
+            equals: [
+                .transactionMode: "recurring",
+                .checkoutSessionId: "bco_123",
+                .paymentIntentId: "int_cs",
+                .launchType: "hpp"
+            ]
+        )
+        #expect(loadedInfo[.expressCheckout] == nil)
+    }
+
+    @Test func buildSessionLevelInfoWithMalformedCheckoutTokenOmitsCheckoutSessionIdAndExpressCheckout() {
+        let session = Session(checkoutToken: "checkout-token")
+        let info = AnalyticsSession.buildSessionLevelInfo(session: session, extraInfo: nil)
+        expectFields(info, equals: [:])
+        #expect(info[.checkoutSessionId] == nil)
+        #expect(info[.expressCheckout] == nil)
+        #expect(info[.transactionMode] == nil)
+    }
+
+    @Test func buildSessionLevelInfoOmitsEmptyPaymentIntentId() {
+        let session = Session(
+            paymentIntent: PaymentIntent(
+                id: "",
+                status: .requiresPaymentMethod,
+                amount: 100,
+                currency: "AUD",
+                clientSecret: "client_secret"
+            ),
+            countryCode: "AU"
+        )
+        let info = AnalyticsSession.buildSessionLevelInfo(session: session, extraInfo: nil)
+        #expect(info[.paymentIntentId] == nil)
+    }
+
+    @Test func bindSessionWithCheckoutSessionAppliesFieldsToSubsequentEvents() {
+        let token = makeJWT(payload: ["resource_id": "seller_1:bco_events"])
+        let session = Session(checkoutToken: token)
+        analytics.bindSession(session: session, extraInfo: [.launchType: "hpp"])
+        analytics.log(action: .paymentLaunched)
+
+        expectInfo(
+            tracker.infoEvents[0].info,
+            equals: [
+                "eventType": "action",
+                "checkoutSessionId": "bco_events",
+                "launchType": "hpp"
+            ]
+        )
+    }
+
+    private func makeJWT(payload: [String: Any]) -> String {
+        let data = try! JSONSerialization.data(withJSONObject: payload)
+        let encoded = data
+            .base64EncodedString()
+            .replacingOccurrences(of: "+", with: "-")
+            .replacingOccurrences(of: "/", with: "_")
+            .replacingOccurrences(of: "=", with: "")
+        return "eyJhbGciOiJIUzI1NiJ9.\(encoded).signature"
+    }
+
     private func makeOneOffSession() -> Session {
         Session(
             paymentIntent: PaymentIntent(
