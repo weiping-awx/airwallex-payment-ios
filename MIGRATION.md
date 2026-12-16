@@ -22,12 +22,12 @@ try PaymentContext.configure(
 )
 
 // UI integration
-let sheet = try PaymentSheet(session: session, configuration: configuration) { paymentMethod, result in }
+let sheet = PaymentSheet(session: session, configuration: configuration) { paymentMethod, result in }
 try sheet.launch(from: self)
 let element = try await PaymentElement(session: session, configuration: configuration, delegate: self)
 
 // Checkout session UI integration
-let checkoutSheet = try PaymentSheet(checkoutToken: checkoutToken, configuration: checkoutConfiguration) { paymentMethod, result in }
+let checkoutSheet = PaymentSheet(checkoutToken: checkoutToken, configuration: checkoutConfiguration) { paymentMethod, result in }
 try checkoutSheet.launch(from: self)
 
 // Low-level API integration
@@ -49,13 +49,13 @@ Removed: `AWXCardProvider` and `AWXApplePayProvider`. Call `PaymentContext.start
 
 - Minimum Swift tools version is now **6.0** (using Swift 5 language mode).
 - Replaced `PaymentContext.ConfigurationError`, `Session.ValidationError`, `PaymentSheet.LaunchError`, `AWXSDKErrorCode`, `AWXSDKErrorDomain`, `ErrorLoggable`, and raw `NSError`s with a unified `AirwallexError` struct (`code: AirwallexError.Code`, `message: String`, `apiDetails: AirwallexError.APIDetails?`, `underlyingError: (any Error)?`, `AirwallexError.errorDomain`).
-- Public SDK throwing APIs (`PaymentContext.configure`, `PaymentSheet.init`, `PaymentSheet.launch`, `PaymentElement.init`, and `APIClientProtocol` methods) now use Swift typed throws: `throws(AirwallexError)`. `Session.validate()` is now internal to the SDK.
+- Public SDK throwing APIs (`PaymentContext.configure`, `PaymentSheet.launch`, `PaymentElement.init`, and `APIClientProtocol` methods) now use Swift typed throws: `throws(AirwallexError)`. `Session.validate()` is now internal to the SDK.
 - `PaymentResult.failure` now carries a typed `AirwallexError` (`case failure(AirwallexError)` and `public var error: AirwallexError?`).
 
 ```swift
 do {
     try PaymentContext.configure(mode: .staging)
-    let sheet = try PaymentSheet(session: session, configuration: configuration) { paymentMethod, result in
+    let sheet = PaymentSheet(session: session, configuration: configuration) { paymentMethod, result in
         if case .failure(let error) = result {
             print(error.code.rawValue, error.message, error.apiDetails?.code as Any)
         }

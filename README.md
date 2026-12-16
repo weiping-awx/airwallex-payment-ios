@@ -340,7 +340,7 @@ Add the `Airwallex` or `AirwallexPaymentSheet` dependency. At checkout, create a
 var configuration = PaymentSheet.Configuration()
 configuration.layout = .tab // or .accordion
 
-let sheet = try PaymentSheet(session: session, configuration: configuration) { paymentMethod, result in
+let sheet = PaymentSheet(session: session, configuration: configuration) { paymentMethod, result in
     // PaymentResult
 }
 try sheet.launch(from: self, style: .push) // or omit from/style for top-most VC and .present
@@ -352,7 +352,7 @@ For checkout sessions, initialize `PaymentSheet` directly with a checkout token:
 var configuration = PaymentSheet.CheckoutConfiguration()
 configuration.applePayOptions = applePayOptions // optional
 
-let sheet = try PaymentSheet(checkoutToken: checkoutToken, configuration: configuration) { paymentMethod, result in
+let sheet = PaymentSheet(checkoutToken: checkoutToken, configuration: configuration) { paymentMethod, result in
     // PaymentResult
 }
 try sheet.launch(from: self)
@@ -371,7 +371,7 @@ var configuration = PaymentSheet.Configuration()
 configuration.elementType = .addCard
 configuration.supportedCardBrands = [.visa, .mastercard, .unionPay]
 
-let sheet = try PaymentSheet(session: session, configuration: configuration) { paymentMethod, result in }
+let sheet = PaymentSheet(session: session, configuration: configuration) { paymentMethod, result in }
 try sheet.launch(from: self)
 ```
 
@@ -382,7 +382,7 @@ let session = Session(...)
 var configuration = PaymentSheet.Configuration()
 configuration.paymentMethods = [PaymentMethodKeys.card]
 
-let sheet = try PaymentSheet(session: session, configuration: configuration) { paymentMethod, result in }
+let sheet = PaymentSheet(session: session, configuration: configuration) { paymentMethod, result in }
 try sheet.launch(from: self)
 ```
 
@@ -391,7 +391,7 @@ try sheet.launch(from: self)
 var configuration = PaymentSheet.Configuration()
 configuration.elementType = .component("payment method name")
 
-let sheet = try PaymentSheet(session: session, configuration: configuration) { paymentMethod, result in }
+let sheet = PaymentSheet(session: session, configuration: configuration) { paymentMethod, result in }
 try sheet.launch(from: self)
 ```
 > [!TIP]
@@ -426,7 +426,7 @@ Regional and script variants such as `"ja-JP"` and `"zh-Hant"` are negotiated ag
 The result handler passed to `PaymentSheet` receives the payment method name, when one is known, and one `PaymentResult`:
 
 ```swift
-let sheet = try PaymentSheet(session: session, configuration: configuration) { paymentMethod, result in
+let sheet = PaymentSheet(session: session, configuration: configuration) { paymentMethod, result in
     switch result {
     case .success(let consentId):
         break

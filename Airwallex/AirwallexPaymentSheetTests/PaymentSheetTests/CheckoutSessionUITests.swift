@@ -17,16 +17,17 @@ import UIKit
 struct CheckoutSessionUITests {
     private let host = MockPaymentResultDelegate()
 
-    @Test func checkoutInitializerRejectsEmptyToken() {
+    @Test func checkoutLaunchRejectsEmptyToken() {
+        let sheet = PaymentSheet(checkoutToken: "") { _, _ in }
         let error = #expect(throws: AirwallexError.self) {
-            try PaymentSheet(checkoutToken: "") { _, _ in }
+            try sheet.launch(from: host)
         }
         #expect(error?.code == .invalidCheckoutSession)
         #expect(error?.message == "Checkout token required")
     }
 
-    @Test func checkoutInitializerAcceptsUnloadedToken() throws {
-        let sheet = try PaymentSheet(checkoutToken: "checkout-token") { _, _ in }
+    @Test func checkoutInitializerAcceptsUnloadedToken() {
+        let sheet = PaymentSheet(checkoutToken: "checkout-token") { _, _ in }
         #expect(sheet.configuration.elementType == .paymentSheet)
         #expect(sheet.context.session.isCheckoutSession)
         #expect(sheet.context.session.checkoutToken == "checkout-token")
@@ -320,7 +321,7 @@ struct CheckoutSessionUITests {
         let sheetMock = MockAPIClient()
         sheetMock.checkoutSessionRequest.handler = { _ in response }
         sheetMock.checkoutSessionRetrieve.handler = { _ in response }
-        let sheet = try PaymentSheet(checkoutToken: "checkout-token") { _, _ in }
+        let sheet = PaymentSheet(checkoutToken: "checkout-token") { _, _ in }
         let sheetContext = PaymentContext(
             session: sheet.context.session,
             hostViewController: host,
@@ -380,7 +381,7 @@ struct CheckoutSessionUITests {
         let paymentVC: PaymentViewController
         let provider: PaymentMethodProvider
         do {
-            let sheet = try PaymentSheet(checkoutToken: "checkout-token") { _, _ in }
+            let sheet = PaymentSheet(checkoutToken: "checkout-token") { _, _ in }
             let context = PaymentContext(
                 session: sheet.context.session,
                 hostViewController: host,
@@ -443,7 +444,7 @@ struct CheckoutSessionUITests {
         response: CheckoutSessionResponse,
         configuration: PaymentSheet.CheckoutConfiguration = PaymentSheet.CheckoutConfiguration()
     ) async throws -> PaymentSheet {
-        let sheet = try PaymentSheet(checkoutToken: "checkout-token", configuration: configuration) { _, _ in }
+        let sheet = PaymentSheet(checkoutToken: "checkout-token", configuration: configuration) { _, _ in }
         let apiClient = MockAPIClient()
         apiClient.checkoutSessionRequest.handler = { _ in response }
         let context = PaymentContext(

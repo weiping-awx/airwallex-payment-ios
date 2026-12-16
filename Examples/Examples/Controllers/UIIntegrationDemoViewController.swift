@@ -97,7 +97,7 @@ private extension UIIntegrationDemoViewController {
                 let session = try await createPaymentSession()
                 var configuration = PaymentSheet.Configuration()
                 configuration.layout = ExamplesKeys.paymentLayout
-                let sheet = try PaymentSheet(
+                let sheet = PaymentSheet(
                     session: session,
                     configuration: configuration
                 ) { [weak self = self] paymentMethod, result in
@@ -118,7 +118,7 @@ private extension UIIntegrationDemoViewController {
                 let session = try await createPaymentSession()
                 var configuration = PaymentSheet.Configuration()
                 configuration.layout = ExamplesKeys.paymentLayout
-                let sheet = try PaymentSheet(
+                let sheet = PaymentSheet(
                     session: session,
                     configuration: configuration
                 ) { [weak self] paymentMethod, result in
@@ -140,7 +140,7 @@ private extension UIIntegrationDemoViewController {
                 var configuration = PaymentSheet.Configuration()
                 configuration.elementType = .addCard
                 configuration.supportedCardBrands = CardBrand.allAvailable
-                let sheet = try PaymentSheet(
+                let sheet = PaymentSheet(
                     session: session,
                     configuration: configuration
                 ) { [weak self] paymentMethod, result in

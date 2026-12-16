@@ -18,7 +18,7 @@ import AirwallexCore
 ///
 /// ## Usage
 /// ```swift
-/// let sheet = try PaymentSheet(session: session, configuration: configuration) { paymentMethod, result in }
+/// let sheet = PaymentSheet(session: session, configuration: configuration) { paymentMethod, result in }
 /// try sheet.launch(from: self, style: .push)
 /// ```
 @MainActor
@@ -37,13 +37,11 @@ public final class PaymentSheet {
     private var didApplyCheckoutConfiguration = false
 
     /// Creates a payment sheet for an intent session.
-    ///
-    /// Throws when `session` is a checkout session.
     public convenience init(
         session: Session,
         configuration: Configuration = Configuration(),
         onPaymentResult: @escaping PaymentResultHandler
-    ) throws(AirwallexError) {
+    ) {
         let context = PaymentContext(session: session)
         self.init(
             paymentContext: context,
@@ -56,24 +54,15 @@ public final class PaymentSheet {
     /// Creates a payment sheet for a checkout session.
     ///
     /// The payer response is loaded when the sheet fetches payment methods.
-    /// Throws when `checkoutToken` is empty.
     public convenience init(
         checkoutToken: String,
         configuration: CheckoutConfiguration = CheckoutConfiguration(),
         onPaymentResult: @escaping PaymentResultHandler
-    ) throws(AirwallexError) {
+    ) {
         let context = PaymentContext(
             checkoutToken: checkoutToken,
             applePayOptions: configuration.applePayOptions
         )
-        guard context.session.isCheckoutSession else {
-            let error = AirwallexError(
-                code: .invalidCheckoutSession,
-                message: "Checkout token required"
-            )
-            Self.logLaunchFailure(error, analytics: context.analytics)
-            throw error
-        }
         self.init(
             paymentContext: context,
             configuration: configuration.makeShellConfiguration(),
@@ -117,8 +106,14 @@ public final class PaymentSheet {
                 )
             }
             Palette.tintColor = configuration.appearance.tintColor
-            try Self.validateElementConfiguration(configuration)
-            if checkoutConfiguration == nil {
+            if checkoutConfiguration != nil {
+                guard context.session.isCheckoutSession else {
+                    throw AirwallexError(
+                        code: .invalidCheckoutSession,
+                        message: "Checkout token required"
+                    )
+                }
+            } else {
                 try context.session.validate()
             }
             let merchantHandler = onPaymentResult

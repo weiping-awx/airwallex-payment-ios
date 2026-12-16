@@ -160,7 +160,7 @@ struct PaymentSheetTests {
 
     @Test func secondPresentWhileOnScreenThrows() throws {
         let fixture = makeFixture()
-        let sheet = try PaymentSheet(
+        let sheet = PaymentSheet(
             session: fixture.session,
             configuration: PaymentSheet.Configuration()
         ) { _, _ in }
@@ -207,7 +207,7 @@ struct PaymentSheetTests {
         configuration: PaymentSheet.Configuration,
         style: PaymentSheet.LaunchStyle
     ) throws(AirwallexError) {
-        let sheet = try PaymentSheet(
+        let sheet = PaymentSheet(
             session: session,
             configuration: configuration
         ) { [weak host] _, result in

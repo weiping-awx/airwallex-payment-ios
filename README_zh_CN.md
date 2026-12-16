@@ -339,7 +339,7 @@ let session = Session(
 var configuration = PaymentSheet.Configuration()
 configuration.layout = .tab // or .accordion
 
-let sheet = try PaymentSheet(session: session, configuration: configuration) { paymentMethod, result in
+let sheet = PaymentSheet(session: session, configuration: configuration) { paymentMethod, result in
     // PaymentResult
 }
 try sheet.launch(from: self, style: .push) // 省略 from/style 时默认使用最上层视图控制器和 .present
@@ -351,7 +351,7 @@ try sheet.launch(from: self, style: .push) // 省略 from/style 时默认使用�
 var configuration = PaymentSheet.CheckoutConfiguration()
 configuration.applePayOptions = applePayOptions // 可选
 
-let sheet = try PaymentSheet(checkoutToken: checkoutToken, configuration: configuration) { paymentMethod, result in
+let sheet = PaymentSheet(checkoutToken: checkoutToken, configuration: configuration) { paymentMethod, result in
     // PaymentResult
 }
 try sheet.launch(from: self)
@@ -370,7 +370,7 @@ var configuration = PaymentSheet.Configuration()
 configuration.elementType = .addCard
 configuration.supportedCardBrands = [.visa, .mastercard, .unionPay]
 
-let sheet = try PaymentSheet(session: session, configuration: configuration) { paymentMethod, result in }
+let sheet = PaymentSheet(session: session, configuration: configuration) { paymentMethod, result in }
 try sheet.launch(from: self)
 ```
 
@@ -381,7 +381,7 @@ let session = Session(...)
 var configuration = PaymentSheet.Configuration()
 configuration.paymentMethods = [PaymentMethodKeys.card]
 
-let sheet = try PaymentSheet(session: session, configuration: configuration) { paymentMethod, result in }
+let sheet = PaymentSheet(session: session, configuration: configuration) { paymentMethod, result in }
 try sheet.launch(from: self)
 ```
 #### 按名称启动支付方式
@@ -389,7 +389,7 @@ try sheet.launch(from: self)
 var configuration = PaymentSheet.Configuration()
 configuration.elementType = .component("payment method name")
 
-let sheet = try PaymentSheet(session: session, configuration: configuration) { paymentMethod, result in }
+let sheet = PaymentSheet(session: session, configuration: configuration) { paymentMethod, result in }
 try sheet.launch(from: self)
 ```
 > [!TIP]
@@ -424,7 +424,7 @@ SDK 会根据自身支持的语言解析 `"ja-JP"` 和 `"zh-Hant"` 等地区或�
 传给 `PaymentSheet` 的结果闭包会收到支付方式名称（如果已知）和一个 `PaymentResult`：
 
 ```swift
-let sheet = try PaymentSheet(session: session, configuration: configuration) { paymentMethod, result in
+let sheet = PaymentSheet(session: session, configuration: configuration) { paymentMethod, result in
     switch result {
     case .success(let consentId):
         break
