@@ -15,6 +15,7 @@
 		182F1CE72C903B18000B993D /* Encodable+Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 182F1CE62C903B18000B993D /* Encodable+Extensions.swift */; };
 		1859F1972C89A6290017FA4D /* MerchantAPIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1859F1962C89A6290017FA4D /* MerchantAPIClient.swift */; };
 		1859F1992C89AAB50017FA4D /* CreatePaymentIntentRequest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1859F1982C89AAB50017FA4D /* CreatePaymentIntentRequest.swift */; };
+		D8A1B2C32EF000010017FA4D /* CreateCheckoutSessionRequest.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8A1B2C32EF000020017FA4D /* CreateCheckoutSessionRequest.swift */; };
 		1859F19B2C89B0C40017FA4D /* PurchaseOrder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1859F19A2C89B0C40017FA4D /* PurchaseOrder.swift */; };
 		1859F19D2C8A9EE90017FA4D /* NSError+Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1859F19C2C8A9EE90017FA4D /* NSError+Extensions.swift */; };
 		1859F19F2C8AA6700017FA4D /* CustomerRequest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1859F19E2C8AA6700017FA4D /* CustomerRequest.swift */; };
@@ -116,6 +117,7 @@
 		182F1CE62C903B18000B993D /* Encodable+Extensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Encodable+Extensions.swift"; sourceTree = "<group>"; };
 		1859F1962C89A6290017FA4D /* MerchantAPIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MerchantAPIClient.swift; sourceTree = "<group>"; };
 		1859F1982C89AAB50017FA4D /* CreatePaymentIntentRequest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreatePaymentIntentRequest.swift; sourceTree = "<group>"; };
+		D8A1B2C32EF000020017FA4D /* CreateCheckoutSessionRequest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreateCheckoutSessionRequest.swift; sourceTree = "<group>"; };
 		1859F19A2C89B0C40017FA4D /* PurchaseOrder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PurchaseOrder.swift; sourceTree = "<group>"; };
 		1859F19C2C8A9EE90017FA4D /* NSError+Extensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "NSError+Extensions.swift"; sourceTree = "<group>"; };
 		1859F19E2C8AA6700017FA4D /* CustomerRequest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomerRequest.swift; sourceTree = "<group>"; };
@@ -273,6 +275,7 @@
 				1859F19A2C89B0C40017FA4D /* PurchaseOrder.swift */,
 				1859F19E2C8AA6700017FA4D /* CustomerRequest.swift */,
 				1859F1982C89AAB50017FA4D /* CreatePaymentIntentRequest.swift */,
+				D8A1B2C32EF000020017FA4D /* CreateCheckoutSessionRequest.swift */,
 			);
 			path = API;
 			sourceTree = "<group>";
@@ -636,6 +639,7 @@
 				D81EAF7D2D3F92D300B44784 /* ConfigActionView.swift in Sources */,
 				D81EAF782D3F8B8F00B44784 /* UIButton+Extension.swift in Sources */,
 				1859F1992C89AAB50017FA4D /* CreatePaymentIntentRequest.swift in Sources */,
+				D8A1B2C32EF000010017FA4D /* CreateCheckoutSessionRequest.swift in Sources */,
 				D80F0E242D5C769100401BA6 /* PaymentResultViewController.swift in Sources */,
 				D80F0E312D5DC4BE00401BA6 /* SDKMode+Extensions.swift in Sources */,
 				18ADC9992C8AACF900A775BB /* Customer.swift in Sources */,

@@ -141,6 +141,7 @@ private extension BillingFieldsSettingViewController {
         stack.addArrangedSubview(switchForPhone)
         stack.addArrangedSubview(switchForAddress)
         stack.addArrangedSubview(switchForCountryCode)
+        switchForCountryCode.isHidden = settings.useCheckoutSession
         
         let constraints = [
             scrollView.topAnchor.constraint(equalTo: view.topAnchor),

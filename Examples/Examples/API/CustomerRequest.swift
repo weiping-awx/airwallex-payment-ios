@@ -15,10 +15,41 @@ class CustomerRequest: Encodable {
     let lastName: String?
     let email: String?
     let phoneNumber: String?
+    let address: Address?
     let additionalInfo: [String: Any]?
     let metadata: [String: Int]
     let apiKey: String?
     let clientID: String?
+
+    struct Address: Encodable {
+        let countryCode: String
+        let city: String?
+        let postcode: String?
+        let state: String?
+        let street: String?
+
+        enum CodingKeys: String, CodingKey {
+            case countryCode = "country_code"
+            case city
+            case postcode
+            case state
+            case street
+        }
+
+        init(
+            countryCode: String,
+            city: String? = nil,
+            postcode: String? = nil,
+            state: String? = nil,
+            street: String? = nil
+        ) {
+            self.countryCode = countryCode
+            self.city = city
+            self.postcode = postcode
+            self.state = state
+            self.street = street
+        }
+    }
     
     enum CodingKeys: String, CodingKey {
         case requestID = "request_id"
@@ -27,17 +58,29 @@ class CustomerRequest: Encodable {
         case lastName = "last_name"
         case email
         case phoneNumber = "phone_number"
+        case address
         case additionalInfo = "additional_info"
         case metadata
         case apiKey
         case clientID = "clientId"
     }
     
-    init(firstName: String?, lastName: String?, email: String?, phoneNumber: String?, additionalInfo: [String: Any]?, metadata: [String: Int], apiKey: String?, clientID: String?) {
+    init(
+        firstName: String?,
+        lastName: String?,
+        email: String?,
+        phoneNumber: String?,
+        address: Address? = nil,
+        additionalInfo: [String: Any]?,
+        metadata: [String: Int],
+        apiKey: String?,
+        clientID: String?
+    ) {
         self.firstName = firstName
         self.lastName = lastName
         self.email = email
         self.phoneNumber = phoneNumber
+        self.address = address
         self.additionalInfo = additionalInfo
         self.metadata = metadata
         self.apiKey = apiKey
@@ -52,6 +95,7 @@ class CustomerRequest: Encodable {
         try container.encodeIfPresent(lastName, forKey: .lastName)
         try container.encodeIfPresent(email, forKey: .email)
         try container.encodeIfPresent(phoneNumber, forKey: .phoneNumber)
+        try container.encodeIfPresent(address, forKey: .address)
         if let additionalInfo {
             var nestedContainer = container.nestedContainer(keyedBy: StringCodingKey.self, forKey: .additionalInfo)
             try additionalInfo.forEach { key, value in

@@ -41,12 +41,12 @@ extension MerchantAPIClient {
 
 enum Airwallex {
     static var apiClient: MerchantAPIClient {
-        switch ExamplesKeys.environment {
-        case .preview, .staging:
-            return DemoStoreAPIClient()
-        case .production:
+//        switch ExamplesKeys.environment {
+//        case .preview, .staging:
+//            return DemoStoreAPIClient()
+//        case .production:
             return DirectAPIClient()
-        }
+//        }
     }
 }
 
@@ -63,14 +63,17 @@ struct MerchantHTTPRequest {
         path: String,
         queryItems: [URLQueryItem] = [],
         headers: [String: String] = [:],
-        encodable: Encodable? = nil
+        encodable: Encodable? = nil,
+        keyEncodingStrategy: JSONEncoder.KeyEncodingStrategy = .useDefaultKeys
     ) throws {
         self.method = method
         self.path = path
         self.queryItems = queryItems
-        self.headers = ["Content-Type": "application/json"].merging(headers) { _, new in new }
+        self.headers = ["Content-Type": "application/json", "x-api-version": "2026-08-21"].merging(headers) { _, new in new }
         if let encodable {
-            guard let data = try? JSONEncoder().encode(encodable) else {
+            let encoder = JSONEncoder()
+            encoder.keyEncodingStrategy = keyEncodingStrategy
+            guard let data = try? encoder.encode(encodable) else {
                 throw NSError.airwallexError(localizedMessage: "Unable to serialize JSON")
             }
             body = data
@@ -110,6 +113,15 @@ struct MerchantAPIErrorBody: Decodable {
     }
 }
 
+struct MerchantAPIHTTPError: LocalizedError {
+    let statusCode: Int
+    let message: String
+
+    var errorDescription: String? {
+        "[\(statusCode)] \(message)"
+    }
+}
+
 enum MerchantAPITransport {
     static func send<Response: Decodable>(_ request: URLRequest) async throws -> Response {
         let data = try await data(for: request)
@@ -124,19 +136,22 @@ enum MerchantAPITransport {
             throw NSError.airwallexError(localizedMessage: "Invalid response from server")
         }
         guard (200..<300).contains(httpResponse.statusCode) else {
-            throw error(from: data)
+            throw MerchantAPIHTTPError(
+                statusCode: httpResponse.statusCode,
+                message: errorMessage(from: data)
+            )
         }
         return data
     }
 
-    private static func error(from data: Data) -> Error {
+    private static func errorMessage(from data: Data) -> String {
         let decoder = JSONDecoder()
         decoder.keyDecodingStrategy = .convertFromSnakeCase
         if let body = try? decoder.decode(MerchantAPIErrorBody.self, from: data),
            let message = body.localizedMessage {
-            return NSError.airwallexError(localizedMessage: message)
+            return message
         }
-        return NSError.airwallexError(localizedMessage: "Invalid response from server")
+        return "Invalid response from server"
     }
 }
 

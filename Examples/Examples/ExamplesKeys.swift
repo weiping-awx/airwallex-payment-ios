@@ -74,6 +74,44 @@ struct ExamplesKeys {
     @Storage("expressCheckout", defaultValue: true)
     static var expressCheckout: Bool
 
+    @Storage("useCheckoutSession", defaultValue: false)
+    static var useCheckoutSession: Bool
+
+    @RawRepresentableStorage("checkoutSessionMode", defaultValue: CheckoutSessionMode.payment)
+    static var checkoutSessionMode: CheckoutSessionMode
+
+    @RawRepresentableStorage("methodSaveMode", defaultValue: MethodSaveMode.omitted)
+    static var methodSaveMode: MethodSaveMode
+
+    @OptionalStorage("checkoutSubmitType")
+    private static var checkoutSubmitTypeRawValue: String?
+
+    static var checkoutSubmitType: SubmitType? {
+        get {
+            guard let rawValue = checkoutSubmitTypeRawValue else { return nil }
+            return checkoutSubmitTypeOptions.first { $0.rawValue == rawValue }
+        }
+        set {
+            checkoutSubmitTypeRawValue = newValue?.rawValue
+        }
+    }
+
+    static let checkoutSubmitTypeOptions: [SubmitType] = [
+        .pay, .book, .subscribe, .save
+    ]
+
+    @OptionalStorage("accountId", byEnvironment: true)
+    static var accountId: String?
+
+    @OptionalStorage("customerName")
+    static var customerName: String?
+
+    @OptionalStorage("customerPhone")
+    static var customerPhone: String?
+
+    @OptionalStorage("customerEmail")
+    static var customerEmail: String?
+
     @OptionalStorage("airwallex_sdk_lang")
     static var sdkLang: String?
 
@@ -82,50 +120,118 @@ struct ExamplesKeys {
     ]
 
     static var allSettings: AllSettings {
-        get {
-            AllSettings(
-                environment: ExamplesKeys.environment,
-                nextTriggerByType: ExamplesKeys.nextTriggerByType,
-                requiresName: ExamplesKeys.requiresName,
-                requiresEmail: ExamplesKeys.requiresEmail,
-                requiresPhone: ExamplesKeys.requiresPhone,
-                requiresAddress: ExamplesKeys.requiresAddress,
-                requiresCountryCode: ExamplesKeys.requiresCountryCode,
-                force3DS: ExamplesKeys.force3DS,
-                autoCapture: ExamplesKeys.autoCapture,
-                customerId: ExamplesKeys.customerId,
-                apiKey: ExamplesKeys.apiKey,
-                clientId: ExamplesKeys.clientId,
-                amount: ExamplesKeys.amount,
-                currency: ExamplesKeys.currency,
-                countryCode: ExamplesKeys.countryCode,
-                returnUrl: ExamplesKeys.returnUrl,
-                paymentLayout: ExamplesKeys.paymentLayout,
-                expressCheckout: ExamplesKeys.expressCheckout,
-                sdkLang: ExamplesKeys.sdkLang
-            )
+        AllSettings(
+            environment: ExamplesKeys.environment,
+            nextTriggerByType: ExamplesKeys.nextTriggerByType,
+            requiresName: ExamplesKeys.requiresName,
+            requiresEmail: ExamplesKeys.requiresEmail,
+            requiresPhone: ExamplesKeys.requiresPhone,
+            requiresAddress: ExamplesKeys.requiresAddress,
+            requiresCountryCode: ExamplesKeys.requiresCountryCode,
+            force3DS: ExamplesKeys.force3DS,
+            autoCapture: ExamplesKeys.autoCapture,
+            customerId: ExamplesKeys.customerId,
+            apiKey: ExamplesKeys.apiKey,
+            clientId: ExamplesKeys.clientId,
+            amount: ExamplesKeys.amount,
+            currency: ExamplesKeys.currency,
+            countryCode: ExamplesKeys.countryCode,
+            returnUrl: ExamplesKeys.returnUrl,
+            paymentLayout: ExamplesKeys.paymentLayout,
+            expressCheckout: ExamplesKeys.expressCheckout,
+            useCheckoutSession: ExamplesKeys.useCheckoutSession,
+            checkoutSessionMode: ExamplesKeys.checkoutSessionMode,
+            methodSaveMode: ExamplesKeys.methodSaveMode,
+            checkoutSubmitType: ExamplesKeys.checkoutSubmitType,
+            accountId: ExamplesKeys.accountId,
+            customerName: ExamplesKeys.customerName,
+            customerPhone: ExamplesKeys.customerPhone,
+            customerEmail: ExamplesKeys.customerEmail,
+            sdkLang: ExamplesKeys.sdkLang
+        )
+    }
+
+    static func save(_ settings: AllSettings) throws {
+        let countryCode = settings.countryCode.trimmingCharacters(in: .whitespacesAndNewlines)
+        let currency = settings.currency.trimmingCharacters(in: .whitespacesAndNewlines)
+        let apiKey = settings.apiKey?.trimmingCharacters(in: .whitespacesAndNewlines).nilIfEmpty
+        let clientId = settings.clientId?.trimmingCharacters(in: .whitespacesAndNewlines).nilIfEmpty
+        let accountId = settings.accountId?.trimmingCharacters(in: .whitespacesAndNewlines).nilIfEmpty
+        let customerId = settings.customerId?.trimmingCharacters(in: .whitespacesAndNewlines).nilIfEmpty
+        let customerName = settings.customerName?.trimmingCharacters(in: .whitespacesAndNewlines).nilIfEmpty
+        let customerPhone = settings.customerPhone?.trimmingCharacters(in: .whitespacesAndNewlines).nilIfEmpty
+        let customerEmail = settings.customerEmail?.trimmingCharacters(in: .whitespacesAndNewlines).nilIfEmpty
+
+        if settings.useCheckoutSession {
+            if !countryCode.isEmpty, !NSLocale.isoCountryCodes.contains(countryCode) {
+                throw NSError.airwallexError(localizedMessage: "invalid country code \(countryCode)")
+            }
+        } else {
+            guard NSLocale.isoCountryCodes.contains(countryCode) else {
+                throw NSError.airwallexError(localizedMessage: "invalid country code \(countryCode)")
+            }
         }
-        set {
-            ExamplesKeys.environment = newValue.environment
-            ExamplesKeys.nextTriggerByType = newValue.nextTriggerByType
-            ExamplesKeys.requiresName = newValue.requiresName
-            ExamplesKeys.requiresEmail = newValue.requiresEmail
-            ExamplesKeys.requiresPhone = newValue.requiresPhone
-            ExamplesKeys.requiresAddress = newValue.requiresAddress
-            ExamplesKeys.requiresCountryCode = newValue.requiresCountryCode
-            ExamplesKeys.force3DS = newValue.force3DS
-            ExamplesKeys.autoCapture = newValue.autoCapture
-            ExamplesKeys.customerId = newValue.customerId?.trimmingCharacters(in: .whitespacesAndNewlines).nilIfEmpty
-            ExamplesKeys.apiKey = newValue.apiKey
-            ExamplesKeys.clientId = newValue.clientId
-            ExamplesKeys.amount = newValue.amount
-            ExamplesKeys.currency = newValue.currency
-            ExamplesKeys.countryCode = newValue.countryCode
-            ExamplesKeys.returnUrl = newValue.returnUrl
-            ExamplesKeys.paymentLayout = newValue.paymentLayout
-            ExamplesKeys.expressCheckout = newValue.expressCheckout
-            ExamplesKeys.sdkLang = newValue.sdkLang
+
+        guard NSLocale.isoCurrencyCodes.contains(currency) else {
+            throw NSError.airwallexError(localizedMessage: "invalid currency code \(currency)")
         }
+
+        if settings.useCheckoutSession {
+            guard apiKey != nil else {
+                throw NSError.airwallexError(localizedMessage: "API key is required for Checkout Session.")
+            }
+            guard clientId != nil else {
+                throw NSError.airwallexError(localizedMessage: "Client ID is required for Checkout Session.")
+            }
+            guard accountId != nil else {
+                throw NSError.airwallexError(localizedMessage: "Account ID is required for Checkout Session.")
+            }
+
+            let hasCustomerInfo = customerName != nil || customerPhone != nil || customerEmail != nil
+            switch settings.checkoutSessionMode {
+            case .setup:
+                guard customerId != nil else {
+                    throw NSError.airwallexError(localizedMessage: "Customer ID is required for SETUP mode.")
+                }
+            case .payment:
+                guard let amountDecimal = Decimal(string: settings.amount), amountDecimal > 0 else {
+                    throw NSError.airwallexError(localizedMessage: "A valid amount greater than 0 is required for PAYMENT mode.")
+                }
+                if customerId == nil, !hasCustomerInfo, settings.methodSaveMode != .disabled, settings.methodSaveMode != .omitted {
+                    throw NSError.airwallexError(
+                        localizedMessage: "Guest checkout requires payment method save to be DISABLED or Default (Omitted). Enter a Customer ID or prefill customer info (name, phone, or email) so Checkout Session can automatically create a customer."
+                    )
+                }
+            }
+        }
+
+        ExamplesKeys.environment = settings.environment
+        ExamplesKeys.nextTriggerByType = settings.nextTriggerByType
+        ExamplesKeys.requiresName = settings.requiresName
+        ExamplesKeys.requiresEmail = settings.requiresEmail
+        ExamplesKeys.requiresPhone = settings.requiresPhone
+        ExamplesKeys.requiresAddress = settings.requiresAddress
+        ExamplesKeys.requiresCountryCode = settings.requiresCountryCode
+        ExamplesKeys.force3DS = settings.force3DS
+        ExamplesKeys.autoCapture = settings.autoCapture
+        ExamplesKeys.customerId = customerId
+        ExamplesKeys.apiKey = apiKey
+        ExamplesKeys.clientId = clientId
+        ExamplesKeys.amount = settings.amount
+        ExamplesKeys.currency = currency
+        ExamplesKeys.countryCode = countryCode
+        ExamplesKeys.returnUrl = settings.returnUrl
+        ExamplesKeys.paymentLayout = settings.paymentLayout
+        ExamplesKeys.expressCheckout = settings.expressCheckout
+        ExamplesKeys.useCheckoutSession = settings.useCheckoutSession
+        ExamplesKeys.checkoutSessionMode = settings.checkoutSessionMode
+        ExamplesKeys.methodSaveMode = settings.methodSaveMode
+        ExamplesKeys.checkoutSubmitType = settings.checkoutSubmitType
+        ExamplesKeys.accountId = accountId
+        ExamplesKeys.customerName = customerName
+        ExamplesKeys.customerPhone = customerPhone
+        ExamplesKeys.customerEmail = customerEmail
+        ExamplesKeys.sdkLang = settings.sdkLang
     }
     
     class AllSettings: CustomStringConvertible {
@@ -149,27 +255,45 @@ struct ExamplesKeys {
         
         var paymentLayout: PaymentSheet.Layout
         var expressCheckout: Bool
+        var useCheckoutSession: Bool
+        var checkoutSessionMode: CheckoutSessionMode
+        var methodSaveMode: MethodSaveMode
+        var checkoutSubmitType: SubmitType?
+        var accountId: String?
+        var customerName: String?
+        var customerPhone: String?
+        var customerEmail: String?
         var sdkLang: String?
 
-        init(environment: SDKMode,
-             nextTriggerByType: NextTriggerBy,
-             requiresName: Bool,
-             requiresEmail: Bool,
-             requiresPhone: Bool,
-             requiresAddress: Bool,
-             requiresCountryCode: Bool,
-             force3DS: Bool,
-             autoCapture: Bool,
-             customerId: String? = nil,
-             apiKey: String? = nil,
-             clientId: String? = nil,
-             amount: String,
-             currency: String,
-             countryCode: String,
-             returnUrl: String,
-             paymentLayout: PaymentSheet.Layout,
-             expressCheckout: Bool,
-             sdkLang: String? = nil) {
+        init(
+            environment: SDKMode,
+            nextTriggerByType: NextTriggerBy,
+            requiresName: Bool,
+            requiresEmail: Bool,
+            requiresPhone: Bool,
+            requiresAddress: Bool,
+            requiresCountryCode: Bool,
+            force3DS: Bool,
+            autoCapture: Bool,
+            customerId: String? = nil,
+            apiKey: String? = nil,
+            clientId: String? = nil,
+            amount: String,
+            currency: String,
+            countryCode: String,
+            returnUrl: String,
+            paymentLayout: PaymentSheet.Layout,
+            expressCheckout: Bool,
+            useCheckoutSession: Bool = false,
+            checkoutSessionMode: CheckoutSessionMode = .payment,
+            methodSaveMode: MethodSaveMode = .omitted,
+            checkoutSubmitType: SubmitType? = nil,
+            accountId: String? = nil,
+            customerName: String? = nil,
+            customerPhone: String? = nil,
+            customerEmail: String? = nil,
+            sdkLang: String? = nil
+        ) {
             self.environment = environment
             self.nextTriggerByType = nextTriggerByType
             self.requiresName = requiresName
@@ -188,6 +312,14 @@ struct ExamplesKeys {
             self.returnUrl = returnUrl
             self.paymentLayout = paymentLayout
             self.expressCheckout = expressCheckout
+            self.useCheckoutSession = useCheckoutSession
+            self.checkoutSessionMode = checkoutSessionMode
+            self.methodSaveMode = methodSaveMode
+            self.checkoutSubmitType = checkoutSubmitType
+            self.accountId = accountId
+            self.customerName = customerName
+            self.customerPhone = customerPhone
+            self.customerEmail = customerEmail
             self.sdkLang = sdkLang
         }
         
@@ -206,11 +338,19 @@ struct ExamplesKeys {
                 ├── Customer ID: \(customerId ?? "N/A")
                 ├── API Key: \(apiKey ?? "N/A")
                 ├── Client ID: \(clientId ?? "N/A")
+                ├── Account ID: \(accountId ?? "N/A")
                 ├── Amount: \(amount) \(currency)
                 ├── Country Code: \(countryCode)
                 ├── Return URL: \(returnUrl)
                 ├── Payment Layout: \(paymentLayout)
                 ├── Express Checkout: \(expressCheckout)
+                ├── Use Checkout Session: \(useCheckoutSession)
+                ├── Checkout Session Mode: \(checkoutSessionMode.rawValue)
+                ├── Method Save Mode: \(methodSaveMode.rawValue)
+                ├── Submit Type: \(checkoutSubmitType?.rawValue ?? "Default (Omitted)")
+                ├── Customer Name: \(customerName ?? "N/A")
+                ├── Customer Phone: \(customerPhone ?? "N/A")
+                ├── Customer Email: \(customerEmail ?? "N/A")
                 ├── SDK Language: \(sdkLang ?? "Default")
                 """
         }
