@@ -81,6 +81,13 @@ public final class PaymentSheet {
         self.configuration = configuration
         self.checkoutConfiguration = checkoutConfiguration
         self.onPaymentResult = onPaymentResult
+        paymentContext.analytics.bindSessionFields(
+            Self.launchFields(
+                launchType: Self.launchType,
+                configuration: configuration,
+                session: paymentContext.session
+            )
+        )
     }
 
     /// Launches the payment sheet from `hostViewController`, or falls back to the top-most view controller when `nil`.
@@ -135,7 +142,7 @@ public final class PaymentSheet {
             observeCheckoutSession(on: methodProvider)
             try presentPaymentUI(paymentVC, from: host, style: style)
             RiskLogger.log(.transactionInitiated)
-            logLaunchAnalytics(session: context.session, elementType: configuration.elementType)
+            context.analytics.log(action: .paymentLaunched)
             context.hostViewController = paymentVC
             isPresented = true
         } catch {
@@ -224,6 +231,36 @@ extension PaymentSheet {
         }
     }
 
+    static func launchFields(
+        launchType: String,
+        configuration: Configuration,
+        session: Session
+    ) -> [AnalyticEvent.Fields: Any] {
+        switch configuration.elementType {
+        case .paymentSheet:
+            var fields: [AnalyticEvent.Fields: Any] = [
+                .launchType: launchType,
+                .showsApplePayAsPrimaryButton: configuration.applePayButton.showsAsPrimaryButton
+            ]
+            if !session.isCheckoutSession {
+                fields[.layout] = configuration.layout.rawValue
+            }
+            return fields
+        case .addCard:
+            return [
+                .launchType: launchType,
+                .paymentMethod: PaymentMethodKeys.card
+            ]
+        case .component(let name):
+            var fields: [AnalyticEvent.Fields: Any] = [.launchType: launchType]
+            let trimmed = name.trimmed
+            if !trimmed.isEmpty {
+                fields[.paymentMethod] = trimmed
+            }
+            return fields
+        }
+    }
+
     static func logLaunchFailure(_ error: AirwallexError, analytics: AnalyticsSession) {
         analytics.log(error: error)
     }
@@ -289,39 +326,5 @@ private extension PaymentSheet {
             }
             hostingVC.present(nav, animated: true)
         }
-    }
-
-    func logLaunchAnalytics(session: Session, elementType: ElementType) {
-        switch elementType {
-        case .paymentSheet:
-            context.analytics.bindSession(
-                session: session,
-                extraInfo: [
-                    .launchType: Self.launchType,
-                    .showsApplePayAsPrimaryButton: configuration.applePayButton.showsAsPrimaryButton,
-                    .layout: configuration.layout.rawValue
-                ]
-            )
-            context.analytics.log(action: .paymentLaunched)
-        case .addCard:
-            logSingleMethodLaunchAnalytics(session: session, paymentMethod: PaymentMethodKeys.card)
-        case .component(let name):
-            logSingleMethodLaunchAnalytics(session: session, paymentMethod: name.trimmed)
-        }
-    }
-
-    func logSingleMethodLaunchAnalytics(session: Session, paymentMethod: String) {
-        context.analytics.bindSession(
-            session: session,
-            extraInfo: [
-                .launchType: Self.launchType,
-            ]
-        )
-        context.analytics.log(
-            action: .paymentLaunched,
-            extraInfo: [
-                .paymentMethod: paymentMethod
-            ]
-        )
     }
 }

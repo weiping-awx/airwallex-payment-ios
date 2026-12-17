@@ -201,8 +201,11 @@ package final class AnalyticsSession: @unchecked Sendable {
         if !session.isCheckoutSession {
             info[.expressCheckout] = session.isExpressCheckout
             info[.transactionMode] = session.transactionMode.rawValue
-        } else if session.checkoutSession != nil {
+        } else if let checkoutSession = session.checkoutSession {
             info[.transactionMode] = session.transactionMode.rawValue
+            if let layout = checkoutSession.uiOptions?.layout?.type?.rawValue, !layout.isEmpty {
+                info[.layout] = layout
+            }
         }
         if let checkoutSessionId = session.checkoutSessionId {
             info[.checkoutSessionId] = checkoutSessionId

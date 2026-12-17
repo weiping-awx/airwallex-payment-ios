@@ -125,6 +125,13 @@ public final class PaymentElement {
         apiClient: (any InternalAPIClientProtocol)?
     ) async throws(AirwallexError) {
         let context = PaymentContext(session: session, apiClient: apiClient)
+        context.analytics.bindSessionFields(
+            PaymentSheet.launchFields(
+                launchType: Self.launchType,
+                configuration: configuration,
+                session: session
+            )
+        )
         do throws(AirwallexError) {
             if session.checkoutToken != nil {
                 guard session.isCheckoutSession else {
@@ -152,10 +159,6 @@ public final class PaymentElement {
                 configuration: configuration
             )
         } catch {
-            context.analytics.bindSession(
-                session: session,
-                extraInfo: Self.launchExtraInfo(for: configuration)
-            )
             PaymentSheet.logLaunchFailure(error, analytics: context.analytics)
             throw error
         }
@@ -197,28 +200,7 @@ public final class PaymentElement {
 
         // 4. Log risk & launch analytics
         RiskLogger.log(.transactionInitiated)
-        let context = methodProvider.context
-        context.analytics.bindSession(
-            session: context.session,
-            extraInfo: Self.launchExtraInfo(for: self.configuration)
-        )
-        context.analytics.log(action: .paymentLaunched)
-    }
-
-    private static func launchExtraInfo(
-        for configuration: PaymentSheet.Configuration
-    ) -> [AnalyticEvent.Fields: Any] {
-        if configuration.elementType == .addCard {
-            return [
-                .launchType: Self.launchType,
-                .paymentMethod: PaymentMethodKeys.card
-            ]
-        }
-        return [
-            .launchType: Self.launchType,
-            .showsApplePayAsPrimaryButton: configuration.applePayButton.showsAsPrimaryButton,
-            .layout: configuration.layout.rawValue
-        ]
+        methodProvider.context.analytics.log(action: .paymentLaunched)
     }
 }
 

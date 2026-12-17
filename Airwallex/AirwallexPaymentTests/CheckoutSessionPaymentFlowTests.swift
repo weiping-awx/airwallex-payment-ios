@@ -332,6 +332,69 @@ struct CheckoutSessionPaymentFlowTests {
         #expect(tracker.infoEvents[0].info["expressCheckout"] == nil)
     }
 
+    @Test func startCardPaymentBindsAPILaunchFieldsAndSyncsCheckoutSessionFields() async throws {
+        PaymentContext.resetConfigurationForTesting()
+        try PaymentContext.configure(mode: .preview)
+        let tracker = CheckoutFlowFakeTracker()
+        let logger = AnalyticsLogger.shared
+        logger.updateTracker(mode: .preview, tracker: tracker)
+        logger.recordsWhileTesting = true
+        defer {
+            logger.recordsWhileTesting = false
+            PaymentContext.resetConfigurationForTesting()
+        }
+
+        let token = makeJWT(payload: ["resource_id": "seller_1:bco_api"])
+        let session = Session(checkoutToken: token)
+        let apiClient = MockAPIClient()
+        apiClient.checkoutSessionRequest.handler = { _ in
+            CheckoutSessionResponse(
+                sellerId: "seller_1",
+                mode: .payment,
+                status: .requested,
+                expiresAt: "2026-12-31T23:59:59Z",
+                configuration: .init(),
+                dataCollection: .init(),
+                amount: 50,
+                currency: "USD",
+                ipCountryCode: "US",
+                clientSecret: "pa-secret",
+                customerId: "cus_checkout",
+                uiOptions: .init(layout: .init(type: .accordion))
+            )
+        }
+        apiClient.confirmCheckoutSession.handler = { _ in
+            ConfirmCheckoutResponse(
+                amount: 50,
+                currency: "USD",
+                status: .completed,
+                paymentStatus: .paid,
+                paymentIntent: PaymentIntent(id: "int_api_confirmed", status: .succeeded)
+            )
+        }
+
+        let context = PaymentContext(session: session, apiClient: apiClient)
+        let result = await context.startCardPayment(with: testCard)
+        #expect(result.isSuccess)
+
+        let launched = try #require(tracker.infoEvents.first { $0.name == "payment_launched" })
+        #expect(launched.info["launchType"] as? String == "api")
+        #expect(launched.info["paymentMethod"] as? String == PaymentMethodKeys.card)
+        #expect(launched.info["checkoutSessionId"] as? String == "bco_api")
+        #expect(launched.info["expressCheckout"] == nil)
+        #expect(launched.info["transactionMode"] == nil)
+        #expect(launched.info["layout"] == nil)
+
+        let succeeded = try #require(tracker.infoEvents.first { $0.name == "payment_success" })
+        #expect(succeeded.info["launchType"] as? String == "api")
+        #expect(succeeded.info["paymentMethod"] as? String == PaymentMethodKeys.card)
+        #expect(succeeded.info["checkoutSessionId"] as? String == "bco_api")
+        #expect(succeeded.info["transactionMode"] as? String == "oneoff")
+        #expect(succeeded.info["layout"] as? String == "accordion")
+        #expect(succeeded.info["paymentIntentId"] as? String == "int_api_confirmed")
+        #expect(succeeded.info["expressCheckout"] == nil)
+    }
+
     // MARK: - Helpers
 
     private func makeCheckoutSession(

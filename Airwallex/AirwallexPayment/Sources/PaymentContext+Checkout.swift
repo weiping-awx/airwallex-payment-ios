@@ -170,13 +170,10 @@ private extension PaymentContext {
     }
 
     func logPaymentLaunched(_ methodName: String, extraInfo: [AnalyticEvent.Fields: Any]? = nil) {
-        analytics.bindSession(
-            session: session,
-            extraInfo: [
-                .launchType: "api",
-                .paymentMethod: methodName
-            ]
-        )
+        analytics.bindSessionFields([
+            .launchType: "api",
+            .paymentMethod: methodName
+        ])
         analytics.log(
             action: .paymentLaunched,
             extraInfo: extraInfo

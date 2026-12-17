@@ -504,6 +504,54 @@ struct AnalyticsLoggerTests {
             ]
         )
         #expect(loadedInfo[.expressCheckout] == nil)
+        #expect(loadedInfo[.layout] == nil)
+    }
+
+    @Test func buildSessionLevelInfoWithCheckoutSessionLayout() {
+        let token = makeJWT(payload: ["resource_id": "seller_1:bco_layout"])
+        let session = Session(checkoutToken: token)
+
+        session.apply(
+            CheckoutSessionResponse(
+                sellerId: "seller_1",
+                mode: .payment,
+                status: .requested,
+                expiresAt: "2026-12-31T23:59:59Z",
+                configuration: .init(),
+                dataCollection: .init(),
+                uiOptions: .init(layout: .init(type: .accordion))
+            )
+        )
+        let accordionInfo = AnalyticsSession.buildSessionLevelInfo(session: session, extraInfo: nil)
+        #expect(accordionInfo[.layout] as? String == "accordion")
+
+        session.apply(
+            CheckoutSessionResponse(
+                sellerId: "seller_1",
+                mode: .payment,
+                status: .requested,
+                expiresAt: "2026-12-31T23:59:59Z",
+                configuration: .init(),
+                dataCollection: .init(),
+                uiOptions: .init(layout: .init(type: .unknown("custom_layout")))
+            )
+        )
+        let customInfo = AnalyticsSession.buildSessionLevelInfo(session: session, extraInfo: nil)
+        #expect(customInfo[.layout] as? String == "custom_layout")
+
+        session.apply(
+            CheckoutSessionResponse(
+                sellerId: "seller_1",
+                mode: .payment,
+                status: .requested,
+                expiresAt: "2026-12-31T23:59:59Z",
+                configuration: .init(),
+                dataCollection: .init(),
+                uiOptions: .init(layout: .init(type: .unknown("")))
+            )
+        )
+        let emptyLayoutInfo = AnalyticsSession.buildSessionLevelInfo(session: session, extraInfo: nil)
+        #expect(emptyLayoutInfo[.layout] == nil)
     }
 
     @Test func buildSessionLevelInfoWithMalformedCheckoutTokenOmitsCheckoutSessionIdAndExpressCheckout() {

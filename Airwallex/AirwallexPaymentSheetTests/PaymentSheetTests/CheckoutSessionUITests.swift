@@ -13,7 +13,7 @@ import Testing
 import UIKit
 
 @MainActor
-@Suite
+@Suite(.serialized)
 struct CheckoutSessionUITests {
     private let host = MockPaymentResultDelegate()
 
@@ -440,6 +440,168 @@ struct CheckoutSessionUITests {
         #expect(error?.localizedDescription == "No payment methods available for this transaction.")
     }
 
+    // MARK: - Analytics Timing
+
+    @Test func launchFieldsHandlesElementTypesAndSessionKinds() {
+        let intentSession = TestSessionFactory.session()
+        let checkoutSession = Session(checkoutToken: makeJWT(payload: ["resource_id": "seller_1:bco_fields"]))
+
+        var sheetConfig = PaymentSheet.Configuration()
+        sheetConfig.layout = .accordion
+        sheetConfig.applePayButton.showsAsPrimaryButton = false
+
+        let intentFields = PaymentSheet.launchFields(
+            launchType: "hpp",
+            configuration: sheetConfig,
+            session: intentSession
+        )
+        #expect(intentFields[.launchType] as? String == "hpp")
+        #expect(intentFields[.showsApplePayAsPrimaryButton] as? Bool == false)
+        #expect(intentFields[.layout] as? String == "accordion")
+        #expect(intentFields[.paymentMethod] == nil)
+
+        let checkoutFields = PaymentSheet.launchFields(
+            launchType: "hpp",
+            configuration: sheetConfig,
+            session: checkoutSession
+        )
+        #expect(checkoutFields[.launchType] as? String == "hpp")
+        #expect(checkoutFields[.showsApplePayAsPrimaryButton] as? Bool == false)
+        #expect(checkoutFields[.layout] == nil)
+
+        var addCardConfig = PaymentSheet.Configuration()
+        addCardConfig.elementType = .addCard
+        let addCardFields = PaymentSheet.launchFields(
+            launchType: "embedded_element",
+            configuration: addCardConfig,
+            session: intentSession
+        )
+        #expect(addCardFields[.launchType] as? String == "embedded_element")
+        #expect(addCardFields[.paymentMethod] as? String == PaymentMethodKeys.card)
+        #expect(addCardFields[.layout] == nil)
+        #expect(addCardFields[.showsApplePayAsPrimaryButton] == nil)
+
+        var componentConfig = PaymentSheet.Configuration()
+        componentConfig.elementType = .component(" ideal ")
+        let componentFields = PaymentSheet.launchFields(
+            launchType: "hpp",
+            configuration: componentConfig,
+            session: intentSession
+        )
+        #expect(componentFields[.launchType] as? String == "hpp")
+        #expect(componentFields[.paymentMethod] as? String == "ideal")
+
+        var blankComponentConfig = PaymentSheet.Configuration()
+        blankComponentConfig.elementType = .component("   ")
+        let blankComponentFields = PaymentSheet.launchFields(
+            launchType: "hpp",
+            configuration: blankComponentConfig,
+            session: intentSession
+        )
+        #expect(blankComponentFields[.launchType] as? String == "hpp")
+        #expect(blankComponentFields[.paymentMethod] == nil)
+    }
+
+    @Test func checkoutSheetInitAndLaunchFailureCarryLaunchFieldsWithoutShellLayout() throws {
+        PaymentContext.resetConfigurationForTesting()
+        try PaymentContext.configure(mode: .preview)
+        let tracker = UITestFakeTracker()
+        let logger = AnalyticsLogger.shared
+        logger.updateTracker(mode: .preview, tracker: tracker)
+        logger.recordsWhileTesting = true
+        defer {
+            logger.recordsWhileTesting = false
+            PaymentContext.resetConfigurationForTesting()
+        }
+
+        var checkoutConfig = PaymentSheet.CheckoutConfiguration()
+        checkoutConfig.applePayButton.showsAsPrimaryButton = false
+        let token = makeJWT(payload: ["resource_id": "seller_1:bco_sheet_fail"])
+        let sheet = PaymentSheet(checkoutToken: token, configuration: checkoutConfig) { _, _ in }
+
+        let error = #expect(throws: AirwallexError.self) {
+            try sheet.launch(from: UIViewController(), style: .push)
+        }
+        #expect(error?.code == .invalidViewHierarchy)
+
+        let errorEvent = try #require(tracker.errorEvents.first)
+        #expect(errorEvent.info["launchType"] as? String == "hpp")
+        #expect(errorEvent.info["showsApplePayAsPrimaryButton"] as? Bool == false)
+        #expect(errorEvent.info["checkoutSessionId"] as? String == "bco_sheet_fail")
+        #expect(errorEvent.info["layout"] == nil)
+        #expect(errorEvent.info["transactionMode"] == nil)
+        #expect(errorEvent.info["expressCheckout"] == nil)
+    }
+
+    @Test func checkoutElementBindsLaunchFieldsOnFailureAndResolvedLayoutOnSuccess() async throws {
+        PaymentContext.resetConfigurationForTesting()
+        try PaymentContext.configure(mode: .preview)
+        let tracker = UITestFakeTracker()
+        let logger = AnalyticsLogger.shared
+        logger.updateTracker(mode: .preview, tracker: tracker)
+        logger.recordsWhileTesting = true
+        defer {
+            logger.recordsWhileTesting = false
+            PaymentContext.resetConfigurationForTesting()
+        }
+
+        var checkoutConfig = PaymentSheet.CheckoutConfiguration()
+        checkoutConfig.applePayButton.showsAsPrimaryButton = false
+
+        // Failure before checkout session loads: carries launchType & checkoutSessionId, omits shell layout
+        let failingMock = MockAPIClient()
+        failingMock.checkoutSessionRequest.handler = { _ in
+            throw AirwallexError(code: .networkError, message: "Offline")
+        }
+        let failingToken = makeJWT(payload: ["resource_id": "seller_1:bco_elem_fail"])
+        _ = await #expect(throws: AirwallexError.self) {
+            try await PaymentElement(
+                session: Session(checkoutToken: failingToken),
+                configuration: checkoutConfig.makeShellConfiguration(),
+                delegate: host,
+                apiClient: failingMock
+            )
+        }
+        let errorEvent = try #require(tracker.errorEvents.first)
+        #expect(errorEvent.info["launchType"] as? String == "embedded_element")
+        #expect(errorEvent.info["showsApplePayAsPrimaryButton"] as? Bool == false)
+        #expect(errorEvent.info["checkoutSessionId"] as? String == "bco_elem_fail")
+        #expect(errorEvent.info["layout"] == nil)
+        #expect(errorEvent.info["transactionMode"] == nil)
+        #expect(errorEvent.info["expressCheckout"] == nil)
+
+        // Success: refreshCheckoutSession binds server-resolved layout & transactionMode before payment_launched
+        let successMock = MockAPIClient()
+        successMock.checkoutSessionRequest.handler = { _ in
+            makeResponse(
+                methods: [
+                    PaymentMethodTypeConfig(
+                        name: "card",
+                        displayName: "Card",
+                        transactionMode: .oneOff,
+                        cardSchemes: [.visa],
+                        resources: .init()
+                    )
+                ],
+                uiOptions: .init(layout: .init(type: .accordion))
+            )
+        }
+        let successToken = makeJWT(payload: ["resource_id": "seller_1:bco_elem_ok"])
+        _ = try await PaymentElement(
+            session: Session(checkoutToken: successToken),
+            configuration: checkoutConfig.makeShellConfiguration(),
+            delegate: host,
+            apiClient: successMock
+        )
+        let launched = try #require(tracker.infoEvents.first { $0.name == "payment_launched" })
+        #expect(launched.info["launchType"] as? String == "embedded_element")
+        #expect(launched.info["showsApplePayAsPrimaryButton"] as? Bool == false)
+        #expect(launched.info["checkoutSessionId"] as? String == "bco_elem_ok")
+        #expect(launched.info["transactionMode"] as? String == "oneoff")
+        #expect(launched.info["layout"] as? String == "accordion")
+        #expect(launched.info["expressCheckout"] == nil)
+    }
+
     private func loadSheet(
         response: CheckoutSessionResponse,
         configuration: PaymentSheet.CheckoutConfiguration = PaymentSheet.CheckoutConfiguration()
@@ -493,5 +655,29 @@ struct CheckoutSessionUITests {
             uiOptions: uiOptions,
             availablePaymentMethods: methods
         )
+    }
+
+    private func makeJWT(payload: [String: Any]) -> String {
+        let data = try! JSONSerialization.data(withJSONObject: payload)
+        let encoded = data
+            .base64EncodedString()
+            .replacingOccurrences(of: "+", with: "-")
+            .replacingOccurrences(of: "/", with: "_")
+            .replacingOccurrences(of: "=", with: "")
+        return "eyJhbGciOiJIUzI1NiJ9.\(encoded).signature"
+    }
+}
+
+private final class UITestFakeTracker: AnalyticsTracking {
+    var extraCommonData: [String: Any] = [:]
+    var infoEvents: [(name: String, info: [String: Any])] = []
+    var errorEvents: [(name: String, info: [String: Any])] = []
+
+    func info(eventName: String, extraInfo: [String: Any]) {
+        infoEvents.append((eventName, extraInfo))
+    }
+
+    func error(eventName: String, extraInfo: [String: Any]) {
+        errorEvents.append((eventName, extraInfo))
     }
 }

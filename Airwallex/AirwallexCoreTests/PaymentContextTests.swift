@@ -503,7 +503,7 @@ struct PaymentContextTests {
         #expect(tracker.infoEvents[0].info["paymentIntentId"] == nil)
     }
 
-    @Test func refreshCheckoutSessionUpdatesPaymentIntentIdAndTransactionModeInAnalytics() async throws {
+    @Test func refreshCheckoutSessionUpdatesPaymentIntentIdTransactionModeAndLayoutInAnalytics() async throws {
         try PaymentContext.configure(mode: .preview)
         let tracker = ContextFakeTracker()
         let logger = AnalyticsLogger.shared
@@ -519,13 +519,14 @@ struct PaymentContextTests {
                 ipCountryCode: "AU",
                 clientSecret: "pa-secret",
                 customerId: "cus_1",
-                paymentIntent: PaymentIntent(id: "int_from_refresh", status: .requiresPaymentMethod)
+                paymentIntent: PaymentIntent(id: "int_from_refresh", status: .requiresPaymentMethod),
+                uiOptions: .init(layout: .init(type: .accordion))
             )
         }
 
         let session = Session(checkoutToken: makeJWT(payload: ["resource_id": "seller_1:bco_refresh"]))
         let context = PaymentContext(session: session, apiClient: mock)
-        context.analytics.bindSession(session: session, extraInfo: [.launchType: "hpp"])
+        context.analytics.bindSessionFields([.launchType: "hpp"])
 
         _ = try await context.refreshCheckoutSession()
         context.analytics.log(action: .paymentLaunched)
@@ -534,8 +535,39 @@ struct PaymentContextTests {
         #expect(tracker.infoEvents[0].info["checkoutSessionId"] as? String == "bco_refresh")
         #expect(tracker.infoEvents[0].info["paymentIntentId"] as? String == "int_from_refresh")
         #expect(tracker.infoEvents[0].info["transactionMode"] as? String == "recurring")
+        #expect(tracker.infoEvents[0].info["layout"] as? String == "accordion")
         #expect(tracker.infoEvents[0].info["launchType"] as? String == "hpp")
         #expect(tracker.infoEvents[0].info["expressCheckout"] == nil)
+    }
+
+    @Test func refreshCheckoutSessionOmitsLayoutWhenUIOptionsLayoutIsAbsent() async throws {
+        try PaymentContext.configure(mode: .preview)
+        let tracker = ContextFakeTracker()
+        let logger = AnalyticsLogger.shared
+        logger.updateTracker(mode: .preview, tracker: tracker)
+        logger.recordsWhileTesting = true
+
+        let mock = MockAPIClient()
+        mock.checkoutSessionRequest.handler = { _ in
+            makeCheckoutResponse(
+                mode: .payment,
+                amount: Decimal(string: "10"),
+                currency: "AUD",
+                ipCountryCode: "AU",
+                clientSecret: "pa-secret"
+            )
+        }
+
+        let session = Session(checkoutToken: makeJWT(payload: ["resource_id": "seller_1:bco_no_layout"]))
+        let context = PaymentContext(session: session, apiClient: mock)
+
+        _ = try await context.refreshCheckoutSession()
+        context.analytics.log(action: .paymentLaunched)
+
+        #expect(tracker.infoEvents.count == 1)
+        #expect(tracker.infoEvents[0].info["checkoutSessionId"] as? String == "bco_no_layout")
+        #expect(tracker.infoEvents[0].info["transactionMode"] as? String == "oneoff")
+        #expect(tracker.infoEvents[0].info["layout"] == nil)
     }
 
     @Test func confirmCheckoutSessionAppliesResponseAndUpdatesPaymentIntentIdInAnalytics() async throws {
@@ -592,7 +624,8 @@ struct PaymentContextTests {
         ipCountryCode: String? = nil,
         clientSecret: String? = nil,
         customerId: String? = nil,
-        paymentIntent: PaymentIntent? = nil
+        paymentIntent: PaymentIntent? = nil,
+        uiOptions: CheckoutSessionResponse.UIOptions? = nil
     ) -> CheckoutSessionResponse {
         CheckoutSessionResponse(
             sellerId: "seller",
@@ -613,6 +646,7 @@ struct PaymentContextTests {
             ipCountryCode: ipCountryCode,
             clientSecret: clientSecret,
             customerId: customerId,
+            uiOptions: uiOptions,
             paymentIntent: paymentIntent
         )
     }
