@@ -100,10 +100,10 @@ extension CheckoutSessionResponse {
 
     /// Card schemes the checkout form should offer.
     ///
-    /// Prefers merchant `supportedCardNetworks`. Falls back to the `card` method's schemes.
+    /// Prefers merchant `allowedCardNetworks`. Falls back to the `card` method's schemes.
     package var supportedCardSchemes: [CardBrand] {
         let rawSchemes: [CardBrand]
-        if let merchantNetworks = configuration.paymentOptions?.supportedCardNetworks, !merchantNetworks.isEmpty {
+        if let merchantNetworks = configuration.paymentOptions?.allowedCardNetworks, !merchantNetworks.isEmpty {
             rawSchemes = merchantNetworks
         } else if let cardSchemes = availablePaymentMethods?
             .first(where: { $0.name.caseInsensitiveCompare(PaymentMethodKeys.card) == .orderedSame })?

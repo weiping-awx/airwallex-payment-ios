@@ -313,7 +313,7 @@ class GetPaymentConsentsViewController: UITableViewController {
         result += "- ID: \(consent.id)\n"
         result += "- Status: \(consent.status.rawValue)\n"
         result += "- Payment Method: \(consent.paymentMethod?.type ?? "None")\n"
-        result += "- Next Triggered By: \(consent.nextTriggeredBy.rawValue)\n"
+        result += "- Next Triggered By: \(consent.nextTriggeredBy?.rawValue)\n"
         return result
     }
     

@@ -60,7 +60,7 @@ public struct PaymentConsent: Decodable, Equatable, Sendable {
     /// Consent status.
     public let status: Status
     /// The party to trigger subsequent payments. One of `merchant`, `customer`.
-    public let nextTriggeredBy: NextTriggerBy
+    public let nextTriggeredBy: NextTriggerBy?
     /// Next action for a confirmation that still needs shopper action.
     public let nextAction: NextAction?
     /// Customer who owns this consent.
@@ -119,7 +119,7 @@ extension PaymentConsent {
                 additionalParams: paymentMethod.additionalParams
             ),
             status: status,
-            nextTriggeredBy: nextTriggeredBy,
+            nextTriggeredBy: nextTriggeredBy ?? .customer,
             nextAction: nextAction,
             customerId: customerId,
             clientSecret: clientSecret,

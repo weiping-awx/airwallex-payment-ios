@@ -88,7 +88,7 @@ package final class APIClient {
 
     func makeURLRequest(for request: APIRequest) throws(AirwallexError) -> URLRequest {
         let url = try makeURL(for: request)
-        SDKLogger.info("URL request: \(url.absoluteString)   Class:\(type(of: request))")
+        SDKLogger.info("URL request: \(url.absoluteString)")
         var urlRequest = URLRequest(url: url)
         urlRequest.httpMethod = request.method.rawValue
         for (field, value) in request.headers {

@@ -176,9 +176,36 @@ struct SDKLoggerTests {
         #expect(contents.contains("requestId=req_123"))
         #expect(contents.contains("traceId=trace_456"))
         #expect(contents.contains("subtype=custom_sdk"))
+        #expect(contents.contains("underlyingError=MerchantDomain(42)"))
         #expect(!contents.contains("sensitive_api_message"))
         #expect(!contents.contains("sensitive_underlying_detail"))
         #expect(!contents.contains("token=secret"))
+    }
+
+    @Test func sanitizesDecodingAndEncodingUnderlyingErrors() throws {
+        defer { cleanup() }
+        state.isLocalLogFileEnabled = true
+
+        struct SamplePayload: Decodable {
+            let amount: Int
+        }
+
+        do {
+            _ = try JSONDecoder().decode(SamplePayload.self, from: Data(#"{"amount":"secret_value"}"#.utf8))
+        } catch {
+            logger.error(AirwallexError(code: .decodingError, message: "decode failed", underlyingError: error))
+        }
+
+        let encodingContext = EncodingError.Context(codingPath: [], debugDescription: "sensitive_encoding_debug")
+        let encodingError = EncodingError.invalidValue("secret_card_number", encodingContext)
+        logger.error(AirwallexError(code: .encodingError, message: "encode failed", underlyingError: encodingError))
+
+        let contents = try String(contentsOf: logFile(), encoding: .utf8)
+        #expect(contents.contains("underlyingError=DecodingError.typeMismatch(Int, path=amount)"))
+        #expect(contents.contains("underlyingError=EncodingError.invalidValue(path=<root>)"))
+        #expect(!contents.contains("secret_value"))
+        #expect(!contents.contains("secret_card_number"))
+        #expect(!contents.contains("sensitive_encoding_debug"))
     }
 
     @Test func prefixesFileLogEntriesWithFormattedTimestamp() throws {

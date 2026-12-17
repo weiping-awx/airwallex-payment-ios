@@ -253,7 +253,7 @@ class PaymentProviderTests: XCTestCase {
                 mode: .payment,
                 status: .requested,
                 expiresAt: "2026-10-26T00:00:00Z",
-                configuration: .init(paymentMethodOptions: .init(autoCapture: false)),
+                configuration: .init(paymentOptions: .init(autoCapture: false)),
                 dataCollection: .init(),
                 amount: Decimal(string: "25.00"),
                 currency: "USD",

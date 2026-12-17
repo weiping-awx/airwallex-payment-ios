@@ -132,6 +132,9 @@ package enum SDKLogger {
             for (key, value) in error.additionalInfo.sorted(by: { $0.key.rawValue < $1.key.rawValue }) where !value.isEmpty {
                 parts.append("\(key.rawValue)=\(value)")
             }
+            if let underlyingError = error.underlyingError {
+                parts.append("underlyingError=\(SDKLogger.sanitizedDescription(for: underlyingError))")
+            }
             log(.error, parts.joined(separator: ", "), file: error.file, function: error.function, line: error.line)
         }
 
@@ -207,5 +210,45 @@ package enum SDKLogger {
             } catch {
             }
         }
+    }
+
+    package static func sanitizedDescription(for error: any Error) -> String {
+        switch error {
+        case let decodingError as DecodingError:
+            switch decodingError {
+            case .typeMismatch(let type, let context):
+                return "DecodingError.typeMismatch(\(type), path=\(formattedCodingPath(context.codingPath)))"
+            case .valueNotFound(let type, let context):
+                return "DecodingError.valueNotFound(\(type), path=\(formattedCodingPath(context.codingPath)))"
+            case .keyNotFound(let key, let context):
+                return "DecodingError.keyNotFound(\(key.stringValue), path=\(formattedCodingPath(context.codingPath)))"
+            case .dataCorrupted(let context):
+                return "DecodingError.dataCorrupted(path=\(formattedCodingPath(context.codingPath)))"
+            @unknown default:
+                return "DecodingError.unknown"
+            }
+        case let encodingError as EncodingError:
+            switch encodingError {
+            case .invalidValue(_, let context):
+                return "EncodingError.invalidValue(path=\(formattedCodingPath(context.codingPath)))"
+            @unknown default:
+                return "EncodingError.unknown"
+            }
+        case let airwallexError as AirwallexError:
+            return "AirwallexError(\(airwallexError.code.rawValue))"
+        default:
+            let nsError = error as NSError
+            return "\(nsError.domain)(\(nsError.code))"
+        }
+    }
+
+    private static func formattedCodingPath(_ codingPath: [CodingKey]) -> String {
+        guard !codingPath.isEmpty else { return "<root>" }
+        return codingPath.map { key in
+            if let index = key.intValue {
+                return "[\(index)]"
+            }
+            return key.stringValue
+        }.joined(separator: ".")
     }
 }

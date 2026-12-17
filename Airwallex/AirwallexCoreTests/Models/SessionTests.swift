@@ -62,7 +62,7 @@ struct SessionTests {
             customerId: "cus_1",
             uiOptions: CheckoutSessionResponse.UIOptions(submitType: .pay),
             configuration: CheckoutSessionResponse.Configuration(
-                paymentMethodOptions: PaymentMethodOptions(autoCapture: false)
+                paymentOptions: CheckoutSessionResponse.PaymentOptions(autoCapture: false)
             ),
             customer: ContactInfo(
                 name: "Jane Doe",
@@ -311,8 +311,9 @@ struct SessionTests {
           \(requiredCheckoutJSON),
           "configuration": {
             "paymentOptions": {
+              "autoCapture": false,
               "authorizationType": "PRE_AUTH",
-              "supportedCardNetworks": ["visa", "mastercard"],
+              "allowedCardNetworks": ["visa", "mastercard"],
               "paymentMethodSave": { "mode": "COLLECT_CONSENT", "nextTriggeredBy": "customer" }
             }
           }
@@ -320,8 +321,9 @@ struct SessionTests {
         """.utf8)
         let response = try JSONDecoder().decode(CheckoutSessionResponse.self, from: data)
         let paymentOptions = response.configuration.paymentOptions
+        #expect(paymentOptions?.autoCapture == false)
         #expect(paymentOptions?.authorizationType == "PRE_AUTH")
-        #expect(paymentOptions?.supportedCardNetworks == [.visa, .mastercard])
+        #expect(paymentOptions?.allowedCardNetworks == [.visa, .mastercard])
         #expect(paymentOptions?.paymentMethodSave?.mode == .collectConsent)
         #expect(paymentOptions?.paymentMethodSave?.nextTriggeredBy == .customer)
     }
@@ -657,7 +659,7 @@ struct SessionTests {
                 customerId: nil,
                 configuration: .init(
                     paymentOptions: .init(
-                        supportedCardNetworks: [.visa, .mastercard],
+                        allowedCardNetworks: [.visa, .mastercard],
                         paymentMethodSave: .init(mode: .collectConsent, nextTriggeredBy: .merchant)
                     )
                 )

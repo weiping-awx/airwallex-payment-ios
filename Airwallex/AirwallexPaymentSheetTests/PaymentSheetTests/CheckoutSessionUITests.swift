@@ -642,7 +642,7 @@ struct CheckoutSessionUITests {
             expiresAt: "2026-10-26T00:00:00Z",
             configuration: .init(
                 paymentOptions: .init(
-                    supportedCardNetworks: networks,
+                    allowedCardNetworks: networks,
                     paymentMethodSave: saveMode.map { CheckoutSessionResponse.PaymentMethodSave(mode: $0) }
                 )
             ),

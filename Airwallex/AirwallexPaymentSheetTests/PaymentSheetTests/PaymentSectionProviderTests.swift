@@ -55,7 +55,7 @@ struct PaymentSectionProviderTests {
     @Test func makeMethodProviderForCheckoutSessionForwardsShowsAsPrimaryButton() throws {
         var checkoutConfiguration = PaymentSheet.CheckoutConfiguration()
         checkoutConfiguration.applePayButton.showsAsPrimaryButton = false
-        let sheet = try PaymentSheet(
+        let sheet = PaymentSheet(
             checkoutToken: "checkout-token",
             configuration: checkoutConfiguration
         ) { _, _ in }
@@ -305,7 +305,7 @@ struct PaymentSectionProviderTests {
             mode: .payment,
             status: .requested,
             expiresAt: "2026-10-26T00:00:00Z",
-            configuration: .init(paymentOptions: .init(supportedCardNetworks: [.visa])),
+            configuration: .init(paymentOptions: .init(allowedCardNetworks: [.visa])),
             dataCollection: .init(),
             locale: nil,
             currency: "AUD",
@@ -320,7 +320,7 @@ struct PaymentSectionProviderTests {
         mock.checkoutSessionRequest.handler = { _ in response }
         mock.checkoutSessionRetrieve.handler = { _ in response }
 
-        let sheet = try PaymentSheet(
+        let sheet = PaymentSheet(
             checkoutToken: "checkout-token",
             configuration: checkoutConfiguration
         ) { _, _ in }

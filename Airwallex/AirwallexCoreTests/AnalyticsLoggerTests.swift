@@ -152,6 +152,23 @@ struct AnalyticsLoggerTests {
                 "bankName": "ABC"
             ]
         )
+
+        let underlying = NSError(domain: "TestDomain", code: 42, userInfo: [NSLocalizedDescriptionKey: "sensitive_underlying_detail"])
+        AnalyticsSession.log(
+            error: AirwallexError(
+                code: .decodingError,
+                message: "decode failed",
+                underlyingError: underlying
+            )
+        )
+        #expect(tracker.errorEvents[2].name == "decoding_error")
+        expectInfo(
+            tracker.errorEvents[2].info,
+            equals: [
+                "message": "decode failed",
+                "underlyingError": "TestDomain(42)"
+            ]
+        )
     }
 
     @Test func logErrorWithAPIDetails() {

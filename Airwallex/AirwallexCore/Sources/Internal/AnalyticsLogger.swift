@@ -34,6 +34,7 @@ package enum AnalyticEvent {
         case request
         case requestId
         case traceId
+        case underlyingError
     }
 
     package enum EventType: String {
@@ -165,6 +166,9 @@ package final class AnalyticsSession: @unchecked Sendable {
         }
         if !error.message.isEmpty {
             info[.message] = error.message
+        }
+        if let underlyingError = error.underlyingError {
+            info[.underlyingError] = SDKLogger.sanitizedDescription(for: underlyingError)
         }
         if let extraInfo {
             for (key, value) in extraInfo {

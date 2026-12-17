@@ -164,7 +164,7 @@ class PaymentContextCheckoutTests: XCTestCase {
                 mode: .payment,
                 status: .requested,
                 expiresAt: "2026-10-26T00:00:00Z",
-                configuration: .init(paymentOptions: .init(supportedCardNetworks: networks)),
+                configuration: .init(paymentOptions: .init(allowedCardNetworks: networks)),
                 dataCollection: .init(),
                 amount: 1,
                 currency: "AUD",

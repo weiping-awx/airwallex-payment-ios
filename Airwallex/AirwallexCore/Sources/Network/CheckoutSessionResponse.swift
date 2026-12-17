@@ -190,36 +190,36 @@ package struct CheckoutSessionResponse: Decodable, Equatable, Sendable {
 
     /// Payment-method availability and payment options. Required on the response. Does not include `uiOptions`.
     package struct Configuration: Decodable, Equatable, Sendable {
-        /// Card capture and 3DS options. Optional.
-        package let paymentMethodOptions: PaymentMethodOptions?
-        /// Save-card and authorization options. Optional.
+        /// Save-card, capture, and authorization options. Optional.
         package let paymentOptions: PaymentOptions?
 
         package init(
-            paymentMethodOptions: PaymentMethodOptions? = nil,
             paymentOptions: PaymentOptions? = nil
         ) {
-            self.paymentMethodOptions = paymentMethodOptions
             self.paymentOptions = paymentOptions
         }
     }
 
-    /// Consent and authorization options nested under `configuration`.
+    /// Consent, capture, and authorization options nested under `configuration`.
     package struct PaymentOptions: Decodable, Equatable, Sendable {
+        /// Whether to capture card payments automatically after authorization. Optional.
+        package let autoCapture: Bool?
         /// `FINAL_AUTH` or `PRE_AUTH`. Optional.
         package let authorizationType: String?
         /// Card networks the shopper can pay with. Optional.
-        package let supportedCardNetworks: [CardBrand]?
+        package let allowedCardNetworks: [CardBrand]?
         /// Saved-payment-method behavior. Optional.
         package let paymentMethodSave: PaymentMethodSave?
 
         package init(
+            autoCapture: Bool? = nil,
             authorizationType: String? = nil,
-            supportedCardNetworks: [CardBrand]? = nil,
+            allowedCardNetworks: [CardBrand]? = nil,
             paymentMethodSave: PaymentMethodSave? = nil
         ) {
+            self.autoCapture = autoCapture
             self.authorizationType = authorizationType
-            self.supportedCardNetworks = supportedCardNetworks
+            self.allowedCardNetworks = allowedCardNetworks
             self.paymentMethodSave = paymentMethodSave
         }
     }

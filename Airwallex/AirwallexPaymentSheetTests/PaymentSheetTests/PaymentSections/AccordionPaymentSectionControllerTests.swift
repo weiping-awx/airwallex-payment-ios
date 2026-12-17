@@ -217,7 +217,7 @@ struct AccordionCardSchemesTests {
             status: .requested,
             expiresAt: "2026-10-26T00:00:00Z",
             configuration: .init(
-                paymentOptions: .init(supportedCardNetworks: networks)
+                paymentOptions: .init(allowedCardNetworks: networks)
             ),
             dataCollection: .init(),
             currency: "AUD",

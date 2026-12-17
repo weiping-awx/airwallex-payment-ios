@@ -181,7 +181,7 @@ public final class Session {
         checkoutSession = response
         confirmedCheckout = nil
         paymentConsentOptions = response.paymentConsentOptions
-        autoCapture = response.configuration.paymentMethodOptions?.autoCapture ?? true
+        autoCapture = response.configuration.paymentOptions?.autoCapture ?? true
         if let shopperCountryCode = response.shopperCountryCode {
             countryCode = shopperCountryCode
         }

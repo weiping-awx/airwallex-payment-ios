@@ -39,7 +39,7 @@ package struct ConfirmCheckoutResponse: Decodable, Equatable, Sendable {
     }
 
     /// Current shopper payable amount.
-    package let amount: Decimal
+    package let amount: Decimal?
     /// Current shopper payment currency.
     package let currency: String
     /// `OPEN`, `REQUESTED`, `PENDING`, `COMPLETED`, `CANCELLED`, or `EXPIRED`.

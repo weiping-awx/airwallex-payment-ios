@@ -51,7 +51,10 @@ class CheckBoxCell: UICollectionViewCell, ViewConfigurable, ViewReusable {
         config.titleLineBreakMode = .byWordWrapping
         config.titleAlignment = .leading
         config.baseForegroundColor = .awxColor(.textPrimary)
+        config.baseBackgroundColor = .clear
+        config.cornerStyle = .fixed
         config.background.backgroundColor = .clear
+        config.background.cornerRadius = 0
 
         let button = UIButton(configuration: config)
         button.translatesAutoresizingMaskIntoConstraints = false
@@ -60,7 +63,9 @@ class CheckBoxCell: UICollectionViewCell, ViewConfigurable, ViewReusable {
         button.configurationUpdateHandler = { button in
             var updated = button.configuration
             updated?.image = button.isSelected ? selectedImage : normalImage
+            updated?.baseBackgroundColor = .clear
             updated?.background.backgroundColor = .clear
+            updated?.background.cornerRadius = 0
             button.configuration = updated
         }
         button.addTarget(self, action: #selector(buttonTapped), for: .touchUpInside)
