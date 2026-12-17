@@ -27,6 +27,113 @@ class APIIntegrationDemoViewController: IntegrationDemoListViewController {
     }
 
     override var actionViewModels: [ActionViewModel] {
+        ExamplesKeys.useCheckoutSession ? checkoutSessionActionViewModels : paymentIntentActionViewModels
+    }
+
+    // MARK: - Checkout Mode Override
+
+    override func setupCheckoutMode() {
+        super.setupCheckoutMode()
+        reloadActionButtons()
+
+        guard !ExamplesKeys.useCheckoutSession else { return }
+
+        // show save card and redirect payment method for one-off payment only
+        UIView.animate(withDuration: 0.5, delay: 0, usingSpringWithDamping: 0.7, initialSpringVelocity: 1) {
+            for view in self.listView.bottomStack.arrangedSubviews {
+                guard let button = view as? UIButton,
+                      let title = button.currentTitle else {
+                    continue
+                }
+                switch ExamplesKeys.checkoutMode {
+                case .oneOff:
+                    button.isHidden = false
+                case .recurring, .recurringWithIntent:
+                    button.isHidden = (
+                        title == DemoDataSource.titleForPayAndSaveCard
+                    )
+                    if title == DemoDataSource.titleForPayWithApplePay {
+                        button.isHidden = (ExamplesKeys.nextTriggerByType == .customer)
+                    }
+                }
+
+                // 3DS in production is not controlled by api parameters or card numbers
+                if title == DemoDataSource.titleForForceCard3DS {
+                    button.isHidden = ExamplesKeys.environment == .production
+                }
+                button.alpha = button.isHidden ? 0 : 1
+            }
+        }
+    }
+}
+
+// MARK: - Checkout Session API Integration
+
+private extension APIIntegrationDemoViewController {
+
+    var checkoutSessionActionViewModels: [ActionViewModel] {
+        [
+            ActionViewModel(
+                title: "Pay with card",
+                action: { [weak self] in
+                    self?.payWithCardForCheckoutSession()
+                }
+            ),
+            ActionViewModel(
+                title: DemoDataSource.titleForPayWithApplePay,
+                action: { [weak self] in
+                    self?.payWithApplePayForCheckoutSession()
+                }
+            ),
+        ]
+    }
+
+    func payWithCardForCheckoutSession() {
+        let testCard = ExamplesKeys.force3DS ? DemoDataSource.testCard3DS : DemoDataSource.testCard
+        Task {
+            startLoading()
+            do {
+                let card = try await confirmCardInfo(testCard, billing: shippingAddress)
+                let checkoutToken = try await createCheckoutToken()
+                let context = PaymentContext(
+                    checkoutToken: checkoutToken,
+                    applePayOptions: DemoDataSource.applePayOptions,
+                    hostViewController: self
+                )
+                let result = await context.startCardPayment(with: card)
+                present(result)
+            } catch {
+                showAlert(message: error.localizedDescription)
+            }
+            stopLoading()
+        }
+    }
+
+    func payWithApplePayForCheckoutSession() {
+        Task {
+            startLoading()
+            do {
+                let checkoutToken = try await createCheckoutToken()
+                let context = PaymentContext(
+                    checkoutToken: checkoutToken,
+                    applePayOptions: DemoDataSource.applePayOptions,
+                    hostViewController: self
+                )
+                let result = await context.startApplePay()
+                present(result)
+            } catch {
+                showAlert(message: error.localizedDescription)
+            }
+            stopLoading()
+        }
+    }
+}
+
+// MARK: - Payment Intent API Integration
+
+private extension APIIntegrationDemoViewController {
+
+    var paymentIntentActionViewModels: [ActionViewModel] {
         [
             ActionViewModel(
                 title: "Pay with card",
@@ -78,44 +185,6 @@ class APIIntegrationDemoViewController: IntegrationDemoListViewController {
             )
         ]
     }
-
-    // MARK: - Checkout Mode Override
-
-    override func setupCheckoutMode() {
-        super.setupCheckoutMode()
-
-        // show save card and redirect payment method for one-off payment only
-        UIView.animate(withDuration: 0.5, delay: 0, usingSpringWithDamping: 0.7, initialSpringVelocity: 1) {
-            for view in self.listView.bottomStack.arrangedSubviews {
-                guard let button = view as? UIButton,
-                      let title = button.currentTitle else {
-                    continue
-                }
-                switch ExamplesKeys.checkoutMode {
-                case .oneOff:
-                    button.isHidden = false
-                case .recurring, .recurringWithIntent:
-                    button.isHidden = (
-                        title == DemoDataSource.titleForPayAndSaveCard
-                    )
-                    if title == DemoDataSource.titleForPayWithApplePay {
-                        button.isHidden = (ExamplesKeys.nextTriggerByType == .customer)
-                    }
-                }
-
-                // 3DS in production is not controlled by api parameters or card numbers
-                if title == DemoDataSource.titleForForceCard3DS {
-                    button.isHidden = ExamplesKeys.environment == .production
-                }
-                button.alpha = button.isHidden ? 0 : 1
-            }
-        }
-    }
-}
-
-// MARK: - API Integration Actions
-
-private extension APIIntegrationDemoViewController {
 
     func payWithCard(saveCard: Bool = false, force3DS: Bool = false) {
         // replace this testCard info

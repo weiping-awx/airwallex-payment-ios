@@ -18,35 +18,56 @@ class UIIntegrationDemoViewController: IntegrationDemoListViewController {
     }
 
     override var actionViewModels: [ActionViewModel] {
-        [
+        let isCheckoutSession = ExamplesKeys.useCheckoutSession
+        var viewModels = [
             ActionViewModel(
                 title: "Launch default payments list",
                 action: { [weak self] in
-                    self?.launchDefaultPaymentsList(launchStyle: .push)
+                    if isCheckoutSession {
+                        self?.launchCheckoutSessionDefaultPaymentsList(launchStyle: .push)
+                    } else {
+                        self?.launchDefaultPaymentsList(launchStyle: .push)
+                    }
                 }
             ),
             ActionViewModel(
                 title: "Launch default payments list (dialog)",
                 action: { [weak self] in
-                    self?.launchDefaultPaymentsList(launchStyle: .present)
+                    if isCheckoutSession {
+                        self?.launchCheckoutSessionDefaultPaymentsList(launchStyle: .present)
+                    } else {
+                        self?.launchDefaultPaymentsList(launchStyle: .present)
+                    }
                 }
             ),
             ActionViewModel(
                 title: "Launch custom payments list",
                 action: { [weak self] in
-                    self?.launchCustomPaymentsList()
+                    if isCheckoutSession {
+                        self?.launchCheckoutSessionCustomPaymentsList()
+                    } else {
+                        self?.launchCustomPaymentsList()
+                    }
                 }
             ),
             ActionViewModel(
                 title: "Launch card payment",
                 action: { [weak self] in
-                    self?.launchCardPayment(launchStyle: .push)
+                    if isCheckoutSession {
+                        self?.launchCheckoutSessionCardPayment(launchStyle: .push)
+                    } else {
+                        self?.launchCardPayment(launchStyle: .push)
+                    }
                 }
             ),
             ActionViewModel(
                 title: "Launch card payment (dialog)",
                 action: { [weak self] in
-                    self?.launchCardPayment(launchStyle: .present)
+                    if isCheckoutSession {
+                        self?.launchCheckoutSessionCardPayment(launchStyle: .present)
+                    } else {
+                        self?.launchCardPayment(launchStyle: .present)
+                    }
                 }
             ),
             ActionViewModel(
@@ -83,10 +104,26 @@ class UIIntegrationDemoViewController: IntegrationDemoListViewController {
                 }
             ),
         ]
+        if isCheckoutSession {
+            viewModels.append(
+                ActionViewModel(
+                    title: "Launch with manual token",
+                    action: { [weak self] in
+                        self?.launchCheckoutSessionWithManualToken()
+                    }
+                )
+            )
+        }
+        return viewModels
+    }
+
+    override func setupCheckoutMode() {
+        super.setupCheckoutMode()
+        reloadActionButtons()
     }
 }
 
-// MARK: - UI Integration Actions
+// MARK: - Payment Intent Integration
 
 private extension UIIntegrationDemoViewController {
 
@@ -97,6 +134,7 @@ private extension UIIntegrationDemoViewController {
                 let session = try await createPaymentSession()
                 var configuration = PaymentSheet.Configuration()
                 configuration.layout = ExamplesKeys.paymentLayout
+                configuration.requiredBillingContactFields = getRequiredBillingContactFields()
                 let sheet = PaymentSheet(
                     session: session,
                     configuration: configuration
@@ -118,10 +156,12 @@ private extension UIIntegrationDemoViewController {
                 let session = try await createPaymentSession()
                 var configuration = PaymentSheet.Configuration()
                 configuration.layout = ExamplesKeys.paymentLayout
+                configuration.paymentMethods = [PaymentMethodKeys.applePay, PaymentMethodKeys.card]
+                configuration.requiredBillingContactFields = getRequiredBillingContactFields()
                 let sheet = PaymentSheet(
                     session: session,
                     configuration: configuration
-                ) { [weak self] paymentMethod, result in
+                ) { [weak self = self] paymentMethod, result in
                     self?.handlePaymentResult(paymentMethod, result)
                 }
                 try sheet.launch(from: self, style: .push)
@@ -140,10 +180,37 @@ private extension UIIntegrationDemoViewController {
                 var configuration = PaymentSheet.Configuration()
                 configuration.elementType = .addCard
                 configuration.supportedCardBrands = CardBrand.allAvailable
+                configuration.requiredBillingContactFields = getRequiredBillingContactFields()
                 let sheet = PaymentSheet(
                     session: session,
                     configuration: configuration
-                ) { [weak self] paymentMethod, result in
+                ) { [weak self = self] paymentMethod, result in
+                    self?.handlePaymentResult(paymentMethod, result)
+                }
+                try sheet.launch(from: self, style: launchStyle)
+            } catch {
+                showAlert(message: error.localizedDescription)
+            }
+            stopLoading()
+        }
+    }
+}
+
+// MARK: - Checkout Session Integration
+
+private extension UIIntegrationDemoViewController {
+
+    func launchCheckoutSessionDefaultPaymentsList(launchStyle: PaymentSheet.LaunchStyle) {
+        Task {
+            startLoading()
+            do {
+                let checkoutToken = try await createCheckoutToken()
+                var configuration = PaymentSheet.CheckoutConfiguration()
+                configuration.applePayOptions = DemoDataSource.applePayOptions
+                let sheet = PaymentSheet(
+                    checkoutToken: checkoutToken,
+                    configuration: configuration
+                ) { [weak self = self] paymentMethod, result in
                     self?.handlePaymentResult(paymentMethod, result)
                 }
                 try sheet.launch(from: self, style: launchStyle)
@@ -154,6 +221,125 @@ private extension UIIntegrationDemoViewController {
         }
     }
 
+    func launchCheckoutSessionCustomPaymentsList() {
+        Task {
+            startLoading()
+            do {
+                let checkoutToken = try await createCheckoutToken(
+                    paymentMethodTypes: [PaymentMethodKeys.applePay, PaymentMethodKeys.card]
+                )
+                var configuration = PaymentSheet.CheckoutConfiguration()
+                configuration.applePayOptions = DemoDataSource.applePayOptions
+                let sheet = PaymentSheet(
+                    checkoutToken: checkoutToken,
+                    configuration: configuration
+                ) { [weak self = self] paymentMethod, result in
+                    self?.handlePaymentResult(paymentMethod, result)
+                }
+                try sheet.launch(from: self, style: .push)
+            } catch {
+                showAlert(message: error.localizedDescription)
+            }
+            stopLoading()
+        }
+    }
+
+    func launchCheckoutSessionCardPayment(launchStyle: PaymentSheet.LaunchStyle) {
+        Task {
+            startLoading()
+            do {
+                let checkoutToken = try await createCheckoutToken(
+                    paymentMethodTypes: [PaymentMethodKeys.card],
+                    allowedCardNetworks: CardBrand.allAvailable
+                )
+                var configuration = PaymentSheet.CheckoutConfiguration()
+                configuration.applePayOptions = DemoDataSource.applePayOptions
+                configuration.hidePaymentConsents = true
+                let sheet = PaymentSheet(
+                    checkoutToken: checkoutToken,
+                    configuration: configuration
+                ) { [weak self = self] paymentMethod, result in
+                    self?.handlePaymentResult(paymentMethod, result)
+                }
+                try sheet.launch(from: self, style: launchStyle)
+            } catch {
+                showAlert(message: error.localizedDescription)
+            }
+            stopLoading()
+        }
+    }
+
+    func launchCheckoutSessionWithManualToken() {
+        promptForCheckoutToken { [weak self] checkoutToken in
+            guard let self else { return }
+            let options = [
+                "PaymentSheet (push)",
+                "PaymentSheet (dialog)",
+                "Embedded element",
+                "Embedded element (inline Apple Pay)",
+            ]
+            self.showOptions(options, sender: nil) { index, _ in
+                switch index {
+                case 0:
+                    self.launchCheckoutSessionSheet(checkoutToken: checkoutToken, launchStyle: .push)
+                case 1:
+                    self.launchCheckoutSessionSheet(checkoutToken: checkoutToken, launchStyle: .present)
+                case 2:
+                    self.launchEmbeddedElement(
+                        elementType: .paymentSheet,
+                        showsApplePayAsPrimaryButton: true,
+                        checkoutToken: checkoutToken
+                    )
+                case 3:
+                    self.launchEmbeddedElement(
+                        elementType: .paymentSheet,
+                        showsApplePayAsPrimaryButton: false,
+                        checkoutToken: checkoutToken
+                    )
+                default:
+                    break
+                }
+            }
+        }
+    }
+
+    func launchCheckoutSessionSheet(
+        checkoutToken: String,
+        launchStyle: PaymentSheet.LaunchStyle
+    ) {
+        do {
+            var configuration = PaymentSheet.CheckoutConfiguration()
+            configuration.applePayOptions = DemoDataSource.applePayOptions
+            let sheet = PaymentSheet(
+                checkoutToken: checkoutToken,
+                configuration: configuration
+            ) { [weak self] paymentMethod, result in
+                self?.handlePaymentResult(paymentMethod, result)
+            }
+            try sheet.launch(from: self, style: launchStyle)
+        } catch {
+            showAlert(message: error.localizedDescription)
+        }
+    }
+}
+
+// MARK: - Shared Actions
+
+private extension UIIntegrationDemoViewController {
+
+    func launchEmbeddedElement(
+        elementType: PaymentSheet.ElementType,
+        showsApplePayAsPrimaryButton: Bool,
+        checkoutToken: String? = nil
+    ) {
+        let controller = EmbeddedIntegrationDemoViewController(
+            elementType: elementType,
+            showsApplePayAsPrimaryButton: showsApplePayAsPrimaryButton,
+            checkoutToken: checkoutToken
+        )
+        navigationController?.pushViewController(controller, animated: true)
+    }
+
     func launchShippingAddressDialog() {
         let controller = ShippingViewController(
             shipping: shippingAddress,
@@ -161,14 +347,5 @@ private extension UIIntegrationDemoViewController {
         )
         let nav = UINavigationController(rootViewController: controller)
         navigationController?.present(nav, animated: true)
-    }
-
-    func launchEmbeddedElement(elementType: PaymentSheet.ElementType,
-                               showsApplePayAsPrimaryButton: Bool) {
-        let controller = EmbeddedIntegrationDemoViewController(
-            elementType: elementType,
-            showsApplePayAsPrimaryButton: showsApplePayAsPrimaryButton
-        )
-        navigationController?.pushViewController(controller, animated: true)
     }
 }

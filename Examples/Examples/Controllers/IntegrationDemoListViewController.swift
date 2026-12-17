@@ -120,14 +120,38 @@ extension IntegrationDemoListViewController {
 
     /// Override in subclasses to customize checkout mode behavior
     @objc func setupCheckoutMode() {
-        let viewModel = ConfigActionViewModel(
-            configName: "Payment type",
-            configValue: ExamplesKeys.checkoutMode.localizedDescription,
-            primaryAction: { [weak self] _ in
-                self?.handleUserTapOptionSelectView()
+        if ExamplesKeys.useCheckoutSession {
+            let mode = ExamplesKeys.checkoutSessionMode
+            let caption: String
+            switch mode {
+            case .setup:
+                caption = "Next trigger: \(ExamplesKeys.nextTriggerByType.displayName)"
+            case .payment:
+                let saveMode = ExamplesKeys.methodSaveMode
+                if !saveMode.supportsNextTrigger {
+                    caption = "Method save: \(saveMode.rawValue)"
+                } else {
+                    caption = "Method save: \(saveMode.rawValue) · Next trigger: \(ExamplesKeys.nextTriggerByType.displayName)"
+                }
             }
-        )
-        listView.optionView.setup(viewModel)
+            let viewModel = ConfigActionViewModel(
+                configName: "Checkout Session",
+                configValue: "Mode: \(mode.rawValue)",
+                caption: caption,
+                secondaryActionIcon: nil,
+                primaryAction: nil
+            )
+            listView.optionView.setup(viewModel)
+        } else {
+            let viewModel = ConfigActionViewModel(
+                configName: "Payment type",
+                configValue: ExamplesKeys.checkoutMode.localizedDescription,
+                primaryAction: { [weak self] _ in
+                    self?.handleUserTapOptionSelectView()
+                }
+            )
+            listView.optionView.setup(viewModel)
+        }
     }
 
     func onSettingButtonTapped() {
@@ -243,6 +267,42 @@ extension IntegrationDemoListViewController {
         }
         return requiredBillingContactFields
     }
+
+    func createCheckoutToken(
+        paymentMethodTypes: [String]? = nil,
+        allowedCardNetworks: [CardBrand]? = nil
+    ) async throws -> String {
+        let request = try CreateCheckoutSessionRequest.fromExamplesKeys(
+            paymentMethodTypes: paymentMethodTypes,
+            allowedCardNetworks: allowedCardNetworks
+        )
+        return try await DirectAPIClient().createCheckoutSession(request: request)
+    }
+
+    func promptForCheckoutToken(completion: @escaping (String) -> Void) {
+        let alert = UIAlertController(
+            title: "Checkout Token",
+            message: "Enter checkout token to launch Checkout Session",
+            preferredStyle: .alert
+        )
+        alert.addTextField { textField in
+            textField.placeholder = "Checkout token"
+            textField.clearButtonMode = .whileEditing
+            textField.autocorrectionType = .no
+            textField.autocapitalizationType = .none
+        }
+        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+        alert.addAction(UIAlertAction(title: "Continue", style: .default) { [weak self] _ in
+            let token = alert.textFields?.first?.text?
+                .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            guard !token.isEmpty else {
+                self?.showAlert(message: "Checkout token cannot be empty.")
+                return
+            }
+            completion(token)
+        })
+        present(alert, animated: true)
+    }
 }
 
 extension IntegrationDemoListViewController: ShippingViewControllerDelegate {
@@ -273,6 +333,8 @@ extension IntegrationDemoListViewController {
                     stopLoading()
                     // TODO: polling for checkout session
                 }
+            } else {
+                showAlert(message: "Please wait while we process your payment.", title: "Payment in Progress")
             }
         case .failure(let error):
             showAlert(message: error.localizedDescription, title: "Payment failed")

@@ -25,11 +25,16 @@ class EmbeddedIntegrationDemoViewController: IntegrationDemoListViewController {
 
     let showsApplePayAsPrimaryButton: Bool
     let elementType: PaymentSheet.ElementType
+    let checkoutToken: String?
 
-    init(elementType: PaymentSheet.ElementType,
-         showsApplePayAsPrimaryButton: Bool) {
+    init(
+        elementType: PaymentSheet.ElementType,
+        showsApplePayAsPrimaryButton: Bool,
+        checkoutToken: String? = nil
+    ) {
         self.elementType = elementType
         self.showsApplePayAsPrimaryButton = showsApplePayAsPrimaryButton
+        self.checkoutToken = checkoutToken
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -81,16 +86,19 @@ private extension EmbeddedIntegrationDemoViewController {
         listView.bottomStack.isHidden = true
         listView.separator.isHidden = true
 
-        // Add order info to top stack
-        let orderInfoView = OrderInfoView(
-            order: DemoDataSource.createOrder(),
-            amount: Decimal(string: ExamplesKeys.amount) ?? 0,
-            currency: ExamplesKeys.currency,
-            countryCode: ExamplesKeys.countryCode
-        )
-        orderInfoView.translatesAutoresizingMaskIntoConstraints = false
-        listView.topStack.addArrangedSubview(orderInfoView)
-        listView.topStack.setCustomSpacing(40, after: orderInfoView)
+        // Add order info to top stack (hidden in Checkout Session SETUP mode)
+        let shouldHideOrderInfo = ExamplesKeys.useCheckoutSession && ExamplesKeys.checkoutSessionMode == .setup
+        if !shouldHideOrderInfo {
+            let orderInfoView = OrderInfoView(
+                order: DemoDataSource.createOrder(),
+                amount: Decimal(string: ExamplesKeys.amount) ?? 0,
+                currency: ExamplesKeys.currency,
+                countryCode: ExamplesKeys.countryCode
+            )
+            orderInfoView.translatesAutoresizingMaskIntoConstraints = false
+            listView.topStack.addArrangedSubview(orderInfoView)
+            listView.topStack.setCustomSpacing(40, after: orderInfoView)
+        }
 
         //  Custom loading indicator
         view.addSubview(loadingIndicator)
@@ -109,17 +117,12 @@ private extension EmbeddedIntegrationDemoViewController {
         Task {
             loadingIndicator.startAnimating()
             do {
-                let session = try await createPaymentSession()
-                var configuration = PaymentSheet.Configuration()
-                configuration.requiredBillingContactFields = getRequiredBillingContactFields()
-                configuration.layout = ExamplesKeys.paymentLayout
-                configuration.applePayButton.showsAsPrimaryButton = showsApplePayAsPrimaryButton
-                configuration.elementType = elementType
-                let element = try await PaymentElement(
-                    session: session,
-                    configuration: configuration,
-                    delegate: self
-                )
+                let element: PaymentElement
+                if ExamplesKeys.useCheckoutSession {
+                    element = try await createCheckoutSessionElement()
+                } else {
+                    element = try await createPaymentIntentElement()
+                }
                 self.paymentElement = element
 
                 let paymentMethodsLabel = UILabel()
@@ -137,6 +140,44 @@ private extension EmbeddedIntegrationDemoViewController {
             }
             loadingIndicator.stopAnimating()
         }
+    }
+
+    func createPaymentIntentElement() async throws -> PaymentElement {
+        let session = try await createPaymentSession()
+        var configuration = PaymentSheet.Configuration()
+        configuration.requiredBillingContactFields = getRequiredBillingContactFields()
+        configuration.layout = ExamplesKeys.paymentLayout
+        configuration.applePayButton.showsAsPrimaryButton = showsApplePayAsPrimaryButton
+        configuration.elementType = elementType
+        return try await PaymentElement(
+            session: session,
+            configuration: configuration,
+            delegate: self
+        )
+    }
+
+    func createCheckoutSessionElement() async throws -> PaymentElement {
+        let token: String
+        if let checkoutToken {
+            token = checkoutToken
+        } else if elementType == .addCard {
+            token = try await createCheckoutToken(
+                paymentMethodTypes: [PaymentMethodKeys.card],
+                allowedCardNetworks: CardBrand.allAvailable
+            )
+        } else {
+            token = try await createCheckoutToken()
+        }
+
+        var configuration = PaymentSheet.CheckoutConfiguration()
+        configuration.applePayOptions = DemoDataSource.applePayOptions
+        configuration.applePayButton.showsAsPrimaryButton = showsApplePayAsPrimaryButton
+        configuration.hidePaymentConsents = (elementType == .addCard)
+        return try await PaymentElement(
+            checkoutToken: token,
+            configuration: configuration,
+            delegate: self
+        )
     }
 }
 
@@ -189,6 +230,10 @@ extension EmbeddedIntegrationDemoViewController: PaymentElementDelegate {
                         self?.navigationController?.popViewController(animated: true)
                     }
                     stopLoading()
+                }
+            } else {
+                showAlert(message: "Please wait while we process your payment.", title: "Payment in Progress") {
+                    self.navigationController?.popViewController(animated: true)
                 }
             }
         case .failure(let error):

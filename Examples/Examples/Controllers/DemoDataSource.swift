@@ -66,10 +66,12 @@ struct DemoDataSource {
     
     static var applePayOptions: ApplePayOptions {
         var options = ApplePayOptions(merchantIdentifier: applePayMerchantId)
-        options.additionalPaymentSummaryItems = [
-            .init(label: "goods", amount: NSDecimalNumber(value: products.count)),
-            .init(label: "tax", amount: 1)
-        ]
+        if !ExamplesKeys.useCheckoutSession {
+            options.additionalPaymentSummaryItems = [
+                .init(label: "goods", amount: NSDecimalNumber(value: products.count)),
+                .init(label: "tax", amount: 1)
+            ]
+        }
         options.totalPriceLabel = "COMPANY, INC."
         options.requiredBillingContactFields = [.postalAddress]
         return options
