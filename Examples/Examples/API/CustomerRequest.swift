@@ -18,8 +18,6 @@ class CustomerRequest: Encodable {
     let address: Address?
     let additionalInfo: [String: Any]?
     let metadata: [String: Int]
-    let apiKey: String?
-    let clientID: String?
 
     struct Address: Encodable {
         let countryCode: String
@@ -61,10 +59,8 @@ class CustomerRequest: Encodable {
         case address
         case additionalInfo = "additional_info"
         case metadata
-        case apiKey
-        case clientID = "clientId"
     }
-    
+
     init(
         firstName: String?,
         lastName: String?,
@@ -72,9 +68,7 @@ class CustomerRequest: Encodable {
         phoneNumber: String?,
         address: Address? = nil,
         additionalInfo: [String: Any]?,
-        metadata: [String: Int],
-        apiKey: String?,
-        clientID: String?
+        metadata: [String: Int]
     ) {
         self.firstName = firstName
         self.lastName = lastName
@@ -83,10 +77,8 @@ class CustomerRequest: Encodable {
         self.address = address
         self.additionalInfo = additionalInfo
         self.metadata = metadata
-        self.apiKey = apiKey
-        self.clientID = clientID
     }
-    
+
     func encode(to encoder: any Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(requestID, forKey: .requestID)
@@ -107,8 +99,6 @@ class CustomerRequest: Encodable {
             }
         }
         try container.encode(metadata, forKey: .metadata)
-        try container.encodeIfPresent(apiKey, forKey: .apiKey)
-        try container.encodeIfPresent(clientID, forKey: .clientID)
     }
     
     private struct StringCodingKey: CodingKey {

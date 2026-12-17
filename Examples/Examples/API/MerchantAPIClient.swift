@@ -12,28 +12,30 @@ import Foundation
 protocol MerchantAPIClient {
     func createPaymentIntent(request: CreatePaymentIntentRequest) async throws -> PaymentIntent
 
-    func generateClientSecret(customerID: String, apiKey: String?, clientID: String?) async throws -> String
+    func generateClientSecret(customerID: String) async throws -> String
 
     func createCustomer(request: CustomerRequest) async throws -> Customer
+
+    func createCheckoutSession(request: CreateCheckoutSessionRequest) async throws -> String
 
     func retrievePaymentIntent(_ intentId: String, clientSecret: String?) async throws -> PaymentIntent
 }
 
 extension MerchantAPIClient {
-    
-    func createPaymentIntent(amount: Decimal = Decimal(string: ExamplesKeys.amount) ?? 0,
-                             force3DS: Bool = false) async throws -> PaymentIntent {
+
+    func createPaymentIntent(
+        amount: Decimal = Decimal(string: ExamplesKeys.amount) ?? 0,
+        force3DS: Bool = false
+    ) async throws -> PaymentIntent {
         let request = CreatePaymentIntentRequest(
             amount: amount,
             currency: ExamplesKeys.currency,
             order: DemoDataSource.createOrder(),
             metadata: ["id": 1],
-            //  If a returnURL is provided in payment_intents/confirm, it will override the one set in payment_intents/create
+            // If a returnURL is provided in payment_intents/confirm, it will override the one set in payment_intents/create
             returnUrl: ExamplesKeys.returnUrl,
             customerID: ExamplesKeys.customerId?.trimmingCharacters(in: .whitespacesAndNewlines).nilIfEmpty,
-            paymentMethodOptions: force3DS ? ["card": ["three_ds_action": "FORCE_3DS"]] : nil,
-            apiKey: ExamplesKeys.apiKey,
-            clientID: ExamplesKeys.clientId
+            paymentMethodOptions: force3DS ? ["card": ["three_ds_action": "FORCE_3DS"]] : nil
         )
         return try await createPaymentIntent(request: request)
     }
@@ -41,12 +43,7 @@ extension MerchantAPIClient {
 
 enum Airwallex {
     static var apiClient: MerchantAPIClient {
-//        switch ExamplesKeys.environment {
-//        case .preview, .staging:
-//            return DemoStoreAPIClient()
-//        case .production:
-            return DirectAPIClient()
-//        }
+        DirectAPIClient()
     }
 }
 
@@ -152,76 +149,6 @@ enum MerchantAPITransport {
             return message
         }
         return "Invalid response from server"
-    }
-}
-
-/// For demo/staging environment if clientId/apiKey is not set, airwallex demo/staging server will use default value configured on server
-/// If you configure it in on client side it will override default configuration on server
-///
-/// `DirectAPIClient` is for debugging purpose in production environment.
-///  For your app, you are recommended to config clientId/apiKey on your own server and let your server
-///  and let your server do the token creation and other communitation with airwallex service for your app
-class DemoStoreAPIClient: MerchantAPIClient {
-
-    init(baseURL: String? = nil) {
-        demoStoreBaseUrl = baseURL ?? Self.baseURLForEnvironment(ExamplesKeys.environment)
-    }
-
-    static func baseURLForEnvironment(_ environment: SDKMode) -> String? {
-        switch environment {
-        case .staging:
-            "https://staging-pacheckoutdemo.airwallex.com"
-        case .preview:
-            "https://pacheckoutdemo.sandbox.airwallex.com"
-        case .production:
-            // Our demo does not support production. Please validate it by connecting your own backend.
-            nil
-        }
-    }
-
-    private var demoStoreBaseUrl: String?
-
-    func createPaymentIntent(request: CreatePaymentIntentRequest) async throws -> PaymentIntent {
-        try await send(.init(method: "POST", path: "/api/v1/pa/payment_intents/create", encodable: request))
-    }
-
-    func createCustomer(request: CustomerRequest) async throws -> Customer {
-        try await send(.init(method: "POST", path: "/api/v1/pa/customers/create", encodable: request))
-    }
-
-    func generateClientSecret(customerID: String, apiKey: String?, clientID: String?) async throws -> String {
-        var queryItems = [URLQueryItem]()
-        if let apiKey {
-            queryItems.append(.init(name: "apiKey", value: apiKey))
-        }
-        if let clientID {
-            queryItems.append(.init(name: "clientId", value: clientID))
-        }
-        let response: ClientSecretResponse = try await send(.init(
-            method: "GET",
-            path: "/api/v1/pa/customers/\(customerID)/generate_client_secret",
-            queryItems: queryItems
-        ))
-        return response.clientSecret
-    }
-
-    func retrievePaymentIntent(_ intentId: String, clientSecret: String?) async throws -> PaymentIntent {
-        var headers = [String: String]()
-        if let clientSecret {
-            headers["client-secret"] = clientSecret
-        }
-        return try await send(.init(
-            method: "GET",
-            path: "/api/v1/pa/payment_intents/\(intentId)",
-            headers: headers
-        ))
-    }
-
-    private func send<Response: Decodable>(_ request: MerchantHTTPRequest) async throws -> Response {
-        guard let baseURL = demoStoreBaseUrl.flatMap(URL.init(string:)) else {
-            throw NSError.airwallexError(localizedMessage: "Unable to unwrap URL")
-        }
-        return try await MerchantAPITransport.send(try request.urlRequest(baseURL: baseURL))
     }
 }
 

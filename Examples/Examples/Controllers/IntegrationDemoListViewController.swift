@@ -276,7 +276,7 @@ extension IntegrationDemoListViewController {
             paymentMethodTypes: paymentMethodTypes,
             allowedCardNetworks: allowedCardNetworks
         )
-        return try await DirectAPIClient().createCheckoutSession(request: request)
+        return try await Airwallex.apiClient.createCheckoutSession(request: request)
     }
 
     func promptForCheckoutToken(completion: @escaping (String) -> Void) {

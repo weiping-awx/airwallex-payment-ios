@@ -11,7 +11,7 @@ import Foundation
 
 struct ExamplesKeys {
     static let storagePrefix = "airwallexExamples-"
-    
+
     @RawRepresentableStorage("environment", defaultValue: SDKMode.preview)
     static var environment: SDKMode
     
@@ -176,13 +176,14 @@ struct ExamplesKeys {
             throw NSError.airwallexError(localizedMessage: "invalid currency code \(currency)")
         }
 
+        guard apiKey != nil else {
+            throw NSError.airwallexError(localizedMessage: "API key is required.")
+        }
+        guard clientId != nil else {
+            throw NSError.airwallexError(localizedMessage: "Client ID is required.")
+        }
+
         if settings.useCheckoutSession {
-            guard apiKey != nil else {
-                throw NSError.airwallexError(localizedMessage: "API key is required for Checkout Session.")
-            }
-            guard clientId != nil else {
-                throw NSError.airwallexError(localizedMessage: "Client ID is required for Checkout Session.")
-            }
             guard accountId != nil else {
                 throw NSError.airwallexError(localizedMessage: "Account ID is required for Checkout Session.")
             }
@@ -217,6 +218,7 @@ struct ExamplesKeys {
         ExamplesKeys.customerId = customerId
         ExamplesKeys.apiKey = apiKey
         ExamplesKeys.clientId = clientId
+        ExamplesKeys.accountId = accountId
         ExamplesKeys.amount = settings.amount
         ExamplesKeys.currency = currency
         ExamplesKeys.countryCode = countryCode
@@ -227,7 +229,6 @@ struct ExamplesKeys {
         ExamplesKeys.checkoutSessionMode = settings.checkoutSessionMode
         ExamplesKeys.methodSaveMode = settings.methodSaveMode
         ExamplesKeys.checkoutSubmitType = settings.checkoutSubmitType
-        ExamplesKeys.accountId = accountId
         ExamplesKeys.customerName = customerName
         ExamplesKeys.customerPhone = customerPhone
         ExamplesKeys.customerEmail = customerEmail
@@ -365,30 +366,41 @@ struct ExamplesKeys {
         let returnUrl: String
     }
 
+    static var uiTestingAPIKey: String? {
+        guard ProcessInfo.processInfo.environment[UITestingEnvironmentVariable.isUITesting] == "1" else {
+            return nil
+        }
+        return ProcessInfo.processInfo.environment[UITestingEnvironmentVariable.apiKey]?.nilIfEmpty
+    }
+
+    static var uiTestingClientId: String? {
+        guard ProcessInfo.processInfo.environment[UITestingEnvironmentVariable.isUITesting] == "1" else {
+            return nil
+        }
+        return ProcessInfo.processInfo.environment[UITestingEnvironmentVariable.clientID]?.nilIfEmpty
+    }
+
     /// call at launch
     static func loadDefaultKeysIfNilOrEmpty() {
         let decoder = JSONDecoder()
         decoder.keyDecodingStrategy = .convertFromSnakeCase
-        guard let url = Bundle.main.url(forResource: "Keys", withExtension: "json"),
-              let data = try? Data(contentsOf: url),
-              let keys = try? decoder.decode(DefaultKeys.self, from: data) else {
-            return
+        if let url = Bundle.main.url(forResource: "Keys", withExtension: "json"),
+           let data = try? Data(contentsOf: url),
+           let keys = try? decoder.decode(DefaultKeys.self, from: data) {
+            if apiKey?.nilIfEmpty == nil { apiKey = keys.apiKey }
+            if clientId?.nilIfEmpty == nil { clientId = keys.clientId }
+            if amount.isEmpty { amount = keys.amount }
+            if currency.isEmpty { currency = keys.currency }
+            if countryCode.isEmpty { countryCode = keys.countryCode }
+            if returnUrl.isEmpty { returnUrl = keys.returnUrl }
         }
-#if DEBUG
-        if !CommandLine.arguments.contains("-production") {
-            if environment == .production {
-                // fallback to preview mode
-                environment = .preview
-            }
+
+        if let testingAPIKey = uiTestingAPIKey {
+            apiKey = testingAPIKey
         }
-#endif
-        
-        if apiKey?.nilIfEmpty == nil { apiKey = keys.apiKey }
-        if clientId?.nilIfEmpty == nil { clientId = keys.clientId }
-        if amount.isEmpty { amount = keys.amount }
-        if currency.isEmpty { currency = keys.currency }
-        if countryCode.isEmpty { countryCode = keys.countryCode }
-        if returnUrl.isEmpty { returnUrl = keys.returnUrl }
+        if let testingClientId = uiTestingClientId {
+            clientId = testingClientId
+        }
     }
     
     static func reset() {

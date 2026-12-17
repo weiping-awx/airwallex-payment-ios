@@ -378,17 +378,12 @@ private extension SettingsViewController {
 
     func setupOptionForEnvironment() {
         let env = settings.environment
-        var environmentOptions = [SDKMode.production, SDKMode.preview, SDKMode.staging]
-#if DEBUG
-        if !CommandLine.arguments.contains("-production") {
-            environmentOptions.remove(at: 0)
-        }
-#endif
+        let environmentOptions: [SDKMode] = [.production, .preview, .staging]
         bindOption(
             optionForEnvironment,
             OptionBinding(
                 title: "Environment",
-                caption: "If you switch environment, you will need to restart the app for it to take effect. ",
+                caption: "If you switch environment, you will need to restart the app for it to take effect. Staging is only accessible from Airwallex's internal network.",
                 value: env,
                 options: environmentOptions,
                 display: \.displayName
@@ -398,8 +393,10 @@ private extension SettingsViewController {
             self.settings.environment = environment
             // customerId, credentials, and accountId are stored by environment
             self.settings.customerId = ExamplesKeys.readValue("customerId", environment: environment)
-            self.settings.clientId = ExamplesKeys.readValue("clientId", environment: environment)
-            self.settings.apiKey = ExamplesKeys.readValue("apiKey", environment: environment)
+            let storedClientId: String? = ExamplesKeys.readValue("clientId", environment: environment)
+            let storedAPIKey: String? = ExamplesKeys.readValue("apiKey", environment: environment)
+            self.settings.clientId = storedClientId?.nilIfEmpty ?? ExamplesKeys.uiTestingClientId
+            self.settings.apiKey = storedAPIKey?.nilIfEmpty ?? ExamplesKeys.uiTestingAPIKey
             self.settings.accountId = ExamplesKeys.readValue("accountId", environment: environment)
             self.reloadData()
         }
@@ -761,22 +758,14 @@ private extension SettingsViewController {
                 additionalInfo: ["registered_via_social_media": false,
                                  "registration_date": "2019-09-18",
                                  "first_successful_order_date": "2019-09-18"],
-                metadata: ["id": 1],
-                apiKey: settings.apiKey,
-                clientID: settings.clientId
+                metadata: ["id": 1]
             )
 
-            let customerFetcher: MerchantAPIClient
-//            if settings.useCheckoutSession || settings.environment == .production {
-                customerFetcher = DirectAPIClient(
-                    apiKey: settings.apiKey,
-                    clientID: settings.clientId,
-                    environment: settings.environment
-                )
-//            } else {
-//                let baseURL = DemoStoreAPIClient.baseURLForEnvironment(settings.environment)
-//                customerFetcher = DemoStoreAPIClient(baseURL: baseURL)
-//            }
+            let customerFetcher = DirectAPIClient(
+                apiKey: settings.apiKey,
+                clientID: settings.clientId,
+                environment: settings.environment
+            )
 
             Task {
                 do {

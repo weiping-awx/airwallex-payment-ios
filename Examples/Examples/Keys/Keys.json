@@ -1,9 +1,8 @@
 {
     "api_key": null,
     "client_id": null,
-    "base_url": "https://airwallex.com/",
     "amount": "1",
-    "currency": "HKD",
-    "country_code": "CN",
+    "currency": "SGD",
+    "country_code": "SG",
     "return_url": "airwallexcheckout://com.airwallex.paymentacceptance"
 }

@@ -18,10 +18,8 @@ class CreatePaymentIntentRequest: Encodable {
     let returnUrl: String?
     let customerID: String?
     let paymentMethodOptions: [String: [String: String]]?
-    let apiKey: String?
-    let clientID: String?
     private let referrerData: [String: String]? = ["type": "ios_sdk_sample"]
-    
+
     enum CodingKeys: String, CodingKey {
         case requestID = "request_id"
         case amount
@@ -32,12 +30,18 @@ class CreatePaymentIntentRequest: Encodable {
         case returnUrl = "return_url"
         case customerID = "customer_id"
         case paymentMethodOptions = "payment_method_options"
-        case apiKey
-        case clientID = "clientId"
         case referrerData = "referrer_data"
     }
-    
-    init(amount: Decimal, currency: String, order: PurchaseOrder, metadata: [String: Int], returnUrl: String?, customerID: String?, paymentMethodOptions: [String: [String: String]]?, apiKey: String?, clientID: String?) {
+
+    init(
+        amount: Decimal,
+        currency: String,
+        order: PurchaseOrder,
+        metadata: [String: Int],
+        returnUrl: String?,
+        customerID: String?,
+        paymentMethodOptions: [String: [String: String]]?
+    ) {
         self.amount = amount
         self.currency = currency
         self.order = order
@@ -45,7 +49,5 @@ class CreatePaymentIntentRequest: Encodable {
         self.returnUrl = returnUrl
         self.customerID = customerID
         self.paymentMethodOptions = paymentMethodOptions
-        self.apiKey = apiKey
-        self.clientID = clientID
     }
 }

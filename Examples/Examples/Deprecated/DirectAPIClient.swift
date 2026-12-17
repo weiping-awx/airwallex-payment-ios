@@ -9,6 +9,12 @@
 import Airwallex
 import Foundation
 
+/// Example-only API client that authenticates and calls Airwallex public APIs directly from the app.
+///
+/// - Important: Do not store API credentials (`apiKey`, `clientID`) or call Airwallex public APIs
+///   directly from a production client app. In a real-world integration, your mobile app should
+///   communicate with your own backend server, which securely handles authentication and creates
+///   or retrieves resources (such as customers, payment intents, and client secrets) on your behalf.
 class DirectAPIClient: MerchantAPIClient {
     private actor TokenCache {
         private var cacheKey: String?
@@ -60,7 +66,7 @@ class DirectAPIClient: MerchantAPIClient {
         }
     }
 
-    func generateClientSecret(customerID: String, apiKey _: String?, clientID _: String?) async throws -> String {
+    func generateClientSecret(customerID: String) async throws -> String {
         let response: ClientSecretResponse = try await sendAuthenticated { headers in
             try MerchantHTTPRequest(
                 method: "GET",
