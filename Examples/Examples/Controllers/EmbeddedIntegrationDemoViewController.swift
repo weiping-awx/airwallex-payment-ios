@@ -160,6 +160,7 @@ private extension EmbeddedIntegrationDemoViewController {
         let token: String
         if let checkoutToken {
             token = checkoutToken
+            self.checkoutSessionId = checkoutSessionId(from: checkoutToken)
         } else if elementType == .addCard {
             token = try await createCheckoutToken(
                 paymentMethodTypes: [PaymentMethodKeys.card],
@@ -206,8 +207,8 @@ extension EmbeddedIntegrationDemoViewController: PaymentElementDelegate {
         didCompleteWith paymentMethod: String?,
         result: PaymentResult
     ) {
-        let action: () -> Void = {
-            self.navigationController?.popViewController(animated: true)
+        let action: () -> Void = { [weak self] in
+            self?.navigationController?.popViewController(animated: true)
         }
         switch result {
         case .success(let consentId):
@@ -223,18 +224,27 @@ extension EmbeddedIntegrationDemoViewController: PaymentElementDelegate {
                 action: action
             )
         case .inProgress:
-            if let intentId = session?.paymentIntentId {
-                Task {
+            if let checkoutSessionId {
+                Task { [weak self] in
+                    guard let self else { return }
                     startLoading()
-                    await startPollingForPaymentIntent(intentId) { [weak self] in
-                        self?.navigationController?.popViewController(animated: true)
-                    }
+                    await startPollingForCheckoutSession(checkoutSessionId, onComplete: action)
+                    stopLoading()
+                }
+            } else if let intentId = session?.paymentIntentId {
+                let clientSecret = session?.paymentIntent?.clientSecret
+                Task { [weak self] in
+                    guard let self else { return }
+                    startLoading()
+                    await startPollingForPaymentIntent(intentId, clientSecret: clientSecret, onComplete: action)
                     stopLoading()
                 }
             } else {
-                showAlert(message: "Please wait while we process your payment.", title: "Payment in Progress") {
-                    self.navigationController?.popViewController(animated: true)
-                }
+                showAlert(
+                    message: "Please wait while we process your payment.",
+                    title: "Payment in Progress",
+                    action: action
+                )
             }
         case .failure(let error):
             showAlert(

@@ -248,7 +248,37 @@ struct CheckoutSessionPaymentMethodSave: Encodable {
     let nextTriggeredBy: String?
 }
 
-struct CreateCheckoutSessionResponse: Decodable {
+struct CheckoutSession: Decodable, Equatable {
+    enum Status: Decodable, Equatable, RawRepresentable {
+        case active
+        case completed
+        case cancelled
+        case expired
+        case unknown(String)
+
+        var rawValue: String {
+            switch self {
+            case .active: "ACTIVE"
+            case .completed: "COMPLETED"
+            case .cancelled: "CANCELLED"
+            case .expired: "EXPIRED"
+            case .unknown(let value): value
+            }
+        }
+
+        init?(rawValue: String) {
+            switch rawValue {
+            case "ACTIVE": self = .active
+            case "COMPLETED": self = .completed
+            case "CANCELLED": self = .cancelled
+            case "EXPIRED": self = .expired
+            default: self = .unknown(rawValue)
+            }
+        }
+    }
+
+    let id: String
+    let status: Status
     let clientSecret: String?
 }
 

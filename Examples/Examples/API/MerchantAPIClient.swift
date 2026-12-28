@@ -16,7 +16,9 @@ protocol MerchantAPIClient {
 
     func createCustomer(request: CustomerRequest) async throws -> Customer
 
-    func createCheckoutSession(request: CreateCheckoutSessionRequest) async throws -> String
+    func createCheckoutSession(request: CreateCheckoutSessionRequest) async throws -> CheckoutSession
+
+    func retrieveCheckoutSession(_ sessionId: String) async throws -> CheckoutSession
 
     func retrievePaymentIntent(_ intentId: String, clientSecret: String?) async throws -> PaymentIntent
 }

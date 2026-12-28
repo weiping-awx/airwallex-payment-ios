@@ -41,6 +41,7 @@ class IntegrationDemoListViewController: UIViewController {
     var paymentStatusPoller: PaymentStatusPoller?
 
     var session: Session?
+    var checkoutSessionId: String?
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -189,6 +190,7 @@ extension IntegrationDemoListViewController {
             session = try await createUnifiedSessionWithIntent(force3DS: force3DS)
         }
         self.session = session
+        self.checkoutSessionId = nil
         return session
     }
     
@@ -276,7 +278,36 @@ extension IntegrationDemoListViewController {
             paymentMethodTypes: paymentMethodTypes,
             allowedCardNetworks: allowedCardNetworks
         )
-        return try await Airwallex.apiClient.createCheckoutSession(request: request)
+        let checkoutSession = try await Airwallex.apiClient.createCheckoutSession(request: request)
+        guard let clientSecret = checkoutSession.clientSecret?.trimmingCharacters(in: .whitespacesAndNewlines).nilIfEmpty else {
+            throw NSError.airwallexError(localizedMessage: "Missing client_secret in checkout session response.")
+        }
+        self.session = nil
+        self.checkoutSessionId = checkoutSession.id
+        return clientSecret
+    }
+
+    func checkoutSessionId(from checkoutToken: String) -> String? {
+        let segments = checkoutToken.split(separator: ".", omittingEmptySubsequences: false)
+        guard segments.count >= 2 else { return nil }
+        var base64 = String(segments[1])
+            .replacingOccurrences(of: "-", with: "+")
+            .replacingOccurrences(of: "_", with: "/")
+        let remainder = base64.count % 4
+        if remainder != 0 {
+            base64.append(String(repeating: "=", count: 4 - remainder))
+        }
+        guard let data = Data(base64Encoded: base64),
+              let payload = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+            return nil
+        }
+        if let checkoutId = (payload["checkout_id"] as? String)?
+            .trimmingCharacters(in: .whitespacesAndNewlines).nilIfEmpty {
+            return checkoutId
+        }
+        guard let resourceId = payload["resource_id"] as? String else { return nil }
+        let candidate = resourceId.split(separator: ":", omittingEmptySubsequences: false).last.map(String.init) ?? resourceId
+        return candidate.trimmingCharacters(in: .whitespacesAndNewlines).nilIfEmpty
     }
 
     func promptForCheckoutToken(completion: @escaping (String) -> Void) {
@@ -325,13 +356,18 @@ extension IntegrationDemoListViewController {
             showAlert(message: "Your payment has been charged", title: "Payment successful")
         case .inProgress:
             print("Payment in progress, you should check payment status from time to time from backend and show result to the payer")
-            if let intentId = session?.paymentIntentId {
+            if let checkoutSessionId {
+                Task {
+                    startLoading()
+                    await startPollingForCheckoutSession(checkoutSessionId)
+                    stopLoading()
+                }
+            } else if let intentId = session?.paymentIntentId {
                 let clientSecret = session?.paymentIntent?.clientSecret
                 Task {
                     startLoading()
                     await startPollingForPaymentIntent(intentId, clientSecret: clientSecret)
                     stopLoading()
-                    // TODO: polling for checkout session
                 }
             } else {
                 showAlert(message: "Please wait while we process your payment.", title: "Payment in Progress")
@@ -342,6 +378,7 @@ extension IntegrationDemoListViewController {
             showAlert(message: "Your payment has been cancelled", title: "Payment cancelled")
         }
         session = nil
+        checkoutSessionId = nil
     }
 }
 
@@ -352,27 +389,49 @@ extension IntegrationDemoListViewController {
         clientSecret: String? = nil,
         onComplete: (() -> Void)? = nil
     ) async {
+        await startPolling(
+            target: .paymentIntent(
+                id: intentId,
+                clientSecret: clientSecret ?? session?.paymentIntent?.clientSecret
+            ),
+            onComplete: onComplete
+        )
+    }
+
+    func startPollingForCheckoutSession(
+        _ sessionId: String,
+        onComplete: (() -> Void)? = nil
+    ) async {
+        await startPolling(
+            target: .checkoutSession(id: sessionId),
+            onComplete: onComplete
+        )
+    }
+
+    private func startPolling(
+        target: PaymentStatusPoller.Target,
+        onComplete: (() -> Void)? = nil
+    ) async {
         paymentStatusPoller?.stop()
 
         let poller = PaymentStatusPoller(
-            intentId: intentId,
-            apiClient: Airwallex.apiClient,
-            clientSecret: clientSecret ?? session?.paymentIntent?.clientSecret
+            target: target,
+            apiClient: Airwallex.apiClient
         )
         paymentStatusPoller = poller
 
         do {
-            let attempt = try await poller.getPaymentAttempt()
+            let result = try await poller.poll()
             showAlert(
-                message: attempt.description,
-                title: session?.paymentIntentId ?? "",
+                message: result.message,
+                title: result.id,
                 action: onComplete
             )
         } catch let error as PaymentStatusPoller.PollingError {
             switch error {
-            case .timeout(let lastAttempt):
+            case .timeout(let lastStatus):
                 showAlert(
-                    message: "Payment status \(lastAttempt?.status.rawValue ?? "unknown")",
+                    message: "Payment status \(lastStatus ?? "unknown")",
                     title: "Polling timeout",
                     action: onComplete
                 )
@@ -382,11 +441,6 @@ extension IntegrationDemoListViewController {
                     title: "Error",
                     action: onComplete
                 )
-            case .paymentAttemptNotFound:
-                // Ignore payment attempt not found error
-                // usually this is caused by LPM recurring transaction
-                // which use legacy create/verify payemnt consent instead of confirm payment intent
-                onComplete?()
             }
         } catch {
             showAlert(

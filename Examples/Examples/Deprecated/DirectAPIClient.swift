@@ -88,8 +88,8 @@ class DirectAPIClient: MerchantAPIClient {
         }
     }
 
-    func createCheckoutSession(request checkoutSessionRequest: CreateCheckoutSessionRequest) async throws -> String {
-        let response: CreateCheckoutSessionResponse = try await sendAuthenticated { headers in
+    func createCheckoutSession(request checkoutSessionRequest: CreateCheckoutSessionRequest) async throws -> CheckoutSession {
+        let session: CheckoutSession = try await sendAuthenticated { headers in
             try MerchantHTTPRequest(
                 method: "POST",
                 path: "api/v1/checkout/checkout_sessions/create",
@@ -98,10 +98,20 @@ class DirectAPIClient: MerchantAPIClient {
                 keyEncodingStrategy: .convertToSnakeCase
             )
         }
-        guard let clientSecret = response.clientSecret?.trimmingCharacters(in: .whitespacesAndNewlines).nilIfEmpty else {
+        guard session.clientSecret?.trimmingCharacters(in: .whitespacesAndNewlines).nilIfEmpty != nil else {
             throw NSError.airwallexError(localizedMessage: "Missing client_secret in checkout session response.")
         }
-        return clientSecret
+        return session
+    }
+
+    func retrieveCheckoutSession(_ sessionId: String) async throws -> CheckoutSession {
+        try await sendAuthenticated { headers in
+            try MerchantHTTPRequest(
+                method: "GET",
+                path: "api/v1/checkout/checkout_sessions/\(sessionId)",
+                headers: headers
+            )
+        }
     }
 
     func retrievePaymentIntent(_ intentId: String, clientSecret: String?) async throws -> PaymentIntent {

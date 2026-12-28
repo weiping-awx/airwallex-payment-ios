@@ -308,6 +308,8 @@ private extension UIIntegrationDemoViewController {
         launchStyle: PaymentSheet.LaunchStyle
     ) {
         do {
+            self.session = nil
+            self.checkoutSessionId = checkoutSessionId(from: checkoutToken)
             var configuration = PaymentSheet.CheckoutConfiguration()
             configuration.applePayOptions = DemoDataSource.applePayOptions
             let sheet = PaymentSheet(
