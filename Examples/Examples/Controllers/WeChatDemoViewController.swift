@@ -8,6 +8,9 @@
 
 import Airwallex
 import UIKit
+#if canImport(WechatOpenSDKDynamic)
+import WechatOpenSDKDynamic
+#endif
 
 class WeChatDemoViewController: UIViewController {
     
@@ -170,7 +173,7 @@ class WeChatDemoViewController: UIViewController {
             showAlert(message: "Please fill in all the fields")
             return
         }
-#if canImport(WechatOpenSDK)
+#if canImport(WechatOpenSDKDynamic)
         let payReq = PayReq()
         payReq.partnerId = fields[FieldKey.partnerId]!
         payReq.prepayId = fields[FieldKey.prepayId]!

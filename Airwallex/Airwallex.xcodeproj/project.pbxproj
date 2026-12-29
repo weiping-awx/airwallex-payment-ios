@@ -402,6 +402,7 @@
 		D8C5003130594680001D8141 /* APIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIClient.swift; sourceTree = "<group>"; };
 		D8C5004230594680001D8141 /* PaymentContext.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaymentContext.swift; sourceTree = "<group>"; };
 		D8C7C0012F4A000000000001 /* CardCVCViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardCVCViewController.swift; sourceTree = "<group>"; };
+		D8CAE38C30E3958D00E3246C /* Airwallex.docc */ = {isa = PBXFileReference; lastKnownFileType = folder.documentationcatalog; path = Airwallex.docc; sourceTree = "<group>"; };
 		D8CCEC0930A6C01A00C1A9C7 /* PaymentMethodSchema.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaymentMethodSchema.swift; sourceTree = "<group>"; };
 		D8CCF0ED30A6E5DB00C1A9C7 /* Bank.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Bank.swift; sourceTree = "<group>"; };
 		D8D36E472E5C5CAC005618D4 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
@@ -882,6 +883,7 @@
 			isa = PBXGroup;
 			children = (
 				D88E34B82DA7E93100183A49 /* Airwallex_Export.swift */,
+				D8CAE38C30E3958D00E3246C /* Airwallex.docc */,
 			);
 			path = Airwallex;
 			sourceTree = "<group>";

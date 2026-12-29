@@ -8,6 +8,7 @@
 
 import Airwallex
 import Foundation
+import UIKit
 
 extension UIViewController {
     

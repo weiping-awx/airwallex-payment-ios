@@ -94,11 +94,7 @@ The example app can be run with the latest Xcode. Follow these steps:
 git clone git@github.com:airwallex/airwallex-payment-ios.git
 ```
 
-2. Install dependencies and open the project. Make sure CocoaPods is installed, then run:
-
-```bash
-pod install
-```
+2. Open `Airwallex.xcworkspace` (or `Examples/Examples.xcodeproj`) in Xcode. Swift Package Manager resolves the local `Airwallex` package automatically.
 
 > [!TIP]
 > Configure API credentials (required)

@@ -94,11 +94,7 @@ Airwallex iOS SDK 支持所有 [Apple 官方支持的 Xcode 版本](https://deve
 git clone git@github.com:airwallex/airwallex-payment-ios.git
 ```
 
-2. 安装依赖并打开项目。请先安装 CocoaPods，然后在项目目录中运行：
-
-```bash
-pod install
-```
+2. 使用 Xcode 打开 `Airwallex.xcworkspace`（或 `Examples/Examples.xcodeproj`），Swift Package Manager 会自动解析本地 `Airwallex` 包依赖。
 
 > [!TIP]
 > 配置 API 密钥（必填）

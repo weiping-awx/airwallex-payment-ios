@@ -84,7 +84,8 @@ let package = Package(
                 .target(name: "AirwallexCore"),
                 .target(name: "WechatOpenSDKDynamic")
             ],
-            path: "Airwallex/AirwallexWeChatPay"
+            path: "Airwallex/AirwallexWeChatPay",
+            exclude: ["Info.plist"]
         ),
         .testTarget(
             name: "AirwallexCoreTests",

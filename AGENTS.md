@@ -9,17 +9,14 @@ Airwallex iOS SDK - A payment integration SDK for iOS apps supporting card payme
 ## Build Commands
 
 ```bash
-# Install dependencies (required after clone)
-pod install
-
-# Open workspace
+# Open workspace (SPM resolves the local Airwallex package automatically)
 open Airwallex.xcworkspace
 
-# Build via command line
+# Build demo app via command line
 xcodebuild -workspace Airwallex.xcworkspace -scheme Examples -sdk iphonesimulator -configuration Debug build
 
-# Run tests
-xcodebuild test -workspace Airwallex.xcworkspace -scheme Airwallex -sdk iphonesimulator -destination 'platform=iOS Simulator,name=iPhone 16'
+# Run unit tests (uses Airwallex.xctestplan)
+xcodebuild test -workspace Airwallex.xcworkspace -scheme Examples -sdk iphonesimulator -destination 'platform=iOS Simulator,name=iPhone 16'
 ```
 
 ## Linting

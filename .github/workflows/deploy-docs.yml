@@ -12,7 +12,7 @@ permissions:
 jobs:
 
   Deploy:
-    runs-on: macos-15
+    runs-on: macos-26
     steps:
     - uses: actions/checkout@f43a0e5ff2bd294095638e18286ca9a3d1956744  # 3.6.0
       with:
@@ -24,10 +24,7 @@ jobs:
     - name: Select latest Xcode
       uses: maxim-lobanov/setup-xcode@60606e260d2fc5762a71e64e74b2174e8ea3c8bd #v1.6.0
       with:
-        xcode-version: 16.4
-
-    - name: Install CocoaPods dependencies
-      run: pod install
+        xcode-version: 26.4
 
     - name: Determine version to deploy
       id: deploy-version
@@ -35,13 +32,13 @@ jobs:
         if [ -n "${{ github.event.release.tag_name }}" ]; then
           VERSION="${{ github.event.release.tag_name }}"
         else
-          VERSION=$(grep -E '^\s*s\.version\s*=' Airwallex.podspec | sed -E 's/.*"([^"]+)".*/\1/')
+          VERSION=$(grep -E '^[[:space:]]*AIRWALLEX_VERSION[[:space:]]*=' Airwallex/Airwallex.xcconfig | sed -E 's/^[^=]*=[[:space:]]*//; s/[[:space:]]*$//')
         fi
         echo "Using version: $VERSION"
         echo "version=$VERSION" >> $GITHUB_OUTPUT
 
     - name: Generate documentation
-      run: ./.github/scripts/generate-docs-pods.sh "${{ steps.deploy-version.outputs.version }}"
+      run: ./.github/scripts/generate-docs.sh "${{ steps.deploy-version.outputs.version }}"
 
     - name: Deploy to current version 🚀
       uses: peaceiris/actions-gh-pages@4f9cc6602d3f66b9c108549d475ec49e8ef4d45e #v4

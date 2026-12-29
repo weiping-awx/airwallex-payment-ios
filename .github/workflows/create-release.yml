@@ -35,14 +35,6 @@ jobs:
         run: |
           echo "VERSION=${{ inputs.version || steps.semantic.outputs.new_release_version }}" >> $GITHUB_ENV
 
-      - name: Restore Cocoapods cache
-        uses: actions/cache@2f8e54208210a422b2efd51efaa6bd6d7ca8920f #3.4.3
-        with:
-          path: Pods
-          key: ${{ runner.os }}-pods-${{ hashFiles('**/Podfile.lock') }}
-          restore-keys: |
-            ${{ runner.os }}-pods-
-
       - name: Update versions
         run: ./.github/scripts/update-versions.sh
         shell: bash
